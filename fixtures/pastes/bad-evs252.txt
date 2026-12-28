@@ -1,0 +1,7 @@
+Garchomp @ Life Orb
+Ability: Rough Skin
+EVs: 252 Atk / 252 Spe / 4 HP
+Jolly Nature
+- Earthquake
+- Dragon Claw
+- Protect

@@ -1,0 +1,8 @@
+Incineroar @ Sitrus Berry
+Ability: Intimidate
+EVs: 32 HP / 32 Def / 2 SpD
+Careful Nature
+- Fake Out
+- Flarebomb Supreme
+- Parting Shot
+- Protect

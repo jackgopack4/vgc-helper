@@ -1,3 +1,5 @@
 export * from './types';
 export * from './format';
 export * from './events';
+export * from './parse';
+export {gen, canonicalName} from './dex';

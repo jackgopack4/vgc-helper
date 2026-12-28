@@ -1,0 +1,16 @@
+Incineroar @ Sitrus Berry
+Ability: Intimidate
+EVs: 32 HP / 32 Def / 2 SpD
+Careful Nature
+- Fake Out
+- Flare Blitz
+- Parting Shot
+- Protect
+
+Garchomp @ Sitrus Berry
+Ability: Rough Skin
+EVs: 32 Atk / 32 Spe / 2 HP
+Jolly Nature
+- Earthquake
+- Dragon Claw
+- Protect
