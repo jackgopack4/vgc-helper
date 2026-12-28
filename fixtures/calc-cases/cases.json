@@ -1,0 +1,937 @@
+[
+ {
+  "name": "single target physical",
+  "attacker": {
+   "species": "Garchomp",
+   "nature": "Jolly",
+   "ability": "Rough Skin",
+   "statPoints": {
+    "atk": 32,
+    "spe": 32,
+    "hp": 2
+   }
+  },
+  "move": "Dragon Claw",
+  "defender": {
+   "species": "Incineroar",
+   "nature": "Careful",
+   "ability": "Intimidate",
+   "statPoints": {
+    "hp": 32,
+    "spd": 32,
+    "def": 2
+   }
+  },
+  "opts": {
+   "attackerSide": "me"
+  },
+  "expected": {
+   "min": 75,
+   "max": 88,
+   "koChance": {
+    "n": 3,
+    "pct": 100
+   },
+   "defenderMaxHp": 202
+  }
+ },
+ {
+  "name": "spread move, two targets",
+  "attacker": {
+   "species": "Garchomp",
+   "nature": "Jolly",
+   "ability": "Rough Skin",
+   "statPoints": {
+    "atk": 32,
+    "spe": 32,
+    "hp": 2
+   }
+  },
+  "move": "Earthquake",
+  "defender": {
+   "species": "Kingambit",
+   "nature": "Adamant",
+   "ability": "Defiant",
+   "statPoints": {
+    "hp": 32,
+    "atk": 32,
+    "spd": 2
+   }
+  },
+  "opts": {
+   "attackerSide": "me"
+  },
+  "expected": {
+   "min": 110,
+   "max": 132,
+   "koChance": {
+    "n": 2,
+    "pct": 100
+   },
+   "defenderMaxHp": 207
+  }
+ },
+ {
+  "name": "spread move, one target",
+  "attacker": {
+   "species": "Garchomp",
+   "nature": "Jolly",
+   "ability": "Rough Skin",
+   "statPoints": {
+    "atk": 32,
+    "spe": 32,
+    "hp": 2
+   }
+  },
+  "move": "Earthquake",
+  "defender": {
+   "species": "Kingambit",
+   "nature": "Adamant",
+   "ability": "Defiant",
+   "statPoints": {
+    "hp": 32,
+    "atk": 32,
+    "spd": 2
+   }
+  },
+  "opts": {
+   "attackerSide": "me",
+   "targets": 1
+  },
+  "expected": {
+   "min": 150,
+   "max": 176,
+   "koChance": {
+    "n": 2,
+    "pct": 100
+   },
+   "defenderMaxHp": 207
+  }
+ },
+ {
+  "name": "rain Water",
+  "attacker": {
+   "species": "Primarina",
+   "nature": "Modest",
+   "ability": "Torrent",
+   "statPoints": {
+    "spa": 32,
+    "hp": 32,
+    "spe": 2
+   }
+  },
+  "move": "Hydro Pump",
+  "defender": {
+   "species": "Incineroar",
+   "nature": "Careful",
+   "ability": "Intimidate",
+   "statPoints": {
+    "hp": 32,
+    "spd": 32,
+    "def": 2
+   }
+  },
+  "field": {
+   "weather": "rain"
+  },
+  "opts": {
+   "attackerSide": "me"
+  },
+  "expected": {
+   "min": 236,
+   "max": 278,
+   "koChance": {
+    "n": 1,
+    "pct": 100
+   },
+   "defenderMaxHp": 202
+  }
+ },
+ {
+  "name": "sun Water",
+  "attacker": {
+   "species": "Primarina",
+   "nature": "Modest",
+   "ability": "Torrent",
+   "statPoints": {
+    "spa": 32,
+    "hp": 32,
+    "spe": 2
+   }
+  },
+  "move": "Hydro Pump",
+  "defender": {
+   "species": "Incineroar",
+   "nature": "Careful",
+   "ability": "Intimidate",
+   "statPoints": {
+    "hp": 32,
+    "spd": 32,
+    "def": 2
+   }
+  },
+  "field": {
+   "weather": "sun"
+  },
+  "opts": {
+   "attackerSide": "me"
+  },
+  "expected": {
+   "min": 78,
+   "max": 92,
+   "koChance": {
+    "n": 3,
+    "pct": 100
+   },
+   "defenderMaxHp": 202
+  }
+ },
+ {
+  "name": "grassy terrain Grass",
+  "attacker": {
+   "species": "Rillaboom",
+   "nature": "Adamant",
+   "ability": "Grassy Surge",
+   "statPoints": {
+    "atk": 32,
+    "hp": 32,
+    "spe": 2
+   }
+  },
+  "move": "Wood Hammer",
+  "defender": {
+   "species": "Pelipper",
+   "nature": "Bold",
+   "ability": "Drizzle",
+   "statPoints": {
+    "hp": 32,
+    "def": 32,
+    "spa": 2
+   }
+  },
+  "field": {
+   "terrain": "grassy"
+  },
+  "opts": {
+   "attackerSide": "me"
+  },
+  "expected": {
+   "min": 102,
+   "max": 121,
+   "koChance": {
+    "n": 2,
+    "pct": 100
+   },
+   "defenderMaxHp": 167
+  }
+ },
+ {
+  "name": "psychic terrain",
+  "attacker": {
+   "species": "Indeedee-F",
+   "nature": "Modest",
+   "ability": "Psychic Surge",
+   "statPoints": {
+    "spa": 32
+   }
+  },
+  "move": "Psychic",
+  "defender": {
+   "species": "Garchomp",
+   "nature": "Jolly",
+   "ability": "Rough Skin",
+   "statPoints": {
+    "atk": 32,
+    "spe": 32,
+    "hp": 2
+   }
+  },
+  "field": {
+   "terrain": "psychic"
+  },
+  "opts": {
+   "attackerSide": "me"
+  },
+  "expected": {
+   "min": 102,
+   "max": 120,
+   "koChance": {
+    "n": 2,
+    "pct": 100
+   },
+   "defenderMaxHp": 185
+  }
+ },
+ {
+  "name": "reflect",
+  "attacker": {
+   "species": "Kingambit",
+   "nature": "Adamant",
+   "ability": "Defiant",
+   "statPoints": {
+    "hp": 32,
+    "atk": 32,
+    "spd": 2
+   }
+  },
+  "move": "Kowtow Cleave",
+  "defender": {
+   "species": "Incineroar",
+   "nature": "Careful",
+   "ability": "Intimidate",
+   "statPoints": {
+    "hp": 32,
+    "spd": 32,
+    "def": 2
+   }
+  },
+  "field": {
+   "sides": {
+    "opp": {
+     "reflect": true
+    }
+   }
+  },
+  "opts": {
+   "attackerSide": "me"
+  },
+  "expected": {
+   "min": 29,
+   "max": 35,
+   "koChance": {
+    "n": 6,
+    "pct": 100
+   },
+   "defenderMaxHp": 202
+  }
+ },
+ {
+  "name": "light screen",
+  "attacker": {
+   "species": "Primarina",
+   "nature": "Modest",
+   "ability": "Torrent",
+   "statPoints": {
+    "spa": 32,
+    "hp": 32,
+    "spe": 2
+   }
+  },
+  "move": "Moonblast",
+  "defender": {
+   "species": "Kingambit",
+   "nature": "Adamant",
+   "ability": "Defiant",
+   "statPoints": {
+    "hp": 32,
+    "atk": 32,
+    "spd": 2
+   }
+  },
+  "field": {
+   "sides": {
+    "opp": {
+     "lightScreen": true
+    }
+   }
+  },
+  "opts": {
+   "attackerSide": "me"
+  },
+  "expected": {
+   "min": 66,
+   "max": 78,
+   "koChance": {
+    "n": 3,
+    "pct": 90.9
+   },
+   "defenderMaxHp": 207
+  }
+ },
+ {
+  "name": "aurora veil, opponent attacking",
+  "attacker": {
+   "species": "Kingambit",
+   "nature": "Adamant",
+   "ability": "Defiant",
+   "statPoints": {
+    "hp": 32,
+    "atk": 32,
+    "spd": 2
+   }
+  },
+  "move": "Iron Head",
+  "defender": {
+   "species": "Primarina",
+   "nature": "Modest",
+   "ability": "Torrent",
+   "statPoints": {
+    "spa": 32,
+    "hp": 32,
+    "spe": 2
+   }
+  },
+  "field": {
+   "sides": {
+    "me": {
+     "auroraVeil": true
+    }
+   }
+  },
+  "opts": {
+   "attackerSide": "opp"
+  },
+  "expected": {
+   "min": 66,
+   "max": 78,
+   "koChance": {
+    "n": 3,
+    "pct": 100
+   },
+   "defenderMaxHp": 187
+  }
+ },
+ {
+  "name": "helping hand",
+  "attacker": {
+   "species": "Charizard-Mega-Y",
+   "nature": "Modest",
+   "ability": "Drought",
+   "statPoints": {
+    "hp": 15,
+    "def": 18,
+    "spa": 1,
+    "spe": 32
+   }
+  },
+  "move": "Heat Wave",
+  "defender": {
+   "species": "Kingambit",
+   "nature": "Adamant",
+   "ability": "Defiant",
+   "statPoints": {
+    "hp": 32,
+    "atk": 32,
+    "spd": 2
+   }
+  },
+  "field": {
+   "sides": {
+    "me": {
+     "helpingHand": true
+    }
+   }
+  },
+  "opts": {
+   "attackerSide": "me"
+  },
+  "expected": {
+   "min": 222,
+   "max": 264,
+   "koChance": {
+    "n": 1,
+    "pct": 100
+   },
+   "defenderMaxHp": 207
+  }
+ },
+ {
+  "name": "friend guard",
+  "attacker": {
+   "species": "Kingambit",
+   "nature": "Adamant",
+   "ability": "Defiant",
+   "statPoints": {
+    "hp": 32,
+    "atk": 32,
+    "spd": 2
+   }
+  },
+  "move": "Sucker Punch",
+  "defender": {
+   "species": "Whimsicott",
+   "nature": "Timid",
+   "ability": "Prankster",
+   "statPoints": {
+    "hp": 2,
+    "spa": 32,
+    "spe": 32
+   }
+  },
+  "field": {
+   "sides": {
+    "opp": {
+     "friendGuard": true
+    }
+   }
+  },
+  "opts": {
+   "attackerSide": "me"
+  },
+  "expected": {
+   "min": 29,
+   "max": 34,
+   "koChance": {
+    "n": 5,
+    "pct": 100
+   },
+   "defenderMaxHp": 137
+  }
+ },
+ {
+  "name": "intimidate -1 atk",
+  "attacker": {
+   "species": "Sneasler",
+   "nature": "Adamant",
+   "ability": "Unburden",
+   "statPoints": {
+    "atk": 32,
+    "spe": 32,
+    "spd": 2
+   },
+   "boosts": {
+    "atk": -1
+   }
+  },
+  "move": "Close Combat",
+  "defender": {
+   "species": "Kingambit",
+   "nature": "Adamant",
+   "ability": "Defiant",
+   "statPoints": {
+    "hp": 32,
+    "atk": 32,
+    "spd": 2
+   }
+  },
+  "opts": {
+   "attackerSide": "me"
+  },
+  "expected": {
+   "min": 264,
+   "max": 312,
+   "koChance": {
+    "n": 1,
+    "pct": 100
+   },
+   "defenderMaxHp": 207
+  }
+ },
+ {
+  "name": "burned attacker",
+  "attacker": {
+   "species": "Sneasler",
+   "nature": "Adamant",
+   "ability": "Unburden",
+   "statPoints": {
+    "atk": 32,
+    "spe": 32,
+    "spd": 2
+   },
+   "status": "brn"
+  },
+  "move": "Close Combat",
+  "defender": {
+   "species": "Kingambit",
+   "nature": "Adamant",
+   "ability": "Defiant",
+   "statPoints": {
+    "hp": 32,
+    "atk": 32,
+    "spd": 2
+   }
+  },
+  "opts": {
+   "attackerSide": "me"
+  },
+  "expected": {
+   "min": 194,
+   "max": 230,
+   "koChance": {
+    "n": 1,
+    "pct": 62.5
+   },
+   "defenderMaxHp": 207
+  }
+ },
+ {
+  "name": "critical hit",
+  "attacker": {
+   "species": "Sneasler",
+   "nature": "Adamant",
+   "ability": "Unburden",
+   "statPoints": {
+    "atk": 32,
+    "spe": 32,
+    "spd": 2
+   }
+  },
+  "move": "Dire Claw",
+  "defender": {
+   "species": "Incineroar",
+   "nature": "Careful",
+   "ability": "Intimidate",
+   "statPoints": {
+    "hp": 32,
+    "spd": 32,
+    "def": 2
+   }
+  },
+  "opts": {
+   "attackerSide": "me",
+   "isCrit": true
+  },
+  "expected": {
+   "min": 121,
+   "max": 144,
+   "koChance": {
+    "n": 2,
+    "pct": 100
+   },
+   "defenderMaxHp": 202
+  }
+ },
+ {
+  "name": "defender at 40% HP",
+  "attacker": {
+   "species": "Whimsicott",
+   "nature": "Timid",
+   "ability": "Prankster",
+   "statPoints": {
+    "hp": 2,
+    "spa": 32,
+    "spe": 32
+   }
+  },
+  "move": "Moonblast",
+  "defender": {
+   "species": "Incineroar",
+   "nature": "Careful",
+   "ability": "Intimidate",
+   "statPoints": {
+    "hp": 32,
+    "spd": 32,
+    "def": 2
+   },
+   "hpPct": 40
+  },
+  "opts": {
+   "attackerSide": "me"
+  },
+  "expected": {
+   "min": 45,
+   "max": 54,
+   "koChance": {
+    "n": 2,
+    "pct": 100
+   },
+   "defenderMaxHp": 202
+  }
+ },
+ {
+  "name": "Choice Band",
+  "attacker": {
+   "species": "Kingambit",
+   "nature": "Adamant",
+   "ability": "Defiant",
+   "statPoints": {
+    "hp": 32,
+    "atk": 32,
+    "spd": 2
+   },
+   "item": "Choice Band"
+  },
+  "move": "Iron Head",
+  "defender": {
+   "species": "Incineroar",
+   "nature": "Careful",
+   "ability": "Intimidate",
+   "statPoints": {
+    "hp": 32,
+    "spd": 32,
+    "def": 2
+   }
+  },
+  "opts": {
+   "attackerSide": "me"
+  },
+  "expected": {
+   "min": 62,
+   "max": 73,
+   "koChance": {
+    "n": 3,
+    "pct": 56.2
+   },
+   "defenderMaxHp": 202
+  }
+ },
+ {
+  "name": "Life Orb",
+  "attacker": {
+   "species": "Regidrago",
+   "nature": "Modest",
+   "ability": "Dragon's Maw",
+   "statPoints": {
+    "hp": 2,
+    "spa": 32,
+    "spe": 32
+   },
+   "item": "Life Orb"
+  },
+  "move": "Draco Meteor",
+  "defender": {
+   "species": "Kingambit",
+   "nature": "Adamant",
+   "ability": "Defiant",
+   "statPoints": {
+    "hp": 32,
+    "atk": 32,
+    "spd": 2
+   }
+  },
+  "opts": {
+   "attackerSide": "me"
+  },
+  "expected": {
+   "min": 110,
+   "max": 131,
+   "koChance": {
+    "n": 2,
+    "pct": 100
+   },
+   "defenderMaxHp": 207
+  }
+ },
+ {
+  "name": "resist berry",
+  "attacker": {
+   "species": "Sneasler",
+   "nature": "Adamant",
+   "ability": "Unburden",
+   "statPoints": {
+    "atk": 32,
+    "spe": 32,
+    "spd": 2
+   }
+  },
+  "move": "Close Combat",
+  "defender": {
+   "species": "Kingambit",
+   "nature": "Adamant",
+   "ability": "Defiant",
+   "statPoints": {
+    "hp": 32,
+    "atk": 32,
+    "spd": 2
+   },
+   "item": "Chople Berry"
+  },
+  "opts": {
+   "attackerSide": "me"
+  },
+  "expected": {
+   "min": 194,
+   "max": 230,
+   "koChance": {
+    "n": 1,
+    "pct": 62.5
+   },
+   "defenderMaxHp": 207
+  }
+ },
+ {
+  "name": "type immunity",
+  "attacker": {
+   "species": "Garchomp",
+   "nature": "Jolly",
+   "ability": "Rough Skin",
+   "statPoints": {
+    "atk": 32,
+    "spe": 32,
+    "hp": 2
+   }
+  },
+  "move": "Earthquake",
+  "defender": {
+   "species": "Pelipper",
+   "nature": "Bold",
+   "ability": "Drizzle",
+   "statPoints": {
+    "hp": 32,
+    "def": 32,
+    "spa": 2
+   }
+  },
+  "opts": {
+   "attackerSide": "me",
+   "targets": 1
+  },
+  "expected": {
+   "min": 0,
+   "max": 0,
+   "koChance": {
+    "n": 0,
+    "pct": 0
+   },
+   "defenderMaxHp": 167
+  }
+ },
+ {
+  "name": "status move",
+  "attacker": {
+   "species": "Whimsicott",
+   "nature": "Timid",
+   "ability": "Prankster",
+   "statPoints": {
+    "hp": 2,
+    "spa": 32,
+    "spe": 32
+   }
+  },
+  "move": "Tailwind",
+  "defender": {
+   "species": "Incineroar",
+   "nature": "Careful",
+   "ability": "Intimidate",
+   "statPoints": {
+    "hp": 32,
+    "spd": 32,
+    "def": 2
+   }
+  },
+  "opts": {
+   "attackerSide": "me"
+  },
+  "expected": {
+   "min": 0,
+   "max": 0,
+   "koChance": {
+    "n": 0,
+    "pct": 0
+   },
+   "defenderMaxHp": 202
+  }
+ },
+ {
+  "name": "Mega Charizard Y in sun",
+  "attacker": {
+   "species": "Charizard-Mega-Y",
+   "nature": "Modest",
+   "ability": "Drought",
+   "statPoints": {
+    "hp": 15,
+    "def": 18,
+    "spa": 1,
+    "spe": 32
+   }
+  },
+  "move": "Heat Wave",
+  "defender": {
+   "species": "Incineroar",
+   "nature": "Careful",
+   "ability": "Intimidate",
+   "statPoints": {
+    "hp": 32,
+    "spd": 32,
+    "def": 2
+   }
+  },
+  "field": {
+   "weather": "sun"
+  },
+  "opts": {
+   "attackerSide": "me"
+  },
+  "expected": {
+   "min": 38,
+   "max": 45,
+   "koChance": {
+    "n": 5,
+    "pct": 100
+   },
+   "defenderMaxHp": 202
+  }
+ },
+ {
+  "name": "Regidrago Dragon Energy",
+  "attacker": {
+   "species": "Regidrago",
+   "nature": "Modest",
+   "ability": "Dragon's Maw",
+   "statPoints": {
+    "hp": 2,
+    "spa": 32,
+    "spe": 32
+   }
+  },
+  "move": "Dragon Energy",
+  "defender": {
+   "species": "Kingambit",
+   "nature": "Adamant",
+   "ability": "Defiant",
+   "statPoints": {
+    "hp": 32,
+    "atk": 32,
+    "spd": 2
+   }
+  },
+  "opts": {
+   "attackerSide": "me"
+  },
+  "expected": {
+   "min": 74,
+   "max": 87,
+   "koChance": {
+    "n": 3,
+    "pct": 100
+   },
+   "defenderMaxHp": 207
+  }
+ },
+ {
+  "name": "reflect + spread + helping hand",
+  "attacker": {
+   "species": "Garchomp",
+   "nature": "Jolly",
+   "ability": "Rough Skin",
+   "statPoints": {
+    "atk": 32,
+    "spe": 32,
+    "hp": 2
+   }
+  },
+  "move": "Rock Slide",
+  "defender": {
+   "species": "Incineroar",
+   "nature": "Careful",
+   "ability": "Intimidate",
+   "statPoints": {
+    "hp": 32,
+    "spd": 32,
+    "def": 2
+   }
+  },
+  "field": {
+   "sides": {
+    "me": {
+     "helpingHand": true
+    },
+    "opp": {
+     "reflect": true
+    }
+   }
+  },
+  "opts": {
+   "attackerSide": "me"
+  },
+  "expected": {
+   "min": 68,
+   "max": 81,
+   "koChance": {
+    "n": 3,
+    "pct": 100
+   },
+   "defenderMaxHp": 202
+  }
+ }
+]

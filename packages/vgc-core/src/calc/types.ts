@@ -1,0 +1,66 @@
+import type {SideId, StatPoints} from '../types';
+
+export type Boosts = Partial<Record<'atk' | 'def' | 'spa' | 'spd' | 'spe', number>>;
+export type StatusCondition = 'brn' | 'par' | 'psn' | 'tox' | 'slp' | 'frz';
+
+/** One Pokémon as the calc sees it. Opponent bulk comes from a worst-case spread (see data-build/usage). */
+export interface CalcMon {
+  species: string;
+  level?: number;
+  item?: string;
+  ability?: string;
+  nature?: string;
+  statPoints?: Partial<StatPoints>;
+  /** 0-100, default 100. */
+  hpPct?: number;
+  status?: StatusCondition | null;
+  /** Stat stages, including any Intimidate drops already applied by the state tracker. */
+  boosts?: Boosts;
+  /** Ability is active (Flash Fire boost, Protosynthesis...). */
+  abilityOn?: boolean;
+  /** Item was used up (turns Unburden on). */
+  itemConsumed?: boolean;
+  teraType?: string;
+}
+
+export interface SideEffects {
+  reflect?: boolean;
+  lightScreen?: boolean;
+  auroraVeil?: boolean;
+  tailwind?: boolean;
+  helpingHand?: boolean;
+  friendGuard?: boolean;
+}
+
+export interface FieldState {
+  /** 'rain' | 'sun' | 'sand' | 'snow' | 'hail' | calc names; null or 'none' clears. */
+  weather?: string | null;
+  /** 'electric' | 'grassy' | 'misty' | 'psychic' | calc names; null or 'none' clears. */
+  terrain?: string | null;
+  trickRoom?: boolean;
+  sides?: Partial<Record<SideId, SideEffects>>;
+}
+
+export interface DamageOptions {
+  /** Which side the attacker is on. Selects which side's screens and Helping Hand apply. */
+  attackerSide: SideId;
+  /** Number of targets a spread move will hit (1 or 2). Default 2. With 1, no spread reduction. */
+  targets?: 1 | 2;
+  isCrit?: boolean;
+  /** Fixed hit count for multi-hit moves. */
+  hits?: number;
+}
+
+export interface DamageResult {
+  /** Damage in HP points. */
+  min: number;
+  max: number;
+  minPct: number;
+  maxPct: number;
+  /** Chance to KO in `n` hits: n=0 means it cannot KO at all. */
+  koChance: {n: number; pct: number};
+  desc: string;
+  defenderMaxHp: number;
+}
+
+export class CalcInputError extends Error {}
