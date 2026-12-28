@@ -1,0 +1,28 @@
+{
+  "name": "vgc-helper",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": ["packages/*", "tools/*"],
+  "scripts": {
+    "test": "vitest run",
+    "lint": "eslint packages/vgc-core/src",
+    "typecheck": "tsc -p packages/vgc-core --noEmit",
+    "build:bundle": "node tools/build-bundle/build.mjs",
+    "cli": "tsx tools/cli/index.ts",
+    "data:build": "tsx tools/data-build/index.ts",
+    "eval:replays": "tsx tools/cli/eval-replays.ts"
+  },
+  "dependencies": {
+    "@pkmn/sets": "^8.0.0",
+    "@smogon/calc": "file:vendor/smogon-calc-master.tgz"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "esbuild": "^0.25.0",
+    "eslint": "^9.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0",
+    "typescript-eslint": "^8.0.0",
+    "vitest": "^2.1.0"
+  }
+}

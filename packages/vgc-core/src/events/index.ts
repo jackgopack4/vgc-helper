@@ -1,0 +1,38 @@
+import type {OpponentSheet, SideId} from '../types';
+
+export type EventSource = 'cli' | 'voice' | 'vision' | 'tap';
+
+interface Base {
+  source: EventSource;
+  /** 0..1 */
+  confidence: number;
+}
+
+export interface OpponentTeamSeen extends Base { type: 'OpponentTeamSeen'; species: string[] }
+export interface OpponentSheetSeen extends Base { type: 'OpponentSheetSeen'; sheets: OpponentSheet[] }
+export interface BroughtRevealed extends Base { type: 'BroughtRevealed'; side: SideId; species: string[] }
+export interface SwitchedIn extends Base { type: 'SwitchedIn'; side: SideId; species: string; slot?: 0 | 1; replaces?: string }
+export interface MoveUsed extends Base { type: 'MoveUsed'; side: SideId; species: string; move: string; target?: string }
+export interface HpChanged extends Base { type: 'HpChanged'; side: SideId; species: string; hpPct: number }
+export interface StatusChanged extends Base { type: 'StatusChanged'; side: SideId; species: string; status: 'brn' | 'par' | 'psn' | 'tox' | 'slp' | 'frz' | null }
+export interface StatChanged extends Base { type: 'StatChanged'; side: SideId; species: string; stat: 'atk' | 'def' | 'spa' | 'spd' | 'spe'; delta: number }
+export interface ItemRevealed extends Base { type: 'ItemRevealed'; side: SideId; species: string; item: string; consumed?: boolean }
+export interface AbilityRevealed extends Base { type: 'AbilityRevealed'; side: SideId; species: string; ability: string }
+export type FieldKind = 'weather' | 'terrain' | 'trickroom' | 'tailwind' | 'reflect' | 'lightscreen' | 'auroraveil';
+export interface FieldChanged extends Base {
+  type: 'FieldChanged';
+  kind: FieldKind;
+  /** weather/terrain name, or boolean on/off for the rest. */
+  value: string | boolean;
+  /** Required for tailwind and screens. */
+  side?: SideId;
+}
+export interface Fainted extends Base { type: 'Fainted'; side: SideId; species: string }
+export interface TurnEnded extends Base { type: 'TurnEnded' }
+
+export type BattleEvent =
+  | OpponentTeamSeen | OpponentSheetSeen | BroughtRevealed | SwitchedIn | MoveUsed | HpChanged
+  | StatusChanged | StatChanged | ItemRevealed | AbilityRevealed | FieldChanged | Fainted | TurnEnded;
+
+export type EventType = BattleEvent['type'];
+export {validateEvent} from './validate';

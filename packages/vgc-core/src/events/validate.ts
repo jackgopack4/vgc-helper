@@ -1,0 +1,91 @@
+import type {BattleEvent} from './index';
+
+export type ValidationResult = {ok: true; event: BattleEvent} | {ok: false; errors: string[]};
+
+const SOURCES = ['cli', 'voice', 'vision', 'tap'];
+const SIDES = ['me', 'opp'];
+const STATUSES = ['brn', 'par', 'psn', 'tox', 'slp', 'frz'];
+const STATS = ['atk', 'def', 'spa', 'spd', 'spe'];
+const FIELD_KINDS = ['weather', 'terrain', 'trickroom', 'tailwind', 'reflect', 'lightscreen', 'auroraveil'];
+const SIDED_FIELD_KINDS = ['tailwind', 'reflect', 'lightscreen', 'auroraveil'];
+
+const isStr = (v: unknown): v is string => typeof v === 'string' && v.length > 0;
+const isStrArr = (v: unknown): v is string[] => Array.isArray(v) && v.every(isStr);
+const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+
+/** Runtime check for untrusted event objects (voice/vision output). Never throws. */
+export function validateEvent(input: unknown): ValidationResult {
+  const errors: string[] = [];
+  if (typeof input !== 'object' || input === null) return {ok: false, errors: ['event must be an object']};
+  const e = input as Record<string, unknown>;
+  if (!SOURCES.includes(e.source as string)) errors.push(`source must be one of ${SOURCES.join('|')}`);
+  if (!isNum(e.confidence) || e.confidence < 0 || e.confidence > 1) errors.push('confidence must be a number in 0..1');
+  const side = () => { if (!SIDES.includes(e.side as string)) errors.push('side must be me|opp'); };
+  const species = () => { if (!isStr(e.species)) errors.push('species must be a non-empty string'); };
+
+  switch (e.type) {
+    case 'OpponentTeamSeen':
+      if (!isStrArr(e.species) || e.species.length < 1 || e.species.length > 6) errors.push('species must be 1-6 names');
+      break;
+    case 'OpponentSheetSeen':
+      if (!Array.isArray(e.sheets) || e.sheets.length < 1 || e.sheets.length > 6) { errors.push('sheets must be 1-6 entries'); break; }
+      e.sheets.forEach((s: any, i: number) => {
+        if (typeof s !== 'object' || s === null) { errors.push(`sheets[${i}] must be an object`); return; }
+        if (!isStr(s.species)) errors.push(`sheets[${i}].species required`);
+        if (!isStrArr(s.moves) || s.moves.length > 4) errors.push(`sheets[${i}].moves must be 0-4 names`);
+        for (const k of ['ability', 'item', 'nature']) if (s[k] !== undefined && !isStr(s[k])) errors.push(`sheets[${i}].${k} must be a string`);
+        for (const k of ['evs', 'ivs', 'statPoints']) if (k in s) errors.push(`sheets[${i}].${k} is not allowed: open sheets carry no stat points`);
+      });
+      break;
+    case 'BroughtRevealed':
+      side();
+      if (!isStrArr(e.species) || e.species.length < 1 || e.species.length > 4) errors.push('species must be 1-4 names');
+      break;
+    case 'SwitchedIn':
+      side(); species();
+      if (e.slot !== undefined && e.slot !== 0 && e.slot !== 1) errors.push('slot must be 0 or 1');
+      if (e.replaces !== undefined && !isStr(e.replaces)) errors.push('replaces must be a string');
+      break;
+    case 'MoveUsed':
+      side(); species();
+      if (!isStr(e.move)) errors.push('move must be a non-empty string');
+      if (e.target !== undefined && !isStr(e.target)) errors.push('target must be a string');
+      break;
+    case 'HpChanged':
+      side(); species();
+      if (!isNum(e.hpPct) || e.hpPct < 0 || e.hpPct > 100) errors.push('hpPct must be 0..100');
+      break;
+    case 'StatusChanged':
+      side(); species();
+      if (e.status !== null && !STATUSES.includes(e.status as string)) errors.push(`status must be null or ${STATUSES.join('|')}`);
+      break;
+    case 'StatChanged':
+      side(); species();
+      if (!STATS.includes(e.stat as string)) errors.push(`stat must be ${STATS.join('|')}`);
+      if (!isNum(e.delta) || !Number.isInteger(e.delta) || e.delta < -6 || e.delta > 6 || e.delta === 0) errors.push('delta must be a non-zero integer in -6..6');
+      break;
+    case 'ItemRevealed':
+      side(); species();
+      if (!isStr(e.item)) errors.push('item must be a non-empty string');
+      break;
+    case 'AbilityRevealed':
+      side(); species();
+      if (!isStr(e.ability)) errors.push('ability must be a non-empty string');
+      break;
+    case 'FieldChanged':
+      if (!FIELD_KINDS.includes(e.kind as string)) { errors.push(`kind must be ${FIELD_KINDS.join('|')}`); break; }
+      if (e.kind === 'weather' || e.kind === 'terrain') {
+        if (typeof e.value !== 'string') errors.push(`${e.kind} value must be a string (use "none" to clear)`);
+      } else if (typeof e.value !== 'boolean') errors.push(`${e.kind} value must be boolean`);
+      if (SIDED_FIELD_KINDS.includes(e.kind as string) && !SIDES.includes(e.side as string)) errors.push(`${e.kind} requires side me|opp`);
+      break;
+    case 'Fainted':
+      side(); species();
+      break;
+    case 'TurnEnded':
+      break;
+    default:
+      errors.push(`unknown event type: ${String(e.type)}`);
+  }
+  return errors.length ? {ok: false, errors} : {ok: true, event: input as BattleEvent};
+}
