@@ -1,6 +1,7 @@
 import {describe, it, expect, beforeEach} from 'vitest';
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
+import {toRolls} from '../src/calc/damage';
 import {calcDamage, calcStats, resetCalcStats, clearCalcCache, CalcInputError, type CalcMon, type FieldState} from '../src';
 
 const garchomp: CalcMon = {species: 'Garchomp', nature: 'Jolly', ability: 'Rough Skin', statPoints: {atk: 32, spe: 32, hp: 2}};
@@ -25,8 +26,21 @@ describe('calcDamage basics', () => {
     expect(r.maxPct).toBeCloseTo((r.max / r.defenderMaxHp) * 100, 0);
     expect(r.desc).toContain('Dragon Claw');
   });
+  it('returns 16 ascending rolls that match min and max', () => {
+    const r = dmg(garchomp, 'Dragon Claw', incineroar);
+    expect(r.rolls).toHaveLength(16);
+    expect([...r.rolls].sort((x, y) => x - y)).toEqual(r.rolls);
+    expect(r.rolls[0]).toBe(r.min);
+    expect(r.rolls[15]).toBe(r.max);
+  });
+  it('toRolls handles scalar, flat and per-hit input', () => {
+    expect(toRolls(7)).toEqual([7]);
+    expect(toRolls([1, 2, 3])).toEqual([1, 2, 3]);
+    expect(toRolls([[1, 2], [10, 20]])).toEqual([11, 22]);
+  });
   it('status moves do no damage', () => {
     expect(dmg(garchomp, 'Protect', incineroar).max).toBe(0);
+    expect(dmg(garchomp, 'Protect', incineroar).rolls).toEqual([0]);
   });
   it('throws CalcInputError on unknown names', () => {
     expect(() => dmg({species: 'Missingno'}, 'Dragon Claw', incineroar)).toThrow(CalcInputError);

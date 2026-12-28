@@ -1,4 +1,6 @@
 import {describe, it, expect} from 'vitest';
+import {readFileSync} from 'node:fs';
+import {resolve} from 'node:path';
 import {FORMAT, isLegalSpecies, legalSpeciesCount} from '../src/format';
 
 describe('format', () => {
@@ -15,5 +17,9 @@ describe('format', () => {
   it('rejects restricted and mythical species', () => {
     expect(isLegalSpecies('Miraidon')).toBe(false);
     expect(isLegalSpecies('Mew')).toBe(false);
+  });
+  it('legal list records the pinned Showdown commit', () => {
+    const l = JSON.parse(readFileSync(resolve(__dirname, '../data/legal-mD.json'), 'utf8'));
+    expect(l.ref).toMatch(/^[0-9a-f]{40}$/);
   });
 });

@@ -55,6 +55,8 @@ export interface DamageResult {
   /** Damage in HP points. */
   min: number;
   max: number;
+  /** The 16 damage rolls, ascending, in HP points. Multi-hit moves: per-roll sum across hits. Zero damage: [0]. */
+  rolls: number[];
   minPct: number;
   maxPct: number;
   /** Chance to KO in `n` hits: n=0 means it cannot KO at all. */

@@ -1,6 +1,7 @@
 {
  "format": "gen9championsvgc2026regmd",
- "source": "smogon/pokemon-showdown master: data/mods/champions/formats-data.ts + data/pokedex.ts (Flat Rules)",
+ "source": "smogon/pokemon-showdown: data/mods/champions/formats-data.ts + data/pokedex.ts (Flat Rules)",
+ "ref": "3d04c821e98f0eb57591433cd517e0a25963319e",
  "species": [
   "Abomasnow",
   "Abomasnow-Mega",

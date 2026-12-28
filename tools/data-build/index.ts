@@ -4,7 +4,20 @@ import {gzipSync} from 'node:zlib';
 import {buildLegalList} from './legal-list';
 import {buildUsage, type Chaos} from './usage';
 
-const RAW = 'https://raw.githubusercontent.com/smogon/pokemon-showdown/master/';
+const RAW = 'https://raw.githubusercontent.com/smogon/pokemon-showdown/';
+const SHA_RE = /^[0-9a-f]{40}$/;
+
+/** SHOWDOWN_REF (a 40-char SHA) pins the build. Without it, resolve master's current head once and record it. */
+async function resolveRef(): Promise<string> {
+  const pinned = process.env.SHOWDOWN_REF;
+  if (pinned) {
+    if (!SHA_RE.test(pinned)) throw new Error('SHOWDOWN_REF must be a 40-character commit SHA');
+    return pinned;
+  }
+  const j = JSON.parse(await getText('https://api.github.com/repos/smogon/pokemon-showdown/commits/master')) as {sha?: string};
+  if (!j.sha || !SHA_RE.test(j.sha)) throw new Error('could not resolve the master commit SHA');
+  return j.sha;
+}
 const OUT = resolve(__dirname, '../../packages/vgc-core/data');
 const DEFAULT_MONTH = '2026-11';
 
@@ -15,10 +28,11 @@ async function getText(url: string): Promise<string> {
 }
 
 async function legal() {
-  const [fd, dex] = await Promise.all([getText(RAW + 'data/mods/champions/formats-data.ts'), getText(RAW + 'data/pokedex.ts')]);
-  const l = buildLegalList(fd, dex, 'smogon/pokemon-showdown master: data/mods/champions/formats-data.ts + data/pokedex.ts (Flat Rules)');
+  const ref = await resolveRef();
+  const [fd, dex] = await Promise.all([getText(`${RAW}${ref}/data/mods/champions/formats-data.ts`), getText(`${RAW}${ref}/data/pokedex.ts`)]);
+  const l = buildLegalList(fd, dex, 'smogon/pokemon-showdown: data/mods/champions/formats-data.ts + data/pokedex.ts (Flat Rules)', ref);
   writeFileSync(resolve(OUT, 'legal-mD.json'), JSON.stringify(l, null, 1));
-  console.log(`legal species: ${l.species.length}; not in calc gen 0 (${l.unresolved.length}): ${l.unresolved.join(', ')}`);
+  console.log(`showdown ref ${ref}\nlegal species: ${l.species.length}; not in calc gen 0 (${l.unresolved.length}): ${l.unresolved.join(', ')}`);
 }
 
 async function usage(month: string) {

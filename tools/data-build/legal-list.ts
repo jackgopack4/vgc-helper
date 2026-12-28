@@ -3,6 +3,8 @@ import {Generations} from '@smogon/calc';
 export interface LegalList {
   format: string;
   source: string;
+  /** Pinned pokemon-showdown commit SHA the lists were built from. */
+  ref: string;
   species: string[]; // calc gen 0 species names
   unresolved: string[]; // Showdown ids legal in the format but not found in calc gen 0
 }
@@ -22,7 +24,7 @@ export function parseEntries(src: string): Map<string, string> {
 const ID_ALIASES: Record<string, string> = {aegislash: 'aegislashshield'};
 const BANNED_TAGS = ['Mythical', 'Restricted Legendary'];
 
-export function buildLegalList(formatsDataSrc: string, pokedexSrc: string, source: string): LegalList {
+export function buildLegalList(formatsDataSrc: string, pokedexSrc: string, source: string, ref: string): LegalList {
   const fd = parseEntries(formatsDataSrc);
   const dex = parseEntries(pokedexSrc);
   const gen = Generations.get(0 as any);
@@ -40,6 +42,6 @@ export function buildLegalList(formatsDataSrc: string, pokedexSrc: string, sourc
   }
   species.sort();
   unresolved.sort();
-  return {format: 'gen9championsvgc2026regmd', source, species, unresolved};
+  return {format: 'gen9championsvgc2026regmd', source, ref, species, unresolved};
 }
 export {norm};

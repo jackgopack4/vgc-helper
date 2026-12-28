@@ -45,12 +45,13 @@ export function calcDamage(attacker: CalcMon, move: string, defender: CalcMon, f
   let out: DamageResult;
   if (isZeroDamage(res.damage)) {
     // Status moves and immunities. The calc asserts on zero damage in range()/kochance().
-    out = {min: 0, max: 0, minPct: 0, maxPct: 0, koChance: {n: 0, pct: 0}, desc: `${move} vs. ${defender.species}: 0 damage`, defenderMaxHp: maxHp};
+    out = {min: 0, max: 0, rolls: [0], minPct: 0, maxPct: 0, koChance: {n: 0, pct: 0}, desc: `${move} vs. ${defender.species}: 0 damage`, defenderMaxHp: maxHp};
   } else {
     const [min, max] = res.range();
     const ko = res.kochance();
     out = {
       min, max,
+      rolls: toRolls(res.damage),
       minPct: round1((min / maxHp) * 100),
       maxPct: round1((max / maxHp) * 100),
       koChance: ko.n > 0 ? {n: ko.n, pct: round1((ko.chance ?? 1) * 100)} : {n: 0, pct: 0},
@@ -65,5 +66,15 @@ export function calcDamage(attacker: CalcMon, move: string, defender: CalcMon, f
 
 const isZeroDamage = (d: number | number[] | number[][]): boolean =>
   Array.isArray(d) ? (d as any[]).every(x => isZeroDamage(x)) : d === 0;
+
+/** Flatten the calc's damage (number, 16 rolls, or one 16-roll array per hit) into one roll array. */
+export function toRolls(d: number | number[] | number[][]): number[] {
+  if (!Array.isArray(d)) return [d];
+  if (d.length > 0 && Array.isArray(d[0])) {
+    const hits = d as number[][];
+    return hits[0].map((_, i) => hits.reduce((sum, h) => sum + (h[i] ?? h[h.length - 1]), 0));
+  }
+  return [...(d as number[])];
+}
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
