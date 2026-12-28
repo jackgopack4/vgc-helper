@@ -4,3 +4,4 @@ export * from './events';
 export * from './parse';
 export {gen, canonicalName} from './dex';
 export * from './calc';
+export * from './state';

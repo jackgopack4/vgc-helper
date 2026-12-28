@@ -1,0 +1,328 @@
+import type {BattleEvent} from '../events';
+import {canonicalName, lookupSpecies} from '../dex';
+import {toId} from '../format';
+import {normalizeTerrain, normalizeWeather} from '../calc/build';
+import type {PokemonSet, SideId} from '../types';
+import type {ApplyResult, BattleState, BoostId, MonState, SideFieldState, SideState, StateIssue} from './types';
+
+const MAX_BROUGHT = 4;
+const DURATION = {weather: 5, terrain: 5, trickRoom: 5, tailwind: 4, screen: 5};
+const PROTECT_MOVES = new Set(['protect', 'detect', 'spikyshield', 'banefulbunker', 'kingsshield', 'silktrap', 'obstruct', 'burningbulwark', 'endure', 'wideguard', 'quickguard']);
+
+const zeroBoosts = (): Record<BoostId, number> => ({atk: 0, def: 0, spa: 0, spd: 0, spe: 0});
+
+function newMon(species: string, set?: PokemonSet): MonState {
+  return {
+    species, set, brought: false, active: false, hpPct: 100, fainted: false, status: null,
+    boosts: zeroBoosts(), revealed: {moves: [], itemConsumed: false}, turnsActive: 0, protectStreak: 0, usedProtectThisTurn: false,
+  };
+}
+
+export function initBattle(opts: {me: PokemonSet[]; opp?: string[]}): BattleState {
+  const resolve = (s: string) => canonicalName('species', s) ?? s;
+  return {
+    turn: 1,
+    sides: {
+      me: {team: opts.me.map(s => newMon(s.species, s)), actives: [null, null]},
+      opp: {team: (opts.opp ?? []).map(s => newMon(resolve(s))), actives: [null, null]},
+    },
+    field: {sides: {me: {}, opp: {}}},
+  };
+}
+
+// ---- helpers (all pure) ----
+
+const err = (code: string, message: string): ApplyResult => ({ok: false, error: {code, message}});
+
+const baseOf = (name: string): string => toId((lookupSpecies(name) as {baseSpecies?: string} | undefined)?.baseSpecies ?? name);
+
+/** Find a team member by exact species/forme id, else by base species (Mega, Aegislash formes). */
+export function findMon(state: BattleState, side: SideId, species: string): number {
+  const team = state.sides[side].team;
+  const id = toId(species);
+  let i = team.findIndex(m => toId(m.species) === id || (m.form && toId(m.form) === id));
+  if (i < 0) {
+    const base = baseOf(species);
+    i = team.findIndex(m => baseOf(m.species) === base);
+  }
+  return i;
+}
+
+function patchMon(state: BattleState, side: SideId, idx: number, patch: Partial<MonState>): BattleState {
+  const s = state.sides[side];
+  const team = s.team.map((m, i) => (i === idx ? {...m, ...patch} : m));
+  return {...state, sides: {...state.sides, [side]: {...s, team}}};
+}
+function patchSide(state: BattleState, side: SideId, patch: Partial<SideState>): BattleState {
+  return {...state, sides: {...state.sides, [side]: {...state.sides[side], ...patch}}};
+}
+
+/** Mark a mon as brought, enforcing the pick-4 limit. */
+function ensureBrought(state: BattleState, side: SideId, idx: number): BattleState | StateIssue {
+  const team = state.sides[side].team;
+  if (team[idx].brought) return state;
+  if (team.filter(m => m.brought).length >= MAX_BROUGHT) {
+    return {code: 'TooManyBrought', message: `${side} already has ${MAX_BROUGHT} Pokémon brought; ${team[idx].species} would be a fifth`};
+  }
+  return patchMon(state, side, idx, {brought: true});
+}
+const isIssue = (x: BattleState | StateIssue): x is StateIssue => 'code' in x;
+
+function withForm(m: MonState, species: string): Partial<MonState> {
+  const c = canonicalName('species', species) ?? species;
+  return toId(c) !== toId(m.species) ? {form: c} : {form: undefined};
+}
+
+type Ctx = {state: BattleState; side: SideId; idx: number; mon: MonState};
+
+/** Resolve the acting mon and reject events from unknown or fainted Pokémon. */
+function actor(state: BattleState, side: SideId, species: string, need: 'active' | 'brought' | 'any'): Ctx | ApplyResult {
+  const idx = findMon(state, side, species);
+  if (idx < 0) return err('UnknownMon', `${species} is not on ${side}'s team`);
+  const mon = state.sides[side].team[idx];
+  if (mon.fainted) return err('ActorFainted', `${mon.species} (${side}) has fainted`);
+  if (need === 'active' && !mon.active) return err('NotActive', `${mon.species} (${side}) is not on the field`);
+  if (need === 'brought' && !mon.brought) {
+    const r = ensureBrought(state, side, idx);
+    if (isIssue(r)) return err(r.code, r.message);
+    return {state: r, side, idx, mon: r.sides[side].team[idx]};
+  }
+  return {state, side, idx, mon};
+}
+const isCtx = (x: Ctx | ApplyResult): x is Ctx => 'idx' in x;
+
+const decrement = (t: {turnsLeft: number} | undefined) => (t && t.turnsLeft > 1 ? {...t, turnsLeft: t.turnsLeft - 1} : undefined);
+
+// ---- reducer ----
+
+export function apply(state: BattleState, ev: BattleEvent): ApplyResult {
+  const warnings: StateIssue[] = [];
+  const warn = (code: string, message: string) => warnings.push({code, message});
+  const done = (next: BattleState): ApplyResult => ({ok: true, state: {...next, prev: state}, warnings});
+
+  switch (ev.type) {
+    case 'OpponentTeamSeen': {
+      if (state.sides.opp.team.some(m => m.brought)) return err('TeamAlreadyPlaying', 'opponent team cannot change once Pokémon have been brought');
+      const team = ev.species.map(s => {
+        const c = canonicalName('species', s);
+        if (!c) warn('UnknownEntity', `species "${s}" is not in Champions data`);
+        return newMon(c ?? s);
+      });
+      return done(patchSide(state, 'opp', {team, actives: [null, null]}));
+    }
+
+    case 'OpponentSheetSeen': {
+      let next = state;
+      if (next.sides.opp.team.length === 0) {
+        next = patchSide(next, 'opp', {team: ev.sheets.map(s => newMon(canonicalName('species', s.species) ?? s.species))});
+      }
+      for (const sh of ev.sheets) {
+        const idx = findMon(next, 'opp', sh.species);
+        if (idx < 0) return err('SheetSpeciesMismatch', `${sh.species} is not on the opponent's team`);
+        next = patchMon(next, 'opp', idx, {sheet: sh});
+      }
+      return done(next);
+    }
+
+    case 'BroughtRevealed': {
+      let next = state;
+      for (const sp of ev.species) {
+        const idx = findMon(next, ev.side, sp);
+        if (idx < 0) return err('UnknownMon', `${sp} is not on ${ev.side}'s team`);
+        const r = ensureBrought(next, ev.side, idx);
+        if (isIssue(r)) return err(r.code, r.message);
+        next = r;
+      }
+      return done(next);
+    }
+
+    case 'SwitchedIn': {
+      const a = actor(state, ev.side, ev.species, 'brought');
+      if (!isCtx(a)) return a;
+      let next = a.state;
+      const side = next.sides[ev.side];
+      if (a.mon.active) return err('AlreadyActive', `${a.mon.species} (${ev.side}) is already on the field`);
+      const actives = [...side.actives] as [number | null, number | null];
+      let slot = ev.slot;
+      if (ev.replaces) {
+        const out = findMon(next, ev.side, ev.replaces);
+        if (out < 0 || !next.sides[ev.side].team[out].active) return err('ReplacesNotActive', `${ev.replaces} (${ev.side}) is not on the field`);
+        const outSlot = next.sides[ev.side].team[out].slot!;
+        if (slot !== undefined && slot !== outSlot) return err('SlotMismatch', `${ev.replaces} is in slot ${outSlot}, not ${slot}`);
+        slot = outSlot;
+        next = patchMon(next, ev.side, out, {active: false, slot: undefined, boosts: zeroBoosts(), protectStreak: 0, usedProtectThisTurn: false, turnsActive: 0, lastMove: undefined});
+        actives[slot] = null;
+      } else if (slot === undefined) {
+        const free = actives.findIndex(x => x === null);
+        if (free < 0) return err('NoFreeSlot', `both ${ev.side} slots are full; say which Pokémon ${a.mon.species} replaces`);
+        slot = free as 0 | 1;
+      } else if (actives[slot] !== null) {
+        return err('SlotOccupied', `${ev.side} slot ${slot} is occupied; say which Pokémon it replaces`);
+      }
+      actives[slot] = a.idx;
+      next = patchMon(next, ev.side, a.idx, {active: true, slot, turnsActive: 0, boosts: zeroBoosts(), ...withForm(a.mon, ev.species)});
+      return done(patchSide(next, ev.side, {actives}));
+    }
+
+    case 'MoveUsed': {
+      const a = actor(state, ev.side, ev.species, 'active');
+      if (!isCtx(a)) return a;
+      const move = canonicalName('move', ev.move) ?? ev.move;
+      if (!canonicalName('move', ev.move)) warn('UnknownEntity', `move "${ev.move}" is not in Champions data`);
+      const id = toId(move);
+      const moves = [...a.mon.revealed.moves];
+      if (!moves.some(m => toId(m) === id)) {
+        const known = a.mon.set?.moves ?? a.mon.sheet?.moves;
+        if (known && !known.some(m => toId(m) === id)) warn('MoveNotInSet', `${move} is not one of ${a.mon.species}'s listed moves (called or copied move?)`);
+        else if (!known && moves.length >= 4) return err('TooManyMoves', `${a.mon.species} (${ev.side}) already showed 4 moves; "${move}" would be a fifth`);
+        moves.push(move);
+      }
+      const isProtect = PROTECT_MOVES.has(id);
+      return done(patchMon(state, ev.side, a.idx, {
+        revealed: {...a.mon.revealed, moves}, lastMove: move,
+        usedProtectThisTurn: isProtect || a.mon.usedProtectThisTurn,
+        ...withForm(a.mon, ev.species),
+      }));
+    }
+
+    case 'HpChanged': {
+      const a = actor(state, ev.side, ev.species, 'brought');
+      if (!isCtx(a)) return a;
+      if (ev.hpPct <= 0) return done(faint(a.state, ev.side, a.idx));
+      return done(patchMon(a.state, ev.side, a.idx, {hpPct: ev.hpPct}));
+    }
+
+    case 'StatusChanged': {
+      const a = actor(state, ev.side, ev.species, 'brought');
+      if (!isCtx(a)) return a;
+      return done(patchMon(a.state, ev.side, a.idx, {status: ev.status}));
+    }
+
+    case 'StatChanged': {
+      const a = actor(state, ev.side, ev.species, 'active');
+      if (!isCtx(a)) return a;
+      const cur = a.mon.boosts[ev.stat];
+      const val = Math.max(-6, Math.min(6, cur + ev.delta));
+      if (val === cur) warn('StatAtLimit', `${a.mon.species} ${ev.stat} is already at ${cur}`);
+      return done(patchMon(state, ev.side, a.idx, {boosts: {...a.mon.boosts, [ev.stat]: val}}));
+    }
+
+    case 'ItemRevealed': {
+      const a = actor(state, ev.side, ev.species, 'brought');
+      if (!isCtx(a)) return a;
+      const item = canonicalName('item', ev.item) ?? ev.item;
+      if (!canonicalName('item', ev.item)) warn('UnknownEntity', `item "${ev.item}" is not in Champions data`);
+      const known = a.mon.set?.item ?? a.mon.sheet?.item;
+      if (known && toId(known) !== toId(item)) warn('ItemMismatch', `${a.mon.species} is listed with ${known}, not ${item}`);
+      return done(patchMon(a.state, ev.side, a.idx, {revealed: {...a.mon.revealed, item, itemConsumed: ev.consumed ?? a.mon.revealed.itemConsumed}}));
+    }
+
+    case 'AbilityRevealed': {
+      const a = actor(state, ev.side, ev.species, 'brought');
+      if (!isCtx(a)) return a;
+      const ability = canonicalName('ability', ev.ability) ?? ev.ability;
+      if (!canonicalName('ability', ev.ability)) warn('UnknownEntity', `ability "${ev.ability}" is not in Champions data`);
+      const known = a.mon.set?.ability ?? a.mon.sheet?.ability;
+      if (known && toId(known) !== toId(ability)) warn('AbilityMismatch', `${a.mon.species} is listed with ${known}, not ${ability}`);
+      return done(patchMon(a.state, ev.side, a.idx, {revealed: {...a.mon.revealed, ability}}));
+    }
+
+    case 'FieldChanged': {
+      const f = state.field;
+      let field = f;
+      const setSide = (id: SideId, key: keyof SideFieldState, on: boolean, turns: number) => {
+        const cur = field.sides[id];
+        const next: SideFieldState = {...cur};
+        if (on) next[key] = {turnsLeft: turns}; else delete next[key];
+        field = {...field, sides: {...field.sides, [id]: next}};
+      };
+      switch (ev.kind) {
+        case 'weather': {
+          const w = normalizeWeather(String(ev.value));
+          field = {...field, weather: w ? {name: w, turnsLeft: DURATION.weather} : undefined};
+          break;
+        }
+        case 'terrain': {
+          const t = normalizeTerrain(String(ev.value));
+          field = {...field, terrain: t ? {name: t, turnsLeft: DURATION.terrain} : undefined};
+          break;
+        }
+        case 'trickroom':
+          field = {...field, trickRoom: ev.value === true ? {turnsLeft: DURATION.trickRoom} : undefined};
+          break;
+        case 'tailwind':
+          setSide(ev.side!, 'tailwind', ev.value === true, DURATION.tailwind);
+          break;
+        case 'reflect':
+          setSide(ev.side!, 'reflect', ev.value === true, DURATION.screen);
+          break;
+        case 'lightscreen':
+          setSide(ev.side!, 'lightScreen', ev.value === true, DURATION.screen);
+          break;
+        case 'auroraveil':
+          setSide(ev.side!, 'auroraVeil', ev.value === true, DURATION.screen);
+          break;
+      }
+      return done({...state, field});
+    }
+
+    case 'Fainted': {
+      const idx = findMon(state, ev.side, ev.species);
+      if (idx < 0) return err('UnknownMon', `${ev.species} is not on ${ev.side}'s team`);
+      if (state.sides[ev.side].team[idx].fainted) return done(state); // already faint via HP 0: idempotent
+      const r = ensureBrought(state, ev.side, idx);
+      if (isIssue(r)) return err(r.code, r.message);
+      return done(faint(r, ev.side, idx));
+    }
+
+    case 'TurnEnded': {
+      const f = state.field;
+      const sideTick = (s: SideFieldState): SideFieldState => ({
+        tailwind: decrement(s.tailwind), reflect: decrement(s.reflect), lightScreen: decrement(s.lightScreen), auroraVeil: decrement(s.auroraVeil),
+      });
+      const clean = (s: SideFieldState) => Object.fromEntries(Object.entries(s).filter(([, v]) => v)) as SideFieldState;
+      const field = {
+        weather: f.weather ? (f.weather.turnsLeft > 1 ? {...f.weather, turnsLeft: f.weather.turnsLeft - 1} : undefined) : undefined,
+        terrain: f.terrain ? (f.terrain.turnsLeft > 1 ? {...f.terrain, turnsLeft: f.terrain.turnsLeft - 1} : undefined) : undefined,
+        trickRoom: decrement(f.trickRoom),
+        sides: {me: clean(sideTick(f.sides.me)), opp: clean(sideTick(f.sides.opp))},
+      };
+      const tick = (s: SideState): SideState => ({
+        ...s,
+        team: s.team.map(m => ({
+          ...m,
+          turnsActive: m.active ? m.turnsActive + 1 : m.turnsActive,
+          protectStreak: m.usedProtectThisTurn ? m.protectStreak + 1 : 0,
+          usedProtectThisTurn: false,
+        })),
+      });
+      return done({...state, turn: state.turn + 1, field, sides: {me: tick(state.sides.me), opp: tick(state.sides.opp)}});
+    }
+  }
+}
+
+function faint(state: BattleState, side: SideId, idx: number): BattleState {
+  const s = state.sides[side];
+  const actives = s.actives.map(a => (a === idx ? null : a)) as [number | null, number | null];
+  const next = patchMon(state, side, idx, {fainted: true, hpPct: 0, active: false, slot: undefined, status: null, boosts: zeroBoosts(), protectStreak: 0, usedProtectThisTurn: false});
+  return patchSide(next, side, {actives});
+}
+
+/** Apply events in order. Stops at the first error and reports it with the index. */
+export function applyAll(state: BattleState, events: BattleEvent[]): {state: BattleState; warnings: StateIssue[]; error?: StateIssue & {index: number}} {
+  let cur = state;
+  const warnings: StateIssue[] = [];
+  for (let i = 0; i < events.length; i++) {
+    const r = apply(cur, events[i]);
+    if (!r.ok) return {state: cur, warnings, error: {...r.error, index: i}};
+    cur = r.state;
+    warnings.push(...r.warnings);
+  }
+  return {state: cur, warnings};
+}
+
+/** Step back one applied event. */
+export function undo(state: BattleState): ApplyResult {
+  if (!state.prev) return err('NothingToUndo', 'no earlier state to go back to');
+  return {ok: true, state: state.prev, warnings: []};
+}
