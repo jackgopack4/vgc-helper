@@ -14,7 +14,7 @@ export interface CalcMon {
   /** 0-100, default 100. */
   hpPct?: number;
   status?: StatusCondition | null;
-  /** Stat stages, including any Intimidate drops already applied by the state tracker. */
+  /** Stat stages. The tracker applies only what StatChanged events report (an Intimidate drop must arrive as an event). */
   boosts?: Boosts;
   /** Ability is active (Flash Fire boost, Protosynthesis...). */
   abilityOn?: boolean;
