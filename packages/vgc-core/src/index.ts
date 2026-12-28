@@ -6,3 +6,4 @@ export {gen, canonicalName} from './dex';
 export * from './calc';
 export * from './state';
 export * from './data';
+export * from './infer';
