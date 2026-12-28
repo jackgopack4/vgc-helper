@@ -1,4 +1,6 @@
 import {describe, it, expect, beforeEach} from 'vitest';
+import {readFileSync} from 'node:fs';
+import {resolve} from 'node:path';
 import {calcDamage, calcStats, resetCalcStats, clearCalcCache, CalcInputError, type CalcMon, type FieldState} from '../src';
 
 const garchomp: CalcMon = {species: 'Garchomp', nature: 'Jolly', ability: 'Rough Skin', statPoints: {atk: 32, spe: 32, hp: 2}};
