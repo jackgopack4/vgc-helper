@@ -14,24 +14,8 @@ export interface Chaos {
   data: Record<string, ChaosSpecies>;
 }
 
-export type SpreadArr = [number, number, number, number, number, number]; // hp atk def spa spd spe
-export type Weighted = [string, number];
-/** A real, legal spread chosen as the worst-case defender. `d` is Def (phys) or SpD (spec). */
-export interface BulkPick {n: string; sp: SpreadArr; hp: number; d: number}
-export interface Bulk {phys: BulkPick; spec: BulkPick}
-export interface SpeciesUsage {
-  usage: number;
-  moves: Weighted[]; items: Weighted[]; abilities: Weighted[]; teammates: Weighted[];
-  spreads: [string, SpreadArr, number][];
-  /** Highest-bulk spreads inside the SPREAD_COVERAGE set. Always assume the opponent has these. */
-  bulk: {any: Bulk; byNature: Record<string, Bulk>};
-}
-export interface UsageFile {
-  source: {metagame: string; cutoff: number; month: string; battles: number};
-  coverage: number;
-  species: Record<string, SpeciesUsage>;
-  unresolved: string[];
-}
+import type {Bulk, BulkPick, SpeciesUsage, SpreadArr, UsageFile, Weighted} from '../../packages/vgc-core/src/data/usage';
+export type {Bulk, BulkPick, SpeciesUsage, SpreadArr, UsageFile, Weighted};
 
 /** Chaos keys that the calc splits into formes: usage and spreads apply to each forme. */
 const FORME_ALIASES: Record<string, string[]> = {aegislash: ['aegislashshield', 'aegislashblade']};
