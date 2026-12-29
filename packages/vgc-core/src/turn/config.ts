@@ -1,0 +1,106 @@
+import type {Warning} from '../types';
+import type {SearchCaps, TurnConfig, TurnConfigOverride, TurnOptions, TurnProfile, LevelConfig} from './types';
+
+const beginner: LevelConfig = {
+  implemented: true, temperature: 25, protectBase: 0.10, protectMax: 0.10, switchRate: 0,
+  features: {damage: 1, ko: 20, typeEff: 10, protectThreat: 0, speedControl: 0, fakeOut: 0, statusBase: 10, focusFire: 0, overkill: 0, doubleProtect: 0},
+  aware: {myMega: false, terrain: false, abilities: false},
+};
+const intermediate: LevelConfig = {
+  implemented: true, temperature: 12, protectBase: 0.08, protectMax: 0.60, switchRate: 0.05,
+  features: {damage: 1, ko: 40, typeEff: 0, protectThreat: 0.35, speedControl: 1, fakeOut: 1, statusBase: 8, focusFire: 15, overkill: 10, doubleProtect: 20},
+  aware: {myMega: true, terrain: true, abilities: true},
+};
+const advanced: LevelConfig = {
+  implemented: false, temperature: 8, protectBase: 0.08, protectMax: 0.70, switchRate: 0.10,
+  features: {damage: 1, ko: 40, typeEff: 0, protectThreat: 0.5, speedControl: 1, fakeOut: 1, statusBase: 8, focusFire: 15, overkill: 10, doubleProtect: 20},
+  aware: {myMega: true, terrain: true, abilities: true},
+  depth: 2, beamWidth: 8, predictSwitchIns: true,
+};
+
+export const TURN_CONFIG: TurnConfig = {
+  levels: {beginner, intermediate, advanced},
+  prior: {beginner: 0.4, intermediate: 0.4, advanced: 0.2},
+  mode: {kind: 'posterior'},
+  posterior: {likelihoodFloor: 0.01, levelFloor: 0.02},
+  value: {hp: 1, ko: 40, field: 1, tailwind: 12, trickRoom: 15, status: 1},
+  search: {
+    maxMyJoints: 160, maxPairs: 4000, oppTopK: 8, maxOppMoves: 6, minOppMoveProb: 0.10, candidateMass: 0.95,
+    maxCandidates: 12, maxUnknownBench: 3, pruneFailing: true, allowAllyAttacks: false,
+  },
+  view: 'worst',
+};
+
+type ProfileCaps = Pick<SearchCaps, 'maxCandidates' | 'maxOppMoves' | 'oppTopK' | 'maxMyJoints' | 'maxPairs' | 'maxUnknownBench'>;
+/** Presets for `TurnOptions.profile`. The `device` numbers are a guess; M9 measures and sets them. */
+export const TURN_PROFILES: Record<TurnProfile, ProfileCaps> = {
+  cli: {maxCandidates: 12, maxOppMoves: 6, oppTopK: 8, maxMyJoints: 160, maxPairs: 4000, maxUnknownBench: 3},
+  device: {maxCandidates: 6, maxOppMoves: 4, oppTopK: 6, maxMyJoints: 100, maxPairs: 1500, maxUnknownBench: 2},
+};
+
+const isObj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
+const LEVEL_IDS = ['beginner', 'intermediate', 'advanced'];
+
+/**
+ * Merge a deep partial over the defaults. A value that is negative, not finite, or of the wrong type keeps the
+ * default and adds a `BadConfig` warning. Returns the default object itself when given nothing.
+ */
+export function withTurnConfig(override?: TurnConfigOverride): {config: TurnConfig; warnings: Warning[]} {
+  if (!override) return {config: TURN_CONFIG, warnings: []};
+  const warnings: Warning[] = [];
+  const bad = (path: string, why: string) => warnings.push({code: 'BadConfig', message: `config.${path}: ${why}; keeping the default`});
+  const merge = (base: unknown, over: unknown, path: string): unknown => {
+    if (typeof base === 'number') {
+      if (typeof over !== 'number' || !Number.isFinite(over) || over < 0) { bad(path, `${String(over)} is not a non-negative finite number`); return base; }
+      return over;
+    }
+    if (typeof base === 'boolean') {
+      if (typeof over !== 'boolean') { bad(path, 'not a boolean'); return base; }
+      return over;
+    }
+    if (typeof base === 'string') {
+      if (typeof over !== 'string') { bad(path, 'not a string'); return base; }
+      return over;
+    }
+    if (isObj(base)) {
+      if (!isObj(over)) { bad(path, 'not an object'); return base; }
+      const out: Record<string, unknown> = {...base};
+      for (const k of Object.keys(over)) {
+        if (k in base) out[k] = merge(base[k], over[k], `${path}.${k}`);
+        else bad(`${path}.${k}`, 'unknown key');
+      }
+      return out;
+    }
+    return base;
+  };
+  const out: Record<string, unknown> = {...TURN_CONFIG};
+  for (const k of Object.keys(override)) {
+    if (!(k in TURN_CONFIG)) { bad(k, 'unknown key'); continue; }
+    const over = (override as Record<string, unknown>)[k];
+    if (k === 'mode') {
+      const ok = isObj(over) && (over.kind === 'posterior' || over.kind === 'worstCase' || (over.kind === 'fixed' && LEVEL_IDS.includes(over.level as string)));
+      if (!ok) bad('mode', 'not a valid level mode'); else out.mode = over;
+      continue;
+    }
+    if (k === 'view' && over !== 'worst' && over !== 'actual') { bad('view', 'must be worst or actual'); continue; }
+    out[k] = merge((TURN_CONFIG as unknown as Record<string, unknown>)[k], over, k);
+  }
+  return {config: out as unknown as TurnConfig, warnings};
+}
+
+/**
+ * The config a call runs with: defaults, then the `profile` caps, then the explicit override (which wins over
+ * the profile). With no profile, the `cli` caps are the defaults.
+ */
+export function resolveTurnConfig(opts: Pick<TurnOptions, 'config' | 'profile'> = {}): {config: TurnConfig; warnings: Warning[]} {
+  const r = withTurnConfig(opts.config);
+  if (!opts.profile) return r;
+  const prof = TURN_PROFILES[opts.profile];
+  const explicit = (opts.config?.search ?? {}) as Record<string, unknown>;
+  const search: Record<string, unknown> = {...r.config.search};
+  for (const k of Object.keys(prof) as (keyof ProfileCaps)[]) {
+    const given = k in explicit && r.config.search[k] === explicit[k];
+    if (!given) search[k] = prof[k];
+  }
+  return {config: {...r.config, search: search as unknown as SearchCaps}, warnings: r.warnings};
+}

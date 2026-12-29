@@ -1,0 +1,172 @@
+import type {Warning} from '../types';
+import type {Slot} from '../state/types';
+import type {InferConfig} from '../infer/config';
+
+export type Level = 'beginner' | 'intermediate' | 'advanced';
+export const LEVELS: readonly Level[] = ['beginner', 'intermediate', 'advanced'];
+
+/** Where a move goes. Foe and ally slots are field slots, not team indices. */
+export type TargetRef =
+  | {kind: 'foe'; slot: Slot}
+  | {kind: 'ally'}
+  | {kind: 'spreadFoes'}
+  | {kind: 'spreadAll'}
+  | {kind: 'self'} | {kind: 'side'} | {kind: 'field'};
+
+export type Action =
+  | {kind: 'move'; slot: Slot; move: string; target: TargetRef; mega?: true}
+  | {kind: 'switch'; slot: Slot; to: number}
+  | {kind: 'pass'; slot: Slot};
+
+export interface JointAction {actions: [Action, Action]; key: string}
+
+/** Opponent action. `to: 'unknown'` is a switch to a brought mon not yet seen. */
+export type OppAction =
+  | {kind: 'move'; slot: Slot; idx: number; move: string; target: TargetRef}
+  | {kind: 'switch'; slot: Slot; idx: number; to: number | 'unknown'}
+  | {kind: 'pass'; slot: Slot};
+export interface OppJoint {actions: [OppAction, OppAction]; key: string}
+export interface OppJointProb {joint: OppJoint; p: number}
+
+export interface LevelFeatures {
+  /** Per HP% of expected damage, capped at the target's HP. */
+  damage: number;
+  /** Per unit of KO probability. */
+  ko: number;
+  /** Per log2 of the move's type effectiveness on the target. */
+  typeEff: number;
+  /** Adds protectThreat * (my best KO prob on this mon) to P(Protect). */
+  protectThreat: number;
+  /** Multiplies the speed-control value of Tailwind, Trick Room, Icy Wind, Electroweb, Thunder Wave. */
+  speedControl: number;
+  /** Multiplies the flinch value of Fake Out (0: Fake Out is only its damage). */
+  fakeOut: number;
+  /** Flat score of a status move with no other feature. */
+  statusBase: number;
+  /** Joint: bonus when both hit one target and only the pair KOs. */
+  focusFire: number;
+  /** Joint: penalty when both hit one target and one alone KOs. */
+  overkill: number;
+  /** Joint: penalty when both Protect. */
+  doubleProtect: number;
+}
+
+export interface LevelConfig {
+  implemented: boolean;
+  /** Softmax temperature in score units (HP% points). */
+  temperature: number;
+  /** P(Protect) per mon before situational terms, times P(has a Protect move). */
+  protectBase: number;
+  protectMax: number;
+  /** P(voluntary switch) per mon when a bench mon exists. 0 = never. */
+  switchRate: number;
+  features: LevelFeatures;
+  /** What the policy can see. */
+  aware: {myMega: boolean; terrain: boolean; abilities: boolean};
+  /** Advanced only. Kept for Phase 2+, not read in Phase 1. */
+  depth?: number; beamWidth?: number; predictSwitchIns?: boolean; partnerProtectOnSwitch?: boolean;
+}
+
+export type Posterior = Record<Level, number>;
+export type LevelMode = {kind: 'posterior'} | {kind: 'fixed'; level: Level} | {kind: 'worstCase'};
+
+export interface ValueWeights {hp: number; ko: number; field: number; tailwind: number; trickRoom: number; status: number}
+
+export interface SearchCaps {
+  maxMyJoints: number;
+  maxPairs: number;
+  oppTopK: number;
+  maxOppMoves: number;
+  minOppMoveProb: number;
+  candidateMass: number;
+  maxCandidates: number;
+  maxUnknownBench: number;
+  /** Skip moves that always fail (Fake Out after the first turn). Stored as 0 or 1 so the config stays numeric. */
+  pruneFailing: boolean;
+  allowAllyAttacks: boolean;
+}
+
+export interface TurnConfig {
+  levels: Record<Level, LevelConfig>;
+  prior: Posterior;
+  mode: LevelMode;
+  posterior: {likelihoodFloor: number; levelFloor: number};
+  value: ValueWeights;
+  search: SearchCaps;
+  /** Passed to expectedDamage and outspeedProb as `forms`. */
+  view: 'worst' | 'actual';
+}
+
+export type TurnConfigOverride = {
+  [K in keyof TurnConfig]?: TurnConfig[K] extends object ? DeepPartial<TurnConfig[K]> : TurnConfig[K];
+};
+export type DeepPartial<T> = T extends readonly unknown[] ? T : T extends object ? {[K in keyof T]?: DeepPartial<T[K]>} : T;
+
+export type TurnProfile = 'cli' | 'device';
+
+export interface TurnOptions {
+  profile?: TurnProfile;
+  config?: TurnConfigOverride;
+  infer?: Partial<InferConfig>;
+}
+
+export type TurnWarning = Warning;
+
+export type ObservedOpp = {kind: 'move'; move: string; targetIdx?: number} | {kind: 'switch'; to: number};
+
+export interface LevelTracker {
+  posterior: Posterior;
+  pending?: {
+    turn: number;
+    /** Opponent slot to team index at the decision point. */
+    actives: [number | null, number | null];
+    /** Full (untruncated) joint policy per implemented level, computed on the decision state. */
+    dists: Partial<Record<Level, OppJointProb[]>>;
+    obs: [ObservedOpp | undefined, ObservedOpp | undefined];
+    /** Min confidence of the events that filled obs. */
+    conf: number;
+    /** Slots whose action was outside the enumerated list. */
+    unmodeled: number;
+  };
+  history: {turn: number; likelihood: Partial<Record<Level, number>>; posterior: Posterior; unmodeled: number}[];
+}
+
+export interface RecommendationPart {
+  slot: Slot;
+  species: string;
+  action: Action;
+  /** "Heat Wave (Mega)", "Switch to Kingambit", "Protect". */
+  label: string;
+  /** Species, or 'both foes'. */
+  target?: string;
+  /** Min and max percent over the candidate mixture, from the table. */
+  dmgPct?: [number, number];
+  /** [after blocks and order, if it lands] whole percent. */
+  koPct?: [number, number];
+}
+
+export interface RiskNote {code: string; text: string; evLoss: number}
+
+export interface Recommendation {
+  joint: JointAction;
+  key: string;
+  ev: number;
+  evByLevel: Partial<Record<Level, number>>;
+  parts: [RecommendationPart, RecommendationPart];
+  risk?: RiskNote;
+}
+
+export interface SearchStats {
+  myJoints: number; oppJoints: number; pairs: number; truncated: boolean;
+  tableEntries: number; calcCalls: number; calcComputed: number;
+}
+
+export interface SearchResult {
+  /** At most 3, ev desc then key asc. */
+  top: Recommendation[];
+  /** Every evaluated joint, for M8 rank lookups. */
+  ranked: {key: string; ev: number}[];
+  opponent: {posterior: Posterior; mode: LevelMode; byLevel: Partial<Record<Level, OppJointProb[]>>};
+  stats: SearchStats;
+  warnings: TurnWarning[];
+}

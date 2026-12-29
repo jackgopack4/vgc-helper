@@ -1,0 +1,110 @@
+import {lookupMove} from '../dex';
+export {STALL_MOVES, GUARD_MOVES} from '../state/reducer';
+
+/**
+ * Hand tables for the turn engine. Gen 0 move data has `target` only on spread moves and no `accuracy`,
+ * so target classes, accuracy and the other move facts come from here. Keys are ids (`toId` form).
+ * Showdown-derived; not checked against Champions. Every key must resolve in gen 0 or be listed in
+ * MISSING_IN_GEN0 (a test checks both).
+ */
+
+/** Names absent from gen 0 (checked 2026-12-29). Rules that need only these are not written. */
+export const MISSING_IN_GEN0 = {
+  moves: ['spore', 'spotlight', 'silktrap', 'obstruct', 'burningbulwark', 'lovelykiss'] as string[],
+  abilities: ['dazzling', 'propellertail'] as string[],
+  items: ['covertcloak', 'safetygoggles', 'powerherb'] as string[],
+};
+
+const set = (...ids: string[]): ReadonlySet<string> => new Set(ids);
+
+export const SELF_MOVES = set(
+  'protect', 'detect', 'spikyshield', 'banefulbunker', 'kingsshield', 'endure', 'followme', 'ragepowder',
+  'swordsdance', 'nastyplot', 'calmmind', 'bulkup', 'dragondance', 'substitute', 'bellydrum', 'quiverdance',
+  'shellsmash', 'irondefense', 'agility', 'rockpolish', 'recover', 'roost', 'slackoff', 
+  'moonlight', 'synthesis', 'morningsun', 'coil', 'growth', 'cosmicpower', 'amnesia',
+  'acidarmor', 'wish', 'rest', 'destinybond', 'focusenergy', 'imprison',
+  'ingrain', 'aquaring', 'charge', 'tidyup',
+);
+export const SIDE_MOVES = set('tailwind', 'wideguard', 'quickguard', 'reflect', 'lightscreen', 'auroraveil', 'safeguard');
+export const FIELD_MOVES = set(
+  'trickroom', 'raindance', 'sunnyday', 'sandstorm', 'snowscape', 'electricterrain', 'grassyterrain', 'mistyterrain',
+  'psychicterrain', 'gravity', 'haze', 'magicroom', 'wonderroom',
+);
+export const ALLY_ONLY = set('helpinghand', 'aromaticmist', 'coaching');
+/** Pollen Puff and Heal Pulse can go to a partner. Beat Up is left out: it only ever hits foes here. */
+export const ALLY_OPTIONAL = set('pollenpuff', 'healpulse', 'skillswap', 'decorate', 'instruct');
+
+/** Moves that pull single-target moves aimed at the user's partner. */
+export const REDIRECT = set('followme', 'ragepowder');
+/** What a guard blocks. */
+export const GUARDS: Readonly<Record<string, 'spread' | 'priority'>> = {wideguard: 'spread', quickguard: 'priority'};
+/** Moves that bring their speed effect: the kind feeds the value function. */
+export const SPEED_CONTROL: Readonly<Record<string, 'tailwind' | 'trickRoom' | 'speedDrop' | 'paralysis'>> = {
+  tailwind: 'tailwind', trickroom: 'trickRoom', icywind: 'speedDrop', electroweb: 'speedDrop',
+  thunderwave: 'paralysis', glare: 'paralysis', stunspore: 'paralysis', nuzzle: 'paralysis',
+};
+/** Charge and semi-invulnerable moves deal nothing on the first turn. */
+export const CHARGE_MOVES: Readonly<Record<string, 'always' | 'unlessSun' | 'unlessRain'>> = {
+  solarbeam: 'unlessSun', solarblade: 'unlessSun', meteorbeam: 'always', electroshot: 'unlessRain',
+  skyattack: 'always', 
+  fly: 'always', dig: 'always', dive: 'always', bounce: 'always', phantomforce: 'always', 
+};
+
+/** Accuracy below 100, as a fraction. A move that is not listed counts 1. */
+export const ACCURACY: Readonly<Record<string, number>> = {
+  thunder: 0.7, hurricane: 0.7, focusblast: 0.7, fireblast: 0.85, hydropump: 0.8, stoneedge: 0.8, rockslide: 0.9,
+  heatwave: 0.9, airslash: 0.95, muddywater: 0.85, willowisp: 0.85, thunderwave: 0.9, sleeppowder: 0.75, stunspore: 0.75,
+  leechseed: 0.9, toxic: 0.9, highjumpkick: 0.9, dynamicpunch: 0.5, zapcannon: 0.5, inferno: 0.5, gunkshot: 0.8,
+  leafstorm: 0.9, overheat: 0.9, hypnosis: 0.6, sing: 0.55, 
+  icywind: 0.95, electroweb: 0.95, rockblast: 0.9, drillrun: 0.95, megahorn: 0.85, headsmash: 0.8,
+  powerwhip: 0.85, crosschop: 0.8, irontail: 0.75, playrough: 0.9, axekick: 0.9, steelwing: 0.9, hyperbeam: 0.9,
+  gigaimpact: 0.9, blastburn: 0.9, hydrocannon: 0.9, frenzyplant: 0.9, dragonrush: 0.75,
+  magmastorm: 0.75, whirlpool: 0.85, firespin: 0.85, sandtomb: 0.85, mudshot: 0.95,
+  crabhammer: 0.95, razorshell: 0.95, snarl: 0.95, zenheadbutt: 0.9,
+  nightdaze: 0.95, swagger: 0.85, poisonpowder: 0.75, 
+};
+
+export type StatusKind = 'burn' | 'paralysis' | 'sleep' | 'encore' | 'taunt';
+/** HP% points of value when the move works on a target with no status. */
+export const STATUS_VALUE: Readonly<Record<string, {kind: StatusKind; value: number}>> = {
+  willowisp: {kind: 'burn', value: 15},
+  thunderwave: {kind: 'paralysis', value: 10}, nuzzle: {kind: 'paralysis', value: 10}, glare: {kind: 'paralysis', value: 10}, stunspore: {kind: 'paralysis', value: 10},
+  sleeppowder: {kind: 'sleep', value: 25}, hypnosis: {kind: 'sleep', value: 25}, sing: {kind: 'sleep', value: 25}, 
+  spore: {kind: 'sleep', value: 25}, lovelykiss: {kind: 'sleep', value: 25},
+  encore: {kind: 'encore', value: 8}, taunt: {kind: 'taunt', value: 5},
+};
+
+/** Weather a Mega's ability sets on entry. */
+export const MEGA_WEATHER: Readonly<Record<string, string>> = {
+  Drought: 'Sun', Drizzle: 'Rain', 'Sand Stream': 'Sand', 'Snow Warning': 'Snow',
+};
+
+/** Abilities, by name. */
+export const FLINCH_IMMUNE = set('Inner Focus', 'Shield Dust');
+export const PRIORITY_BLOCKERS = set('Armor Tail', 'Queenly Majesty');
+export const REDIRECT_IMMUNE = set('Stalwart');
+export const POWDER_IMMUNE = set('Overcoat');
+/** Unseen Fist ignores Protect and the guards on contact moves. */
+export const BYPASS_PROTECT = set('Unseen Fist');
+export const BYPASS_QUICK_GUARD = set('Piercing Drill');
+/** Moves that ignore a redirector. */
+export const IGNORE_REDIRECT_MOVES = set('snipeshot');
+
+export type TargetClass = 'foe' | 'spreadFoes' | 'spreadAll' | 'self' | 'side' | 'field' | 'ally' | 'allyOptional';
+
+/** The class of a move's target. An unknown move is a single-foe move. */
+export function targetClass(move: string): TargetClass {
+  const m = lookupMove(move) as {id?: string; target?: string} | undefined;
+  if (m?.target === 'allAdjacentFoes') return 'spreadFoes';
+  if (m?.target === 'allAdjacent') return 'spreadAll';
+  const id = m?.id ?? move.toLowerCase().replace(/[^a-z0-9]/g, '');
+  if (SELF_MOVES.has(id)) return 'self';
+  if (SIDE_MOVES.has(id)) return 'side';
+  if (FIELD_MOVES.has(id)) return 'field';
+  if (ALLY_ONLY.has(id)) return 'ally';
+  if (ALLY_OPTIONAL.has(id)) return 'allyOptional';
+  return 'foe';
+}
+
+export const moveId = (move: string): string => (lookupMove(move) as {id?: string} | undefined)?.id ?? move.toLowerCase().replace(/[^a-z0-9]/g, '');
+export const accuracyOf = (move: string): number => ACCURACY[moveId(move)] ?? 1;
