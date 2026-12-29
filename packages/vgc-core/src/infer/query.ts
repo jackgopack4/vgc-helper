@@ -2,7 +2,7 @@ import {calcDamage} from '../calc/damage';
 import {movePriority, compareOrder} from '../calc/speed';
 import type {CalcMon, FieldState} from '../calc/types';
 import {isDisguiseIntact} from '../state/reducer';
-import {toFieldState, toMyCalcMon} from '../state/select';
+import {faintedCount, toFieldState, toMyCalcMon} from '../state/select';
 import type {BattleState} from '../state/types';
 import type {SideId, Warning} from '../types';
 import {formChoices, oppAttacker, oppDefender} from './calcmon';
@@ -60,6 +60,8 @@ export interface QueryOpts {
   field?: FieldState;
   /** 'worst' (default): try every forme the opponent could be in and keep the one worst for me. 'actual': the current forme only. */
   forms?: 'worst' | 'actual';
+  /** Calculate my attacking or defending Pokémon in this forme (a Mega Evolution this turn) instead of its current one. */
+  myForm?: string;
 }
 export interface DamageSummary {
   /** Mean damage as % of the defender's max HP, over the candidate mixture and the 16 rolls. */
@@ -119,7 +121,7 @@ export function expectedDamage(state: BattleState, attacker: MonRef, move: strin
       const mon = inf.opp[attacker.idx];
       const mine = state.sides.me.team[defender.idx];
       if (!mon || !mine) return ZERO([{code: 'BadQuery', message: 'no such Pokémon'}]);
-      const d = toMyCalcMon(mine);
+      const d = toMyCalcMon(mine, {alliesFainted: faintedCount(state, 'me'), myForm: opts.myForm});
       for (const c of mon.candidates) {
         const forms = worst ? formChoices(state, attacker.idx, c, 'attack', move) : [undefined];
         add(forms.map(f => [oppAttacker(state, attacker.idx, c, f), d] as [CalcMon, CalcMon]), c.w);
@@ -129,7 +131,7 @@ export function expectedDamage(state: BattleState, attacker: MonRef, move: strin
       const mon = inf.opp[defender.idx];
       const mine = state.sides.me.team[attacker.idx];
       if (!mon || !mine) return ZERO([{code: 'BadQuery', message: 'no such Pokémon'}]);
-      const a = toMyCalcMon(mine);
+      const a = toMyCalcMon(mine, {alliesFainted: faintedCount(state, 'me'), myForm: opts.myForm});
       for (const c of mon.candidates) {
         const forms = worst ? formChoices(state, defender.idx, c, 'defend') : [undefined];
         add(forms.map(f => [a, oppDefender(state, defender.idx, cat, c, f)] as [CalcMon, CalcMon]), c.w);
@@ -157,6 +159,8 @@ export interface OutspeedOpts {
   field?: FieldState;
   /** 'worst' (default): a candidate that can still Mega Evolve counts as whichever forme acts first. 'actual': the current forme only. */
   forms?: 'worst' | 'actual';
+  /** Calculate my Pokémon in this forme (a Mega Evolution this turn): its speed changes with the forme. */
+  myForm?: string;
 }
 export interface OutspeedProb {oppFirst: number; tie: number; oppSecond: number}
 
@@ -169,7 +173,7 @@ export function outspeedProb(state: BattleState, oppIdx: number, versus: MonRef,
   const tr = !!field.trickRoom;
   let out = {oppFirst: 0, tie: 0, oppSecond: 0};
   try {
-    const me = toMyCalcMon(mine);
+    const me = toMyCalcMon(mine, {myForm: opts.myForm});
     const myM = {priority: opts.myMove ? movePriority(me, opts.myMove, field) : 0, speed: speedOf(me, field, 'me')};
     for (const c of mon.candidates) {
       const forms = opts.forms === 'actual' ? [undefined] : formChoices(state, oppIdx, c, 'attack', opts.oppMove);

@@ -43,6 +43,7 @@ export function makePokemon(mon: CalcMon): Pokemon {
     status: mon.status ?? '',
     abilityOn: mon.abilityOn,
     teraType: mon.teraType as any,
+    alliesFainted: mon.alliesFainted,
   } as any);
   const pct = mon.hpPct ?? 100;
   if (pct < 100) {
@@ -52,10 +53,16 @@ export function makePokemon(mon: CalcMon): Pokemon {
   return p;
 }
 
-export function makeMove(name: string, opts: DamageOptions): Move {
-  if (!lookupMove(name)) throw new CalcInputError(`unknown move: ${name}`);
-  const overrides = opts.targets === 1 ? ({target: 'normal'} as any) : undefined;
-  return new Move(gen, name, {isCrit: opts.isCrit, hits: opts.hits, overrides} as any);
+/** Last Respects: 50 power plus 50 for each fainted ally. The calc (0.12) keeps it at 50, so the power is set here. */
+const LAST_RESPECTS_MAX_ALLIES = 3; // a bring-4 team has at most 3 allies
+
+export function makeMove(name: string, opts: DamageOptions, alliesFainted?: number): Move {
+  const data = lookupMove(name) as {id?: string} | undefined;
+  if (!data) throw new CalcInputError(`unknown move: ${name}`);
+  const overrides: Record<string, unknown> = {};
+  if (opts.targets === 1) overrides.target = 'normal';
+  if (data.id === 'lastrespects' && alliesFainted) overrides.basePower = 50 + 50 * Math.min(LAST_RESPECTS_MAX_ALLIES, Math.max(0, Math.floor(alliesFainted)));
+  return new Move(gen, name, {isCrit: opts.isCrit, hits: opts.hits, overrides: Object.keys(overrides).length ? overrides : undefined} as any);
 }
 
 const toSide = (s: SideEffects | undefined) =>

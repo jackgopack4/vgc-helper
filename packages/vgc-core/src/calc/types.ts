@@ -21,6 +21,8 @@ export interface CalcMon {
   /** Item was used up (turns Unburden on). */
   itemConsumed?: boolean;
   teraType?: string;
+  /** Fainted allies of this Pokémon. The calc reads it for Supreme Overlord; Last Respects power is set from it in `makeMove`. */
+  alliesFainted?: number;
 }
 
 export interface SideEffects {

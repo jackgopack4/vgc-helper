@@ -1,7 +1,7 @@
 import {canonicalName, lookupMove} from '../dex';
 import type {BattleEvent} from '../events';
 import {findMon} from '../state/reducer';
-import {toFieldState, toMyCalcMon} from '../state/select';
+import {faintedCount, toFieldState, toMyCalcMon} from '../state/select';
 import type {BattleState, MonState, StateIssue} from '../state/types';
 import type {SideId, Warning} from '../types';
 import {buildMonInference} from './candidates';
@@ -69,7 +69,7 @@ function makePending(c: Ctx, ev: Extract<BattleEvent, {type: 'MoveUsed'}>): Pend
   else if (actives.length > 1) { targets = actives; ambiguous = true; }
   const attacker = c.before.sides[side].team[aIdx];
   let attackerCalc;
-  if (side === 'me') { try { attackerCalc = toMyCalcMon(attacker); } catch { attackerCalc = undefined; } }
+  if (side === 'me') { try { attackerCalc = toMyCalcMon(attacker, {alliesFainted: faintedCount(c.before, 'me')}); } catch { attackerCalc = undefined; } }
   return {
     attackerSide: side, attackerIdx: aIdx, move, targets, targetCount: actives.length >= 2 ? 2 : 1, ambiguous,
     hpBefore: Object.fromEntries(targets.map(t => [t, def.team[t].hpPct])), attackerLive: live(attacker), attackerCalc,

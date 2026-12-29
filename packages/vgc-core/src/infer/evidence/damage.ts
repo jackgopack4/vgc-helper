@@ -2,7 +2,7 @@ import {calcDamage} from '../../calc/damage';
 import type {CalcMon} from '../../calc/types';
 import {lookupMove} from '../../dex';
 import {findMon, isDisguiseIntact} from '../../state/reducer';
-import {toMyCalcMon} from '../../state/select';
+import {faintedCount, toMyCalcMon} from '../../state/select';
 import type {EventSource} from '../../events';
 import {oppAttacker, oppDefender} from '../calcmon';
 import type {InferConfig} from '../config';
@@ -75,7 +75,7 @@ function dealtToMe(c: Ctx, p: Pending, t: number, prev: number, hpAfter: number,
   const ev = c.ev as Extract<typeof c.ev, {type: 'HpChanged'}>;
   const mon = c.inf.opp[p.attackerIdx];
   if (!mon) return;
-  const me: CalcMon = {...toMyCalcMon(c.before.sides.me.team[t]), hpPct: prev};
+  const me: CalcMon = {...toMyCalcMon(c.before.sides.me.team[t], {alliesFainted: faintedCount(c.before, 'me')}), hpPct: prev};
   const prevPts = c.inf.myHp[t];
   const exact = prevPts !== undefined && ev.hp !== undefined;
   const [bLo, bHi] = hpInterval(prev, ev.source, c.cfg);

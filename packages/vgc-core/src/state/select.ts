@@ -38,22 +38,36 @@ export function megaUsed(state: BattleState, side: SideId): boolean {
 }
 
 /**
- * The ability my Pokémon has right now. A paste lists the Mega's ability for a Mega set, but until the Mega
+ * The ability my Pokémon has in `forme`. A paste lists the Mega's ability for a Mega set, but before the Mega
  * Evolution the Pokémon has its base forme's first ability (Kangaskhan: Early Bird, then Parental Bond).
+ * A set that lists the base species and holds a stone gets the Mega forme's own ability when it Mega Evolves.
  */
-function currentAbility(mon: MonState, set: NonNullable<MonState['set']>): string | undefined {
-  if (!isMegaForme(set.species) || isMegaForme(currentForme(mon))) return set.ability;
-  const base = lookupSpecies(currentForme(mon)) as {abilities?: Record<string, string>} | undefined;
-  return base?.abilities?.[0] ?? set.ability;
+function abilityIn(set: NonNullable<MonState['set']>, forme: string): string | undefined {
+  const first = (lookupSpecies(forme) as {abilities?: Record<string, string>} | undefined)?.abilities?.[0];
+  if (isMegaForme(forme)) return isMegaForme(set.species) ? set.ability : first ?? set.ability;
+  return isMegaForme(set.species) ? first ?? set.ability : set.ability;
+}
+
+/** Fainted Pokémon on `side`. The calc reads it for Supreme Overlord, and Last Respects uses it for power. */
+export function faintedCount(state: BattleState, side: SideId): number {
+  return state.sides[side].team.filter(m => m.fainted).length;
+}
+
+export interface MyCalcCtx {
+  /** Fainted allies of this Pokémon (`faintedCount(state, 'me')`). */
+  alliesFainted?: number;
+  /** Calculate in this forme instead of the current one (a Mega Evolution this turn). */
+  myForm?: string;
 }
 
 /** Calc input for one of my own Pokémon: the full set plus live HP, status and stages. */
-export function toMyCalcMon(mon: MonState): CalcMon {
+export function toMyCalcMon(mon: MonState, ctx: MyCalcCtx = {}): CalcMon {
   const set = mon.set;
   if (!set) throw new Error(`${mon.species} has no set; only my own team has one`);
   return {
-    species: mon.form ?? set.species, level: set.level, nature: set.nature,
-    item: mon.revealed.itemConsumed ? undefined : set.item, ability: currentAbility(mon, set), statPoints: set.statPoints,
+    species: ctx.myForm ?? mon.form ?? set.species, level: set.level, nature: set.nature,
+    item: mon.revealed.itemConsumed ? undefined : set.item, ability: abilityIn(set, ctx.myForm ?? currentForme(mon)), statPoints: set.statPoints,
+    alliesFainted: ctx.alliesFainted,
     hpPct: mon.hpPct, status: mon.status, boosts: mon.boosts, itemConsumed: mon.revealed.itemConsumed, teraType: set.teraType,
   };
 }

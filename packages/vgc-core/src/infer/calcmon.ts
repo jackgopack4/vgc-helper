@@ -1,5 +1,6 @@
 import {bulkFor, spToRecord} from '../data/usage';
 import type {CalcMon} from '../calc/types';
+import {faintedCount} from '../state/select';
 import type {BattleState, MonState} from '../state/types';
 import {formeFamily} from '../data/formes';
 import {moveCategory} from './rules';
@@ -18,6 +19,7 @@ export function oppAttacker(state: BattleState, idx: number, cand: Candidate, fo
   return {
     species: form ?? m.form ?? cand.baseForme, nature: cand.nature, statPoints: spToRecord(cand.sp),
     item: m.revealed.itemConsumed ? undefined : cand.item, ability: cand.ability, ...liveParts(m),
+    alliesFainted: faintedCount(state, 'opp'),
   };
 }
 
