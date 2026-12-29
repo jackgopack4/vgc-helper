@@ -1,0 +1,82 @@
+import {fieldKey} from '../calc';
+import type {FieldState} from '../calc/types';
+import {lookupSpecies} from '../dex';
+import {abilityProbs, itemProbs, outspeedProb, type DamageSummary, type MonRef} from '../infer/query';
+import {currentForme} from '../state/select';
+import type {BattleState} from '../state/types';
+import type {TurnConfig} from './types';
+
+/** P(a Protect-family move works) after `streak` working uses in a row: 1, 1/3, 1/9, ... */
+export const protectSuccess = (streak: number): number => Math.pow(1 / 3, Math.max(0, Math.floor(streak)));
+
+/**
+ * P(X + Y >= hp) for X uniform on `a` and Y uniform on `b` (intervals in HP%). An interval with equal ends is a
+ * fixed value. Closed form, no sampling.
+ */
+export function sumUniformTail(hp: number, a: readonly [number, number], b: readonly [number, number]): number {
+  const [a0, a1] = a[0] <= a[1] ? a : [a[1], a[0]];
+  const [b0, b1] = b[0] <= b[1] ? b : [b[1], b[0]];
+  const wa = a1 - a0, wb = b1 - b0;
+  const x = hp - a0 - b0;
+  if (wa === 0 && wb === 0) return x <= 0 ? 1 : 0;
+  if (wa === 0 || wb === 0) {
+    const w = Math.max(wa, wb);
+    return Math.min(1, Math.max(0, 1 - x / w));
+  }
+  const lo = Math.min(wa, wb), hi = Math.max(wa, wb);
+  let cdf: number;
+  if (x <= 0) cdf = 0;
+  else if (x >= wa + wb) cdf = 1;
+  else if (x <= lo) cdf = x * x / (2 * lo * hi);
+  else if (x <= hi) cdf = (2 * x - lo) / (2 * hi);
+  else cdf = 1 - Math.pow(wa + wb - x, 2) / (2 * lo * hi);
+  return 1 - cdf;
+}
+
+/** One hit as a uniform interval in HP%: [min, max] scaled so its midpoint equals the mean. */
+export function hitInterval(d: DamageSummary): [number, number] {
+  const mid = (d.minPct + d.maxPct) / 2;
+  const k = mid > 0 && d.meanPct > 0 ? d.meanPct / mid : 1;
+  return [d.minPct * k, d.maxPct * k];
+}
+
+/** P(the Pokémon touches the ground). Opponents: the mixture over their candidates. */
+export function isGrounded(state: BattleState, ref: MonRef): number {
+  const mon = state.sides[ref.side].team[ref.idx];
+  if (!mon) return 1;
+  const types = (lookupSpecies(currentForme(mon)) as {types?: string[]} | undefined)?.types ?? [];
+  if (types.includes('Flying')) return 0;
+  if (ref.side === 'me') {
+    const item = mon.revealed.itemConsumed ? undefined : mon.set?.item;
+    return mon.set?.ability === 'Levitate' || item === 'Air Balloon' ? 0 : 1;
+  }
+  const lev = abilityProbs(state, ref.idx)['Levitate'] ?? 0;
+  const bal = mon.revealed.itemConsumed ? 0 : itemProbs(state, ref.idx)['Air Balloon'] ?? 0;
+  return Math.max(0, 1 - Math.min(1, lev + bal));
+}
+
+/** `fieldKey` plus Trick Room, which the damage cache key leaves out because damage does not depend on it. */
+export const orderFieldKey = (f: FieldState): string => fieldKey(f) + (f.trickRoom ? '/TR' : '');
+
+export interface OrderCtx {
+  state: BattleState;
+  cfg: TurnConfig;
+  field: FieldState;
+  cache: Map<string, number>;
+}
+export const orderCtx = (state: BattleState, cfg: TurnConfig, field: FieldState): OrderCtx => ({state, cfg, field, cache: new Map()});
+
+/**
+ * P(opponent `oppIdx` acts before my `myIdx`): `oppFirst + tie / 2`. Priority, Trick Room, Tailwind, Scarf
+ * candidates and my Mega forme are in `outspeedProb`. Cached per call.
+ */
+export function beforeProb(ctx: OrderCtx, oppIdx: number, myIdx: number, oppMove?: string, myMove?: string, myForm?: string, field?: FieldState): number {
+  const f = field ?? ctx.field;
+  const key = `${oppIdx}|${myIdx}|${oppMove ?? ''}|${myMove ?? ''}|${myForm ?? ''}|${orderFieldKey(f)}`;
+  const hit = ctx.cache.get(key);
+  if (hit !== undefined) return hit;
+  const o = outspeedProb(ctx.state, oppIdx, {side: 'me', idx: myIdx}, {oppMove, myMove, field: f, forms: ctx.cfg.view, myForm});
+  const v = o.oppFirst + 0.5 * o.tie;
+  ctx.cache.set(key, v);
+  return v;
+}
