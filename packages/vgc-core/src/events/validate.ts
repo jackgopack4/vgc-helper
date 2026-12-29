@@ -54,6 +54,7 @@ export function validateEvent(input: unknown): ValidationResult {
     case 'HpChanged':
       side(); species();
       if (!isNum(e.hpPct) || e.hpPct < 0 || e.hpPct > 100) errors.push('hpPct must be 0..100');
+      if (e.hp !== undefined && (!isNum(e.hp) || e.hp < 0)) errors.push('hp must be a number >= 0');
       break;
     case 'StatusChanged':
       side(); species();

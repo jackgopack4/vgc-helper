@@ -9,3 +9,4 @@ export {initInference, updateInference, type UpdateOpts} from './update';
 export {step, stepAll} from './step';
 export {SILENT_TRIGGER_ITEMS, silentTriggers, typeEffectiveness} from './rules';
 export {oppAttacker, oppDefender} from './calcmon';
+export {damageEvidence, hpInterval} from './evidence/damage';

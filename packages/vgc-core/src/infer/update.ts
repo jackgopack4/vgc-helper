@@ -7,6 +7,7 @@ import type {SideId, Warning} from '../types';
 import {buildMonInference} from './candidates';
 import {INFER_CONFIG, withConfig, type InferConfig} from './config';
 import {sameId, type Ctx} from './ctx';
+import {damageEvidence} from './evidence/damage';
 import {speedEvidence} from './evidence/speed';
 import {armTriggers, isMegaForme, megaDelayEvidence, onAbilityRevealed, onItemRevealed, onMegaEvolved, onOppMove, onOppSwitchIn, resolveArmed} from './evidence/reveal';
 import {moveCategory} from './rules';
@@ -121,6 +122,14 @@ export function updateInference(before: BattleState, after: BattleState, ev: Bat
       if (idx >= 0) c.inf = {...c.inf, turn: {...c.inf.turn, moves: [...c.inf.turn.moves, {side: ev.side, idx, move: canonicalName('move', ev.move) ?? ev.move, confidence: ev.confidence}]}};
       const p = makePending(c, ev);
       if (p) c.inf = {...c.inf, pending: p};
+      break;
+    }
+    case 'HpChanged': {
+      damageEvidence(c);
+      if (ev.side === 'me' && ev.hp !== undefined) {
+        const i = findMon(after, 'me', ev.species);
+        if (i >= 0) c.inf = {...c.inf, myHp: {...c.inf.myHp, [i]: ev.hp}};
+      }
       break;
     }
     case 'TurnEnded':
