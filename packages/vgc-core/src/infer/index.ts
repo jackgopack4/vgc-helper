@@ -5,3 +5,6 @@ export {genericSpreads, defaultMoves, attackingStat, type GenericSpread, type Ar
 export {buildMonInference, candidateKey, type Fixed} from './candidates';
 export {candidateMoveProbs, monMoveProbs} from './moves';
 export {softUpdate, softUpdateTempered, conflictUpdate, invariantProblems, type UpdateResult, type HardResult} from './normalize';
+export {initInference, updateInference, type UpdateOpts} from './update';
+export {step, stepAll} from './step';
+export {SILENT_TRIGGER_ITEMS, silentTriggers, typeEffectiveness} from './rules';

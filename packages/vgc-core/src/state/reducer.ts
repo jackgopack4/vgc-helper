@@ -95,6 +95,10 @@ const decrement = (t: {turnsLeft: number} | undefined) => (t && t.turnsLeft > 1 
 
 // ---- reducer ----
 
+/**
+ * Apply one event. Pure and immutable. Battles with opponent inference use `step` (infer/step.ts):
+ * a bare `apply` carries `state.inference` through unchanged, so it goes stale.
+ */
 export function apply(state: BattleState, ev: BattleEvent): ApplyResult {
   const warnings: StateIssue[] = [];
   const warn = (code: string, message: string) => warnings.push({code, message});

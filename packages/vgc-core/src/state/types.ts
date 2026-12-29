@@ -1,5 +1,6 @@
 import type {PokemonSet, OpponentSheet, SideId} from '../types';
 import type {StatusCondition} from '../calc/types';
+import type {InferenceState} from '../infer/types';
 
 export type BoostId = 'atk' | 'def' | 'spa' | 'spd' | 'spe';
 export type Slot = 0 | 1;
@@ -55,6 +56,8 @@ export interface BattleState {
   turn: number;
   sides: Record<SideId, SideState>;
   field: FieldTracker;
+  /** Opponent set inference. Written only by `step` (infer/step.ts); `apply` leaves it as it was. */
+  inference?: InferenceState;
   /** Previous state for undo. Linked list, so states stay immutable and cheap. */
   prev?: BattleState;
 }

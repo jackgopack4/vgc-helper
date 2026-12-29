@@ -1,6 +1,7 @@
 import type {SideId} from '../types';
 import type {SpreadArr} from '../data/usage';
-import type {CalcMon, FieldState} from '../calc/types';
+import type {CalcMon, FieldState, StatusCondition} from '../calc/types';
+import type {BoostId} from '../state/types';
 
 /** One hypothesis for an opponent Pokémon's hidden set. Moves are not part of a candidate (see moveProbs). */
 export interface Candidate {
@@ -42,22 +43,43 @@ export interface MonInference {
 
 export interface TurnMove {side: SideId; idx: number; move: string}
 
-/** The last damaging move of one side, waiting for the HpChanged events of its targets. */
+/** Live battle values of one Pokémon that the calc needs (the set part comes from a candidate or my paste). */
+export interface LiveMon {
+  /** Current forme if it differs from the team name. */
+  form?: string;
+  hpPct: number;
+  status: StatusCondition | null;
+  boosts: Record<BoostId, number>;
+  itemConsumed: boolean;
+}
+
+/** The last damaging move, waiting for the HpChanged events of its targets. */
 export interface PendingHit {
   attackerSide: SideId;
   attackerIdx: number;
   move: string;
-  /** Target team indices (alive defenders at the time of the move). */
+  /** Target team indices on the defending side. */
   targets: number[];
   /** 1 or 2 (spread reduction). */
   targetCount: 1 | 2;
+  /** A single-target move with no reported target and two possible targets. Never used as evidence. */
+  ambiguous: boolean;
   /** Defender HP% before the move, by team index. */
   hpBefore: Record<number, number>;
-  /** Attacker as the calc saw it when it moved (live HP, boosts, status). */
-  attacker: CalcMon;
+  /** Attacker as it was when it moved. */
+  attackerLive: LiveMon;
+  /** My attacker as the calc sees it (side 'me' only). */
+  attackerCalc?: CalcMon;
   field: FieldState;
-  /** Targets whose HpChanged was already used as evidence. */
+  /** Targets whose HpChanged was already used. */
   used: number[];
+}
+
+/** An item that should have shown a message by now. Resolved at the next MoveUsed or TurnEnded. */
+export interface ArmedTrigger {
+  idx: number;
+  item: string;
+  confidence: number;
 }
 
 export interface InferenceState {
@@ -67,6 +89,7 @@ export interface InferenceState {
   /** Opponent team index that Mega Evolved; undefined until it happens. */
   megaUsed?: number;
   pending?: PendingHit;
+  armed: ArmedTrigger[];
   /** Exact HP points of my Pokémon, by team index, from events that carried `hp`. */
   myHp: Record<number, number>;
 }

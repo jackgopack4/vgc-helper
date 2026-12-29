@@ -1,0 +1,132 @@
+import {canonicalName, lookupMove} from '../dex';
+import type {BattleEvent} from '../events';
+import {findMon} from '../state/reducer';
+import {toFieldState, toMyCalcMon} from '../state/select';
+import type {BattleState, MonState, StateIssue} from '../state/types';
+import type {SideId, Warning} from '../types';
+import {buildMonInference} from './candidates';
+import {INFER_CONFIG, withConfig, type InferConfig} from './config';
+import {sameId, type Ctx} from './ctx';
+import {armTriggers, isMegaForme, megaDelayEvidence, onAbilityRevealed, onItemRevealed, onMegaEvolved, onOppMove, onOppSwitchIn, resolveArmed} from './evidence/reveal';
+import {moveCategory} from './rules';
+import type {InferenceState, LiveMon, MonInference, PendingHit} from './types';
+
+export interface UpdateOpts {
+  config?: Partial<InferConfig>;
+  /** Warnings that `apply` returned for this event (MoveNotInSet marks a called or copied move). */
+  applyWarnings?: readonly StateIssue[];
+}
+
+const live = (m: MonState): LiveMon => ({form: m.form, hpPct: m.hpPct, status: m.status, boosts: m.boosts, itemConsumed: m.revealed.itemConsumed});
+
+/** Build the inference for the opponent team of `state` from scratch. */
+export function initInference(state: BattleState, config?: Partial<InferConfig>): {inference: InferenceState; warnings: Warning[]} {
+  const cfg = withConfig(config);
+  const warnings: Warning[] = [];
+  const opp: MonInference[] = state.sides.opp.team.map((m, i) => {
+    const r = buildMonInference(m.species, m.sheet, cfg);
+    warnings.push(...r.warnings.map(w => ({...w, index: i})));
+    return seedFromReveals(r.mon, m);
+  });
+  return {inference: {opp, turn: {n: state.turn, moves: []}, armed: [], myHp: {}}, warnings};
+}
+
+/** A state that already has reveals (mid-battle start): fold them into a fresh candidate set. */
+function seedFromReveals(mon: MonInference, m: MonState): MonInference {
+  let out: MonInference = {...mon, revealedMoves: m.revealed.moves.map(x => canonicalName('move', x) ?? x)};
+  if (out.mode === 'open') return out;
+  const keep = (pred: (c: MonInference['candidates'][number]) => boolean) => {
+    const kept = out.candidates.filter(pred);
+    if (!kept.length) return;
+    const t = kept.reduce((a, c) => a + c.w, 0);
+    out = {...out, candidates: kept.map(c => ({...c, w: c.w / t}))};
+  };
+  if (m.revealed.item) keep(c => sameId(c.item, m.revealed.item));
+  if (m.revealed.ability) keep(c => sameId(c.ability, m.revealed.ability));
+  return out;
+}
+
+function makePending(c: Ctx, ev: Extract<BattleEvent, {type: 'MoveUsed'}>): PendingHit | undefined {
+  const side: SideId = ev.side;
+  const aIdx = findMon(c.before, side, ev.species);
+  if (aIdx < 0) return undefined;
+  const cat = moveCategory(ev.move);
+  if (cat !== 'Physical' && cat !== 'Special') return undefined;
+  const move = canonicalName('move', ev.move) ?? ev.move;
+  const defSide: SideId = side === 'me' ? 'opp' : 'me';
+  const def = c.before.sides[defSide];
+  const actives = def.actives.filter((i): i is number => i !== null && !def.team[i].fainted);
+  const target = (lookupMove(move) as {target?: string} | undefined)?.target;
+  let targets: number[] = [];
+  let ambiguous = false;
+  if (target === 'allAdjacentFoes' || target === 'allAdjacent') targets = actives;
+  else if (ev.target) {
+    const t = findMon(c.before, defSide, ev.target);
+    if (t >= 0) targets = [t];
+  } else if (actives.length === 1) targets = actives;
+  else if (actives.length > 1) { targets = actives; ambiguous = true; }
+  const attacker = c.before.sides[side].team[aIdx];
+  let attackerCalc;
+  if (side === 'me') { try { attackerCalc = toMyCalcMon(attacker); } catch { attackerCalc = undefined; } }
+  return {
+    attackerSide: side, attackerIdx: aIdx, move, targets, targetCount: actives.length >= 2 ? 2 : 1, ambiguous,
+    hpBefore: Object.fromEntries(targets.map(t => [t, def.team[t].hpPct])), attackerLive: live(attacker), attackerCalc,
+    field: toFieldState(c.before), used: [],
+  };
+}
+
+/**
+ * Update the inference for one applied event. `before` and `after` are the states around `apply(before, ev)`.
+ * Pure: neither state is changed, and the result is a new InferenceState.
+ */
+export function updateInference(before: BattleState, after: BattleState, ev: BattleEvent, opts: UpdateOpts = {}): {inference: InferenceState; warnings: Warning[]} {
+  const cfg = opts.config ? withConfig(opts.config) : INFER_CONFIG;
+  const warnings: Warning[] = [];
+  let base = before.inference;
+  if (!base) { const r = initInference(before, opts.config); base = r.inference; }
+
+  if (ev.type === 'OpponentTeamSeen' || ev.type === 'OpponentSheetSeen') {
+    const r = initInference(after, opts.config);
+    return {inference: {...r.inference, myHp: base.myHp, megaUsed: base.megaUsed}, warnings: [...warnings, ...r.warnings]};
+  }
+  if (base.opp.length !== after.sides.opp.team.length) {
+    const r = initInference(after, opts.config);
+    base = {...r.inference, myHp: base.myHp};
+    warnings.push(...r.warnings);
+  }
+
+  const c: Ctx = {before, after, ev, cfg, inf: {...base}, warnings, applyWarnings: opts.applyWarnings ?? []};
+
+  if (ev.type === 'MoveUsed' || ev.type === 'TurnEnded') {
+    resolveArmed(c);
+    c.inf = {...c.inf, pending: undefined};
+  }
+
+  // Mega Evolution: the reducer set a Mega forme on an opponent mon.
+  after.sides.opp.team.forEach((m, i) => {
+    if (isMegaForme(m.form) && before.sides.opp.team[i]?.form !== m.form) onMegaEvolved(c, i, m.form);
+  });
+
+  switch (ev.type) {
+    case 'ItemRevealed': onItemRevealed(c, ev); break;
+    case 'AbilityRevealed': onAbilityRevealed(c, ev); break;
+    case 'SwitchedIn':
+      if (ev.side === 'opp') { const i = findMon(after, 'opp', ev.species); if (i >= 0) onOppSwitchIn(c, i); }
+      break;
+    case 'MoveUsed': {
+      const idx = findMon(after, ev.side, ev.species);
+      if (ev.side === 'opp') onOppMove(c, ev);
+      if (idx >= 0) c.inf = {...c.inf, turn: {...c.inf.turn, moves: [...c.inf.turn.moves, {side: ev.side, idx, move: canonicalName('move', ev.move) ?? ev.move}]}};
+      const p = makePending(c, ev);
+      if (p) c.inf = {...c.inf, pending: p};
+      break;
+    }
+    case 'TurnEnded':
+      megaDelayEvidence(c);
+      c.inf = {...c.inf, turn: {n: after.turn, moves: []}, pending: undefined, armed: []};
+      break;
+    default: break;
+  }
+  if (ev.type === 'HpChanged' || ev.type === 'StatChanged' || ev.type === 'SwitchedIn' || ev.type === 'FieldChanged') armTriggers(c);
+  return {inference: c.inf, warnings: c.warnings};
+}
