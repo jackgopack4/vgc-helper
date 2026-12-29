@@ -6,3 +6,4 @@ export type {
 export {createPreviewJob, buildPreviewMatrix, type PreviewJob, type JobProgress, type MatrixResult} from './matrix';
 export {oppWeights, usageAffinity} from './oppweights';
 export {termsOf, contributionsOf, scoreOf, SIGN, TERM_NAMES} from './terms';
+export {rankOptions, compareOptions} from './rank';
