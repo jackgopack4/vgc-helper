@@ -39,7 +39,8 @@ export const REDIRECT = set('followme', 'ragepowder');
 /** What a guard blocks. */
 export const GUARDS: Readonly<Record<string, 'spread' | 'priority'>> = {wideguard: 'spread', quickguard: 'priority'};
 /** Moves that bring their speed effect: the kind feeds the value function. */
-export const SPEED_CONTROL: Readonly<Record<string, 'tailwind' | 'trickRoom' | 'speedDrop' | 'paralysis'>> = {
+export type SpeedKind = 'tailwind' | 'trickRoom' | 'speedDrop' | 'paralysis';
+export const SPEED_CONTROL: Readonly<Record<string, SpeedKind>> = {
   tailwind: 'tailwind', trickroom: 'trickRoom', icywind: 'speedDrop', electroweb: 'speedDrop',
   thunderwave: 'paralysis', glare: 'paralysis', stunspore: 'paralysis', nuzzle: 'paralysis',
 };
