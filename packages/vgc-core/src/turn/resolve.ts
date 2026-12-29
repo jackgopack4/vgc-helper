@@ -141,8 +141,12 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
   const live = (side: SideId): Slot[] => SLOTS.filter(s => actors[side][s].idx >= 0 && !state.sides[side].team[actors[side][s].idx].fainted);
 
   // ---- small probability helpers ----
-  const abilityIs = (side: SideId, idx: number, names: ReadonlySet<string>): number => {
-    if (side === 'me') return names.has(toMyCalcMon(state.sides.me.team[idx]).ability ?? '') ? 1 : 0;
+  /** `mega`: my mon Mega Evolves this turn, so it has the Mega forme's ability. */
+  const abilityIs = (side: SideId, idx: number, names: ReadonlySet<string>, mega = false): number => {
+    if (side === 'me') {
+      const mon = state.sides.me.team[idx];
+      return names.has(toMyCalcMon(mon, mega ? {myForm: megaFormeOf(mon)} : {}).ability ?? '') ? 1 : 0;
+    }
     const p = abilityProbs(state, idx);
     let t = 0;
     for (const n of names) t += p[n] ?? 0;
@@ -186,7 +190,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     const sunny = /sun/i.test(fieldNow.weather ?? ''), rainy = /rain/i.test(fieldNow.weather ?? '');
     if (ch && !(ch === 'unlessSun' && sunny) && !(ch === 'unlessRain' && rainy)) return 0;
     if (!ally && X.prio > 0 && /psychic/i.test(fieldNow.terrain ?? '') && o.idx !== 'unknown') l *= 1 - isGrounded(state, {side: tSide, idx: o.idx});
-    const bypass = contact(X) ? abilityIs(X.side, X.idx, BYPASS_PROTECT) : 0;
+    const bypass = contact(X) ? abilityIs(X.side, X.idx, BYPASS_PROTECT, X.mega) : 0;
     const target = actors[tSide][tSlot];
     if (target.kind === 'protect' && target.idx >= 0) {
       l *= 1 - protectSuccess(state.sides[tSide].team[target.idx].protectStreak) * (1 - bypass);
@@ -197,7 +201,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
         if (X.side === 'me' && tSide === 'opp') flags.spreadBlockedByWideGuard = true;
       }
       if (g.kind === 'quick' && X.prio > 0) {
-        const pierce = Math.max(abilityIs(X.side, X.idx, BYPASS_QUICK_GUARD), bypass);
+        const pierce = Math.max(abilityIs(X.side, X.idx, BYPASS_QUICK_GUARD, X.mega), bypass);
         l *= 1 - clamp01(before(g, X)) * (1 - pierce);
       }
     }
@@ -220,8 +224,8 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
         const T = actors[tSide][ts];
         const o = occ(tSide, ts);
         if (!o || T.kind === 'switch' || T.kind === 'pass' || o.idx === 'unknown') continue;
-        const imm = abilityIs(tSide, o.idx, FLINCH_IMMUNE);
-        const sideBlock = Math.max(0, ...actors[tSide].filter(a => a.idx >= 0).map(a => abilityIs(tSide, a.idx, PRIORITY_BLOCKERS)));
+        const imm = abilityIs(tSide, o.idx, FLINCH_IMMUNE, T.mega);
+        const sideBlock = Math.max(0, ...actors[tSide].filter(a => a.idx >= 0).map(a => abilityIs(tSide, a.idx, PRIORITY_BLOCKERS, a.mega)));
         const f = landsCore(F, tSide, ts) * before(F, T) * (1 - imm) * (1 - sideBlock);
         flinch[tSide][ts] = 1 - (1 - flinch[tSide][ts]) * (1 - f);
       }
@@ -252,9 +256,9 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     // Follow Me / Rage Powder on the partner of the target.
     const R = actors[tSide][partner(ts)];
     if (R.kind === 'redirect' && R.idx >= 0 && occ(tSide, partner(ts)) && X.id !== 'snipeshot') {
-      const stalwart = abilityIs(X.side, X.idx, REDIRECT_IMMUNE);
+      const stalwart = abilityIs(X.side, X.idx, REDIRECT_IMMUNE, X.mega);
       const powder = R.id === 'ragepowder'
-        ? Math.max(typesOf(X.side, X.idx).includes('Grass') ? 1 : 0, abilityIs(X.side, X.idx, POWDER_IMMUNE)) : 0;
+        ? Math.max(typesOf(X.side, X.idx).includes('Grass') ? 1 : 0, abilityIs(X.side, X.idx, POWDER_IMMUNE, X.mega)) : 0;
       const rFirst = R.side === 'opp' ? oppBeforeMe(R, X) : 1 - oppBeforeMe(X, R);
       const pr = clamp01(rFirst * (1 - flinch[tSide][R.slot]) * (1 - stalwart) * (1 - powder));
       if (pr > 0) {

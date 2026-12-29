@@ -114,16 +114,12 @@ describe('resolvePair (M7 step 7)', () => {
     expect(guard.taken[0]).toBeGreaterThan(0);
   });
 
-  it('Unseen Fist lets a contact move through Protect', () => {
-    // Urshifu is not in the Champions dex, so the ability is set on Sneasler to test the resolver rule.
-    const U = mkSet('Sneasler', 'Jolly', [0, 32, 0, 0, 0, 32], {ability: 'Unseen Fist', moves: ['Close Combat', 'Protect']});
-    const plain = {...U, ability: 'Pressure'};
-    const guard = (me: typeof U) => {
-      const s = scenario({me: [me, K, S, B], opp: OPP, events: BENCH});
-      return run(s, joint(mv(0, 'Close Combat', FOE0), pass(1)), oppMove(s, 0, 'Protect', SELF), oppPass(1));
-    };
-    expect(guard(plain).dealt[0]).toBe(0);
-    expect(guard(U).dealt[0]).toBeGreaterThan(0);
+  it('Mega Golurk (Unseen Fist) breaks Protect only once it Mega Evolves', () => {
+    const Gk = mkSet('Golurk-Mega', 'Adamant', [0, 32, 0, 0, 0, 0], {item: 'Golurkite', ability: 'Unseen Fist', moves: ['Drain Punch', 'Protect']});
+    const s = scenario({me: [Gk, K, S, B], opp: OPP, events: BENCH});
+    const hit = (mega?: true) => run(s, joint(mv(0, 'Drain Punch', FOE0, mega), pass(1)), oppMove(s, 0, 'Protect', SELF), oppPass(1)).dealt[0];
+    expect(hit()).toBe(0);
+    expect(hit(true)).toBeGreaterThan(0);
   });
 
   it('Quick Guard blocks part of an opposing Fake Out, by who is first', () => {
