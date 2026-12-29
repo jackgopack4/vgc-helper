@@ -1,4 +1,5 @@
 import {withPreviewConfig, type PreviewConfig, type PreviewConfigOverride} from './config';
+import {explain} from './reason';
 import {contributionsOf, scoreOf, termsOf} from './terms';
 import type {PreviewMatrix, PreviewOption} from './types';
 
@@ -66,7 +67,8 @@ export function rankWith(matrix: PreviewMatrix, cfg: PreviewConfig, topN = 3): R
   if (matrix.n.me < 4 || matrix.n.opp < 1) return {options: [], scored: 0};
   const all = scoreAllOptions(matrix, cfg);
   const n = Math.max(0, Math.floor(Number.isFinite(topN) ? topN : 3));
-  return {options: diversify(all, n, Math.max(1, Math.floor(cfg.maxPerBring4))), scored: all.length};
+  const top = diversify(all, n, Math.max(1, Math.floor(cfg.maxPerBring4)));
+  return {options: top.map(o => ({...o, reason: explain(o, matrix, cfg)})), scored: all.length};
 }
 
 /**

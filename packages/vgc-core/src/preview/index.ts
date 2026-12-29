@@ -7,3 +7,4 @@ export {createPreviewJob, buildPreviewMatrix, type PreviewJob, type JobProgress,
 export {oppWeights, usageAffinity} from './oppweights';
 export {termsOf, contributionsOf, scoreOf, SIGN, TERM_NAMES} from './terms';
 export {rankOptions, compareOptions} from './rank';
+export {explain} from './reason';
