@@ -31,6 +31,10 @@ export interface MonInference {
   revealedMoves: string[];
   /** Moves shown since this Pokémon last switched in (choice-lock evidence). */
   stint: {movesSinceSwitch: string[]};
+  /** Moves listed on an open sheet (canonical names). Present in open mode only. */
+  sheetMoves?: string[];
+  /** Guessed moves for a species with no usage data. Present in default mode only. */
+  guessMoves?: string[];
   lowConfidence: boolean;
   /** 'NatureNotInUsage', 'NoUsageData', 'EvidenceContradictsAll', 'UnknownSpecies', ... */
   flags: string[];

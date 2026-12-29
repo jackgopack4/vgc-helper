@@ -79,6 +79,11 @@ describe('usage data layer', () => {
       const names = usageSources('Rotom-Wash').map(s => s.entry.species);
       expect(names).toEqual(['Rotom-Wash']);
     });
+    it('uses the stone mapping: Meowstic gets only its own Mega, and each Mega entry knows its stone', () => {
+      expect(usageSources('Meowstic').map(s => s.entry.species).sort()).toEqual(['Meowstic', 'Meowstic-M-Mega']);
+      expect(usageFor('Charizard-Mega-Y')!.stone).toBe('Charizardite Y');
+      expect(usageFor('Charizard')!.stone).toBeUndefined();
+    });
     it('is empty for a species without usage data', () => {
       expect(usageSources('Cobalion')).toEqual([]);
       expect(usageSources('Not A Real Mon')).toEqual([]);

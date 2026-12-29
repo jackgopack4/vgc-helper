@@ -1,5 +1,5 @@
 import usageJson from '../../data/usage-regmc.json';
-import {canonicalName, lookupSpecies} from '../dex';
+import {canonicalName, gen, lookupSpecies} from '../dex';
 import {FORMAT, toId} from '../format';
 import type {StatPoints, UnknownEntity, Warning} from '../types';
 
@@ -34,6 +34,8 @@ export interface UsageEntry {
   /** Canonical base species the entry belongs to ("Charizard"). Equals `species` for non-Mega formes. */
   baseSpecies: string;
   isMega: boolean;
+  /** For a Mega entry: the Mega Stone that causes the forme. */
+  stone?: string;
   usage: number;
   /** Shares are of the entry's own usage, as stored (not renormalized after the top-N cut). */
   moves: Weighted[]; items: Weighted[]; abilities: Weighted[]; teammates: Weighted[];
@@ -66,10 +68,28 @@ const SYNTHETIC: Record<'Physical' | 'Special', {n: string; sp: SpreadArr}> = {
 
 interface Loaded {
   byId: Map<string, UsageEntry>;
-  megaByBase: Map<string, UsageEntry[]>;
+  /** Mega entries by the id of the species they evolve from (from the stone's own mapping). */
+  megaByPreview: Map<string, UsageEntry[]>;
   warnings: Warning[];
 }
 let loaded: Loaded | undefined;
+
+interface StoneInfo {stone: string; from: string[]}
+let stoneIndex: Map<string, StoneInfo> | undefined;
+/** The Mega Stone for a Mega forme, and the species it works on. */
+function stoneOfForme(forme: string): StoneInfo | undefined {
+  if (!stoneIndex) {
+    stoneIndex = new Map();
+    for (const it of gen.items as Iterable<{name: string; megaStone?: Record<string, string>}>) {
+      for (const [from, to] of Object.entries(it.megaStone ?? {})) {
+        const k = toId(to);
+        const cur = stoneIndex.get(k);
+        stoneIndex.set(k, {stone: it.name, from: [...(cur?.from ?? []), from]});
+      }
+    }
+  }
+  return stoneIndex.get(toId(forme));
+}
 
 function resolveWeighted(list: Weighted[], kind: 'item' | 'ability' | 'move', owner: string, warnings: Warning[]): Weighted[] {
   const out: Weighted[] = [];
@@ -99,7 +119,7 @@ function load(): Loaded {
   if (loaded) return loaded;
   const warnings: Warning[] = [];
   const byId = new Map<string, UsageEntry>();
-  const megaByBase = new Map<string, UsageEntry[]>();
+  const megaByPreview = new Map<string, UsageEntry[]>();
   const file = usageJson as unknown as UsageFile;
   for (const key of Object.keys(file.species).sort()) {
     const raw = file.species[key];
@@ -110,8 +130,10 @@ function load(): Loaded {
     }
     const sp = lookupSpecies(species) as {baseSpecies?: string} | undefined;
     const base = sp?.baseSpecies ? canonicalName('species', sp.baseSpecies) ?? sp.baseSpecies : species;
+    const isMega = MEGA_RE.test(species);
+    const stoneInfo = isMega ? stoneOfForme(species) : undefined;
     const entry: UsageEntry = {
-      species, baseSpecies: base, isMega: MEGA_RE.test(species), usage: raw.usage,
+      species, baseSpecies: base, isMega, stone: stoneInfo?.stone, usage: raw.usage,
       moves: resolveWeighted(raw.moves, 'move', species, warnings),
       items: resolveWeighted(raw.items, 'item', species, warnings),
       abilities: resolveWeighted(raw.abilities, 'ability', species, warnings),
@@ -121,11 +143,13 @@ function load(): Loaded {
     };
     byId.set(toId(species), entry);
     if (entry.isMega) {
-      const k = toId(base);
-      megaByBase.set(k, [...(megaByBase.get(k) ?? []), entry]);
+      for (const from of stoneInfo?.from ?? [base]) {
+        const k = toId(from);
+        megaByPreview.set(k, [...(megaByPreview.get(k) ?? []), entry]);
+      }
     }
   }
-  loaded = {byId, megaByBase, warnings};
+  loaded = {byId, megaByPreview, warnings};
   return loaded;
 }
 
@@ -149,7 +173,7 @@ export function usageSources(previewSpecies: string): UsageSource[] {
   const entries: UsageEntry[] = [];
   const own = l.byId.get(toId(c));
   if (own && !own.isMega) entries.push(own);
-  entries.push(...(l.megaByBase.get(toId(c)) ?? []));
+  entries.push(...(l.megaByPreview.get(toId(c)) ?? []));
   const total = entries.reduce((a, e) => a + e.usage, 0);
   if (!entries.length) return [];
   return entries.map(entry => ({entry, weight: total > 0 ? entry.usage / total : 1 / entries.length}));
