@@ -16,6 +16,12 @@ export interface InferConfig {
   weightFloor: number;
   /** A soft update whose unfloored weights sum below this is refused. */
   collapseThreshold: number;
+  /**
+   * A soft update is also refused when no candidate reaches this tempered likelihood: the evidence
+   * contradicts every candidate. (Likelihoods are floored above collapseThreshold, so the sum test
+   * alone never fires.) Low-confidence evidence is tempered toward 1 and so never trips it.
+   */
+  contradictionLikelihood: number;
   /** Items, abilities and top spreads with at least this share always get a candidate. */
   guaranteeShare: number;
   /** Prior multiplier for Choice Scarf with a Speed-lowering nature or 0 Speed points. */
@@ -45,6 +51,7 @@ export const INFER_CONFIG: InferConfig = {
   critRate: 1 / 24,
   weightFloor: 0.01,
   collapseThreshold: 1e-6,
+  contradictionLikelihood: 0.05,
   guaranteeShare: 0.03,
   scarfSlowPenalty: 0.1,
   megaDelayLikelihood: 0.5,
