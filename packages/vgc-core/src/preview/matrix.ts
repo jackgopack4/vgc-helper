@@ -5,6 +5,7 @@ import {expectedDamage, moveProbs, outspeedProb} from '../infer/query';
 import {moveCategory} from '../infer/rules';
 import type {Warning} from '../types';
 import type {PreviewConfig} from './config';
+import {oppWeights, usageAffinity} from './oppweights';
 import {buildPreviewState, type PreviewState} from './input';
 import {moveRolesOf} from './roles';
 import type {DealtCell, PreviewInput, PreviewMatrix, PreviewOptions, SpeedCell, TakenCell} from './types';
@@ -45,18 +46,14 @@ const LOW_CONF_FLAGS = ['NoUsageData', 'NatureNotInUsage', 'EvidenceContradictsA
 const emptyDealt = (v: number): DealtCell => ({meanPct: 0, koProb: 0, pressure: v, moves: [], spread: false});
 const emptyTaken = (v: number): TakenCell => ({meanPct: 0, koProb: 0, pressure: v, moves: []});
 
-/**
- * Threat-only opponent weights: the mean of the top two `taken` pressures per opponent mon, plus a floor,
- * normalized. Replaced by the hybrid in oppweights.ts.
- */
-export function threatWeightsOf(taken: TakenCell[][], nOpp: number, floor: number): number[] {
-  const t: number[] = [];
+/** Mean of the top two `taken` pressures per opponent mon (usable rows only). */
+function threatOf(taken: TakenCell[][], nOpp: number): number[] {
+  const out: number[] = [];
   for (let j = 0; j < nOpp; j++) {
     const col = taken.map(row => row[j].pressure).sort((a, b) => b - a).slice(0, 2);
-    t.push((col.length ? col.reduce((s, x) => s + x, 0) / col.length : 0) + floor);
+    out.push(col.length ? col.reduce((s, x) => s + x, 0) / col.length : 0);
   }
-  const sum = t.reduce((s, x) => s + x, 0) || 1;
-  return t.map(x => x / sum);
+  return out;
 }
 
 /** Start a resumable matrix build. Never throws. */
@@ -172,7 +169,7 @@ export function createPreviewJob(input: PreviewInput, opts: PreviewOptions = {})
     });
     const matrix: PreviewMatrix = {
       n: {me: nMe, opp: nOpp}, dealt, taken, speed,
-      oppWeight: threatWeightsOf(taken, nOpp, cfg.oppWeights.threatFloor),
+      oppWeight: oppWeights(threatOf(taken, nOpp), usageAffinity(names.opp.map((sp, j) => (ps.unknownOpp[j] ? '' : sp))), cfg.oppWeights),
       oppShrink, oppFlags, roles: nMe ? roles : [], names,
     };
     return {matrix, warnings: [...ps.warnings, ...warnings.values()], names, calcs: {...spent}, usable: ps.usable};

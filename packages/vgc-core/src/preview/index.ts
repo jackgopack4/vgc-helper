@@ -4,3 +4,4 @@ export type {
   PreviewInput, PreviewOptions, PreviewOption, PreviewResult, PreviewMatrix, DealtCell, TakenCell, SpeedCell, MoveRoles, TermName,
 } from './types';
 export {createPreviewJob, buildPreviewMatrix, type PreviewJob, type JobProgress, type MatrixResult} from './matrix';
+export {oppWeights, usageAffinity} from './oppweights';
