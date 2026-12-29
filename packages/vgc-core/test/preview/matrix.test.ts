@@ -1,0 +1,111 @@
+import {beforeAll, describe, expect, it} from 'vitest';
+import {buildPreviewMatrix, createPreviewJob, expectedDamage, PREVIEW_CONFIG, type MatrixResult} from '../../src';
+import {buildPreviewState} from '../../src/preview/input';
+import {mySets, OPP6} from './helpers';
+
+const input = {me: mySets, opp: OPP6};
+const koBlend = PREVIEW_CONFIG.koBlend;
+const pressure = (rel: number, ko: number, mean: number) => rel * (koBlend * ko + (1 - koBlend) * Math.min(1, mean / 100));
+let base: MatrixResult;
+beforeAll(() => { base = buildPreviewMatrix(input); });
+
+describe('matrix shape and values', () => {
+  it('M-1 is 6x6 with pressures in [0,1] and weights summing to 1', () => {
+    const m = base.matrix;
+    expect(m.n).toEqual({me: 6, opp: 6});
+    for (const grid of [m.dealt, m.taken, m.speed]) {
+      expect(grid).toHaveLength(6);
+      for (const row of grid) expect(row).toHaveLength(6);
+    }
+    for (const row of m.dealt) for (const c of row) expect(c.pressure).toBeGreaterThanOrEqual(0), expect(c.pressure).toBeLessThanOrEqual(1);
+    for (const row of m.taken) for (const c of row) expect(c.pressure).toBeGreaterThanOrEqual(0), expect(c.pressure).toBeLessThanOrEqual(1);
+    expect(m.oppWeight.reduce((a, b) => a + b, 0)).toBeCloseTo(1, 9);
+    expect(m.names.me[0]).toBe('Whimsicott');
+    expect(m.names.opp).toEqual(OPP6);
+  });
+  it('M-2 dealt pressure equals the formula on a direct query', () => {
+    const ps = buildPreviewState(input);
+    const cell = base.matrix.dealt[1][0]; // Charizard-Mega-Y vs Garchomp
+    const best = cell.best!;
+    const r = expectedDamage(ps.state, {side: 'me', idx: 1}, best, {side: 'opp', idx: 0});
+    expect(cell.pressure).toBeCloseTo(pressure(PREVIEW_CONFIG.reliability[best.toLowerCase().replace(/\W/g, '')] ?? 1, r.koProb, r.meanPct), 9);
+    expect(cell.meanPct).toBeCloseTo(r.meanPct, 9);
+  });
+  it('M-3 Fake Out and Protect never enter dealt', () => {
+    for (const j of [0, 1, 2, 3, 4, 5]) {
+      const names = base.matrix.dealt[3][j].moves.map(m => m.move);
+      expect(names).not.toContain('Fake Out');
+      expect(names).not.toContain('Protect');
+      expect(names.sort()).toEqual(['Close Combat', 'Dire Claw'].sort().filter(n => names.includes(n)));
+    }
+    expect(base.matrix.dealt[3][0].moves.length).toBeGreaterThan(0);
+  });
+  it('M-4 taken pressure is E[max] over the listed moves', () => {
+    const c = base.matrix.taken[2][0];
+    expect(c.moves.length).toBeGreaterThan(1);
+    const sorted = [...c.moves].sort((a, b) => b.pressure - a.pressure);
+    let e = 0, miss = 1;
+    for (const m of sorted) { const p = Math.min(1, m.p); e += m.pressure * p * miss; miss *= 1 - p; }
+    expect(c.pressure).toBeCloseTo(e, 9); // Garchomp has usage data, so no shrink
+    expect(c.moves.length).toBeLessThanOrEqual(PREVIEW_CONFIG.oppMoves);
+  });
+  it('M-5 Tailwind never hurts my speed', () => {
+    for (const row of base.matrix.speed) for (const c of row) expect(c.firstTW).toBeGreaterThanOrEqual(c.first - 1e-12);
+  });
+  it('M-6 worst-case Mega: I deal less and take more than with actual formes', () => {
+    const actual = buildPreviewMatrix(input, {forms: 'actual'});
+    const j = 3; // Charizard
+    for (let i = 0; i < 6; i++) {
+      expect(base.matrix.dealt[i][j].pressure).toBeLessThanOrEqual(actual.matrix.dealt[i][j].pressure + 1e-9);
+      expect(base.matrix.taken[i][j].pressure).toBeGreaterThanOrEqual(actual.matrix.taken[i][j].pressure - 1e-9);
+    }
+  });
+  it('M-7 an unknown species gives a neutral column and no calcs', () => {
+    const withUnknown = buildPreviewMatrix({me: mySets, opp: ['Garchomp', 'Notamon']});
+    const without = buildPreviewMatrix({me: mySets, opp: ['Garchomp']});
+    expect(withUnknown.calcs.computed).toBe(without.calcs.computed);
+    for (let i = 0; i < 6; i++) {
+      expect(withUnknown.matrix.dealt[i][1].pressure).toBe(PREVIEW_CONFIG.neutral);
+      expect(withUnknown.matrix.taken[i][1].pressure).toBe(PREVIEW_CONFIG.neutral);
+      expect(withUnknown.matrix.speed[i][1]).toEqual({first: 0.5, firstTW: 0.5, firstTR: 0.5});
+    }
+    expect(withUnknown.matrix.oppShrink[1]).toBe(1);
+    expect(withUnknown.matrix.oppFlags[1]).toContain('UnknownSpecies');
+  });
+  it('an unusable input gives an empty matrix and its warnings', () => {
+    const r = buildPreviewMatrix({me: mySets.slice(0, 3), opp: OPP6});
+    expect(r.usable).toBe(false);
+    expect(r.matrix.n).toEqual({me: 0, opp: 0});
+    expect(r.warnings.map(w => w.code)).toContain('TeamTooSmall');
+  });
+});
+
+describe('PreviewJob', () => {
+  it('J-1 any chunking gives the same matrix as one call', () => {
+    for (const chunk of [1, 5, 36]) {
+      const job = createPreviewJob(input);
+      let last = -1;
+      for (;;) {
+        const p = job.run(chunk);
+        expect(p.cellsDone).toBeGreaterThanOrEqual(last);
+        expect(p.cellsTotal).toBe(36);
+        last = p.cellsDone;
+        expect(p.done).toBe(p.cellsDone === p.cellsTotal);
+        if (p.done) break;
+      }
+      expect(job.result()!.matrix).toEqual(base.matrix);
+      expect(job.result()!.warnings).toEqual(base.warnings);
+    }
+  });
+  it('J-2 result() before done is undefined; run after done is a no-op', () => {
+    const job = createPreviewJob(input);
+    expect(job.result()).toBeUndefined();
+    job.run(3);
+    expect(job.result()).toBeUndefined();
+    job.run(Infinity);
+    const r = job.result();
+    expect(r).toBeDefined();
+    expect(job.run(10)).toEqual({done: true, cellsDone: 36, cellsTotal: 36});
+    expect(job.result()).toBe(r);
+  });
+});

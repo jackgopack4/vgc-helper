@@ -1,0 +1,202 @@
+import {calcStats} from '../calc/damage';
+import {lookupMove} from '../dex';
+import {toId} from '../format';
+import {expectedDamage, moveProbs, outspeedProb} from '../infer/query';
+import {moveCategory} from '../infer/rules';
+import type {Warning} from '../types';
+import type {PreviewConfig} from './config';
+import {buildPreviewState, type PreviewState} from './input';
+import {moveRolesOf} from './roles';
+import type {DealtCell, PreviewInput, PreviewMatrix, PreviewOptions, SpeedCell, TakenCell} from './types';
+
+export interface JobProgress {done: boolean; cellsDone: number; cellsTotal: number}
+export interface MatrixResult {
+  matrix: PreviewMatrix;
+  /** Input warnings first, then matrix warnings. */
+  warnings: Warning[];
+  names: {me: string[]; opp: string[]};
+  calcs: {computed: number; hits: number};
+  /** False when the input cannot give options (too few sets, no opponent). */
+  usable: boolean;
+}
+
+/**
+ * A resumable matrix build. One work unit is one (my mon, opponent mon) cell: damage both ways plus speed.
+ * The core has no clock, so the caller picks `maxCells` per frame from its own timing.
+ */
+export interface PreviewJob {
+  run(maxCells: number): JobProgress;
+  /** The finished matrix, or undefined before `done`. */
+  result(): MatrixResult | undefined;
+}
+
+const pressureOf = (cfg: PreviewConfig, move: string, meanPct: number, koProb: number): number => {
+  const rel = cfg.reliability[toId(move)] ?? 1;
+  return rel * (cfg.koBlend * koProb + (1 - cfg.koBlend) * Math.min(1, meanPct / 100));
+};
+const byPressureThenName = (a: {move: string; pressure: number}, b: {move: string; pressure: number}) =>
+  b.pressure - a.pressure || (a.move < b.move ? -1 : a.move > b.move ? 1 : 0);
+const isSpread = (move: string | undefined): boolean => {
+  const t = move ? (lookupMove(move) as {target?: string} | undefined)?.target : undefined;
+  return t === 'allAdjacentFoes' || t === 'allAdjacent';
+};
+const LOW_CONF_FLAGS = ['NoUsageData', 'NatureNotInUsage', 'EvidenceContradictsAll'];
+
+const emptyDealt = (v: number): DealtCell => ({meanPct: 0, koProb: 0, pressure: v, moves: [], spread: false});
+const emptyTaken = (v: number): TakenCell => ({meanPct: 0, koProb: 0, pressure: v, moves: []});
+
+/**
+ * Threat-only opponent weights: the mean of the top two `taken` pressures per opponent mon, plus a floor,
+ * normalized. Replaced by the hybrid in oppweights.ts.
+ */
+export function threatWeightsOf(taken: TakenCell[][], nOpp: number, floor: number): number[] {
+  const t: number[] = [];
+  for (let j = 0; j < nOpp; j++) {
+    const col = taken.map(row => row[j].pressure).sort((a, b) => b - a).slice(0, 2);
+    t.push((col.length ? col.reduce((s, x) => s + x, 0) / col.length : 0) + floor);
+  }
+  const sum = t.reduce((s, x) => s + x, 0) || 1;
+  return t.map(x => x / sum);
+}
+
+/** Start a resumable matrix build. Never throws. */
+export function createPreviewJob(input: PreviewInput, opts: PreviewOptions = {}): PreviewJob {
+  const ps: PreviewState = buildPreviewState(input, opts);
+  const cfg = ps.config;
+  const {state} = ps;
+  const forms = opts.forms ?? 'worst';
+  const nMe = ps.usable ? state.sides.me.team.length : 0;
+  const nOpp = ps.usable ? state.sides.opp.team.length : 0;
+  const total = nMe * nOpp;
+  const names = {me: state.sides.me.team.map(m => m.species), opp: state.sides.opp.team.map(m => m.species)};
+
+  const warnings = new Map<string, Warning>();
+  const warn = (w: Warning) => { const k = `${w.code}|${w.message}`; if (!warnings.has(k)) warnings.set(k, w); };
+  const excluded = new Set(cfg.excluded.map(toId));
+
+  const dealt: DealtCell[][] = Array.from({length: nMe}, () => Array<DealtCell>(nOpp));
+  const taken: TakenCell[][] = Array.from({length: nMe}, () => Array<TakenCell>(nOpp));
+  const speed: SpeedCell[][] = Array.from({length: nMe}, () => Array<SpeedCell>(nOpp));
+  const roles = state.sides.me.team.map(m => (m.set ? moveRolesOf(m.set) : moveRolesOf({species: m.species, nature: 'Hardy', moves: [], statPoints: {hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0}, level: 50})));
+
+  // My damaging moves, once per mon.
+  const myMoves: string[][] = state.sides.me.team.map(m => {
+    const out: string[] = [];
+    for (const mv of m.set?.moves ?? []) {
+      const ws: Warning[] = [];
+      const cat = moveCategory(mv, ws);
+      ws.forEach(warn);
+      const name = (lookupMove(mv) as {name?: string} | undefined)?.name;
+      if (!name || (cat !== 'Physical' && cat !== 'Special') || excluded.has(toId(name)) || out.includes(name)) continue;
+      out.push(name);
+    }
+    return out;
+  });
+  // Each opponent mon's most likely damaging moves, once per mon.
+  const oppMoves: {move: string; p: number}[][] = [];
+  for (let j = 0; j < nOpp; j++) {
+    if (ps.unknownOpp[j]) { oppMoves.push([]); continue; }
+    const probs = moveProbs(state, j);
+    const list: {move: string; p: number}[] = [];
+    for (const [mv, p] of Object.entries(probs)) {
+      const cat = moveCategory(mv);
+      if ((cat === 'Physical' || cat === 'Special') && !excluded.has(toId(mv))) list.push({move: mv, p});
+    }
+    list.sort((a, b) => b.p - a.p || (a.move < b.move ? -1 : a.move > b.move ? 1 : 0));
+    oppMoves.push(list.slice(0, cfg.oppMoves));
+  }
+
+  let cursor = 0;
+  let spent = {computed: 0, hits: 0};
+  let finished: MatrixResult | undefined;
+
+  const doCell = (i: number, j: number) => {
+    if (ps.unusableMe[i]) { dealt[i][j] = emptyDealt(0); taken[i][j] = emptyTaken(0); speed[i][j] = {first: 0.5, firstTW: 0.5, firstTR: 0.5}; return; }
+    if (ps.unknownOpp[j]) { dealt[i][j] = emptyDealt(cfg.neutral); taken[i][j] = emptyTaken(cfg.neutral); speed[i][j] = {first: 0.5, firstTW: 0.5, firstTR: 0.5}; return; }
+    const me = {side: 'me' as const, idx: i};
+    const op = {side: 'opp' as const, idx: j};
+    // damage I deal
+    const dm: DealtCell['moves'] = [];
+    for (const mv of myMoves[i]) {
+      const r = expectedDamage(state, me, mv, op, {forms});
+      r.warnings.forEach(warn);
+      dm.push({move: mv, meanPct: r.meanPct, koProb: r.koProb, pressure: pressureOf(cfg, mv, r.meanPct, r.koProb)});
+    }
+    dm.sort(byPressureThenName);
+    const db = dm[0];
+    dealt[i][j] = db
+      ? {best: db.move, meanPct: db.meanPct, koProb: db.koProb, pressure: db.pressure, moves: dm, spread: isSpread(db.move)}
+      : emptyDealt(0);
+    // damage I take: E[max] over their likely moves
+    const tm: TakenCell['moves'] = [];
+    for (const {move: mv, p} of oppMoves[j]) {
+      const r = expectedDamage(state, op, mv, me, {forms});
+      r.warnings.forEach(warn);
+      tm.push({move: mv, p, meanPct: r.meanPct, koProb: r.koProb, pressure: pressureOf(cfg, mv, r.meanPct, r.koProb)});
+    }
+    tm.sort(byPressureThenName);
+    let e = 0, miss = 1, best: TakenCell['moves'][number] | undefined, bestScore = -1;
+    for (const m of tm) {
+      const p = Math.min(1, m.p);
+      e += m.pressure * p * miss;
+      miss *= 1 - p;
+      if (m.p * m.pressure > bestScore) { bestScore = m.p * m.pressure; best = m; }
+    }
+    taken[i][j] = {best: best?.move, meanPct: best?.meanPct ?? 0, koProb: best?.koProb ?? 0, pressure: e, moves: tm};
+    // speed
+    const first = (field?: {trickRoom?: boolean; sides?: {me: {tailwind: boolean}}}) => {
+      const r = outspeedProb(state, j, me, {forms, field});
+      return r.oppSecond + r.tie / 2;
+    };
+    speed[i][j] = {first: first(), firstTW: first({sides: {me: {tailwind: true}}}), firstTR: first({trickRoom: true})};
+  };
+
+  const finish = (): MatrixResult => {
+    // Low-confidence columns are pulled toward `neutral`. Per-move entries keep their raw values.
+    const oppShrink = state.sides.opp.team.map((_, j) => {
+      if (ps.unknownOpp[j]) return 1;
+      const m = state.inference?.opp[j];
+      return m && (m.lowConfidence || m.mode === 'default' || m.flags.some(f => LOW_CONF_FLAGS.includes(f))) ? cfg.lowConfShrink : 0;
+    });
+    for (let i = 0; i < nMe; i++) for (let j = 0; j < nOpp; j++) {
+      const s = oppShrink[j];
+      if (s > 0 && s < 1 && !ps.unusableMe[i]) {
+        dealt[i][j] = {...dealt[i][j], pressure: (1 - s) * dealt[i][j].pressure + s * cfg.neutral};
+        taken[i][j] = {...taken[i][j], pressure: (1 - s) * taken[i][j].pressure + s * cfg.neutral};
+      }
+    }
+    const oppFlags = state.sides.opp.team.map((_, j) => {
+      const f = [...(state.inference?.opp[j]?.flags ?? [])];
+      if (ps.unknownOpp[j] && !f.includes('UnknownSpecies')) f.push('UnknownSpecies');
+      return f;
+    });
+    const matrix: PreviewMatrix = {
+      n: {me: nMe, opp: nOpp}, dealt, taken, speed,
+      oppWeight: threatWeightsOf(taken, nOpp, cfg.oppWeights.threatFloor),
+      oppShrink, oppFlags, roles: nMe ? roles : [], names,
+    };
+    return {matrix, warnings: [...ps.warnings, ...warnings.values()], names, calcs: {...spent}, usable: ps.usable};
+  };
+
+  return {
+    run(maxCells: number): JobProgress {
+      if (!finished) {
+        const before = calcStats();
+        const stop = Math.min(total, cursor + (Number.isFinite(maxCells) ? Math.max(0, Math.floor(maxCells)) : total));
+        for (; cursor < stop; cursor++) doCell(Math.floor(cursor / nOpp), cursor % nOpp);
+        const after = calcStats();
+        spent = {computed: spent.computed + after.computed - before.computed, hits: spent.hits + after.hits - before.hits};
+        if (cursor >= total) finished = finish();
+      }
+      return {done: !!finished, cellsDone: cursor, cellsTotal: total};
+    },
+    result: () => finished,
+  };
+}
+
+/** Build the whole matrix in one call. Needs the calc. */
+export function buildPreviewMatrix(input: PreviewInput, opts: PreviewOptions = {}): MatrixResult {
+  const job = createPreviewJob(input, opts);
+  job.run(Infinity);
+  return job.result()!;
+}
