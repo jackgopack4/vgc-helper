@@ -9,7 +9,11 @@ import type {ApplyResult, BattleState, BoostId, MonState, SideFieldState, SideSt
 
 const MAX_BROUGHT = 4;
 const DURATION = {weather: 5, terrain: 5, trickRoom: 5, tailwind: 4, screen: 5};
-const PROTECT_MOVES = new Set(['protect', 'detect', 'spikyshield', 'banefulbunker', 'kingsshield', 'silktrap', 'obstruct', 'burningbulwark', 'endure', 'wideguard', 'quickguard']);
+/** Protect family. Their success chance is 1/3^streak. */
+export const STALL_MOVES = new Set(['protect', 'detect', 'spikyshield', 'banefulbunker', 'kingsshield', 'silktrap', 'obstruct', 'burningbulwark', 'endure']);
+/** Wide Guard and Quick Guard: they can repeat without a failure chance, but a guard that works still advances the streak. */
+export const GUARD_MOVES = new Set(['wideguard', 'quickguard']);
+const PROTECT_MOVES = new Set([...STALL_MOVES, ...GUARD_MOVES]);
 
 const zeroBoosts = (): Record<BoostId, number> => ({atk: 0, def: 0, spa: 0, spd: 0, spe: 0});
 
@@ -208,7 +212,7 @@ export function apply(state: BattleState, ev: BattleEvent): ApplyResult {
         slot = outSlot;
         const outMon = next.sides[ev.side].team[out];
         const left = formeAfterSwitchOut(outMon.form ?? outMon.species);
-        next = patchMon(next, ev.side, out, {active: false, slot: undefined, boosts: zeroBoosts(), protectStreak: 0, usedProtectThisTurn: false, turnsActive: 0, lastMove: undefined,
+        next = patchMon(next, ev.side, out, {active: false, slot: undefined, boosts: zeroBoosts(), protectStreak: 0, usedProtectThisTurn: false, protectFailed: undefined, turnsActive: 0, lastMove: undefined,
           ...(left ? {form: toId(left) === toId(outMon.species) ? undefined : left} : {})});
         actives[slot] = null;
       } else if (slot === undefined) {
@@ -240,6 +244,7 @@ export function apply(state: BattleState, ev: BattleEvent): ApplyResult {
       const moved = patchMon(state, ev.side, a.idx, {
         revealed: {...a.mon.revealed, moves}, lastMove: move,
         usedProtectThisTurn: isProtect || a.mon.usedProtectThisTurn,
+        protectFailed: isProtect && ev.failed === true ? true : a.mon.protectFailed,
         ...withForm(a.mon, ev.species),
         ...formAfterMove(a.mon, ev.species, move),
       });
@@ -353,17 +358,20 @@ export function apply(state: BattleState, ev: BattleEvent): ApplyResult {
         trickRoom: decrement(f.trickRoom),
         sides: {me: clean(sideTick(f.sides.me)), opp: clean(sideTick(f.sides.opp))},
       };
-      const tick = (s: SideState): SideState => ({
+      // A Protect-family move also fails when its user acts last in the turn: nothing is left to protect from.
+      const last = state.lastAction;
+      const tick = (s: SideState, side: SideId): SideState => ({
         ...s,
-        team: s.team.map(m => ({
+        team: s.team.map((m, i) => ({
           ...m,
           turnsActive: m.active ? m.turnsActive + 1 : m.turnsActive,
-          protectStreak: m.usedProtectThisTurn ? m.protectStreak + 1 : 0,
+          protectStreak: m.usedProtectThisTurn && !m.protectFailed && !(last?.side === side && last.idx === i) ? m.protectStreak + 1 : 0,
           usedProtectThisTurn: false,
+          protectFailed: undefined,
           ...(m.active && !m.fainted && formeFamily(m.species)?.preview === 'Morpeko' ? hungerForm(m) : {}),
         })),
       });
-      return done(syncCastform({...state, turn: state.turn + 1, field, lastAction: undefined, sides: {me: tick(state.sides.me), opp: tick(state.sides.opp)}}));
+      return done(syncCastform({...state, turn: state.turn + 1, field, lastAction: undefined, sides: {me: tick(state.sides.me, 'me'), opp: tick(state.sides.opp, 'opp')}}));
     }
   }
 }
@@ -371,7 +379,7 @@ export function apply(state: BattleState, ev: BattleEvent): ApplyResult {
 function faint(state: BattleState, side: SideId, idx: number): BattleState {
   const s = state.sides[side];
   const actives = s.actives.map(a => (a === idx ? null : a)) as [number | null, number | null];
-  const next = patchMon(state, side, idx, {fainted: true, hpPct: 0, active: false, slot: undefined, status: null, boosts: zeroBoosts(), protectStreak: 0, usedProtectThisTurn: false});
+  const next = patchMon(state, side, idx, {fainted: true, hpPct: 0, active: false, slot: undefined, status: null, boosts: zeroBoosts(), protectStreak: 0, usedProtectThisTurn: false, protectFailed: undefined});
   return patchSide(next, side, {actives});
 }
 

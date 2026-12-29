@@ -138,10 +138,12 @@ describe('reveals and tracking', () => {
     expect(s.sides.opp.team[1].boosts.atk).toBe(6);
   });
   it('Protect streak counts consecutive turns and resets', () => {
+    // Someone must act after the Protect (M7 step 1b): a Protect that is the turn's last move fails.
+    const after = {type: 'MoveUsed', side: 'me', species: 'Kingambit', move: 'Iron Head'};
     let s = leads(fresh());
-    s = run(s, {type: 'MoveUsed', side: 'opp', species: 'Garchomp', move: 'Protect'}, {type: 'TurnEnded'});
+    s = run(s, {type: 'MoveUsed', side: 'opp', species: 'Garchomp', move: 'Protect'}, after, {type: 'TurnEnded'});
     expect(s.sides.opp.team[1].protectStreak).toBe(1);
-    s = run(s, {type: 'MoveUsed', side: 'opp', species: 'Garchomp', move: 'Protect'}, {type: 'TurnEnded'});
+    s = run(s, {type: 'MoveUsed', side: 'opp', species: 'Garchomp', move: 'Protect'}, after, {type: 'TurnEnded'});
     expect(s.sides.opp.team[1].protectStreak).toBe(2);
     s = run(s, {type: 'MoveUsed', side: 'opp', species: 'Garchomp', move: 'Earthquake'}, {type: 'TurnEnded'});
     expect(s.sides.opp.team[1].protectStreak).toBe(0);
@@ -237,5 +239,64 @@ describe('calc bridge', () => {
     const boosted = calcDamage(king, 'Iron Head', target, toFieldState(s), {attackerSide: 'me'}).max;
     const plain = calcDamage({...king, boosts: {}}, 'Iron Head', target, toFieldState(s), {attackerSide: 'me'}).max;
     expect(boosted / plain).toBeGreaterThan(1.4);
+  });
+});
+
+describe('Protect streak (M7 step 1b)', () => {
+  const WHIM = 0;
+  const streak = (s: BattleState) => s.sides.me.team[WHIM].protectStreak;
+  const turn = (s: BattleState, ...es: Record<string, unknown>[]) => run(s, ...es, {type: 'TurnEnded'});
+  const mine = (move: string, extra: Record<string, unknown> = {}) => ({type: 'MoveUsed', side: 'me', species: 'Whimsicott', move, ...extra});
+  const partner = {type: 'MoveUsed', side: 'me', species: 'Kingambit', move: 'Iron Head'};
+  const foe = {type: 'MoveUsed', side: 'opp', species: 'Incineroar', move: 'Flare Blitz'};
+
+  it('three successful Protects give streak 1, 2, 3', () => {
+    let s = leads(fresh());
+    const seen: number[] = [];
+    for (let i = 0; i < 3; i++) { s = turn(s, mine('Protect'), foe); seen.push(streak(s)); }
+    expect(seen).toEqual([1, 2, 3]);
+  });
+  it('a Protect that the event marks as failed resets the streak to 0', () => {
+    let s = turn(leads(fresh()), mine('Protect'), foe);
+    expect(streak(s)).toBe(1);
+    s = turn(s, mine('Protect', {failed: true}), foe);
+    expect(streak(s)).toBe(0);
+  });
+  it('a Protect followed only by my partner counts as having someone act after it', () => {
+    expect(streak(turn(leads(fresh()), mine('Protect'), partner))).toBe(1);
+  });
+  it('a Protect that is the last move of the turn fails and resets the streak', () => {
+    let s = turn(leads(fresh()), mine('Protect'), foe);
+    s = turn(s, foe, mine('Protect'));
+    expect(streak(s)).toBe(0);
+    expect(streak(turn(leads(fresh()), foe, partner, mine('Protect')))).toBe(0);
+  });
+  it('a turn without a Protect resets the streak', () => {
+    let s = turn(leads(fresh()), mine('Protect'), foe);
+    s = turn(s, mine('Moonblast'), foe);
+    expect(streak(s)).toBe(0);
+  });
+  it('Wide Guard on two turns gives streak 1, then 2', () => {
+    let s = turn(leads(fresh()), mine('Wide Guard'), foe);
+    expect(streak(s)).toBe(1);
+    s = turn(s, mine('Wide Guard'), foe);
+    expect(streak(s)).toBe(2);
+  });
+  it('Wide Guard then Protect: the guard advanced the streak, so the Protect starts from 1', () => {
+    let s = turn(leads(fresh()), mine('Wide Guard'), foe);
+    expect(streak(s)).toBe(1); // the Protect on the next turn succeeds with chance 1/3 (order.ts, step 5)
+    s = turn(s, mine('Protect'), foe);
+    expect(streak(s)).toBe(2);
+  });
+  it('a Wide Guard or Quick Guard that is the last move of the turn gives 0', () => {
+    expect(streak(turn(leads(fresh()), foe, mine('Wide Guard')))).toBe(0);
+    expect(streak(turn(leads(fresh()), foe, mine('Quick Guard')))).toBe(0);
+  });
+  it('switching out clears the failure flag and the streak', () => {
+    let s = run(leads(fresh()), mine('Protect', {failed: true}));
+    expect(s.sides.me.team[WHIM].protectFailed).toBe(true);
+    s = run(s, {type: 'SwitchedIn', side: 'me', species: 'Sneasler', replaces: 'Whimsicott'});
+    expect(s.sides.me.team[WHIM].protectFailed).toBeUndefined();
+    expect(streak(s)).toBe(0);
   });
 });

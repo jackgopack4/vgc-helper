@@ -16,6 +16,7 @@ describe('validateEvent', () => {
     ok({...base, type: 'BroughtRevealed', side: 'opp', species: ['Garchomp']});
     ok({...base, type: 'SwitchedIn', side: 'me', species: 'Incineroar', slot: 0});
     ok({...base, type: 'MoveUsed', side: 'opp', species: 'Garchomp', move: 'Earthquake', target: 'Incineroar'});
+    ok({...base, type: 'MoveUsed', side: 'me', species: 'Whimsicott', move: 'Protect', failed: true});
     ok({...base, type: 'HpChanged', side: 'opp', species: 'Garchomp', hpPct: 55});
     ok({...base, type: 'StatusChanged', side: 'opp', species: 'Garchomp', status: null});
     ok({...base, type: 'StatChanged', side: 'me', species: 'Garchomp', stat: 'atk', delta: -1});
@@ -25,6 +26,9 @@ describe('validateEvent', () => {
     ok({...base, type: 'FieldChanged', kind: 'tailwind', value: true, side: 'me'});
     ok({...base, type: 'Fainted', side: 'opp', species: 'Garchomp'});
     ok({...base, type: 'TurnEnded'});
+  });
+  it('rejects a non-boolean failed flag', () => {
+    bad({...base, type: 'MoveUsed', side: 'me', species: 'Whimsicott', move: 'Protect', failed: 'yes'}, 'failed');
   });
   it('rejects bad shapes without throwing', () => {
     bad(null);

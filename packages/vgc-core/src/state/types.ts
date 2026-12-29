@@ -24,9 +24,11 @@ export interface MonState {
   revealed: {moves: string[]; item?: string; itemConsumed: boolean; ability?: string};
   /** Turns since it last switched in; 0 on the turn it enters (Fake Out works only at 0). */
   turnsActive: number;
-  /** Consecutive turns a Protect-family move was used. Next use succeeds about 1/3^n of the time. */
+  /** Consecutive turns a Protect-family move worked. A Protect that follows succeeds with chance 1/3^n. A failure resets it to 0. */
   protectStreak: number;
   usedProtectThisTurn: boolean;
+  /** This turn's Protect-family move failed (the event said so). A Protect that was the turn's last move also fails; `TurnEnded` checks that. */
+  protectFailed?: boolean;
   lastMove?: string;
 }
 

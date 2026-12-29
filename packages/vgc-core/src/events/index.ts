@@ -12,7 +12,11 @@ export interface OpponentTeamSeen extends Base { type: 'OpponentTeamSeen'; speci
 export interface OpponentSheetSeen extends Base { type: 'OpponentSheetSeen'; sheets: OpponentSheet[] }
 export interface BroughtRevealed extends Base { type: 'BroughtRevealed'; side: SideId; species: string[] }
 export interface SwitchedIn extends Base { type: 'SwitchedIn'; side: SideId; species: string; slot?: 0 | 1; replaces?: string }
-export interface MoveUsed extends Base { type: 'MoveUsed'; side: SideId; species: string; move: string; target?: string }
+export interface MoveUsed extends Base {
+  type: 'MoveUsed'; side: SideId; species: string; move: string; target?: string;
+  /** The move failed ("But it failed!"). Matters for Protect: a failed Protect resets its chain. */
+  failed?: boolean;
+}
 export interface HpChanged extends Base { type: 'HpChanged'; side: SideId; species: string; hpPct: number; /** Exact HP points, when the source shows them (my mons). */ hp?: number }
 export interface StatusChanged extends Base { type: 'StatusChanged'; side: SideId; species: string; status: 'brn' | 'par' | 'psn' | 'tox' | 'slp' | 'frz' | null }
 export interface StatChanged extends Base { type: 'StatChanged'; side: SideId; species: string; stat: 'atk' | 'def' | 'spa' | 'spd' | 'spe'; delta: number }
