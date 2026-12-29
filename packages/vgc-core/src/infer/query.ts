@@ -1,6 +1,7 @@
 import {calcDamage} from '../calc/damage';
 import {movePriority, compareOrder} from '../calc/speed';
 import type {CalcMon, FieldState} from '../calc/types';
+import {isDisguiseIntact} from '../state/reducer';
 import {toFieldState, toMyCalcMon} from '../state/select';
 import type {BattleState} from '../state/types';
 import type {SideId, Warning} from '../types';
@@ -92,6 +93,13 @@ export function expectedDamage(state: BattleState, attacker: MonRef, move: strin
   const field = opts.field ?? toFieldState(state);
   const inf = inferenceOf(state);
   const worst = opts.forms !== 'actual';
+  // Disguise absorbs the first damaging hit and takes a 1/8 chip instead (the calc does not model this).
+  const target = state.sides[defender.side].team[defender.idx];
+  const breaker = attacker.side === 'me' && /^(mold breaker|teravolt|turboblaze)$/i.test(state.sides.me.team[attacker.idx]?.set?.ability ?? '');
+  if (target && isDisguiseIntact(target) && !breaker) {
+    return {meanPct: 12.5, minPct: 12.5, maxPct: 12.5, koProb: target.hpPct <= 12.5 ? 1 : 0,
+      warnings: [{code: 'DisguiseIntact', message: `${target.species}'s Disguise absorbs this hit (1/8 chip); the next hit does full damage`}]};
+  }
   const run = (a: CalcMon, d: CalcMon): Stats => {
     const r = calcDamage(a, move, d, field, {attackerSide: attacker.side, targets: opts.targets, isCrit: opts.isCrit});
     const hp = Math.max(1, Math.ceil(r.defenderMaxHp * (d.hpPct ?? 100) / 100));

@@ -1,6 +1,6 @@
 import type {BattleEvent} from '../events';
 import {canonicalName, lookupMove, lookupSpecies} from '../dex';
-import {formeAfterMove, formeAfterSwitchOut, formeFamily} from '../data/formes';
+import {castformForme, formeAfterMove, formeAfterSwitchOut, formeFamily, hungerSwitched} from '../data/formes';
 import {toId} from '../format';
 import {normalizeTerrain, normalizeWeather} from '../calc/build';
 import type {PokemonSet, SideId} from '../types';
@@ -85,6 +85,31 @@ function formAfterMove(m: MonState, evSpecies: string, move: string): Partial<Mo
   const f = formeAfterMove(m.form ?? m.species, move, cat === 'Physical' || cat === 'Special');
   return f ? {form: toId(f) === toId(m.species) ? undefined : f} : {};
 }
+
+/** Mimikyu with its Disguise still up. */
+export const isDisguiseIntact = (m: MonState): boolean => toId(m.form ?? m.species) === 'mimikyu';
+
+/** Hunger Switch at turn end: the other Morpeko forme. */
+function hungerForm(m: MonState): Partial<MonState> {
+  const next = hungerSwitched(m.form ?? m.species);
+  return next ? {form: toId(next) === toId(m.species) ? undefined : next} : {};
+}
+
+/** Castform follows the weather while it is on the field. */
+function syncCastform(state: BattleState): BattleState {
+  const want = castformForme(state.field.weather?.name);
+  let next = state;
+  for (const side of ['me', 'opp'] as SideId[]) {
+    state.sides[side].team.forEach((m, i) => {
+      if (!m.active || formeFamily(m.species)?.preview !== 'Castform') return;
+      const form = toId(want) === toId(m.species) ? undefined : want;
+      if (m.form !== form) next = patchMon(next, side, i, {form});
+    });
+  }
+  return next;
+}
+
+const MOVE_CATEGORY = (move: string) => (lookupMove(move) as {category?: string} | undefined)?.category;
 
 type Ctx = {state: BattleState; side: SideId; idx: number; mon: MonState};
 
@@ -181,7 +206,7 @@ export function apply(state: BattleState, ev: BattleEvent): ApplyResult {
       }
       actives[slot] = a.idx;
       next = patchMon(next, ev.side, a.idx, {active: true, slot, turnsActive: 0, boosts: zeroBoosts(), ...withForm(a.mon, ev.species)});
-      return done(patchSide(next, ev.side, {actives}));
+      return done(syncCastform(patchSide(next, ev.side, {actives})));
     }
 
     case 'MoveUsed': {
@@ -198,19 +223,25 @@ export function apply(state: BattleState, ev: BattleEvent): ApplyResult {
         moves.push(move);
       }
       const isProtect = PROTECT_MOVES.has(id);
-      return done(patchMon(state, ev.side, a.idx, {
+      const moved = patchMon(state, ev.side, a.idx, {
         revealed: {...a.mon.revealed, moves}, lastMove: move,
         usedProtectThisTurn: isProtect || a.mon.usedProtectThisTurn,
         ...withForm(a.mon, ev.species),
         ...formAfterMove(a.mon, ev.species, move),
-      }));
+      });
+      return done({...moved, lastAction: {side: ev.side, idx: a.idx, move}});
     }
 
     case 'HpChanged': {
       const a = actor(state, ev.side, ev.species, 'brought');
       if (!isCtx(a)) return a;
       if (ev.hpPct <= 0) return done(faint(a.state, ev.side, a.idx));
-      return done(patchMon(a.state, ev.side, a.idx, {hpPct: ev.hpPct}));
+      // Disguise: the first damaging hit breaks it (the Pokémon then takes a 1/8 chip and is Mimikyu-Busted).
+      const la = a.state.lastAction;
+      const hit = la && la.side !== ev.side && ev.hpPct < a.mon.hpPct && !a.mon.usedProtectThisTurn
+        && ['Physical', 'Special'].includes(MOVE_CATEGORY(la.move) ?? '');
+      const bust = hit && isDisguiseIntact(a.mon) ? {form: 'Mimikyu-Busted'} : {};
+      return done(patchMon(a.state, ev.side, a.idx, {hpPct: ev.hpPct, ...bust}));
     }
 
     case 'StatusChanged': {
@@ -284,7 +315,7 @@ export function apply(state: BattleState, ev: BattleEvent): ApplyResult {
           setSide(ev.side!, 'auroraVeil', ev.value === true, DURATION.screen);
           break;
       }
-      return done({...state, field});
+      return done(syncCastform({...state, field}));
     }
 
     case 'Fainted': {
@@ -315,9 +346,10 @@ export function apply(state: BattleState, ev: BattleEvent): ApplyResult {
           turnsActive: m.active ? m.turnsActive + 1 : m.turnsActive,
           protectStreak: m.usedProtectThisTurn ? m.protectStreak + 1 : 0,
           usedProtectThisTurn: false,
+          ...(m.active && !m.fainted && formeFamily(m.species)?.preview === 'Morpeko' ? hungerForm(m) : {}),
         })),
       });
-      return done({...state, turn: state.turn + 1, field, sides: {me: tick(state.sides.me), opp: tick(state.sides.opp)}});
+      return done(syncCastform({...state, turn: state.turn + 1, field, lastAction: undefined, sides: {me: tick(state.sides.me), opp: tick(state.sides.opp)}}));
     }
   }
 }

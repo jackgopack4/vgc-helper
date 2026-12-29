@@ -237,6 +237,8 @@ export function buildMonInference(species: string, sheet: OpponentSheet | undefi
   const warnings: Warning[] = [];
   const preview = canonicalName('species', species) ?? species;
   if (!canonicalName('species', species)) warnings.push({code: 'UnknownEntity', kind: 'species', name: species, message: `species "${species}" is not in Champions data`} as Warning);
-  if (sheet) return {mon: buildOpen(preview, sheet, cfg, warnings), warnings};
-  return {mon: buildClosed(preview, fixed, cfg), warnings};
+  const built = sheet ? buildOpen(preview, sheet, cfg, warnings) : buildClosed(preview, fixed, cfg);
+  // Illusion: a Zoroark can pass for another team member until it is hit, so evidence about that member may really be about the Zoroark.
+  const mon = /^zoroark/i.test(preview) && !built.flags.includes('IllusionPossible') ? {...built, flags: [...built.flags, 'IllusionPossible']} : built;
+  return {mon, warnings};
 }

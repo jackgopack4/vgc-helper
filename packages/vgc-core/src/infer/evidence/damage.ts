@@ -1,7 +1,7 @@
 import {calcDamage} from '../../calc/damage';
 import type {CalcMon} from '../../calc/types';
 import {lookupMove} from '../../dex';
-import {findMon} from '../../state/reducer';
+import {findMon, isDisguiseIntact} from '../../state/reducer';
 import {toMyCalcMon} from '../../state/select';
 import type {EventSource} from '../../events';
 import {oppAttacker, oppDefender} from '../calcmon';
@@ -55,6 +55,7 @@ export function damageEvidence(c: Ctx): void {
   const hpAfter = ev.hpPct;
   if (prev === undefined || !(hpAfter < prev)) return;
   if (target.usedProtectThisTurn) return;
+  if (isDisguiseIntact(target)) return; // the drop is Disguise's 1/8 chip, not the move's damage
   const info = lookupMove(p.move) as {multihit?: unknown} | undefined;
   if (info?.multihit) return;
   const cat = moveCategory(p.move);

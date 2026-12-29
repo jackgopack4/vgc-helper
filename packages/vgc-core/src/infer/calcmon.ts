@@ -53,10 +53,13 @@ export function megaPossible(state: BattleState, idx: number, cand: Candidate): 
  * the forme that actually acted (`oppAttacker` and `oppDefender` without `form`).
  * - A candidate that can still Mega Evolve: the current forme and its Mega forme.
  * - Aegislash with an attacking move: Blade, because Stance Change acts before damage.
+ * - Morpeko with Aura Wheel: both formes, because its type depends on Hunger Switch.
  */
 export function formChoices(state: BattleState, idx: number, cand: Candidate, role: 'attack' | 'defend', move?: string): string[] {
   const m = state.sides.opp.team[idx];
   const current = m.form ?? cand.baseForme;
+  // Aura Wheel is Electric as Full Belly Morpeko and Dark as Hangry; Hunger Switch flips it every turn.
+  if (role === 'attack' && move && formeFamily(current)?.preview === 'Morpeko' && move.toLowerCase().replace(/[^a-z]/g, '') === 'aurawheel') return ['Morpeko', 'Morpeko-Hangry'];
   if (role === 'attack' && move && formeFamily(current)?.preview === 'Aegislash') {
     const c = moveCategory(move);
     if (c === 'Physical' || c === 'Special') return ['Aegislash-Blade'];

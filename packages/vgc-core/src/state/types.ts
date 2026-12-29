@@ -56,6 +56,8 @@ export interface BattleState {
   turn: number;
   sides: Record<SideId, SideState>;
   field: FieldTracker;
+  /** The last damaging or status move used this turn (cleared at turn end). Used to tell a hit from other HP changes. */
+  lastAction?: {side: SideId; idx: number; move: string};
   /** Opponent set inference. Written only by `step` (infer/step.ts); `apply` leaves it as it was. */
   inference?: InferenceState;
   /** Previous state for undo. Linked list, so states stay immutable and cheap. */

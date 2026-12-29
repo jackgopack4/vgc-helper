@@ -160,7 +160,22 @@ export function usageWarnings(): readonly Warning[] { return load().warnings; }
 /** Usage entry for exactly this forme, or undefined. */
 export function usageFor(species: string): UsageEntry | undefined {
   const c = canonicalName('species', species);
-  return c ? load().byId.get(toId(usageForme(c))) : undefined;
+  return c ? entryOf(c) : undefined;
+}
+
+/**
+ * The usage entry for a canonical forme: its own (through the forme families), else the base species' when
+ * the forme is cosmetic (same base stats and types: Vivillon patterns, Squawkabilly colors, Maushold-Four).
+ */
+function entryOf(canonical: string): UsageEntry | undefined {
+  const l = load();
+  const own = l.byId.get(toId(usageForme(canonical)));
+  if (own) return own;
+  const sp = lookupSpecies(canonical) as {baseSpecies?: string; name: string; baseStats: Record<string, number>; types: string[]} | undefined;
+  if (!sp?.baseSpecies || sp.baseSpecies === sp.name) return undefined;
+  const base = lookupSpecies(sp.baseSpecies) as typeof sp | undefined;
+  const same = base && JSON.stringify(base.baseStats) === JSON.stringify(sp.baseStats) && base.types.join() === sp.types.join();
+  return same ? l.byId.get(toId(base.name)) : undefined;
 }
 
 /**
@@ -172,7 +187,7 @@ export function usageSources(previewSpecies: string): UsageSource[] {
   if (!c) return [];
   const l = load();
   const entries: UsageEntry[] = [];
-  const own = l.byId.get(toId(usageForme(c)));
+  const own = entryOf(c);
   if (own && !own.isMega) entries.push(own);
   entries.push(...(l.megaByPreview.get(toId(c)) ?? []));
   const total = entries.reduce((a, e) => a + e.usage, 0);
