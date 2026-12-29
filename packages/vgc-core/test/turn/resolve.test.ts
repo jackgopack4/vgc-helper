@@ -114,6 +114,27 @@ describe('resolvePair (M7 step 7)', () => {
     expect(guard.taken[0]).toBeGreaterThan(0);
   });
 
+  it('Unseen Fist lets a contact move through Protect', () => {
+    // Urshifu is not in the Champions dex, so the ability is set on Sneasler to test the resolver rule.
+    const U = mkSet('Sneasler', 'Jolly', [0, 32, 0, 0, 0, 32], {ability: 'Unseen Fist', moves: ['Close Combat', 'Protect']});
+    const plain = {...U, ability: 'Pressure'};
+    const guard = (me: typeof U) => {
+      const s = scenario({me: [me, K, S, B], opp: OPP, events: BENCH});
+      return run(s, joint(mv(0, 'Close Combat', FOE0), pass(1)), oppMove(s, 0, 'Protect', SELF), oppPass(1));
+    };
+    expect(guard(plain).dealt[0]).toBe(0);
+    expect(guard(U).dealt[0]).toBeGreaterThan(0);
+  });
+
+  it('Quick Guard blocks part of an opposing Fake Out, by who is first', () => {
+    const s = base();
+    const fo = oppMove(s, 1, 'Fake Out', FOE0);
+    const idle = run(s, joint(pass(0), pass(1)), oppPass(0), fo);
+    const guard = run(s, joint(mv(0, 'Quick Guard', SIDE), pass(1)), oppPass(0), fo);
+    expect(idle.taken[0]).toBeGreaterThan(0);
+    expect(guard.taken[0]).toBeLessThan(idle.taken[0]);
+  });
+
   it('a Mega twin of my move deals more and an invalid slot gives zeros', () => {
     const C = mkSet('Charizard', 'Timid', [0, 0, 0, 32, 0, 32], {item: 'Charizardite Y', moves: ['Heat Wave', 'Protect']});
     const s = scenario({me: [C, K, S, B], opp: OPP});
