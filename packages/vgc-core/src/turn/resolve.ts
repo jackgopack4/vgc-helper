@@ -42,6 +42,8 @@ export interface PairOutcome {
   taken: [number, number];
   koOpp: [number, number];
   koMe: [number, number];
+  /** P(the mon in this slot is KO'd by an attack before it acts), excluding flinch. */
+  koBefore: Record<SideId, [number, number]>;
   /** In units of speed gain (Σ of P(first) changes): Icy Wind and paralysis count in `tailwind`. Positive helps me. */
   fieldDelta: {tailwind: number; trickRoom: number};
   statusValue: number;
@@ -288,7 +290,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
   const acts = new Map<Actor, number>();
   const actors4 = [...actors.me, ...actors.opp];
   for (const a of actors4) acts.set(a, a.kind === 'switch' || a.kind === 'pass' ? 0 : 1 - flinch[a.side][a.slot]);
-  const koBefore = (A: Actor): number => {
+  const koBeforeOf = (A: Actor): number => {
     const thr: {pb: number; k: number; iv: [number, number]; hp: number}[] = [];
     for (const X of attackers) {
       if (X.side === A.side || X.kind !== 'attack') continue;
@@ -310,7 +312,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     const next = new Map<Actor, number>();
     for (const A of actors4) {
       if (A.kind === 'switch' || A.kind === 'pass' || A.idx < 0) { next.set(A, 0); continue; }
-      next.set(A, (1 - flinch[A.side][A.slot]) * (1 - koBefore(A)));
+      next.set(A, (1 - flinch[A.side][A.slot]) * (1 - koBeforeOf(A)));
     }
     next.forEach((v, k) => acts.set(k, v));
   }
@@ -396,5 +398,8 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     }
   }
 
-  return {dealt, taken, koOpp, koMe, fieldDelta, statusValue, flags};
+  const koBefore: Record<SideId, [number, number]> = {me: [0, 0], opp: [0, 0]};
+  for (const A of actors4) if (A.kind !== 'switch' && A.kind !== 'pass' && A.idx >= 0) koBefore[A.side][A.slot] = koBeforeOf(A);
+
+  return {dealt, taken, koOpp, koMe, koBefore, fieldDelta, statusValue, flags};
 }

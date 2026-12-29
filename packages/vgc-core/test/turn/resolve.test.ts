@@ -128,7 +128,7 @@ describe('resolvePair (M7 step 7)', () => {
 describe('valueOf (M7 step 7)', () => {
   it('matches a hand outcome exactly', () => {
     const o = {
-      dealt: [30, 10] as [number, number], taken: [20, 0] as [number, number], koOpp: [1, 0] as [number, number], koMe: [0, 0.5] as [number, number],
+      dealt: [30, 10] as [number, number], taken: [20, 0] as [number, number], koOpp: [1, 0] as [number, number], koMe: [0, 0.5] as [number, number], koBefore: {me: [0, 0] as [number, number], opp: [0, 0] as [number, number]},
       fieldDelta: {tailwind: 0.5, trickRoom: 0}, statusValue: 10,
       flags: {spreadBlockedByWideGuard: false, redirected: false, koNeedsOutspeed: false, flinchMe: [0, 0] as [number, number]},
     };
