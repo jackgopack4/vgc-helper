@@ -41,7 +41,7 @@ export interface MonInference {
   flags: string[];
 }
 
-export interface TurnMove {side: SideId; idx: number; move: string}
+export interface TurnMove {side: SideId; idx: number; move: string; confidence: number}
 
 /** Live battle values of one Pokémon that the calc needs (the set part comes from a candidate or my paste). */
 export interface LiveMon {

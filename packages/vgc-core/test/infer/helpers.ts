@@ -24,3 +24,12 @@ export function run(s: BattleState, ...es: Record<string, unknown>[]): BattleSta
 export const inf = (s: BattleState, idx: number): MonInference => s.inference!.opp[idx];
 export const sumW = (m: MonInference): number => m.candidates.reduce((a, c) => a + c.w, 0);
 export const weightOf = (m: MonInference, pred: (c: MonInference['candidates'][number]) => boolean): number => m.candidates.filter(pred).reduce((a, c) => a + c.w, 0);
+
+import type {PokemonSet, SpreadArr} from '../../src';
+/** A full set for my side, with stat points as hp/atk/def/spa/spd/spe. */
+export function mkSet(species: string, nature: string, sp: SpreadArr, opts: {item?: string; ability?: string; moves?: string[]} = {}): PokemonSet {
+  return {
+    species, nature, level: 50, item: opts.item, ability: opts.ability ?? 'Pressure', moves: opts.moves ?? ['Protect'],
+    statPoints: {hp: sp[0], atk: sp[1], def: sp[2], spa: sp[3], spd: sp[4], spe: sp[5]},
+  };
+}

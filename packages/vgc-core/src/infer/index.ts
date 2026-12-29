@@ -8,3 +8,4 @@ export {softUpdate, softUpdateTempered, conflictUpdate, invariantProblems, type 
 export {initInference, updateInference, type UpdateOpts} from './update';
 export {step, stepAll} from './step';
 export {SILENT_TRIGGER_ITEMS, silentTriggers, typeEffectiveness} from './rules';
+export {oppAttacker, oppDefender} from './calcmon';
