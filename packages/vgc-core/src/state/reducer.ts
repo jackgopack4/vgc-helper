@@ -1,5 +1,6 @@
 import type {BattleEvent} from '../events';
-import {canonicalName, lookupSpecies} from '../dex';
+import {canonicalName, lookupMove, lookupSpecies} from '../dex';
+import {formeAfterMove, formeAfterSwitchOut, formeFamily} from '../data/formes';
 import {toId} from '../format';
 import {normalizeTerrain, normalizeWeather} from '../calc/build';
 import type {PokemonSet, SideId} from '../types';
@@ -69,8 +70,20 @@ function ensureBrought(state: BattleState, side: SideId, idx: number): BattleSta
 const isIssue = (x: BattleState | StateIssue): x is StateIssue => 'code' in x;
 
 function withForm(m: MonState, species: string): Partial<MonState> {
+  // An event that names only the preview name of a changing-forme Pokémon ('Aegislash', 'Palafin') says nothing about its forme.
+  const fam = formeFamily(m.species);
+  if (fam && (toId(species) === toId(fam.preview) || toId(species) === toId(m.species))) return {};
   const c = canonicalName('species', species) ?? species;
   return toId(c) !== toId(m.species) ? {form: c} : {form: undefined};
+}
+
+/** Forme change caused by using `move` (Aegislash's Stance Change). Only when the event did not name a forme. */
+function formAfterMove(m: MonState, evSpecies: string, move: string): Partial<MonState> {
+  const fam = formeFamily(m.species);
+  if (!fam || toId(evSpecies) !== toId(fam.preview) && toId(evSpecies) !== toId(m.species)) return {};
+  const cat = (lookupMove(move) as {category?: string} | undefined)?.category;
+  const f = formeAfterMove(m.form ?? m.species, move, cat === 'Physical' || cat === 'Special');
+  return f ? {form: toId(f) === toId(m.species) ? undefined : f} : {};
 }
 
 type Ctx = {state: BattleState; side: SideId; idx: number; mon: MonState};
@@ -154,7 +167,10 @@ export function apply(state: BattleState, ev: BattleEvent): ApplyResult {
         const outSlot = next.sides[ev.side].team[out].slot!;
         if (slot !== undefined && slot !== outSlot) return err('SlotMismatch', `${ev.replaces} is in slot ${outSlot}, not ${slot}`);
         slot = outSlot;
-        next = patchMon(next, ev.side, out, {active: false, slot: undefined, boosts: zeroBoosts(), protectStreak: 0, usedProtectThisTurn: false, turnsActive: 0, lastMove: undefined});
+        const outMon = next.sides[ev.side].team[out];
+        const left = formeAfterSwitchOut(outMon.form ?? outMon.species);
+        next = patchMon(next, ev.side, out, {active: false, slot: undefined, boosts: zeroBoosts(), protectStreak: 0, usedProtectThisTurn: false, turnsActive: 0, lastMove: undefined,
+          ...(left ? {form: toId(left) === toId(outMon.species) ? undefined : left} : {})});
         actives[slot] = null;
       } else if (slot === undefined) {
         const free = actives.findIndex(x => x === null);
@@ -186,6 +202,7 @@ export function apply(state: BattleState, ev: BattleEvent): ApplyResult {
         revealed: {...a.mon.revealed, moves}, lastMove: move,
         usedProtectThisTurn: isProtect || a.mon.usedProtectThisTurn,
         ...withForm(a.mon, ev.species),
+        ...formAfterMove(a.mon, ev.species, move),
       }));
     }
 

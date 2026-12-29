@@ -4,7 +4,7 @@ import type {CalcMon, FieldState} from '../calc/types';
 import {toFieldState, toMyCalcMon} from '../state/select';
 import type {BattleState} from '../state/types';
 import type {SideId, Warning} from '../types';
-import {oppAttacker, oppDefender} from './calcmon';
+import {formChoices, oppAttacker, oppDefender} from './calcmon';
 import {speedOf} from './evidence/speed';
 import {monMoveProbs} from './moves';
 import {moveCategory} from './rules';
@@ -57,6 +57,8 @@ export interface QueryOpts {
   targets?: 1 | 2;
   /** Use this field instead of the state's. */
   field?: FieldState;
+  /** 'worst' (default): try every forme the opponent could be in and keep the one worst for me. 'actual': the current forme only. */
+  forms?: 'worst' | 'actual';
 }
 export interface DamageSummary {
   /** Mean damage as % of the defender's max HP, over the candidate mixture and the 16 rolls. */
@@ -73,11 +75,15 @@ const ZERO = (warnings: Warning[] = []): DamageSummary => ({meanPct: 0, minPct: 
 
 const calcKey = (m: CalcMon) => JSON.stringify([m.species, m.nature, m.statPoints, m.item, m.ability, m.hpPct, m.status, m.boosts, m.itemConsumed]);
 
+interface Stats {mean: number; ko: number; lo: number; hi: number}
+
 /**
  * Damage of `move` from `attacker` to `defender` as a mixture over the hidden set of the opponent mon.
  * Opponent attacker: the mixture runs over its candidates. Opponent defender: bulk is the worst case,
- * and only its item and ability vary. Status moves and same-side pairs give zeros (and a warning for
- * the pair). Never throws.
+ * and only its item and ability vary. A candidate that can still Mega Evolve (and Aegislash, which
+ * attacks as Blade) is calculated in each possible forme, and the one worst for me is kept: the higher
+ * damage when it attacks, the lower damage (more bulk) when it defends. `opts.forms: 'actual'` uses only
+ * the current forme. Status moves and same-side pairs give zeros (and a warning for the pair). Never throws.
  */
 export function expectedDamage(state: BattleState, attacker: MonRef, move: string, defender: MonRef, opts: QueryOpts = {}): DamageSummary {
   if (attacker.side === defender.side) return ZERO([{code: 'BadQuery', message: 'attacker and defender are on the same side'}]);
@@ -85,47 +91,50 @@ export function expectedDamage(state: BattleState, attacker: MonRef, move: strin
   if (cat !== 'Physical' && cat !== 'Special') return ZERO();
   const field = opts.field ?? toFieldState(state);
   const inf = inferenceOf(state);
+  const worst = opts.forms !== 'actual';
+  const run = (a: CalcMon, d: CalcMon): Stats => {
+    const r = calcDamage(a, move, d, field, {attackerSide: attacker.side, targets: opts.targets, isCrit: opts.isCrit});
+    const hp = Math.max(1, Math.ceil(r.defenderMaxHp * (d.hpPct ?? 100) / 100));
+    const pcts = r.rolls.map(x => x / r.defenderMaxHp * 100);
+    return {mean: pcts.reduce((s, x) => s + x, 0) / pcts.length, ko: r.rolls.filter(x => x >= hp).length / r.rolls.length, lo: pcts[0], hi: pcts[pcts.length - 1]};
+  };
   try {
-    // Each entry: weight, attacker CalcMon, defender CalcMon.
-    const parts: {w: number; a: CalcMon; d: CalcMon}[] = [];
+    // One entry per distinct set of formes to try; `pick` chooses the form that is worst for me.
+    const groups = new Map<string, {w: number; tries: [CalcMon, CalcMon][]}>();
+    const add = (tries: [CalcMon, CalcMon][], w: number) => {
+      const k = tries.map(([x, y]) => calcKey(x) + '>' + calcKey(y)).join('#');
+      const g = groups.get(k);
+      if (g) g.w += w; else groups.set(k, {w, tries});
+    };
+    let oppDefends = false;
     if (attacker.side === 'opp') {
       const mon = inf.opp[attacker.idx];
       const mine = state.sides.me.team[defender.idx];
       if (!mon || !mine) return ZERO([{code: 'BadQuery', message: 'no such Pokémon'}]);
       const d = toMyCalcMon(mine);
-      const groups = new Map<string, {w: number; a: CalcMon}>();
       for (const c of mon.candidates) {
-        const a = oppAttacker(state, attacker.idx, c);
-        const k = calcKey(a);
-        const g = groups.get(k);
-        if (g) g.w += c.w; else groups.set(k, {w: c.w, a});
+        const forms = worst ? formChoices(state, attacker.idx, c, 'attack', move) : [undefined];
+        add(forms.map(f => [oppAttacker(state, attacker.idx, c, f), d] as [CalcMon, CalcMon]), c.w);
       }
-      for (const g of groups.values()) parts.push({w: g.w, a: g.a, d});
     } else {
+      oppDefends = true;
       const mon = inf.opp[defender.idx];
       const mine = state.sides.me.team[attacker.idx];
       if (!mon || !mine) return ZERO([{code: 'BadQuery', message: 'no such Pokémon'}]);
       const a = toMyCalcMon(mine);
-      const groups = new Map<string, {w: number; d: CalcMon}>();
       for (const c of mon.candidates) {
-        const d = oppDefender(state, defender.idx, cat, c);
-        const k = calcKey(d);
-        const g = groups.get(k);
-        if (g) g.w += c.w; else groups.set(k, {w: c.w, d});
+        const forms = worst ? formChoices(state, defender.idx, c, 'defend') : [undefined];
+        add(forms.map(f => [a, oppDefender(state, defender.idx, cat, c, f)] as [CalcMon, CalcMon]), c.w);
       }
-      for (const g of groups.values()) parts.push({w: g.w, a, d: g.d});
     }
-    const total = parts.reduce((s, p) => s + p.w, 0) || 1;
+    const total = [...groups.values()].reduce((s, g) => s + g.w, 0) || 1;
     let mean = 0, ko = 0, lo = Infinity, hi = -Infinity;
-    for (const p of parts) {
-      const r = calcDamage(p.a, move, p.d, field, {attackerSide: attacker.side, targets: opts.targets, isCrit: opts.isCrit});
-      const hp = Math.max(1, Math.ceil(r.defenderMaxHp * (p.d.hpPct ?? 100) / 100));
-      const pcts = r.rolls.map(x => x / r.defenderMaxHp * 100);
-      const w = p.w / total;
-      mean += w * pcts.reduce((s, x) => s + x, 0) / pcts.length;
-      ko += w * r.rolls.filter(x => x >= hp).length / r.rolls.length;
-      lo = Math.min(lo, pcts[0]);
-      hi = Math.max(hi, pcts[pcts.length - 1]);
+    for (const g of groups.values()) {
+      const all = g.tries.map(([a, d]) => run(a, d));
+      const st = all.reduce((best, x) => (oppDefends ? x.mean < best.mean : x.mean > best.mean) ? x : best);
+      const w = g.w / total;
+      mean += w * st.mean; ko += w * st.ko;
+      lo = Math.min(lo, st.lo); hi = Math.max(hi, st.hi);
     }
     return {meanPct: mean, minPct: lo, maxPct: hi, koProb: ko, warnings: []};
   } catch (e) {
@@ -138,6 +147,8 @@ export interface OutspeedOpts {
   oppMove?: string;
   myMove?: string;
   field?: FieldState;
+  /** 'worst' (default): a candidate that can still Mega Evolve counts as whichever forme acts first. 'actual': the current forme only. */
+  forms?: 'worst' | 'actual';
 }
 export interface OutspeedProb {oppFirst: number; tie: number; oppSecond: number}
 
@@ -153,8 +164,15 @@ export function outspeedProb(state: BattleState, oppIdx: number, versus: MonRef,
     const me = toMyCalcMon(mine);
     const myM = {priority: opts.myMove ? movePriority(me, opts.myMove, field) : 0, speed: speedOf(me, field, 'me')};
     for (const c of mon.candidates) {
-      const oc = oppAttacker(state, oppIdx, c);
-      const o = compareOrder({priority: opts.oppMove ? movePriority(oc, opts.oppMove, field) : 0, speed: speedOf(oc, field, 'opp')}, myM, tr);
+      const forms = opts.forms === 'actual' ? [undefined] : formChoices(state, oppIdx, c, 'attack', opts.oppMove);
+      let o: 'a' | 'b' | 'tie' = 'b';
+      for (const f of forms) {
+        const oc = oppAttacker(state, oppIdx, c, f);
+        const r = compareOrder({priority: opts.oppMove ? movePriority(oc, opts.oppMove, field) : 0, speed: speedOf(oc, field, 'opp')}, myM, tr);
+        // Worst for me: the opponent first, then a tie, then second.
+        if (r === 'a' || (r === 'tie' && o === 'b')) o = r;
+        if (r === 'a') break;
+      }
       if (o === 'a') out.oppFirst += c.w; else if (o === 'b') out.oppSecond += c.w; else out.tie += c.w;
     }
   } catch { return {oppFirst: 0, tie: 1, oppSecond: 0}; }

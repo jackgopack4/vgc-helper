@@ -1,6 +1,8 @@
 import {bulkFor, spToRecord} from '../data/usage';
 import type {CalcMon} from '../calc/types';
 import type {BattleState, MonState} from '../state/types';
+import {formeFamily} from '../data/formes';
+import {moveCategory} from './rules';
 import type {Candidate} from './types';
 
 const liveParts = (m: MonState) => ({hpPct: m.hpPct, status: m.status, boosts: m.boosts, itemConsumed: m.revealed.itemConsumed});
@@ -11,10 +13,10 @@ const liveParts = (m: MonState) => ({hpPct: m.hpPct, status: m.status, boosts: m
  * calculated as its Mega forme until the Mega Evolution is reported, and one that stays behind after
  * another mon used the Mega stays in base forme for good.
  */
-export function oppAttacker(state: BattleState, idx: number, cand: Candidate): CalcMon {
+export function oppAttacker(state: BattleState, idx: number, cand: Candidate, form?: string): CalcMon {
   const m = state.sides.opp.team[idx];
   return {
-    species: m.form ?? cand.baseForme, nature: cand.nature, statPoints: spToRecord(cand.sp),
+    species: form ?? m.form ?? cand.baseForme, nature: cand.nature, statPoints: spToRecord(cand.sp),
     item: m.revealed.itemConsumed ? undefined : cand.item, ability: cand.ability, ...liveParts(m),
   };
 }
@@ -24,13 +26,40 @@ export function oppAttacker(state: BattleState, idx: number, cand: Candidate): C
  * category), never from a candidate's own stat points. Item and ability come from the reveal or the
  * sheet, else from the candidate (the only part of a candidate that matters for defense).
  */
-export function oppDefender(state: BattleState, idx: number, category: 'Physical' | 'Special', cand?: Candidate): CalcMon {
+export function oppDefender(state: BattleState, idx: number, category: 'Physical' | 'Special', cand?: Candidate, form?: string): CalcMon {
   const m = state.sides.opp.team[idx];
-  const species = m.form ?? (cand ? cand.baseForme : m.species);
+  const species = form ?? m.form ?? (cand ? cand.baseForme : m.species);
   const bulk = bulkFor(species, m.sheet?.nature, category);
   const item = m.revealed.item ?? m.sheet?.item ?? cand?.item;
   return {
     species, nature: bulk.nature, statPoints: bulk.statPoints,
     item: m.revealed.itemConsumed ? undefined : item, ability: m.revealed.ability ?? m.sheet?.ability ?? cand?.ability, ...liveParts(m),
   };
+}
+
+const isMega = (f: string | undefined) => !!f && /-Mega(-[XYZ])?$/.test(f);
+
+/** Can this candidate still Mega Evolve? Not once it has, not once another opponent Pokémon used the Mega, not once it fainted. */
+export function megaPossible(state: BattleState, idx: number, cand: Candidate): boolean {
+  const m = state.sides.opp.team[idx];
+  if (!m || m.fainted || isMega(m.form) || !isMega(cand.forme) || cand.forme === cand.baseForme) return false;
+  const used = state.inference?.megaUsed;
+  return used === undefined || used === idx;
+}
+
+/**
+ * The formes the opponent Pokémon could be in when its move lands, for worst-case queries. Callers
+ * calculate each and keep the one that is most dangerous to me. Evidence updates never use this: they use
+ * the forme that actually acted (`oppAttacker` and `oppDefender` without `form`).
+ * - A candidate that can still Mega Evolve: the current forme and its Mega forme.
+ * - Aegislash with an attacking move: Blade, because Stance Change acts before damage.
+ */
+export function formChoices(state: BattleState, idx: number, cand: Candidate, role: 'attack' | 'defend', move?: string): string[] {
+  const m = state.sides.opp.team[idx];
+  const current = m.form ?? cand.baseForme;
+  if (role === 'attack' && move && formeFamily(current)?.preview === 'Aegislash') {
+    const c = moveCategory(move);
+    if (c === 'Physical' || c === 'Special') return ['Aegislash-Blade'];
+  }
+  return megaPossible(state, idx, cand) ? [current, cand.forme] : [current];
 }

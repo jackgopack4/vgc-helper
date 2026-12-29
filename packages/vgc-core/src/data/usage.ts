@@ -1,6 +1,7 @@
 import usageJson from '../../data/usage-regmc.json';
 import {canonicalName, gen, lookupSpecies} from '../dex';
 import {FORMAT, toId} from '../format';
+import {usageForme} from './formes';
 import type {StatPoints, UnknownEntity, Warning} from '../types';
 
 /** hp atk def spa spd spe, in Champions stat points. */
@@ -159,7 +160,7 @@ export function usageWarnings(): readonly Warning[] { return load().warnings; }
 /** Usage entry for exactly this forme, or undefined. */
 export function usageFor(species: string): UsageEntry | undefined {
   const c = canonicalName('species', species);
-  return c ? load().byId.get(toId(c)) : undefined;
+  return c ? load().byId.get(toId(usageForme(c))) : undefined;
 }
 
 /**
@@ -171,7 +172,7 @@ export function usageSources(previewSpecies: string): UsageSource[] {
   if (!c) return [];
   const l = load();
   const entries: UsageEntry[] = [];
-  const own = l.byId.get(toId(c));
+  const own = l.byId.get(toId(usageForme(c)));
   if (own && !own.isMega) entries.push(own);
   entries.push(...(l.megaByPreview.get(toId(c)) ?? []));
   const total = entries.reduce((a, e) => a + e.usage, 0);

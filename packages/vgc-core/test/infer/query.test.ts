@@ -38,7 +38,7 @@ describe('expectedDamage', () => {
       const r = calcDamage(oppAttacker(s, 0, c), 'Stone Edge', me, toFieldState(s), {attackerSide: 'opp'});
       want += c.w * r.rolls.reduce((a, x) => a + x / r.defenderMaxHp * 100, 0) / r.rolls.length;
     }
-    const got = expectedDamage(s, {side: 'opp', idx: 0}, 'Stone Edge', {side: 'me', idx: 0});
+    const got = expectedDamage(s, {side: 'opp', idx: 0}, 'Stone Edge', {side: 'me', idx: 0}, {forms: 'actual'});
     near(got.meanPct, want);
     expect(got.minPct).toBeLessThanOrEqual(got.meanPct);
     expect(got.maxPct).toBeGreaterThanOrEqual(got.meanPct);
@@ -81,12 +81,12 @@ describe('outspeedProb', () => {
     }
   });
   it('Garchomp outspeeds my Whimsicott only through Scarf, and Trick Room flips it', () => {
-    const o = outspeedProb(s, 0, {side: 'me', idx: 0});
+    const o = outspeedProb(s, 0, {side: 'me', idx: 0}, {forms: 'actual'});
     expect(o.oppFirst).toBeGreaterThan(0);
     expect(o.oppFirst).toBeLessThan(0.5);
     const tr = run(s, {type: 'FieldChanged', kind: 'trickroom', value: true});
-    near(outspeedProb(tr, 0, {side: 'me', idx: 0}).oppFirst, o.oppSecond);
-    near(outspeedProb(tr, 0, {side: 'me', idx: 0}).oppSecond, o.oppFirst);
+    near(outspeedProb(tr, 0, {side: 'me', idx: 0}, {forms: 'actual'}).oppFirst, o.oppSecond);
+    near(outspeedProb(tr, 0, {side: 'me', idx: 0}, {forms: 'actual'}).oppSecond, o.oppFirst);
   });
   it('priority moves decide the order regardless of speed', () => {
     const o = outspeedProb(s, 0, {side: 'me', idx: 0}, {oppMove: 'Extreme Speed', myMove: 'Moonblast'});

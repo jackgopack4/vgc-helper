@@ -1,12 +1,14 @@
 import {Generations} from '@smogon/calc';
 import {toId} from './format';
+import {previewAlias} from './data/formes';
 
 /** Champions data (calc gen 0). The only data source for names and stats. */
 export const gen = Generations.get(0 as any);
 
 export type EntityKind = 'species' | 'item' | 'ability' | 'move';
 
-export function lookupSpecies(name: string) { return gen.species.get(toId(name) as any); }
+/** 'Aegislash' (the preview name) resolves to its entering forme; every other name is looked up as given. */
+export function lookupSpecies(name: string) { return gen.species.get(toId(previewAlias(name)) as any); }
 export function lookupItem(name: string) { return gen.items.get(toId(name) as any); }
 export function lookupAbility(name: string) { return gen.abilities.get(toId(name) as any); }
 export function lookupMove(name: string) { return gen.moves.get(toId(name) as any); }
