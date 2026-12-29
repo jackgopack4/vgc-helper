@@ -1,0 +1,7 @@
+{
+  "_comment": "Hand-checkable matrix: 4 of mine (A,B,C,D) vs 2 opponents. koProb equals pressure in every dealt cell. speed first/firstTW/firstTR = 0.5 everywhere. No roles.",
+  "names": {"me": ["A", "B", "C", "D"], "opp": ["j0", "j1"]},
+  "oppWeight": [0.5, 0.5],
+  "dealt": [[1.0, 0], [0, 1.0], [0.5, 0.5], [0.25, 0.25]],
+  "taken": [[0.5, 0], [0, 0.5], [0.25, 0.25], [0.25, 0.25]]
+}

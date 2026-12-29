@@ -1,8 +1,8 @@
 import {calcStats} from '../calc/damage';
-import {lookupMove} from '../dex';
+import {lookupMove, lookupSpecies} from '../dex';
 import {toId} from '../format';
 import {expectedDamage, moveProbs, outspeedProb} from '../infer/query';
-import {moveCategory} from '../infer/rules';
+import {moveCategory, typeEffectiveness} from '../infer/rules';
 import type {Warning} from '../types';
 import type {PreviewConfig} from './config';
 import {oppWeights, usageAffinity} from './oppweights';
@@ -40,6 +40,19 @@ const byPressureThenName = (a: {move: string; pressure: number}, b: {move: strin
 const isSpread = (move: string | undefined): boolean => {
   const t = move ? (lookupMove(move) as {target?: string} | undefined)?.target : undefined;
   return t === 'allAdjacentFoes' || t === 'allAdjacent';
+};
+const TYPES = ['Normal', 'Fire', 'Water', 'Electric', 'Grass', 'Ice', 'Fighting', 'Poison', 'Ground', 'Flying', 'Psychic', 'Bug', 'Rock', 'Ghost', 'Dragon', 'Dark', 'Steel', 'Fairy'];
+/** Ability to the move type it makes the holder immune to. */
+export const IMMUNITY_ABILITIES: Record<string, string> = {
+  levitate: 'Ground', eartheater: 'Ground', flashfire: 'Fire', waterabsorb: 'Water', stormdrain: 'Water', dryskin: 'Water',
+  voltabsorb: 'Electric', lightningrod: 'Electric', motordrive: 'Electric', sapsipper: 'Grass',
+};
+const immunitiesOf = (species: string, ability?: string): string[] => {
+  const types = (lookupSpecies(species) as {types?: string[]} | undefined)?.types ?? [];
+  const out = new Set(TYPES.filter(t => types.length > 0 && typeEffectiveness(t, types) === 0));
+  const ab = IMMUNITY_ABILITIES[toId(ability ?? '')];
+  if (ab) out.add(ab);
+  return [...out];
 };
 const LOW_CONF_FLAGS = ['NoUsageData', 'NatureNotInUsage', 'EvidenceContradictsAll'];
 
@@ -171,6 +184,7 @@ export function createPreviewJob(input: PreviewInput, opts: PreviewOptions = {})
       n: {me: nMe, opp: nOpp}, dealt, taken, speed,
       oppWeight: oppWeights(threatOf(taken, nOpp), usageAffinity(names.opp.map((sp, j) => (ps.unknownOpp[j] ? '' : sp))), cfg.oppWeights),
       oppShrink, oppFlags, roles: nMe ? roles : [], names,
+      immuneTo: nMe ? state.sides.me.team.map(m => immunitiesOf(m.set?.species ?? m.species, m.set?.ability)) : [],
     };
     return {matrix, warnings: [...ps.warnings, ...warnings.values()], names, calcs: {...spent}, usable: ps.usable};
   };

@@ -78,6 +78,8 @@ export interface PreviewMatrix {
   oppShrink: number[];
   oppFlags: string[][];
   roles: MoveRoles[];
+  /** Per my mon: move types it takes no damage from (type chart or ability). Used by the spread-move synergy. */
+  immuneTo: string[][];
   names: {me: string[]; opp: string[]};
 }
 

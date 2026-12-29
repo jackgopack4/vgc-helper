@@ -72,6 +72,10 @@ describe('matrix shape and values', () => {
     expect(withUnknown.matrix.oppShrink[1]).toBe(1);
     expect(withUnknown.matrix.oppFlags[1]).toContain('UnknownSpecies');
   });
+  it('records type and ability immunities of my mons', () => {
+    expect(base.matrix.immuneTo[1]).toContain('Ground'); // Charizard-Mega-Y is part Flying
+    expect(base.matrix.immuneTo[0]).toEqual(['Dragon']); // Whimsicott is Fairy
+  });
   it('an unusable input gives an empty matrix and its warnings', () => {
     const r = buildPreviewMatrix({me: mySets.slice(0, 3), opp: OPP6});
     expect(r.usable).toBe(false);
