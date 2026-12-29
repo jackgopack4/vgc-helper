@@ -1,7 +1,7 @@
 import {beforeAll, describe, expect, it} from 'vitest';
-import {buildPreviewMatrix, createPreviewJob, expectedDamage, PREVIEW_CONFIG, type MatrixResult} from '../../src';
+import {buildPreviewMatrix, clearCalcCache, createPreviewJob, expectedDamage, PREVIEW_CONFIG, type MatrixResult} from '../../src';
 import {buildPreviewState} from '../../src/preview/input';
-import {mySets, OPP6} from './helpers';
+import {loadSets, mySets, OPP6} from './helpers';
 
 const input = {me: mySets, opp: OPP6};
 const koBlend = PREVIEW_CONFIG.koBlend;
@@ -111,5 +111,31 @@ describe('PreviewJob', () => {
     expect(r).toBeDefined();
     expect(job.run(10)).toEqual({done: true, cellsDone: 36, cellsTotal: 36});
     expect(job.result()).toBe(r);
+  });
+});
+
+describe('base rows (M7 step 1c)', () => {
+  const two = {me: loadSets('preview-twomega'), opp: OPP6};
+  it('one holder: no base rows and the same compute count as before step 1c', () => {
+    clearCalcCache();
+    const r = buildPreviewMatrix(input);
+    expect(r.matrix.base).toBeUndefined();
+    expect(r.calcs.computed).toBe(2936);
+  });
+  it('two holders: base rows for both, cellsTotal = 6*6 + 2*6, and chunking gives the same matrix', () => {
+    const whole = buildPreviewMatrix(two);
+    expect(Object.keys(whole.matrix.base ?? {})).toEqual(['0', '1']);
+    const job = createPreviewJob(two);
+    let p = job.run(0);
+    expect(p.cellsTotal).toBe(6 * 6 + 2 * 6);
+    while (!p.done) p = job.run(10);
+    expect(p.cellsDone).toBe(48);
+    expect(job.result()!.matrix).toEqual(whole.matrix);
+  });
+  it('a base-forme Kangaskhan deals less than its Mega against at least one opponent, and has the base ability', () => {
+    const m = buildPreviewMatrix(two).matrix;
+    expect(m.names.me[0]).toBe('Kangaskhan-Mega');
+    expect(m.base![0].dealt.some((c, j) => c.pressure < m.dealt[0][j].pressure)).toBe(true);
+    expect(m.base![0].dealt.every((c, j) => c.pressure <= m.dealt[0][j].pressure + 1e-12)).toBe(true);
   });
 });

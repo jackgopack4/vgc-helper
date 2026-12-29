@@ -1,5 +1,7 @@
 import {describe, expect, it} from 'vitest';
-import {calcStats, clearCalcCache, outspeedProb, rankOptions, resetCalcStats, selectPreview} from '../../src';
+import {readFileSync} from 'node:fs';
+import {resolve} from 'node:path';
+import {calcStats, clearCalcCache, outspeedProb, parsePaste, rankOptions, resetCalcStats, selectPreview} from '../../src';
 import {buildPreviewState} from '../../src/preview/input';
 import {mySets, OPP6} from './helpers';
 
@@ -47,5 +49,16 @@ describe('cost', () => {
     clearCalcCache();
     const cli = selectPreview(input).calcs.computed;
     expect(dev).toBeLessThan(cli);
+  });
+});
+
+describe('cost with two Mega holders (M7 step 1c)', () => {
+  it('logs the compute count next to the fixture (the 3600 gate applies to the fixture only)', () => {
+    const me = parsePaste(readFileSync(resolve(__dirname, '../../../../fixtures/pastes/preview-twomega.txt'), 'utf8')).sets;
+    clearCalcCache();
+    const r = selectPreview({me, opp: OPP6});
+    // eslint-disable-next-line no-console
+    console.log(`two-holder preview computed ${r.calcs.computed} (fixture 2936)`);
+    expect(Number.isFinite(r.calcs.computed)).toBe(true);
   });
 });

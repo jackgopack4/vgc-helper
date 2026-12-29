@@ -8,7 +8,9 @@ import type {PreviewConfig} from './config';
 import {oppWeights, usageAffinity} from './oppweights';
 import {buildPreviewState, type PreviewState} from './input';
 import {moveRolesOf} from './roles';
-import type {DealtCell, PreviewInput, PreviewMatrix, PreviewOptions, SpeedCell, TakenCell} from './types';
+import {toMyCalcMon} from '../state/select';
+import type {BattleState} from '../state/types';
+import type {BaseRows, DealtCell, PreviewInput, PreviewMatrix, PreviewOptions, SpeedCell, TakenCell} from './types';
 
 export interface JobProgress {done: boolean; cellsDone: number; cellsTotal: number}
 export interface MatrixResult {
@@ -77,7 +79,7 @@ export function createPreviewJob(input: PreviewInput, opts: PreviewOptions = {})
   const forms = opts.forms ?? 'worst';
   const nMe = ps.usable ? state.sides.me.team.length : 0;
   const nOpp = ps.usable ? state.sides.opp.team.length : 0;
-  const total = nMe * nOpp;
+  const mainTotal = nMe * nOpp;
   const names = {me: state.sides.me.team.map(m => m.species), opp: state.sides.opp.team.map(m => m.species)};
 
   const warnings = new Map<string, Warning>();
@@ -88,6 +90,14 @@ export function createPreviewJob(input: PreviewInput, opts: PreviewOptions = {})
   const taken: TakenCell[][] = Array.from({length: nMe}, () => Array<TakenCell>(nOpp));
   const speed: SpeedCell[][] = Array.from({length: nMe}, () => Array<SpeedCell>(nOpp));
   const roles = state.sides.me.team.map(m => (m.set ? moveRolesOf(m.set) : moveRolesOf({species: m.species, nature: 'Hardy', moves: [], statPoints: {hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0}, level: 50})));
+
+  // Two or more Mega holders: each also gets rows with the holder in base forme (it did not Mega Evolve).
+  const holders = ps.baseState && nMe ? roles.map((r, i) => (r.megaHolder ? i : -1)).filter(i => i >= 0) : [];
+  const baseOn = !!ps.baseState && holders.length >= 2;
+  const baseOut = baseOn ? holders.map(() => ({
+    dealt: [Array<DealtCell>(nOpp)], taken: [Array<TakenCell>(nOpp)], speed: [Array<SpeedCell>(nOpp)],
+  })) : [];
+  const total = mainTotal + (baseOn ? holders.length * nOpp : 0);
 
   // My damaging moves, once per mon.
   const myMoves: string[][] = state.sides.me.team.map(m => {
@@ -120,27 +130,30 @@ export function createPreviewJob(input: PreviewInput, opts: PreviewOptions = {})
   let spent = {computed: 0, hits: 0};
   let finished: MatrixResult | undefined;
 
-  const doCell = (i: number, j: number) => {
-    if (ps.unusableMe[i]) { dealt[i][j] = emptyDealt(0); taken[i][j] = emptyTaken(0); speed[i][j] = {first: 0.5, firstTW: 0.5, firstTR: 0.5}; return; }
-    if (ps.unknownOpp[j]) { dealt[i][j] = emptyDealt(cfg.neutral); taken[i][j] = emptyTaken(cfg.neutral); speed[i][j] = {first: 0.5, firstTW: 0.5, firstTR: 0.5}; return; }
+  type Out = {dealt: DealtCell[][]; taken: TakenCell[][]; speed: SpeedCell[][]};
+  /** One cell: my mon `i` against opponent `j`, read from state `st`, written to row `row` of `o`. */
+  const doCell = (st: BattleState, i: number, j: number, o: Out, row: number) => {
+    const dealt = o.dealt, taken = o.taken, speed = o.speed;
+    if (ps.unusableMe[i]) { dealt[row][j] = emptyDealt(0); taken[row][j] = emptyTaken(0); speed[row][j] = {first: 0.5, firstTW: 0.5, firstTR: 0.5}; return; }
+    if (ps.unknownOpp[j]) { dealt[row][j] = emptyDealt(cfg.neutral); taken[row][j] = emptyTaken(cfg.neutral); speed[row][j] = {first: 0.5, firstTW: 0.5, firstTR: 0.5}; return; }
     const me = {side: 'me' as const, idx: i};
     const op = {side: 'opp' as const, idx: j};
     // damage I deal
     const dm: DealtCell['moves'] = [];
     for (const mv of myMoves[i]) {
-      const r = expectedDamage(state, me, mv, op, {forms});
+      const r = expectedDamage(st, me, mv, op, {forms});
       r.warnings.forEach(warn);
       dm.push({move: mv, meanPct: r.meanPct, koProb: r.koProb, pressure: pressureOf(cfg, mv, r.meanPct, r.koProb)});
     }
     dm.sort(byPressureThenName);
     const db = dm[0];
-    dealt[i][j] = db
+    dealt[row][j] = db
       ? {best: db.move, meanPct: db.meanPct, koProb: db.koProb, pressure: db.pressure, moves: dm, spread: isSpread(db.move)}
       : emptyDealt(0);
     // damage I take: E[max] over their likely moves
     const tm: TakenCell['moves'] = [];
     for (const {move: mv, p} of oppMoves[j]) {
-      const r = expectedDamage(state, op, mv, me, {forms});
+      const r = expectedDamage(st, op, mv, me, {forms});
       r.warnings.forEach(warn);
       tm.push({move: mv, p, meanPct: r.meanPct, koProb: r.koProb, pressure: pressureOf(cfg, mv, r.meanPct, r.koProb)});
     }
@@ -152,13 +165,13 @@ export function createPreviewJob(input: PreviewInput, opts: PreviewOptions = {})
       miss *= 1 - p;
       if (m.p * m.pressure > bestScore) { bestScore = m.p * m.pressure; best = m; }
     }
-    taken[i][j] = {best: best?.move, meanPct: best?.meanPct ?? 0, koProb: best?.koProb ?? 0, pressure: e, moves: tm};
+    taken[row][j] = {best: best?.move, meanPct: best?.meanPct ?? 0, koProb: best?.koProb ?? 0, pressure: e, moves: tm};
     // speed
     const first = (field?: {trickRoom?: boolean; sides?: {me: {tailwind: boolean}}}) => {
-      const r = outspeedProb(state, j, me, {forms, field});
+      const r = outspeedProb(st, j, me, {forms, field});
       return r.oppSecond + r.tie / 2;
     };
-    speed[i][j] = {first: first(), firstTW: first({sides: {me: {tailwind: true}}}), firstTR: first({trickRoom: true})};
+    speed[row][j] = {first: first(), firstTW: first({sides: {me: {tailwind: true}}}), firstTR: first({trickRoom: true})};
   };
 
   const finish = (): MatrixResult => {
@@ -168,13 +181,23 @@ export function createPreviewJob(input: PreviewInput, opts: PreviewOptions = {})
       const m = state.inference?.opp[j];
       return m && (m.lowConfidence || m.mode === 'default' || m.flags.some(f => LOW_CONF_FLAGS.includes(f))) ? cfg.lowConfShrink : 0;
     });
-    for (let i = 0; i < nMe; i++) for (let j = 0; j < nOpp; j++) {
+    const shrink = (d: DealtCell, t: TakenCell, j: number): [DealtCell, TakenCell] => {
       const s = oppShrink[j];
-      if (s > 0 && s < 1 && !ps.unusableMe[i]) {
-        dealt[i][j] = {...dealt[i][j], pressure: (1 - s) * dealt[i][j].pressure + s * cfg.neutral};
-        taken[i][j] = {...taken[i][j], pressure: (1 - s) * taken[i][j].pressure + s * cfg.neutral};
-      }
+      return s > 0 && s < 1
+        ? [{...d, pressure: (1 - s) * d.pressure + s * cfg.neutral}, {...t, pressure: (1 - s) * t.pressure + s * cfg.neutral}]
+        : [d, t];
+    };
+    for (let i = 0; i < nMe; i++) for (let j = 0; j < nOpp; j++) {
+      if (!ps.unusableMe[i]) [dealt[i][j], taken[i][j]] = shrink(dealt[i][j], taken[i][j], j);
     }
+    const base: Record<number, BaseRows> = {};
+    holders.forEach((h, k) => {
+      if (!baseOn) return;
+      const o = baseOut[k];
+      if (!ps.unusableMe[h]) for (let j = 0; j < nOpp; j++) [o.dealt[0][j], o.taken[0][j]] = shrink(o.dealt[0][j], o.taken[0][j], j);
+      const c = toMyCalcMon(ps.baseState!.sides.me.team[h]);
+      base[h] = {dealt: o.dealt[0], taken: o.taken[0], speed: o.speed[0], immuneTo: immunitiesOf(c.species, c.ability)};
+    });
     const oppFlags = state.sides.opp.team.map((_, j) => {
       const f = [...(state.inference?.opp[j]?.flags ?? [])];
       if (ps.unknownOpp[j] && !f.includes('UnknownSpecies')) f.push('UnknownSpecies');
@@ -185,6 +208,7 @@ export function createPreviewJob(input: PreviewInput, opts: PreviewOptions = {})
       oppWeight: oppWeights(threatOf(taken, nOpp), usageAffinity(names.opp.map((sp, j) => (ps.unknownOpp[j] ? '' : sp))), cfg.oppWeights),
       oppShrink, oppFlags, roles: nMe ? roles : [], names,
       immuneTo: nMe ? state.sides.me.team.map(m => immunitiesOf(m.set?.species ?? m.species, m.set?.ability)) : [],
+      ...(baseOn ? {base} : {}),
     };
     return {matrix, warnings: [...ps.warnings, ...warnings.values()], names, calcs: {...spent}, usable: ps.usable};
   };
@@ -194,7 +218,13 @@ export function createPreviewJob(input: PreviewInput, opts: PreviewOptions = {})
       if (!finished) {
         const before = calcStats();
         const stop = Math.min(total, cursor + (Number.isFinite(maxCells) ? Math.max(0, Math.floor(maxCells)) : total));
-        for (; cursor < stop; cursor++) doCell(Math.floor(cursor / nOpp), cursor % nOpp);
+        for (; cursor < stop; cursor++) {
+          if (cursor < mainTotal) doCell(state, Math.floor(cursor / nOpp), cursor % nOpp, {dealt, taken, speed}, Math.floor(cursor / nOpp));
+          else {
+            const k = Math.floor((cursor - mainTotal) / nOpp);
+            doCell(ps.baseState!, holders[k], (cursor - mainTotal) % nOpp, baseOut[k], 0);
+          }
+        }
         const after = calcStats();
         spent = {computed: spent.computed + after.computed - before.computed, hits: spent.hits + after.hits - before.hits};
         if (cursor >= total) finished = finish();

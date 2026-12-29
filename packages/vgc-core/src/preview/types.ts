@@ -81,13 +81,22 @@ export interface PreviewMatrix {
   /** Per my mon: move types it takes no damage from (type chart or ability). Used by the spread-move synergy. */
   immuneTo: string[][];
   names: {me: string[]; opp: string[]};
+  /**
+   * Present when two or more Mega holders are on my team. For each holder, its rows with the holder in base
+   * forme (it did not Mega Evolve; base-forme first ability). The normal rows have the holder as its Mega.
+   */
+  base?: Record<number, BaseRows>;
 }
+/** One Mega holder's rows in base forme, indexed by opponent. */
+export interface BaseRows {dealt: DealtCell[]; taken: TakenCell[]; speed: SpeedCell[]; immuneTo: string[]}
 
 export interface PreviewOption {
   /** Indices into input.me, ascending. */
   bring4: number[];
   lead2: [number, number];
   back2: [number, number];
+  /** Index of the holder that Mega Evolves; undefined when no holder is in `bring4`, or when two holders were scored without base rows. */
+  mega?: number;
   score: number;
   /** One line, at most 160 chars. */
   reason: string;

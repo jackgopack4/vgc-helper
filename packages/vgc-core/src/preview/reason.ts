@@ -5,6 +5,8 @@ import type {PreviewMatrix, PreviewOption, TermName} from './types';
 const MAX_LEN = 160;
 interface Clause {text: string; opps: number[]}
 const pct = (x: number) => String(Math.min(100, Math.round(x)));
+/** 'Garchomp-Mega' -> 'Garchomp', 'Charizard-Mega-Y' -> 'Charizard-Y'. */
+const plain = (name: string) => name.replace(/-Mega(?:-([XYZ]))?$/, (_, x?: string) => (x ? `-${x}` : ''));
 
 function coverageClause(o: PreviewOption, m: PreviewMatrix): Clause | undefined {
   let best: {i: number; j: number; v: number} | undefined;
@@ -58,7 +60,10 @@ function riskClause(o: PreviewOption, m: PreviewMatrix): Clause | undefined {
  * is large. Built from the stored matrix only. Pure.
  */
 export function explain(o: PreviewOption, m: PreviewMatrix, cfg: PreviewConfig): string {
-  const head = `Lead ${m.names.me[o.lead2[0]]} + ${m.names.me[o.lead2[1]]}: `;
+  const holders = o.bring4.filter(i => m.roles[i].megaHolder);
+  const megaNote = o.mega !== undefined && holders.length >= 2
+    ? ` (Mega ${plain(m.names.me[o.mega])}, ${holders.filter(i => i !== o.mega).map(i => plain(m.names.me[i])).join(' and ')} stays base)` : '';
+  const head = `Lead ${m.names.me[o.lead2[0]]} + ${m.names.me[o.lead2[1]]}${megaNote}: `;
   const positive = (['coverage', 'speed', 'synergy'] as TermName[])
     .filter(k => o.contributions[k] >= cfg.reasonMin)
     .sort((a, b) => o.contributions[b] - o.contributions[a] || (a < b ? -1 : 1))

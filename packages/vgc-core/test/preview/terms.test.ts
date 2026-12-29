@@ -1,6 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import {contributionsOf, PREVIEW_CONFIG, scoreOf, termsOf, withPreviewConfig} from '../../src';
-import {coverage, exposure, megaClash, speed, synergy} from '../../src/preview/terms';
+import {coverage, exposure, megaClash, speed, synergy, withBase} from '../../src/preview/terms';
+import type {BaseRows} from '../../src';
 import {handcheck, mkMatrix} from './helpers';
 
 const cfg = PREVIEW_CONFIG;
@@ -91,6 +92,37 @@ describe('terms', () => {
   it('T-9 megaClash counts holders past the first', () => {
     const mk = (n: number) => mkMatrix({oppWeight: [1], dealt: grid(4, 1, 0), taken: grid(4, 1, 0), roles: Array.from({length: 4}, (_, i) => ({megaHolder: i < n}))});
     expect([0, 1, 2, 3].map(n => megaClash(mk(n), B4))).toEqual([0, 0, 1, 2]);
+  });
+});
+
+describe('base rows (M7 step 1c)', () => {
+  const baseRow = (v: number): BaseRows => ({
+    dealt: [{meanPct: v * 100, koProb: v, pressure: v, moves: [], spread: false}],
+    taken: [{meanPct: 50, koProb: 0.5, pressure: 0.5, moves: []}],
+    speed: [{first: 0.5, firstTW: 0.5, firstTR: 0.5}], immuneTo: ['Ground'],
+  });
+  const mk = (base?: Record<number, BaseRows>) => mkMatrix({
+    oppWeight: [1], dealt: grid(4, 1, 0.8), taken: grid(4, 1, 0.1), roles: Array.from({length: 4}, (_, i) => ({megaHolder: i < 2})), base,
+  });
+  it('withBase swaps only the named rows, copies references and leaves the input alone', () => {
+    const m = mk({0: baseRow(0.1), 1: baseRow(0.2)});
+    const v = withBase(m, [1]);
+    expect(v.dealt[1]).toBe(m.base![1].dealt);
+    expect(v.dealt[0]).toBe(m.dealt[0]);
+    expect(v.immuneTo[1]).toEqual(['Ground']);
+    expect(m.dealt[1][0].pressure).toBe(0.8);
+    expect(withBase(m, [])).toBe(m);
+    const plain = mk();
+    expect(withBase(plain, [1])).toBe(plain); // no base rows: nothing to swap
+  });
+  it('megaClash is 0 when base rows cover every holder in B, and unchanged otherwise', () => {
+    expect(megaClash(mk(), B4)).toBe(1);
+    expect(megaClash(mk({0: baseRow(0.1), 1: baseRow(0.2)}), B4)).toBe(0);
+    expect(megaClash(mk({0: baseRow(0.1)}), B4)).toBe(1);
+  });
+  it('a lower base row lowers coverage in the view', () => {
+    const m = mk({0: baseRow(0.1), 1: baseRow(0.2)});
+    expect(coverage(withBase(m, [0]), B4, [0, 1], cfg)).toBeLessThanOrEqual(coverage(m, B4, [0, 1], cfg));
   });
 });
 

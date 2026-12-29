@@ -122,9 +122,27 @@ export function synergy(m: PreviewMatrix, _B: readonly number[], L: readonly num
   return clamp(p.fakeOut + p.redirect + p.spread, -1, 1);
 }
 
-/** {0, 1, 2}. Only one Mega Evolution per battle, so each holder past the first is a plain mon with a dead item. */
+/**
+ * The matrix with each holder in `idxs` in base forme (it does not Mega Evolve). Shallow: only the row
+ * references change. Returns `m` itself when there is nothing to swap.
+ */
+export function withBase(m: PreviewMatrix, idxs: readonly number[]): PreviewMatrix {
+  const rows = idxs.filter(i => m.base?.[i]);
+  if (!m.base || !rows.length) return m;
+  const dealt = [...m.dealt], taken = [...m.taken], speed = [...m.speed], immuneTo = [...m.immuneTo];
+  for (const i of rows) { const b = m.base[i]; dealt[i] = b.dealt; taken[i] = b.taken; speed[i] = b.speed; immuneTo[i] = b.immuneTo; }
+  return {...m, dealt, taken, speed, immuneTo};
+}
+
+/**
+ * {0, 1, 2}. Only one Mega Evolution per battle, so each holder past the first is a plain mon with a dead item.
+ * 0 when `m.base` covers every holder in B: the dead-item cost is then in the base rows themselves.
+ */
 export function megaClash(m: PreviewMatrix, B: readonly number[]): number {
-  return Math.max(0, B.filter(i => m.roles[i].megaHolder).length - 1);
+  const H = B.filter(i => m.roles[i].megaHolder);
+  if (H.length <= 1) return 0;
+  if (m.base && H.every(h => m.base![h])) return 0;
+  return H.length - 1;
 }
 
 export function termsOf(m: PreviewMatrix, B: readonly number[], L: readonly number[], cfg: PreviewConfig): Record<TermName, number> {

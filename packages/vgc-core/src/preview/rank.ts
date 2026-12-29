@@ -1,6 +1,6 @@
 import {withPreviewConfig, type PreviewConfig, type PreviewConfigOverride} from './config';
 import {explain} from './reason';
-import {contributionsOf, scoreOf, termsOf} from './terms';
+import {contributionsOf, scoreOf, termsOf, withBase} from './terms';
 import type {PreviewMatrix, PreviewOption} from './types';
 
 const r9 = (x: number) => Math.round(x * 1e9) / 1e9;
@@ -28,19 +28,35 @@ function fourSets(n: number): number[][] {
   return out;
 }
 
+/** Holders in B, and the matrix as seen when `mega` is the one that Mega Evolves (the other holders are in base forme). */
+export function viewFor(matrix: PreviewMatrix, B: readonly number[], mega: number | undefined): PreviewMatrix {
+  if (mega === undefined) return matrix;
+  return withBase(matrix, B.filter(i => matrix.roles[i].megaHolder && i !== mega));
+}
+
 /** Every option (C(n,4) x 6 lead pairs), scored and sorted. No calc calls. */
 export function scoreAllOptions(matrix: PreviewMatrix, cfg: PreviewConfig): PreviewOption[] {
   const out: PreviewOption[] = [];
   const names = matrix.names.me;
   for (const B of fourSets(matrix.n.me)) {
+    const H = B.filter(i => matrix.roles[i].megaHolder);
+    // With base rows, a bring-4 with two or more holders takes the best choice of which one Mega Evolves.
+    const choices: (number | undefined)[] = H.length === 1 ? [H[0]] : H.length >= 2 && matrix.base && H.every(h => matrix.base![h]) ? H : [undefined];
+    const views = choices.map(c => viewFor(matrix, B, c));
     for (let x = 0; x < 4; x++) for (let y = x + 1; y < 4; y++) {
       const lead2: [number, number] = [B[x], B[y]];
       const rest = B.filter(i => i !== lead2[0] && i !== lead2[1]);
-      const terms = termsOf(matrix, B, lead2, cfg);
-      const contributions = contributionsOf(terms, cfg);
+      let best: {terms: PreviewOption['terms']; contributions: PreviewOption['contributions']; score: number; mega?: number} | undefined;
+      choices.forEach((c, k) => {
+        const terms = termsOf(views[k], B, lead2, cfg);
+        const contributions = contributionsOf(terms, cfg);
+        const score = scoreOf(contributions);
+        if (!best || r9(score) > r9(best.score)) best = {terms, contributions, score, mega: c};
+      });
+      const b = best!;
       out.push({
-        bring4: B, lead2, back2: [rest[0], rest[1]], score: scoreOf(contributions),
-        reason: `Lead ${names[lead2[0]]} + ${names[lead2[1]]}`, terms, contributions,
+        bring4: B, lead2, back2: [rest[0], rest[1]], mega: b.mega, score: b.score,
+        reason: `Lead ${names[lead2[0]]} + ${names[lead2[1]]}`, terms: b.terms, contributions: b.contributions,
       });
     }
   }
@@ -68,7 +84,7 @@ export function rankWith(matrix: PreviewMatrix, cfg: PreviewConfig, topN = 3): R
   const all = scoreAllOptions(matrix, cfg);
   const n = Math.max(0, Math.floor(Number.isFinite(topN) ? topN : 3));
   const top = diversify(all, n, Math.max(1, Math.floor(cfg.maxPerBring4)));
-  return {options: top.map(o => ({...o, reason: explain(o, matrix, cfg)})), scored: all.length};
+  return {options: top.map(o => ({...o, reason: explain(o, viewFor(matrix, o.bring4, o.mega), cfg)})), scored: all.length};
 }
 
 /**

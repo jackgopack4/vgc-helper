@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {PREVIEW_CONFIG, rankOptions, selectPreview, usageFor, type OpponentSheet} from '../../src';
+import {contributionsOf, PREVIEW_CONFIG, rankOptions, scoreOf, selectPreview, termsOf, usageFor, withBase, type OpponentSheet} from '../../src';
 import {buildPreviewState} from '../../src/preview/input';
 import {handcheck, loadSets, mySets, OPP6} from './helpers';
 
@@ -35,15 +35,44 @@ describe('selectPreview', () => {
     const same = after.options.find(o => o.bring4.join() === top.bring4.join() && o.lead2.join() === top.lead2.join())!;
     expect(same.terms.speed).toBeLessThan(top.terms.speed);
   });
-  it('S-3 two Mega holders pay megaClash exactly and stay out of the top 3', () => {
+  it('S-3 without base rows, two Mega holders pay megaClash exactly and stay out of the top 3', () => {
+    const me = loadSets('preview-twomega');
+    const full = selectPreview({me, opp: OPP6}, {topN: 90, config: {maxPerBring4: 99}});
+    // The flat dead-item cost applies to a matrix built without base rows (one that a caller strips).
+    const {base: _base, ...plain} = full.matrix;
+    const flat = rankOptions(plain, {maxPerBring4: 99}, 90);
+    const both = flat.filter(o => o.bring4.includes(0) && o.bring4.includes(1));
+    expect(both.length).toBeGreaterThan(0);
+    for (const o of both) expect(o.contributions.megaClash).toBe(-PREVIEW_CONFIG.weights.megaClash);
+    for (const o of flat.filter(o => !(o.bring4.includes(0) && o.bring4.includes(1)))) expect(o.contributions.megaClash).toBe(-0);
+    expect(flat.slice(0, 3).every(o => !(o.bring4.includes(0) && o.bring4.includes(1)))).toBe(true);
+    // With base rows (M7 step 1c) the clash cost is in the rows. Observed: a bring-4 with both holders ranks third
+    // (score 0.3145 against 0.3159 for the best), because base Kangaskhan still adds a little. Weights are not tuned for this.
+  });
+  it('S-3b with base rows every two-holder option picks the better holder and pays no flat clash', () => {
     const me = loadSets('preview-twomega');
     const r = selectPreview({me, opp: OPP6}, {topN: 90, config: {maxPerBring4: 99}});
     const both = r.options.filter(o => o.bring4.includes(0) && o.bring4.includes(1));
-    expect(both.length).toBeGreaterThan(0);
-    for (const o of both) expect(o.contributions.megaClash).toBe(-PREVIEW_CONFIG.weights.megaClash);
-    for (const o of r.options.filter(o => !(o.bring4.includes(0) && o.bring4.includes(1)))) expect(o.contributions.megaClash).toBe(-0);
-    const top3 = selectPreview({me, opp: OPP6}).options;
-    expect(top3.every(o => !(o.bring4.includes(0) && o.bring4.includes(1)))).toBe(true);
+    expect(both.length).toBe(36);
+    const scoreWith = (mega: number, o: (typeof both)[number]) => {
+      const view = withBase(r.matrix, [1 - mega]);
+      return scoreOf(contributionsOf(termsOf(view, o.bring4, o.lead2, PREVIEW_CONFIG), PREVIEW_CONFIG));
+    };
+    for (const o of both) {
+      expect(Math.abs(o.contributions.megaClash)).toBe(0);
+      expect([0, 1]).toContain(o.mega);
+      const s0 = scoreWith(0, o), s1 = scoreWith(1, o);
+      expect(o.score).toBeCloseTo(Math.max(s0, s1), 9);
+      expect(o.mega).toBe(s1 > s0 + 1e-9 ? 1 : 0);
+    }
+    for (const o of r.options.filter(o => !(o.bring4.includes(0) && o.bring4.includes(1)))) expect(o.mega === undefined || [0, 1].includes(o.mega)).toBe(true);
+  });
+  it('S-3c the reason line names the holder that Mega Evolves and stays within 160 chars', () => {
+    const me = loadSets('preview-twomega');
+    const r = selectPreview({me, opp: OPP6}, {topN: 90, config: {maxPerBring4: 99}});
+    const o = r.options.find(x => x.bring4.includes(0) && x.bring4.includes(1))!;
+    expect(o.reason).toMatch(/\(Mega (Kangaskhan|Garchomp), (Kangaskhan|Garchomp) stays base\)/);
+    expect(r.options.every(x => x.reason.length <= 160)).toBe(true);
   });
   it('S-4 a species with no usage data is flagged, warned and shrunk toward neutral', () => {
     expect(usageFor('Heatran')).toBeUndefined();

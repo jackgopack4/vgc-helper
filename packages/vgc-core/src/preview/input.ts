@@ -5,6 +5,7 @@ import {isMegaForme} from '../state/select';
 import type {BattleState} from '../state/types';
 import type {Warning} from '../types';
 import {resolvePreviewConfig, type PreviewConfig} from './config';
+import {moveRolesOf} from './roles';
 import type {PreviewInput, PreviewOptions} from './types';
 
 export interface PreviewState {
@@ -18,6 +19,8 @@ export interface PreviewState {
   unusableMe: boolean[];
   /** The opponent species does not resolve in gen 0. Index-aligned with state.sides.opp.team. */
   unknownOpp: boolean[];
+  /** Same state with every Mega holder in base forme. Present only when two or more holders are on my team. */
+  baseState?: BattleState;
 }
 
 const MAX_TEAM = 6;
@@ -48,7 +51,8 @@ export function buildPreviewState(input: PreviewInput, opts: PreviewOptions = {}
 
   let state = initBattle({me, opp});
   // The preview scores a Mega holder as its Mega (the player brings it to Mega Evolve), so undo the base forme
-  // that initBattle gives it. Step 1c adds base-forme rows for a second holder.
+  // that initBattle gives it. A team with two holders also gets base-forme rows (`baseState`).
+  const startForms = state.sides.me.team.map(m => m.form);
   state = {...state, sides: {...state.sides, me: {...state.sides.me, team: state.sides.me.team.map(m => (m.set && isMegaForme(m.set.species) ? {...m, form: undefined} : m))}}};
   const unusableMe = me.map((s, i) => {
     const bad = !canonicalName('species', s.species);
@@ -84,5 +88,9 @@ export function buildPreviewState(input: PreviewInput, opts: PreviewOptions = {}
     }
   });
 
-  return {state, config, warnings, usable, unusableMe, unknownOpp};
+  const holders = state.sides.me.team.filter(m => m.set && moveRolesOf(m.set).megaHolder).length;
+  const baseState: BattleState | undefined = holders >= 2
+    ? {...state, sides: {...state.sides, me: {...state.sides.me, team: state.sides.me.team.map((m, i) => (startForms[i] ? {...m, form: startForms[i]} : m))}}}
+    : undefined;
+  return {state, config, warnings, usable, unusableMe, unknownOpp, baseState};
 }

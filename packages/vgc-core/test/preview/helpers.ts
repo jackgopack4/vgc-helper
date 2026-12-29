@@ -8,7 +8,7 @@ export const mySets = parsePaste(paste).sets;
 /** The six opponents M5's tests use. */
 export const OPP6 = ['Garchomp', 'Incineroar', 'Dragonite', 'Charizard', 'Staraptor', 'Kingambit'];
 
-import type {DealtCell, MoveRoles, PreviewMatrix, SpeedCell, TakenCell} from '../../src';
+import type {BaseRows, DealtCell, MoveRoles, PreviewMatrix, SpeedCell, TakenCell} from '../../src';
 export const noRoles = (o: Partial<MoveRoles> = {}): MoveRoles => ({
   fakeOut: false, redirect: false, tailwind: false, trickRoom: false, protect: false, wideGuard: false,
   helpingHand: false, setup: false, speedDrops: 0, megaHolder: false, spreadFoes: [], spreadAll: [], ...o,
@@ -27,6 +27,7 @@ export interface MatrixSpec {
   roles?: Partial<MoveRoles>[];
   immuneTo?: string[][];
   oppShrink?: number[];
+  base?: Record<number, BaseRows>;
 }
 const at = (v: number | number[][] | undefined, d: number, i: number, j: number) => (v === undefined ? d : typeof v === 'number' ? v : v[i][j]);
 /** A PreviewMatrix built by hand. Every cell value is the one given, so assertions can be exact. */
@@ -46,6 +47,7 @@ export function mkMatrix(s: MatrixSpec): PreviewMatrix {
     roles: Array.from({length: nMe}, (_, i) => noRoles(s.roles?.[i])),
     immuneTo: s.immuneTo ?? Array.from({length: nMe}, () => []),
     names: s.names ?? {me: Array.from({length: nMe}, (_, i) => String.fromCharCode(65 + i)), opp: Array.from({length: nOpp}, (_, j) => `j${j}`)},
+    ...(s.base ? {base: s.base} : {}),
   };
 }
 
