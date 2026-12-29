@@ -1,0 +1,64 @@
+{
+ "description": "Closed mode: Garchomp acts before my Timid Whimsicott, so Choice Scarf gains weight with no item reveal.",
+ "opp": [
+  "Garchomp",
+  "Incineroar",
+  "Dragonite",
+  "Charizard",
+  "Staraptor",
+  "Kingambit"
+ ],
+ "events": [
+  {
+   "type": "SwitchedIn",
+   "side": "me",
+   "species": "Whimsicott"
+  },
+  {
+   "type": "SwitchedIn",
+   "side": "me",
+   "species": "Kingambit"
+  },
+  {
+   "type": "SwitchedIn",
+   "side": "opp",
+   "species": "Garchomp"
+  },
+  {
+   "type": "SwitchedIn",
+   "side": "opp",
+   "species": "Incineroar"
+  },
+  {
+   "checkpoint": "leads"
+  },
+  {
+   "type": "MoveUsed",
+   "side": "opp",
+   "species": "Garchomp",
+   "move": "Earthquake"
+  },
+  {
+   "type": "MoveUsed",
+   "side": "me",
+   "species": "Whimsicott",
+   "move": "Moonblast"
+  }
+ ],
+ "expect": [
+  {
+   "idx": 0,
+   "field": "item",
+   "value": "Choice Scarf",
+   "op": ">",
+   "than": "@leads"
+  },
+  {
+   "idx": 0,
+   "field": "item",
+   "value": "Life Orb",
+   "op": "<",
+   "than": "@leads"
+  }
+ ]
+}

@@ -1,0 +1,48 @@
+{
+ "description": "A Mega forme in a MoveUsed event removes the non-Mega candidates and marks the Mega as used.",
+ "opp": [
+  "Charizard",
+  "Staraptor",
+  "Garchomp",
+  "Incineroar",
+  "Dragonite",
+  "Kingambit"
+ ],
+ "events": [
+  {
+   "type": "SwitchedIn",
+   "side": "me",
+   "species": "Whimsicott"
+  },
+  {
+   "type": "SwitchedIn",
+   "side": "me",
+   "species": "Kingambit"
+  },
+  {
+   "type": "SwitchedIn",
+   "side": "opp",
+   "species": "Charizard"
+  },
+  {
+   "type": "SwitchedIn",
+   "side": "opp",
+   "species": "Staraptor"
+  },
+  {
+   "type": "MoveUsed",
+   "side": "opp",
+   "species": "Charizard-Mega-Y",
+   "move": "Heat Wave"
+  }
+ ],
+ "expect": [
+  {
+   "idx": 0,
+   "field": "forme",
+   "value": "Charizard-Mega-Y",
+   "op": ">=",
+   "than": 0.999
+  }
+ ]
+}

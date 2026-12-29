@@ -1,0 +1,107 @@
+{
+ "description": "Open sheet fixes item, ability and nature; only the spread varies. With my Whimsicott at -1 Speed (122), an opposing Adamant Garchomp that moves first is faster than the 0-point spread (an exact tie), so that spread loses weight.",
+ "opp": [
+  "Garchomp",
+  "Incineroar"
+ ],
+ "sheets": [
+  {
+   "species": "Garchomp",
+   "ability": "Rough Skin",
+   "item": "Life Orb",
+   "nature": "Adamant",
+   "moves": [
+    "Earthquake",
+    "Rock Slide",
+    "Dragon Claw",
+    "Protect"
+   ]
+  },
+  {
+   "species": "Incineroar",
+   "ability": "Intimidate",
+   "item": "Sitrus Berry",
+   "nature": "Adamant",
+   "moves": [
+    "Fake Out",
+    "Flare Blitz",
+    "Parting Shot",
+    "Knock Off"
+   ]
+  }
+ ],
+ "events": [
+  {
+   "type": "SwitchedIn",
+   "side": "me",
+   "species": "Whimsicott"
+  },
+  {
+   "type": "SwitchedIn",
+   "side": "me",
+   "species": "Kingambit"
+  },
+  {
+   "type": "SwitchedIn",
+   "side": "opp",
+   "species": "Garchomp"
+  },
+  {
+   "type": "SwitchedIn",
+   "side": "opp",
+   "species": "Incineroar"
+  },
+  {
+   "type": "StatChanged",
+   "side": "me",
+   "species": "Whimsicott",
+   "stat": "spe",
+   "delta": -1
+  },
+  {
+   "checkpoint": "leads"
+  },
+  {
+   "type": "MoveUsed",
+   "side": "opp",
+   "species": "Garchomp",
+   "move": "Earthquake"
+  },
+  {
+   "type": "MoveUsed",
+   "side": "me",
+   "species": "Whimsicott",
+   "move": "Moonblast"
+  }
+ ],
+ "expect": [
+  {
+   "idx": 0,
+   "field": "item",
+   "value": "Life Orb",
+   "op": ">=",
+   "than": 0.999
+  },
+  {
+   "idx": 0,
+   "field": "nature",
+   "value": "Adamant",
+   "op": ">=",
+   "than": 0.999
+  },
+  {
+   "idx": 0,
+   "field": "sp5",
+   "value": 0,
+   "op": "<",
+   "than": "@leads"
+  },
+  {
+   "idx": 0,
+   "field": "sp5",
+   "value": 32,
+   "op": ">",
+   "than": "@leads"
+  }
+ ]
+}

@@ -1,0 +1,77 @@
+{
+ "description": "A revealed Choice Scarf on Staraptor lowers Scarf on Garchomp (item clause). A Life Orb hit with no reveal then lowers Life Orb on Garchomp.",
+ "opp": [
+  "Garchomp",
+  "Staraptor",
+  "Incineroar",
+  "Dragonite",
+  "Charizard",
+  "Kingambit"
+ ],
+ "events": [
+  {
+   "type": "SwitchedIn",
+   "side": "me",
+   "species": "Whimsicott"
+  },
+  {
+   "type": "SwitchedIn",
+   "side": "me",
+   "species": "Kingambit"
+  },
+  {
+   "type": "SwitchedIn",
+   "side": "opp",
+   "species": "Garchomp"
+  },
+  {
+   "type": "SwitchedIn",
+   "side": "opp",
+   "species": "Staraptor"
+  },
+  {
+   "checkpoint": "leads"
+  },
+  {
+   "type": "ItemRevealed",
+   "side": "opp",
+   "species": "Staraptor",
+   "item": "Choice Scarf"
+  },
+  {
+   "checkpoint": "clause"
+  },
+  {
+   "type": "MoveUsed",
+   "side": "opp",
+   "species": "Garchomp",
+   "move": "Stone Edge",
+   "target": "Whimsicott"
+  },
+  {
+   "type": "HpChanged",
+   "side": "me",
+   "species": "Whimsicott",
+   "hpPct": 50
+  },
+  {
+   "type": "TurnEnded"
+  }
+ ],
+ "expect": [
+  {
+   "idx": 0,
+   "field": "item",
+   "value": "Choice Scarf",
+   "op": "<",
+   "than": "@leads"
+  },
+  {
+   "idx": 0,
+   "field": "item",
+   "value": "Life Orb",
+   "op": "<",
+   "than": "@clause"
+  }
+ ]
+}

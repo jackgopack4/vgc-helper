@@ -1,0 +1,70 @@
+{
+ "description": "A paralyzed Garchomp moving before my Whimsicott contradicts every candidate: weights stay, and the mon is flagged.",
+ "opp": [
+  "Garchomp",
+  "Incineroar",
+  "Dragonite",
+  "Charizard",
+  "Staraptor",
+  "Kingambit"
+ ],
+ "events": [
+  {
+   "type": "SwitchedIn",
+   "side": "me",
+   "species": "Whimsicott"
+  },
+  {
+   "type": "SwitchedIn",
+   "side": "me",
+   "species": "Kingambit"
+  },
+  {
+   "type": "SwitchedIn",
+   "side": "opp",
+   "species": "Garchomp"
+  },
+  {
+   "type": "SwitchedIn",
+   "side": "opp",
+   "species": "Incineroar"
+  },
+  {
+   "type": "StatusChanged",
+   "side": "opp",
+   "species": "Garchomp",
+   "status": "par"
+  },
+  {
+   "checkpoint": "par"
+  },
+  {
+   "type": "MoveUsed",
+   "side": "opp",
+   "species": "Garchomp",
+   "move": "Earthquake"
+  },
+  {
+   "type": "MoveUsed",
+   "side": "me",
+   "species": "Whimsicott",
+   "move": "Moonblast"
+  }
+ ],
+ "expect": [
+  {
+   "idx": 0,
+   "flag": "EvidenceContradictsAll"
+  },
+  {
+   "warning": "InferenceContradiction"
+  },
+  {
+   "idx": 0,
+   "field": "item",
+   "value": "Choice Scarf",
+   "op": "==",
+   "than": "@par"
+  }
+ ]
+}
