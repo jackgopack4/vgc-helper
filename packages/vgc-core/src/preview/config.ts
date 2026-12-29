@@ -1,5 +1,5 @@
 import type {Warning} from '../types';
-import type {TermName} from './types';
+import type {PreviewOptions, TermName} from './types';
 
 export interface PreviewConfig {
   /** Candidates per opponent mon (M5's maxCandidates). */
@@ -105,4 +105,23 @@ export function withPreviewConfig(override?: PreviewConfigOverride): {config: Pr
     out[k] = merge((PREVIEW_CONFIG as unknown as Record<string, unknown>)[k], (override as Record<string, unknown>)[k], k);
   }
   return {config: out as unknown as PreviewConfig, warnings};
+}
+
+/**
+ * The config a call runs with: defaults, then the `profile` preset for candidateCap and oppMoves, then the
+ * explicit override (which wins over the profile). Returns `BadConfig` warnings for rejected values.
+ */
+export function resolvePreviewConfig(opts: Pick<PreviewOptions, 'config' | 'profile'> = {}): {config: PreviewConfig; warnings: Warning[]} {
+  const r = withPreviewConfig(opts.config);
+  const prof = opts.profile ? PREVIEW_PROFILES[opts.profile] : undefined;
+  if (!prof) return r;
+  const explicit = (k: 'candidateCap' | 'oppMoves') => opts.config !== undefined && k in opts.config && r.config[k] === (opts.config as Record<string, unknown>)[k];
+  return {
+    config: {
+      ...r.config,
+      candidateCap: explicit('candidateCap') ? r.config.candidateCap : prof.candidateCap,
+      oppMoves: explicit('oppMoves') ? r.config.oppMoves : prof.oppMoves,
+    },
+    warnings: r.warnings,
+  };
 }
