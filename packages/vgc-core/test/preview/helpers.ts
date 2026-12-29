@@ -54,3 +54,6 @@ export function handcheck(): PreviewMatrix {
   const j = JSON.parse(readFileSync(resolve(__dirname, '../../../../fixtures/preview/handcheck-matrix.json'), 'utf8'));
   return mkMatrix({names: j.names, oppWeight: j.oppWeight, dealt: j.dealt, taken: j.taken});
 }
+
+/** Sets from a paste in fixtures/pastes. */
+export const loadSets = (name: string) => parsePaste(readFileSync(resolve(__dirname, `../../../../fixtures/pastes/${name}.txt`), 'utf8')).sets;

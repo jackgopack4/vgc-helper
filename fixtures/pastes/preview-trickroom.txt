@@ -1,0 +1,53 @@
+Hatterene @ Sitrus Berry
+Ability: Magic Bounce
+EVs: 32 HP / 32 SpA / 2 SpD
+Quiet Nature
+- Trick Room
+- Dazzling Gleam
+- Psyshock
+- Protect
+
+Torkoal @ Charcoal
+Ability: Drought
+EVs: 32 HP / 32 SpA / 2 SpD
+Quiet Nature
+- Eruption
+- Heat Wave
+- Earth Power
+- Protect
+
+Farigiraf @ Lum Berry
+Ability: Armor Tail
+EVs: 32 HP / 32 SpA / 2 SpD
+Quiet Nature
+- Hyper Voice
+- Psychic
+- Helping Hand
+- Protect
+
+Kingambit @ Chople Berry
+Ability: Defiant
+EVs: 32 HP / 32 Atk / 2 SpD
+Brave Nature
+- Kowtow Cleave
+- Iron Head
+- Sucker Punch
+- Protect
+
+Snorlax @ Leftovers
+Ability: Thick Fat
+EVs: 32 HP / 32 Atk / 2 SpD
+Brave Nature
+- Body Slam
+- Earthquake
+- High Horsepower
+- Protect
+
+Incineroar @ Mental Herb
+Ability: Intimidate
+EVs: 32 HP / 32 Atk / 2 SpD
+Brave Nature
+- Fake Out
+- Flare Blitz
+- Knock Off
+- Parting Shot

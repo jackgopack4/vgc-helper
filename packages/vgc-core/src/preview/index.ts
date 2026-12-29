@@ -8,3 +8,4 @@ export {oppWeights, usageAffinity} from './oppweights';
 export {termsOf, contributionsOf, scoreOf, SIGN, TERM_NAMES} from './terms';
 export {rankOptions, compareOptions} from './rank';
 export {explain} from './reason';
+export {selectPreview} from './select';

@@ -4,7 +4,7 @@ import type {PreviewMatrix, PreviewOption, TermName} from './types';
 
 const MAX_LEN = 160;
 interface Clause {text: string; opps: number[]}
-const pct = (x: number) => String(Math.round(x));
+const pct = (x: number) => String(Math.min(100, Math.round(x)));
 
 function coverageClause(o: PreviewOption, m: PreviewMatrix): Clause | undefined {
   let best: {i: number; j: number; v: number} | undefined;
