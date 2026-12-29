@@ -46,7 +46,7 @@ function preScore(state: BattleState, table: DamageTable, cfg: TurnConfig, j: Jo
 }
 
 function weightsFor(state: BattleState, cfg: TurnConfig): Posterior {
-  const tracked = (state as {levels?: {posterior?: Posterior}}).levels?.posterior;
+  const tracked = state.levels?.posterior;
   const mode = cfg.mode;
   if (mode.kind === 'fixed') return {beginner: 0, intermediate: 0, advanced: 0, [mode.level]: 1} as Posterior;
   return effectiveLevels(tracked ?? cfg.prior, cfg);

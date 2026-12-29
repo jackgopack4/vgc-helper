@@ -6,6 +6,7 @@ import {initInference, updateInference} from './update';
 
 /**
  * `apply` plus inference. Returns the reducer's error unchanged (inference is not touched on error).
+ * Battles with turn advice use `observe` (turn/track.ts), which calls this and then updates the opponent level posterior.
  * `after.prev` is `before`, and `before` carries the old inference, so `undo` restores it for free.
  */
 export function step(state: BattleState, ev: BattleEvent, config?: Partial<InferConfig>): ApplyResult {

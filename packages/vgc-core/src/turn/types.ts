@@ -112,7 +112,9 @@ export interface TurnOptions {
 
 export type TurnWarning = Warning;
 
-export type ObservedOpp = {kind: 'move'; move: string; targetIdx?: number} | {kind: 'switch'; to: number};
+export type ObservedOpp =
+  | {kind: 'move'; move: string; targetIdx?: number; /** Where the move went, from the opponent's view, when it resolved to a single mon. */ target?: TargetRef}
+  | {kind: 'switch'; to: number; /** The mon had not been seen at the decision point. */ unseen?: true};
 
 export interface LevelTracker {
   posterior: Posterior;

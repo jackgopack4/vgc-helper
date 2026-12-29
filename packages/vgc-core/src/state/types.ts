@@ -1,6 +1,7 @@
 import type {PokemonSet, OpponentSheet, SideId} from '../types';
 import type {StatusCondition} from '../calc/types';
 import type {InferenceState} from '../infer/types';
+import type {LevelTracker} from '../turn/types';
 
 export type BoostId = 'atk' | 'def' | 'spa' | 'spd' | 'spe';
 export type Slot = 0 | 1;
@@ -62,6 +63,8 @@ export interface BattleState {
   lastAction?: {side: SideId; idx: number; move: string};
   /** Opponent set inference. Written only by `step` (infer/step.ts); `apply` leaves it as it was. */
   inference?: InferenceState;
+  /** Opponent level posterior. Written only by `observe` (turn/track.ts); `apply` and `step` leave it as it was. */
+  levels?: LevelTracker;
   /** Previous state for undo. Linked list, so states stay immutable and cheap. */
   prev?: BattleState;
 }
