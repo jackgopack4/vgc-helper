@@ -10,3 +10,4 @@ export {step, stepAll} from './step';
 export {SILENT_TRIGGER_ITEMS, silentTriggers, typeEffectiveness} from './rules';
 export {oppAttacker, oppDefender} from './calcmon';
 export {damageEvidence, hpInterval} from './evidence/damage';
+export {candidatesOf, moveProbs, itemProbs, abilityProbs, expectedDamage, outspeedProb, type MonRef, type QueryOpts, type DamageSummary, type OutspeedOpts, type OutspeedProb} from './query';

@@ -13,7 +13,7 @@ const speedKey = (m: CalcMon, f: FieldState, side: string) =>
   [m.species, m.nature ?? '', m.statPoints ? JSON.stringify(m.statPoints) : '', m.item ?? '', m.ability ?? '', m.boosts?.spe ?? 0, m.status ?? '', m.itemConsumed ? 1 : 0, side, fieldKey(f)].join('|');
 
 /** effectiveSpeed memoized on the CalcMon fields and field key that affect it. */
-function speedOf(m: CalcMon, f: FieldState, side: 'me' | 'opp'): number {
+export function speedOf(m: CalcMon, f: FieldState, side: 'me' | 'opp'): number {
   const k = speedKey(m, f, side);
   let v = memo.get(k);
   if (v === undefined) {
