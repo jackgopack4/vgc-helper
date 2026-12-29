@@ -1,5 +1,6 @@
 import type {BattleEvent} from '../events';
-import {canonicalName, lookupMove, lookupSpecies} from '../dex';
+import {canonicalName, lookupItem, lookupMove, lookupSpecies} from '../dex';
+import {isMegaForme} from './select';
 import {castformForme, formeAfterMove, formeAfterSwitchOut, formeFamily, hungerSwitched} from '../data/formes';
 import {toId} from '../format';
 import {normalizeTerrain, normalizeWeather} from '../calc/build';
@@ -19,12 +20,23 @@ function newMon(species: string, set?: PokemonSet): MonState {
   };
 }
 
+/**
+ * My set lists a Mega forme with its stone ('Charizard-Mega-Y @ Charizardite Y'). The Pokémon is in its base
+ * forme until the Mega Evolution, so `form` starts as the base species. `species` stays as listed.
+ */
+function startingForm(set: PokemonSet): string | undefined {
+  if (!isMegaForme(set.species) || !set.item) return undefined;
+  const stones = (lookupItem(set.item) as {megaStone?: Record<string, string>} | undefined)?.megaStone;
+  if (!stones) return undefined;
+  return Object.keys(stones).find(base => toId(stones[base]) === toId(set.species));
+}
+
 export function initBattle(opts: {me: PokemonSet[]; opp?: string[]}): BattleState {
   const resolve = (s: string) => canonicalName('species', s) ?? s;
   return {
     turn: 1,
     sides: {
-      me: {team: opts.me.map(s => newMon(s.species, s)), actives: [null, null]},
+      me: {team: opts.me.map(s => ({...newMon(s.species, s), form: startingForm(s)})), actives: [null, null]},
       opp: {team: (opts.opp ?? []).map(s => newMon(resolve(s))), actives: [null, null]},
     },
     field: {sides: {me: {}, opp: {}}},
@@ -74,6 +86,8 @@ function withForm(m: MonState, species: string): Partial<MonState> {
   const fam = formeFamily(m.species);
   if (fam && (toId(species) === toId(fam.preview) || toId(species) === toId(m.species))) return {};
   const c = canonicalName('species', species) ?? species;
+  // A Mega never reverts: an event that names the base species after the Mega Evolution says nothing new.
+  if (isMegaForme(m.form ?? m.species) && !isMegaForme(c)) return {};
   return toId(c) !== toId(m.species) ? {form: c} : {form: undefined};
 }
 

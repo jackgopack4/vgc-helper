@@ -104,6 +104,7 @@ describe('switching and fainting', () => {
     let s = run(fresh(), {type: 'SwitchedIn', side: 'me', species: 'Charizard'}, {type: 'MoveUsed', side: 'me', species: 'Charizard-Mega-Y', move: 'Heat Wave'});
     const c = s.sides.me.team[1];
     expect(c.species).toBe('Charizard-Mega-Y'); // the paste lists the Mega directly
+    expect(c.form).toBeUndefined(); // it started in base forme and the Mega move above evolved it
     s = run(initBattle({me: mySets, opp: ['Charizard']}), {type: 'SwitchedIn', side: 'opp', species: 'Charizard'}, {type: 'MoveUsed', side: 'opp', species: 'Charizard-Mega-Y', move: 'Heat Wave'});
     expect(s.sides.opp.team[0].species).toBe('Charizard');
     expect(s.sides.opp.team[0].form).toBe('Charizard-Mega-Y');

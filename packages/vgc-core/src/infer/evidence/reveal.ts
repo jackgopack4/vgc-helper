@@ -6,7 +6,7 @@ import {softUpdate} from '../normalize';
 import {isChoiceItem, itemForbidsMove, silentTriggers, triggerApplies} from '../rules';
 import type {Candidate} from '../types';
 
-const isMegaForme = (f: string | undefined): f is string => !!f && /-Mega(-[XYZ])?$/.test(f);
+import {isMegaForme} from '../../state/select';
 const oppIdx = (c: Ctx, species: string): number => {
   const team = c.after.sides.opp.team;
   const id = toId(species);

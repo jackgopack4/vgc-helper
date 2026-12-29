@@ -7,6 +7,13 @@ const codes = (ws: {code: string}[]) => ws.map(w => w.code);
 const WHIM = 0, SNEA = 3, REGI = 5;
 
 describe('selectPreview', () => {
+  it('S-0 Mega holders are scored as Megas: the fixture top 3 are the same as before M7 step 1', () => {
+    // Pinned from the run at faf5ce4. If initBattle's base forme leaked into the preview, Charizard would drop out of the third bring-4.
+    const top = selectPreview({me: mySets, opp: OPP6}).options.slice(0, 3);
+    expect(top.map(o => o.bring4)).toEqual([[0, 3, 4, 5], [0, 2, 4, 5], [0, 1, 4, 5]]);
+    expect(top.map(o => o.lead2)).toEqual([[4, 5], [4, 5], [4, 5]]);
+    [0.5294, 0.5277, 0.5078].forEach((v, i) => expect(top[i].score).toBeCloseTo(v, 3));
+  });
   it('S-1 known best lead: handcheck order, then a real-calc anchor', () => {
     const all = rankOptions(handcheck(), {maxPerBring4: 99}, 6);
     expect(all.map(o => o.lead2)).toEqual([[0, 1], [0, 2], [1, 2], [0, 3], [1, 3], [2, 3]]);
