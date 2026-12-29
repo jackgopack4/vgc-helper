@@ -1,0 +1,138 @@
+import {describe, expect, it} from 'vitest';
+import {resolvePair} from '../../src/turn/resolve';
+import {valueOf} from '../../src/turn/value';
+import {TURN_CONFIG} from '../../src/turn/config';
+import {FOE0, FOE1, SELF, SIDE, ctxOf, joint, mkSet, mv, oppMove, oppPass, oppSwitch, pass, scenario} from './helpers';
+
+const G = mkSet('Gardevoir', 'Modest', [0, 0, 0, 32, 0, 32], {moves: ['Moonblast', 'Heat Wave', 'Protect', 'Wide Guard', 'Quick Guard', 'Solar Beam', 'Snipe Shot', 'Fake Out']});
+const K = mkSet('Kingambit', 'Adamant', [0, 32, 0, 0, 0, 0], {moves: ['Sucker Punch', 'Protect', 'Tailwind', 'Rock Slide', 'Earthquake', 'Wide Guard']});
+const S = mkSet('Sneasler', 'Jolly', [0, 32, 0, 0, 0, 32], {moves: ['Close Combat', 'Protect']});
+const B = mkSet('Basculegion', 'Adamant', [0, 32, 0, 0, 0, 0], {moves: ['Wave Crash', 'Protect']});
+const ME = [G, K, S, B];
+const OPP = ['Garchomp', 'Rillaboom', 'Incineroar', 'Sneasler'];
+const BENCH = [{type: 'BroughtRevealed', side: 'opp', species: ['Incineroar']}];
+const base = (events: Record<string, unknown>[] = []) => scenario({me: ME, opp: OPP, events: [...BENCH, ...events]});
+const run = (s: ReturnType<typeof base>, my: ReturnType<typeof joint>, o0: ReturnType<typeof oppPass>, o1: ReturnType<typeof oppPass>) => resolvePair(ctxOf(s), my, [o0, o1]);
+
+describe('resolvePair (M7 step 7)', () => {
+  it('an attack into a Protecting mon at streak 0 deals 0', () => {
+    const s = base();
+    const my = joint(mv(0, 'Moonblast', FOE0), pass(1));
+    const open = run(s, my, oppPass(0), oppPass(1));
+    const prot = run(s, my, oppMove(s, 0, 'Protect', SELF), oppPass(1));
+    expect(open.dealt[0]).toBeGreaterThan(0);
+    expect(prot.dealt[0]).toBe(0);
+    expect(prot.koOpp[0]).toBe(0);
+  });
+
+  it('a switch makes my attack hit the incoming mon with the table value', () => {
+    const s = base();
+    const ctx = ctxOf(s);
+    const my = joint(mv(0, 'Moonblast', FOE0), pass(1));
+    const r = resolvePair(ctx, my, [oppSwitch(s, 0, 2), oppPass(1)]);
+    const want = Math.min(ctx.table.mine(0, 'Moonblast', 2).meanPct, s.sides.opp.team[2].hpPct);
+    expect(r.dealt[0]).toBeCloseTo(want, 9);
+  });
+
+  it('Wide Guard zeroes my spread move', () => {
+    const s = base();
+    const my = joint(mv(0, 'Heat Wave', {kind: 'spreadFoes'}), pass(1));
+    const open = run(s, my, oppPass(0), oppPass(1));
+    const wg = run(s, my, oppMove(s, 0, 'Wide Guard', SIDE), oppPass(1));
+    expect(open.dealt[0] + open.dealt[1]).toBeGreaterThan(0);
+    expect(wg.dealt).toEqual([0, 0]);
+    expect(wg.flags.spreadBlockedByWideGuard).toBe(true);
+  });
+
+  it('Wide Guard stays certain after two uses, and a Protect after a guard has chance 1/3', () => {
+    const guarded = (n: number) => {
+      const ev: Record<string, unknown>[] = [];
+      for (let t = 0; t < n; t++) ev.push({type: 'MoveUsed', side: 'me', species: 'Gardevoir', move: 'Wide Guard'}, {type: 'MoveUsed', side: 'opp', species: 'Garchomp', move: 'Rock Slide'}, {type: 'TurnEnded'});
+      return base(ev);
+    };
+    const s2 = guarded(2);
+    expect(s2.sides.me.team[0].protectStreak).toBe(2);
+    const wg = run(s2, joint(mv(0, 'Wide Guard', SIDE), pass(1)), oppMove(s2, 0, 'Rock Slide', {kind: 'spreadFoes'}), oppPass(1));
+    expect(wg.taken).toEqual([0, 0]);
+    const s1 = guarded(1);
+    expect(s1.sides.me.team[0].protectStreak).toBe(1);
+    const prot = run(s1, joint(mv(0, 'Protect', SELF), pass(1)), oppMove(s1, 0, 'Moonblast', FOE0), oppPass(1));
+    const open = run(s1, joint(mv(0, 'Wide Guard', SIDE), pass(1)), oppMove(s1, 0, 'Moonblast', FOE0), oppPass(1));
+    expect(open.taken[0]).toBeGreaterThan(0);
+    expect(prot.taken[0]).toBeCloseTo(open.taken[0] * (1 - 1 / 3), 9);
+  });
+
+  it('Follow Me moves damage from the partner to the redirector, and Snipe Shot ignores it', () => {
+    const s = base();
+    const plain = run(s, joint(mv(0, 'Moonblast', FOE0), pass(1)), oppPass(0), oppMove(s, 1, 'Follow Me', SELF));
+    expect(plain.dealt[1]).toBeGreaterThan(plain.dealt[0]);
+    expect(plain.flags.redirected).toBe(true);
+    const snipe = run(s, joint(mv(0, 'Snipe Shot', FOE0), pass(1)), oppPass(0), oppMove(s, 1, 'Follow Me', SELF));
+    expect(snipe.dealt[0]).toBeGreaterThan(0);
+    expect(snipe.dealt[1]).toBe(0);
+  });
+
+  it('a Fake Out that surely lands flinches my attacker, which then deals 0', () => {
+    const s = scenario({me: ME, opp: ['Incineroar', 'Rillaboom', 'Garchomp', 'Sneasler']});
+    const r = run(s, joint(mv(0, 'Moonblast', FOE0), pass(1)), oppMove(s, 0, 'Fake Out', FOE0), oppPass(1));
+    expect(r.flags.flinchMe[0]).toBeGreaterThan(0.99);
+    expect(r.dealt[0] + r.dealt[1]).toBeLessThan(1e-6);
+    expect(r.taken[0]).toBeGreaterThan(0);
+  });
+
+  it('Sucker Punch into Protect or a status move deals 0, and into an attack it deals damage', () => {
+    const sk = scenario({me: [K, G, S, B], opp: OPP, events: BENCH});
+    const j = joint(mv(0, 'Sucker Punch', FOE0), pass(1));
+    expect(run(sk, j, oppMove(sk, 0, 'Protect', SELF), oppPass(1)).dealt[0]).toBe(0);
+    expect(run(sk, j, oppMove(sk, 0, 'Tailwind', SIDE), oppPass(1)).dealt[0]).toBe(0);
+    expect(run(sk, j, oppMove(sk, 0, 'Earthquake', {kind: 'spreadAll'}), oppPass(1)).dealt[0]).toBeGreaterThan(0);
+  });
+
+  it('Solar Beam without sun deals 0; in sun it deals damage', () => {
+    const j = joint(mv(0, 'Solar Beam', FOE0), pass(1));
+    const none = base();
+    const sun = base([{type: 'FieldChanged', kind: 'weather', value: 'Sun'}]);
+    expect(run(none, j, oppPass(0), oppPass(1)).dealt[0]).toBe(0);
+    expect(run(sun, j, oppPass(0), oppPass(1)).dealt[0]).toBeGreaterThan(0);
+  });
+
+  it('a faster KO lowers the KO\'d mon\'s damage on me', () => {
+    const lowHp = [{type: 'HpChanged', side: 'opp', species: 'Rillaboom', hpPct: 1}];
+    const fast = scenario({me: [S, K, G, B], opp: ['Rillaboom', 'Garchomp', 'Incineroar', 'Sneasler'], events: lowHp.map(e => ({...e, species: 'Rillaboom'}))});
+    const slow = scenario({me: [S, K, G, B], opp: ['Rillaboom', 'Garchomp', 'Incineroar', 'Sneasler'], events: [...lowHp, {type: 'FieldChanged', kind: 'trickroom', value: true}]});
+    const mine = joint(mv(0, 'Close Combat', FOE0), pass(1));
+    const rFast = resolvePair(ctxOf(fast), mine, [oppMove(fast, 0, 'Wood Hammer', FOE0), oppPass(1)]);
+    const rSlow = resolvePair(ctxOf(slow), mine, [oppMove(slow, 0, 'Wood Hammer', FOE0), oppPass(1)]);
+    expect(rFast.taken[0]).toBeLessThan(rSlow.taken[0]);
+  });
+
+  it('Quick Guard with nothing to block changes nothing', () => {
+    const s = base();
+    const guard = run(s, joint(mv(0, 'Quick Guard', SIDE), pass(1)), oppMove(s, 0, 'Moonblast', FOE0), oppPass(1));
+    const idle = run(s, joint(pass(0), pass(1)), oppMove(s, 0, 'Moonblast', FOE0), oppPass(1));
+    expect(guard.taken).toEqual(idle.taken);
+    expect(guard.taken[0]).toBeGreaterThan(0);
+  });
+
+  it('a Mega twin of my move deals more and an invalid slot gives zeros', () => {
+    const C = mkSet('Charizard', 'Timid', [0, 0, 0, 32, 0, 32], {item: 'Charizardite Y', moves: ['Heat Wave', 'Protect']});
+    const s = scenario({me: [C, K, S, B], opp: OPP});
+    const base0 = run(s, joint(mv(0, 'Heat Wave', {kind: 'spreadFoes'}), pass(1)), oppPass(0), oppPass(1));
+    const mega = run(s, joint(mv(0, 'Heat Wave', {kind: 'spreadFoes'}, true), pass(1)), oppPass(0), oppPass(1));
+    expect(mega.dealt[0] + mega.dealt[1]).toBeGreaterThan(base0.dealt[0] + base0.dealt[1]);
+    const idle = run(s, joint(pass(0), pass(1)), oppPass(0), oppPass(1));
+    expect(idle.dealt).toEqual([0, 0]);
+  });
+});
+
+describe('valueOf (M7 step 7)', () => {
+  it('matches a hand outcome exactly', () => {
+    const o = {
+      dealt: [30, 10] as [number, number], taken: [20, 0] as [number, number], koOpp: [1, 0] as [number, number], koMe: [0, 0.5] as [number, number],
+      fieldDelta: {tailwind: 0.5, trickRoom: 0}, statusValue: 10,
+      flags: {spreadBlockedByWideGuard: false, redirected: false, koNeedsOutspeed: false, flinchMe: [0, 0] as [number, number]},
+    };
+    // hp 1 * (40 - 20) + ko 40 * (1 - 0.5) + field 1 * (12 * 0.5) + status 1 * 10
+    expect(valueOf(o, TURN_CONFIG.value)).toBe(20 + 20 + 6 + 10);
+  });
+});

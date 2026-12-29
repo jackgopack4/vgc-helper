@@ -1,0 +1,400 @@
+import type {FieldState} from '../calc/types';
+import {lookupMove, lookupSpecies} from '../dex';
+import {abilityProbs, itemProbs, type DamageSummary} from '../infer/query';
+import {moveCategory} from '../infer/rules';
+import {movePriority} from '../calc/speed';
+import {currentForme, toMyCalcMon} from '../state/select';
+import type {BattleState, Slot} from '../state/types';
+import type {SideId} from '../types';
+import {megaFormeOf} from './actions';
+import {
+  BYPASS_PROTECT, BYPASS_QUICK_GUARD, CHARGE_MOVES, MEGA_WEATHER, POWDER_IMMUNE, PRIORITY_BLOCKERS, REDIRECT, REDIRECT_IMMUNE, SPEED_CONTROL,
+  STALL_MOVES, STATUS_VALUE, FLINCH_IMMUNE, accuracyOf, moveId, targetClass, type SpeedKind,
+} from './movedata';
+import type {OppActionInfo} from './opponent';
+import {beforeProb, hitInterval, isGrounded, protectSuccess, sumUniformTail, type OrderCtx} from './order';
+import {speedGain} from './speedcontrol';
+import type {DamageTable} from './table';
+import type {JointAction, TurnConfig} from './types';
+
+export interface ResolveCtx {
+  /** The truncated view the table was built on. */
+  state: BattleState;
+  cfg: TurnConfig;
+  table: DamageTable;
+  order: OrderCtx;
+}
+
+export interface PairFlags {
+  /** A spread move of mine was zeroed by the opponent's Wide Guard. */
+  spreadBlockedByWideGuard: boolean;
+  /** A single-target attack was pulled to a Follow Me or Rage Powder user. */
+  redirected: boolean;
+  /** One of my KOs needs me to act before an opposing attack that could KO the attacker. */
+  koNeedsOutspeed: boolean;
+  /** P(each of my mons is flinched by Fake Out). */
+  flinchMe: [number, number];
+}
+
+/** All four of dealt, taken, koOpp, koMe are indexed by the slot of the mon that is hit. */
+export interface PairOutcome {
+  dealt: [number, number];
+  taken: [number, number];
+  koOpp: [number, number];
+  koMe: [number, number];
+  /** In units of speed gain (Σ of P(first) changes): Icy Wind and paralysis count in `tailwind`. Positive helps me. */
+  fieldDelta: {tailwind: number; trickRoom: number};
+  statusValue: number;
+  flags: PairFlags;
+}
+
+type Kind = 'attack' | 'status' | 'protect' | 'wide' | 'quick' | 'redirect' | 'helping' | 'switch' | 'pass';
+interface Actor {
+  side: SideId; slot: Slot;
+  /** Team index of the mon that was in the slot at turn start (-1 when empty). */
+  idx: number;
+  kind: Kind;
+  move?: string; id?: string; mega?: boolean;
+  target?: {kind: string; slot?: Slot};
+  switchTo?: number | 'unknown';
+  prio: number;
+}
+interface Occ {idx: number | 'unknown'; hp: number}
+interface Hit {X: Actor; tSlot: Slot; tSide: SideId; share: number; ally?: boolean}
+
+const SLOTS: readonly Slot[] = [0, 1];
+const other = (s: SideId): SideId => (s === 'me' ? 'opp' : 'me');
+const partner = (s: Slot): Slot => (s === 0 ? 1 : 0);
+const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
+
+const STATUS_IMMUNE: Record<string, string[]> = {
+  burn: ['Fire'], paralysis: ['Electric'], sleep: [],
+};
+
+export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [OppActionInfo, OppActionInfo]): PairOutcome {
+  const {state, table, order} = ctx;
+
+  // ---- actors ----
+  const mk = (side: SideId, slot: Slot, idx: number): Actor => ({side, slot, idx, kind: 'pass', prio: 0});
+  const myAct = (slot: Slot): Actor => {
+    const idx = state.sides.me.actives[slot];
+    const a = mk('me', slot, idx ?? -1);
+    const mon = idx === null || idx === undefined ? undefined : state.sides.me.team[idx];
+    const act = my.actions[slot];
+    if (!mon || mon.fainted || act.kind === 'pass') return a;
+    if (act.kind === 'switch') return {...a, kind: 'switch', switchTo: act.to};
+    return classify({...a, move: act.move, mega: !!act.mega, target: act.target}, mon.species);
+  };
+  const oppAct = (slot: Slot): Actor => {
+    const info = opp[slot];
+    const act = info.action;
+    const idx = state.sides.opp.actives[slot];
+    const a = mk('opp', slot, idx ?? -1);
+    if (act.kind === 'pass' || idx === null || idx === undefined) return a;
+    if (act.kind === 'switch') return {...a, kind: 'switch', switchTo: act.to};
+    return classify({...a, move: act.move, target: act.target}, state.sides.opp.team[idx].species);
+  };
+  function classify(a: Actor, species: string): Actor {
+    const id = moveId(a.move!);
+    const cat = moveCategory(a.move!);
+    let kind: Kind = 'status';
+    if (STALL_MOVES.has(id) && id !== 'endure') kind = 'protect';
+    else if (id === 'wideguard') kind = 'wide';
+    else if (id === 'quickguard') kind = 'quick';
+    else if (REDIRECT.has(id)) kind = 'redirect';
+    else if (id === 'helpinghand') kind = 'helping';
+    else if (cat !== 'Status' && a.target?.kind !== 'ally') kind = 'attack';
+    const mon = a.side === 'me' ? state.sides.me.team[a.idx] : state.sides.opp.team[a.idx];
+    const calc = a.side === 'me' ? toMyCalcMon(mon) : {species};
+    return {...a, id, kind, prio: movePriority(calc, a.move!, undefined)};
+  }
+  const actors: Record<SideId, [Actor, Actor]> = {me: [myAct(0), myAct(1)], opp: [oppAct(0), oppAct(1)]};
+
+  // ---- field with my Mega's weather ----
+  const megaActor = actors.me.find(a => a.mega && a.kind !== 'switch');
+  let field: FieldState | undefined;
+  if (megaActor) {
+    const form = megaFormeOf(state.sides.me.team[megaActor.idx]);
+    const ab = form ? (lookupSpecies(form) as {abilities?: Record<string, string>} | undefined)?.abilities?.[0] : undefined;
+    const w = ab ? MEGA_WEATHER[ab] : undefined;
+    if (w) field = {...order.field, weather: w};
+  }
+  const fieldNow = field ?? order.field;
+  const myFormOf = (slot: Slot): string | undefined => {
+    const a = actors.me[slot];
+    return a.mega && a.kind !== 'switch' ? megaFormeOf(state.sides.me.team[a.idx]) : undefined;
+  };
+
+  // ---- occupants at the time of the hit ----
+  const occ = (side: SideId, slot: Slot): Occ | undefined => {
+    const a = actors[side][slot];
+    if (a.kind === 'switch') {
+      if (a.switchTo === 'unknown') return {idx: 'unknown', hp: 100};
+      return {idx: a.switchTo as number, hp: state.sides[side].team[a.switchTo as number].hpPct};
+    }
+    if (a.idx < 0) return undefined;
+    const m = state.sides[side].team[a.idx];
+    return m.fainted ? undefined : {idx: a.idx, hp: m.hpPct};
+  };
+  const live = (side: SideId): Slot[] => SLOTS.filter(s => actors[side][s].idx >= 0 && !state.sides[side].team[actors[side][s].idx].fainted);
+
+  // ---- small probability helpers ----
+  const abilityIs = (side: SideId, idx: number, names: ReadonlySet<string>): number => {
+    if (side === 'me') return names.has(toMyCalcMon(state.sides.me.team[idx]).ability ?? '') ? 1 : 0;
+    const p = abilityProbs(state, idx);
+    let t = 0;
+    for (const n of names) t += p[n] ?? 0;
+    return clamp01(t);
+  };
+  const typesOf = (side: SideId, idx: number): string[] => (lookupSpecies(currentForme(state.sides[side].team[idx])) as {types?: string[]} | undefined)?.types ?? [];
+  const sashP = (side: SideId, idx: number): number => {
+    const m = state.sides[side].team[idx];
+    if (m.revealed.itemConsumed) return 0;
+    if (side === 'me') return m.set?.item === 'Focus Sash' || m.set?.ability === 'Sturdy' ? 1 : 0;
+    return clamp01((itemProbs(state, idx)['Focus Sash'] ?? 0) + (abilityProbs(state, idx)['Sturdy'] ?? 0));
+  };
+  /** P(opponent actor `o` acts before my actor `m`), moves included. */
+  const oppBeforeMe = (o: Actor, m: Actor): number =>
+    beforeProb(order, o.idx, m.idx, o.move, m.move, myFormOf(m.slot), field);
+  /** P(X acts before A) for X, A on opposite sides. */
+  const before = (X: Actor, A: Actor): number => (X.side === 'opp' ? oppBeforeMe(X, A) : 1 - oppBeforeMe(A, X));
+
+  const nTargets = (X: Actor): 1 | 2 => {
+    const cls = targetClass(X.move!);
+    if (cls === 'spreadFoes') return live(other(X.side)).length >= 2 ? 2 : 1;
+    if (cls === 'spreadAll') return live(other(X.side)).length + live(X.side).length - 1 >= 2 ? 2 : 1;
+    return 1;
+  };
+  const isSpread = (X: Actor): boolean => {
+    const c = targetClass(X.move!);
+    return c === 'spreadFoes' || c === 'spreadAll';
+  };
+  const contact = (X: Actor): boolean => !!(lookupMove(X.move!) as {flags?: {contact?: number}} | undefined)?.flags?.contact;
+  const helped = (X: Actor): boolean => actors[X.side][partner(X.slot)].kind === 'helping';
+
+  // ---- the lands-core: everything that stops a hit except redirection and being KO'd ----
+  const flags: PairFlags = {spreadBlockedByWideGuard: false, redirected: false, koNeedsOutspeed: false, flinchMe: [0, 0]};
+
+  function landsCore(X: Actor, tSide: SideId, tSlot: Slot, ally = false): number {
+    const o = occ(tSide, tSlot);
+    if (!o) return 0;
+    const id = X.id!;
+    let l = accuracyOf(X.move!);
+    const ch = CHARGE_MOVES[id];
+    const sunny = /sun/i.test(fieldNow.weather ?? ''), rainy = /rain/i.test(fieldNow.weather ?? '');
+    if (ch && !(ch === 'unlessSun' && sunny) && !(ch === 'unlessRain' && rainy)) return 0;
+    if (!ally && X.prio > 0 && /psychic/i.test(fieldNow.terrain ?? '') && o.idx !== 'unknown') l *= 1 - isGrounded(state, {side: tSide, idx: o.idx});
+    const bypass = contact(X) ? abilityIs(X.side, X.idx, BYPASS_PROTECT) : 0;
+    const target = actors[tSide][tSlot];
+    if (target.kind === 'protect' && target.idx >= 0) {
+      l *= 1 - protectSuccess(state.sides[tSide].team[target.idx].protectStreak) * (1 - bypass);
+    }
+    for (const g of actors[tSide]) {
+      if (g.kind === 'wide' && isSpread(X)) {
+        l *= bypass;
+        if (X.side === 'me' && tSide === 'opp') flags.spreadBlockedByWideGuard = true;
+      }
+      if (g.kind === 'quick' && X.prio > 0) {
+        const pierce = Math.max(abilityIs(X.side, X.idx, BYPASS_QUICK_GUARD), bypass);
+        l *= 1 - clamp01(before(g, X)) * (1 - pierce);
+      }
+    }
+    if (id === 'suckerpunch') {
+      const t = actors[tSide][tSlot];
+      if (t.kind !== 'attack') return 0;
+      l *= 1 - clamp01(before(t, X));
+    }
+    return Math.max(0, l);
+  }
+
+  // ---- Fake Out flinch ----
+  const flinch: Record<SideId, [number, number]> = {me: [0, 0], opp: [0, 0]};
+  for (const side of ['me', 'opp'] as SideId[]) {
+    for (const F of actors[side]) {
+      if (F.kind !== 'attack' || F.id !== 'fakeout') continue;
+      const tSide = other(side);
+      const slotsHit = F.target?.kind === 'foe' ? [F.target.slot!] : [];
+      for (const ts of slotsHit) {
+        const T = actors[tSide][ts];
+        const o = occ(tSide, ts);
+        if (!o || T.kind === 'switch' || T.kind === 'pass' || o.idx === 'unknown') continue;
+        const imm = abilityIs(tSide, o.idx, FLINCH_IMMUNE);
+        const sideBlock = Math.max(0, ...actors[tSide].filter(a => a.idx >= 0).map(a => abilityIs(tSide, a.idx, PRIORITY_BLOCKERS)));
+        const f = landsCore(F, tSide, ts) * before(F, T) * (1 - imm) * (1 - sideBlock);
+        flinch[tSide][ts] = 1 - (1 - flinch[tSide][ts]) * (1 - f);
+      }
+    }
+  }
+  flags.flinchMe = [flinch.me[0], flinch.me[1]];
+
+  // ---- hits: targets with redirection ----
+  const attackers = [...actors.me, ...actors.opp].filter(a => a.kind === 'attack' || (a.kind === 'status' && (a.target?.kind === 'foe' || a.target?.kind === 'spreadFoes' || a.target?.kind === 'spreadAll')));
+  const hitsOf = (X: Actor): Hit[] => {
+    const t = X.target!;
+    const tSide = other(X.side);
+    const out: Hit[] = [];
+    if (t.kind === 'spreadFoes' || t.kind === 'spreadAll') {
+      for (const s of SLOTS) if (occ(tSide, s)) out.push({X, tSide, tSlot: s, share: 1});
+      if (t.kind === 'spreadAll' && X.side === 'me') {
+        const p = partner(X.slot);
+        if (live('me').includes(p)) out.push({X, tSide: 'me', tSlot: p, share: 1, ally: true});
+      }
+      return out;
+    }
+    if (t.kind !== 'foe') return out;
+    let ts = t.slot as Slot;
+    if (!occ(tSide, ts)) {
+      const alt = partner(ts);
+      if (occ(tSide, alt)) ts = alt; else return out;
+    }
+    // Follow Me / Rage Powder on the partner of the target.
+    const R = actors[tSide][partner(ts)];
+    if (R.kind === 'redirect' && R.idx >= 0 && occ(tSide, partner(ts)) && X.id !== 'snipeshot') {
+      const stalwart = abilityIs(X.side, X.idx, REDIRECT_IMMUNE);
+      const powder = R.id === 'ragepowder'
+        ? Math.max(typesOf(X.side, X.idx).includes('Grass') ? 1 : 0, abilityIs(X.side, X.idx, POWDER_IMMUNE)) : 0;
+      const rFirst = R.side === 'opp' ? oppBeforeMe(R, X) : 1 - oppBeforeMe(X, R);
+      const pr = clamp01(rFirst * (1 - flinch[tSide][R.slot]) * (1 - stalwart) * (1 - powder));
+      if (pr > 0) {
+        flags.redirected = true;
+        out.push({X, tSide, tSlot: partner(ts), share: pr});
+        if (pr < 1) out.push({X, tSide, tSlot: ts, share: 1 - pr});
+        return out;
+      }
+    }
+    out.push({X, tSide, tSlot: ts, share: 1});
+    return out;
+  };
+  const allHits = new Map<Actor, Hit[]>();
+  for (const X of attackers) allHits.set(X, hitsOf(X));
+
+  const dmg = (h: Hit): DamageSummary => {
+    const X = h.X;
+    const o = occ(h.tSide, h.tSlot)!;
+    const n = nTargets(X);
+    if (h.ally) {
+      const j = o.idx as number;
+      return table.ally(X.idx, X.move!, j);
+    }
+    if (X.side === 'me') return table.mine(X.idx, X.move!, o.idx, {targets: n, hh: helped(X), field, mega: X.mega});
+    return table.opp(X.idx, X.move!, o.idx as number, {targets: n, hh: helped(X), field, myForm: o.idx === actors.me[h.tSlot].idx ? myFormOf(h.tSlot) : undefined});
+  };
+  const dmgMemo = new Map<Hit, DamageSummary>();
+  const dmgOf = (h: Hit) => { let d = dmgMemo.get(h); if (!d) { d = dmg(h); dmgMemo.set(h, d); } return d; };
+  const coreMemo = new Map<Hit, number>();
+  const coreOf = (h: Hit) => { let c = coreMemo.get(h); if (c === undefined) { c = landsCore(h.X, h.tSide, h.tSlot, h.ally); coreMemo.set(h, c); } return c; };
+
+  // ---- P(acts), two passes ----
+  const acts = new Map<Actor, number>();
+  const actors4 = [...actors.me, ...actors.opp];
+  for (const a of actors4) acts.set(a, a.kind === 'switch' || a.kind === 'pass' ? 0 : 1 - flinch[a.side][a.slot]);
+  const koBefore = (A: Actor): number => {
+    const thr: {pb: number; k: number; iv: [number, number]; hp: number}[] = [];
+    for (const X of attackers) {
+      if (X.side === A.side || X.kind !== 'attack') continue;
+      for (const h of allHits.get(X)!) {
+        if (h.tSide !== A.side || h.tSlot !== A.slot) continue;
+        const d = dmgOf(h);
+        const pb = before(X, A) * (acts.get(X) ?? 0) * h.share * coreOf(h);
+        thr.push({pb, k: d.koProb, iv: hitInterval(d), hp: occ(h.tSide, h.tSlot)!.hp});
+      }
+    }
+    if (!thr.length) return 0;
+    if (thr.length === 1) return thr[0].pb * thr[0].k;
+    const [a, b] = thr.sort((x, y) => y.pb * y.k - x.pb * x.k);
+    let p = a.pb * b.pb * sumUniformTail(a.hp, a.iv, b.iv) + a.pb * (1 - b.pb) * a.k + b.pb * (1 - a.pb) * b.k;
+    for (const c of thr.slice(2)) p = 1 - (1 - p) * (1 - c.pb * c.k);
+    return clamp01(p);
+  };
+  for (let pass = 0; pass < 2; pass++) {
+    const next = new Map<Actor, number>();
+    for (const A of actors4) {
+      if (A.kind === 'switch' || A.kind === 'pass' || A.idx < 0) { next.set(A, 0); continue; }
+      next.set(A, (1 - flinch[A.side][A.slot]) * (1 - koBefore(A)));
+    }
+    next.forEach((v, k) => acts.set(k, v));
+  }
+
+  // ---- totals per hit slot ----
+  const dealt: [number, number] = [0, 0], taken: [number, number] = [0, 0], koOpp: [number, number] = [0, 0], koMe: [number, number] = [0, 0];
+  for (const tSide of ['opp', 'me'] as SideId[]) {
+    for (const ts of SLOTS) {
+      const o = occ(tSide, ts);
+      if (!o) continue;
+      const hits: {p: number; d: DamageSummary}[] = [];
+      for (const X of attackers) {
+        if (X.kind !== 'attack') continue;
+        for (const h of allHits.get(X)!) {
+          if (h.tSide !== tSide || h.tSlot !== ts) continue;
+          const p = (acts.get(X) ?? 0) * h.share * coreOf(h);
+          if (p > 0) hits.push({p, d: dmgOf(h)});
+        }
+      }
+      if (!hits.length) continue;
+      const hp = o.hp;
+      let dm = Math.min(hp, hits.reduce((s, x) => s + x.p * Math.min(x.d.meanPct, hp), 0));
+      let ko: number;
+      if (hits.length === 1) ko = hits[0].p * hits[0].d.koProb;
+      else {
+        hits.sort((x, y) => y.p * y.d.koProb - x.p * x.d.koProb);
+        const [a, b] = hits;
+        ko = a.p * b.p * sumUniformTail(hp, hitInterval(a.d), hitInterval(b.d)) + a.p * (1 - b.p) * a.d.koProb + b.p * (1 - a.p) * b.d.koProb;
+        for (const c of hits.slice(2)) ko = 1 - (1 - ko) * (1 - c.p * c.d.koProb);
+      }
+      if (hits.length === 1 && hp >= 100 && o.idx !== 'unknown') ko *= 1 - sashP(tSide, o.idx);
+      ko = clamp01(ko);
+      dm = Math.max(dm, 0);
+      if (tSide === 'opp') { dealt[ts] = dm; koOpp[ts] = ko; } else { taken[ts] = dm; koMe[ts] = ko; }
+    }
+  }
+
+  // ---- KO that needs outspeeding (for risk notes) ----
+  for (const X of actors.me) {
+    if (X.kind !== 'attack') continue;
+    for (const h of allHits.get(X)!) {
+      if (h.tSide !== 'opp' || dmgOf(h).koProb < 0.5) continue;
+      for (const Y of actors.opp) if (Y.kind === 'attack' && allHits.get(Y)!.some(y => y.tSide === 'me' && y.tSlot === X.slot) && before(Y, X) > 0.05) flags.koNeedsOutspeed = true;
+    }
+  }
+
+  // ---- field and status value ----
+  const fieldDelta = {tailwind: 0, trickRoom: 0};
+  let statusValue = 0;
+  const gainMemo = new Map<string, number>();
+  const gain = (setter: SideId, kind: SpeedKind, targets?: number[]) => {
+    const key = `${setter}|${kind}|${(targets ?? []).join(',')}`;
+    let g = gainMemo.get(key);
+    if (g === undefined) { g = speedGain(order, setter, kind, targets); gainMemo.set(key, g); }
+    return g;
+  };
+  for (const A of actors4) {
+    if (A.kind === 'pass' || A.kind === 'switch' || !A.id) continue;
+    const sign = A.side === 'me' ? 1 : -1;
+    const a = acts.get(A) ?? 0;
+    const kind = SPEED_CONTROL[A.id];
+    const hits = allHits.get(A);
+    if (kind === 'tailwind') fieldDelta.tailwind += sign * a * gain(A.side, kind);
+    else if (kind === 'trickRoom') fieldDelta.trickRoom += sign * a * gain(A.side, kind);
+    else if (kind && hits) {
+      for (const h of hits) {
+        const o = occ(h.tSide, h.tSlot);
+        if (!o || o.idx === 'unknown') continue;
+        fieldDelta.tailwind += sign * a * h.share * coreOf(h) * gain(A.side, kind, [o.idx]);
+      }
+    }
+    const sv = STATUS_VALUE[A.id];
+    if (sv && hits && A.kind === 'status') {
+      for (const h of hits) {
+        const o = occ(h.tSide, h.tSlot);
+        if (!o || o.idx === 'unknown') continue;
+        const tm = state.sides[h.tSide].team[o.idx];
+        if (tm.status) continue;
+        if (typesOf(h.tSide, o.idx).some(t => (STATUS_IMMUNE[sv.kind] ?? []).includes(t))) continue;
+        if (A.id === 'thunderwave' && typesOf(h.tSide, o.idx).includes('Ground')) continue;
+        statusValue += sign * a * h.share * coreOf(h) * sv.value;
+      }
+    }
+  }
+
+  return {dealt, taken, koOpp, koMe, fieldDelta, statusValue, flags};
+}
