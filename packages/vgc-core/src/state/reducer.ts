@@ -421,6 +421,21 @@ export function apply(state: BattleState, ev: BattleEvent): ApplyResult {
         case 'auroraveil':
           setSide(ev.side!, 'auroraVeil', ev.value === true, screenTurns());
           break;
+        case 'stealthrock': case 'spikes': case 'toxicspikes': case 'stickyweb': {
+          // The reducer stores what it is told; the producer emits every set, layer, clear, absorb and sweep (M7c C8).
+          const cur = {...field.sides[ev.side!].hazards};
+          if (ev.kind === 'stealthrock') { if (ev.value === true) cur.stealthRock = true; else delete cur.stealthRock; }
+          else if (ev.kind === 'stickyweb') { if (ev.value === true) cur.stickyWeb = true; else delete cur.stickyWeb; }
+          else {
+            const key = ev.kind === 'spikes' ? 'spikes' : 'toxicSpikes';
+            const n = Math.max(0, Math.min(ev.kind === 'spikes' ? 3 : 2, Math.floor(Number(ev.value) || 0)));
+            if (n) (cur as Record<string, number>)[key] = n; else delete cur[key];
+          }
+          const next: SideFieldState = {...field.sides[ev.side!]};
+          if (Object.keys(cur).length) next.hazards = cur; else delete next.hazards;
+          field = {...field, sides: {...field.sides, [ev.side!]: next}};
+          break;
+        }
         case 'gravity':
           if (ev.value === true && f.gravity) warn('FieldAlreadyUp', 'Gravity is already up; the move fails and the timer is unchanged');
           else field = {...field, gravity: ev.value === true ? {turnsLeft: DURATION.gravity} : undefined};
@@ -447,6 +462,7 @@ export function apply(state: BattleState, ev: BattleEvent): ApplyResult {
     case 'TurnEnded': {
       const f = state.field;
       const sideTick = (s: SideFieldState): SideFieldState => ({
+        hazards: s.hazards,
         tailwind: decrement(s.tailwind), reflect: decrement(s.reflect), lightScreen: decrement(s.lightScreen), auroraVeil: decrement(s.auroraVeil),
       });
       const clean = (s: SideFieldState) => Object.fromEntries(Object.entries(s).filter(([, v]) => v)) as SideFieldState;

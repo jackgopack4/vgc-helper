@@ -22,6 +22,7 @@ export function toFieldState(state: BattleState): FieldState {
   const f = state.field;
   const side = (id: SideId) => ({
     reflect: !!f.sides[id].reflect, lightScreen: !!f.sides[id].lightScreen, auroraVeil: !!f.sides[id].auroraVeil, tailwind: !!f.sides[id].tailwind,
+    hazards: f.sides[id].hazards,
   });
   return {
     weather: f.weather?.name ?? null, terrain: f.terrain?.name ?? null, trickRoom: !!f.trickRoom,

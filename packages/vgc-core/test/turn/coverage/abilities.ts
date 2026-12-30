@@ -22,9 +22,9 @@ export const ABILITY_HAND: Record<string, Entry> = {
   // Abilities that change who is hit or whether a move works
   sturdy: E('partial', 'survives a single hit at full HP (sashP); multi-hit moves break it, Mold Breaker is skipped, and it still works after the item is used', {where: 'turn/resolve#resolvePair', test: 'cov:sash'}),
   commander: E('partial', 'Tatsugiri cannot act or be hit; the +2 on Dondozo is not projected for a switch-in this turn', {where: 'turn/actions#isCommanding', test: 'cov:commander'}),
-  levitate: E('calc', 'grounded checks read it (order.grounded) and the calc applies the immunity'),
+  levitate: E('handled', 'grounded checks read it (order.grounded): the calc applies the Ground immunity, Spikes, Toxic Spikes and Sticky Web skip the holder, Gravity grounds it', {where: 'turn/order#isGrounded', test: 'cov:grounding'}),
   fairyaura: E('handled', 'a holder on the field (Mega Floette) raises every Fairy move by 1.33x for both sides; Dark Aura is not legal', {where: 'turn/abilityfx#FAIRY_AURA', test: 'cov:fairy-aura'}),
-  magicbounce: E('partial', 'reflectable status moves with a table value (Taunt, Encore, Thunder Wave, Will-O-Wisp, sleep moves) go back to the user; Parting Shot, Yawn and the rest of the flagged list are not reflected', {where: 'turn/abilityfx#MAGIC_BOUNCE', test: 'cov:magic-bounce'}),
+  magicbounce: E('partial', 'reflectable status moves with a table value (Taunt, Encore, Thunder Wave, Will-O-Wisp, sleep moves) go back to the user, and so do the hazard moves (cov:magic-bounce); Parting Shot, Yawn and the rest of the flagged list are not reflected', {where: 'turn/abilityfx#MAGIC_BOUNCE', test: 'cov:magic-bounce'}),
   friendguard: E('handled', 'the partner takes 0.75x damage; mixed by the ability chance for an opponent', {where: 'turn/abilityfx#FRIEND_GUARD', test: 'cov:friend-guard'}),
   moldbreaker: E('partial', 'skips Good as Gold, Lightning Rod, Storm Drain, Armor Tail, Queenly Majesty, Sturdy, Inner Focus, Shield Dust, Magic Bounce, Friend Guard, Soundproof; the calc handles damage abilities', {where: 'turn/abilityfx#BREAKABLE_READ', test: 'cov:mold-breaker'}),
   trace: E('gap', 'ability copy not modelled', {milestone: 'C7'}),
@@ -46,7 +46,7 @@ export const ABILITY_HAND: Record<string, Entry> = {
   regenerator: E('handled', '1/3 of max HP healed when the mon switches out', {where: 'turn/residual#REGENERATOR', test: 'cov:regenerator'}),
   naturalcure: E('handled', 'the status is cured on switch-out; valued with the cure weights', {where: 'turn/residual#NATURAL_CURE', test: 'cov:natural-cure'}),
   rockhead: E('handled', 'no recoil damage for the holder (RECOIL table skips it)', {where: 'turn/residual#RECOIL_IMMUNE', test: 'cov:recoil'}),
-  magicguard: E('handled', 'no recoil, Life Orb, weather or status chip', {where: 'turn/residual#MAGIC_GUARD', test: 'cov:magic-guard'}),
+  magicguard: E('handled', 'no recoil, Life Orb, weather, status chip or hazard damage', {where: 'turn/residual#MAGIC_GUARD', test: 'cov:magic-guard'}),
   poisonheal: E('handled', 'heals 1/8 each turn when poisoned instead of taking chip', {where: 'turn/residual#POISON_HEAL', test: 'cov:poison-heal'}),
   contrary: E('handled', 'flips the sign of the user\'s own stage drops', {where: 'turn/residual#CONTRARY', test: 'cov:self-stage'}),
   // Damage abilities the calc applies (A3 probes each one with weight > 0)
@@ -75,7 +75,7 @@ export const ABILITY_HAND: Record<string, Entry> = {
   imposter: E('gap', 'transform not modelled', {milestone: 'M8+'}),
   compoundeyes: E('handled', '5325/4096 accuracy on moves below 100%', {where: 'turn/abilityfx#COMPOUND_EYES', test: 'cov:wide-lens'}),
   thermalexchange: E('gap', 'burn immunity and +1 Attack when hit by Fire are not modelled', {milestone: 'M8+'}),
-  toxicdebris: E('gap', 'sets Toxic Spikes when hit by a physical move; hazards are not in the state model', {milestone: 'C8'}),
+  toxicdebris: E('handled', 'a physical hit on the holder adds a Toxic Spikes layer on the attacker\'s side, weighted by the ability probabilities', {where: 'turn/hazards#TOXIC_DEBRIS', test: 'cov:toxic-debris', agreed: '2026-12-30 user: hazards are important (Sash break)'}),
   spicyspray: E('gap', 'burns the attacker on contact when hit is not modelled', {milestone: 'M8+'}),
   stancechange: E('partial', 'Aegislash forme is read from the dex entry as given; the Shield to Blade switch is not modelled', {where: 'state/select#toFieldState'}),
 };

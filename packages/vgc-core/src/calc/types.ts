@@ -25,7 +25,15 @@ export interface CalcMon {
   alliesFainted?: number;
 }
 
+/** Entry hazards on the side whose mons they hurt (M7c C8). The calc ignores them; only the turn resolver reads them. */
+export interface Hazards {
+  stealthRock?: true;
+  spikes?: 1 | 2 | 3;
+  toxicSpikes?: 1 | 2;
+  stickyWeb?: true;
+}
 export interface SideEffects {
+  hazards?: Hazards;
   reflect?: boolean;
   lightScreen?: boolean;
   auroraVeil?: boolean;

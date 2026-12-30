@@ -16,5 +16,6 @@ export function valueOf(o: PairOutcome, w: ValueWeights): number {
     + stage('me') - stage('opp')
     + w.ko * (sum(o.koOpp) - sum(o.koMe))
     + w.field * (w.tailwind * o.fieldDelta.tailwind + w.trickRoom * o.fieldDelta.trickRoom)
-    + w.status * o.statusValue;
+    + w.status * o.statusValue
+    + (o.hazardValue ?? 0);
 }

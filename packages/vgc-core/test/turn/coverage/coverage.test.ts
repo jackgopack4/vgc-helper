@@ -13,6 +13,7 @@ import * as reducer from '../../../src/state/reducer';
 import * as status from '../../../src/turn/status';
 import * as residual from '../../../src/turn/residual';
 import * as itemfx from '../../../src/turn/itemfx';
+import * as hazards from '../../../src/turn/hazards';
 import * as pivot from '../../../src/turn/pivot';
 import * as abilityfx from '../../../src/turn/abilityfx';
 import * as secondary from '../../../src/turn/secondary';
@@ -32,7 +33,7 @@ import usageJson from '../../../data/usage-regmc.json';
 import AUTO_IDS from './auto-ids.json';
 
 const MODULES: Record<string, Record<string, unknown>> = {
-  'turn/movedata': T, 'turn/accuracy.gen': accuracyGen, 'turn/status': status, 'turn/residual': residual, 'turn/itemfx': itemfx, 'state/reducer': reducer, 'turn/actions': actions, 'turn/order': order, 'turn/resolve': resolve, 'turn/table': table, 'turn/pivot': pivot, 'turn/abilityfx': abilityfx, 'turn/secondary': secondary,
+  'turn/movedata': T, 'turn/accuracy.gen': accuracyGen, 'turn/status': status, 'turn/residual': residual, 'turn/itemfx': itemfx, 'state/reducer': reducer, 'turn/actions': actions, 'turn/order': order, 'turn/resolve': resolve, 'turn/table': table, 'turn/pivot': pivot, 'turn/abilityfx': abilityfx, 'turn/secondary': secondary, 'turn/hazards': hazards,
   'calc/build': build, 'calc/speed': speed, 'state/select': select,
 };
 

@@ -1,4 +1,4 @@
-import type {FieldState} from '../calc/types';
+import type {FieldState, Hazards} from '../calc/types';
 import {lookupMove, lookupSpecies} from '../dex';
 import {abilityProbs, itemProbs, type DamageSummary} from '../infer/query';
 import {moveCategory, typeEffectiveness} from '../infer/rules';
@@ -20,6 +20,7 @@ import {
   BREAKABLE_READ, COMPOUND_EYES, COMPOUND_EYES_ACC, CONTACT_STATUS, DARK_AURA, FAIRY_AURA, FRIEND_GUARD, LONG_REACH, MAGIC_BOUNCE, MOLD_BREAKER, MOXIE,
   POISON_TOUCH, POISON_TOUCH_CHANCE, REFLECTABLE, ROUGH_SKIN, ROUGH_SKIN_SHARE, SOUNDPROOF, WIDE_LENS_ACC,
 } from './abilityfx';
+import {HAZARD_ON_HIT, HAZARD_SETTERS, NO_ENTRY, POISON_BLOCKERS, SHEER_FORCE, SPIN_CLEARS, SWEEP_BOTH, TOXIC_DEBRIS, entryEffect, hasHazard, hazardCost, withHazard, type EntryEffect, type FutureEntry} from './hazards';
 import {EJECT_ITEM, FORCE_IMMUNE, FORCE_SWITCH, RED_CARD_ITEM, SELF_SWITCH} from './pivot';
 import {BREAKS_PROTECT, DIRE_CLAW, SCREEN_BREAKERS, SECONDARY, SECONDARY_IMMUNE, SERENE_GRACE, SHIELD_DUST, dropResponse, dropStages} from './secondary';
 import {statusActs, confusionHit, type StatusActs} from './status';
@@ -79,6 +80,8 @@ export interface PairOutcome {
   eot?: Record<SideId, [number, number]>;
   /** Stat stage changes this turn per slot, from the move table and abilities (M7b A5). Positive is good for the slot's side. Missing reads as zero. */
   stages?: Record<SideId, [StageDelta, StageDelta]>;
+  /** Future entry-hazard cost to the opponent minus to me, after this turn's sets and clears, in value points (M7c C8). Missing reads as zero. */
+  hazardValue?: number;
 }
 
 type Kind = 'attack' | 'status' | 'protect' | 'wide' | 'quick' | 'redirect' | 'helping' | 'switch' | 'pass';
@@ -96,7 +99,8 @@ interface Actor {
   /** P(priority above 0), counting the holder's ability (Prankster, Gale Wings). */
   pPos: number;
 }
-interface Occ {idx: number | 'unknown'; hp: number}
+/** `entry`: HP% the hazards take on arrival, already out of `hp`; `pre` is the HP before them (M7c C8). */
+interface Occ {idx: number | 'unknown'; hp: number; entry?: number; pre?: number}
 /** `rep`: the hit lands on the replacement of a slot whose occupant leaves mid-turn (M7b A6). */
 interface Hit {X: Actor; tSlot: Slot; tSide: SideId; share: number; ally?: boolean; rep?: true}
 
@@ -166,16 +170,21 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
   /** Leavers from the caller plus the ones this turn's actions cause: pivots, forced switches, Eject Button, Red Card (M7b A9). */
   const leaversAll: Leaver[] = [...(ctx.leavers ?? [])];
   const leaverAt = (side: SideId, slot: Slot): Leaver | undefined => leaversAll.find(l => l.side === side && l.slot === slot);
+  /** A mon that enters this turn has already taken the hazard damage when anything hits it (M7c C8). */
+  const arrive = (side: SideId, slot: Slot, rep: boolean, o: Occ): Occ => {
+    const x = entryAt(side, slot, rep);
+    return x && x.e.hpPct > 0 ? {...o, hp: Math.max(0.5, o.hp - x.e.hpPct), entry: x.e.hpPct, pre: o.hp} : o;
+  };
   const occ = (side: SideId, slot: Slot, rep = false): Occ | undefined => {
     if (rep) {
       const l = leaverAt(side, slot);
       if (!l) return undefined;
-      return l.to === 'unknown' ? {idx: 'unknown', hp: 100} : {idx: l.to, hp: state.sides[side].team[l.to].hpPct};
+      return arrive(side, slot, true, l.to === 'unknown' ? {idx: 'unknown', hp: 100} : {idx: l.to, hp: state.sides[side].team[l.to].hpPct});
     }
     const a = actors[side][slot];
     if (a.kind === 'switch') {
-      if (a.switchTo === 'unknown') return {idx: 'unknown', hp: 100};
-      return {idx: a.switchTo as number, hp: state.sides[side].team[a.switchTo as number].hpPct};
+      if (a.switchTo === 'unknown') return arrive(side, slot, false, {idx: 'unknown', hp: 100});
+      return arrive(side, slot, false, {idx: a.switchTo as number, hp: state.sides[side].team[a.switchTo as number].hpPct});
     }
     if (a.idx < 0) return undefined;
     const m = state.sides[side].team[a.idx];
@@ -285,6 +294,51 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     if (side === 'me') return (!used && m.set?.item === 'Focus Sash') || (m.set?.ability === 'Sturdy' && ignored < 1) ? 1 : 0;
     const sash = used ? 0 : itemProbs(state, idx)['Focus Sash'] ?? 0;
     return clamp01(1 - (1 - sash) * (1 - (abilityProbs(state, idx)['Sturdy'] ?? 0) * (1 - ignored)));
+  };
+  // ---- entry hazards (M7c C8) ----
+  const sideHz = (side: SideId): Hazards | undefined => state.field.sides[side].hazards;
+  const hzKey = (h: Hazards | undefined): string => (h ? `${h.stealthRock ? 1 : 0}${h.spikes ?? 0}${h.toxicSpikes ?? 0}${h.stickyWeb ? 1 : 0}` : '0000');
+  const entryMemo = new Map<string, EntryEffect>();
+  /** What the hazards do to team mon `idx` when it enters (grounding, types and abilities of the entering forme). */
+  const entryOne = (side: SideId, idx: number, hz: Hazards | undefined = sideHz(side)): EntryEffect => {
+    if (!hasHazard(hz)) return NO_ENTRY;
+    const key = `${side}${idx}|${hzKey(hz)}`;
+    let e = entryMemo.get(key);
+    if (!e) {
+      const m = state.sides[side].team[idx];
+      e = entryEffect({
+        types: typesOf(side, idx), grounded: isGrounded(state, {side, idx}), magicGuard: abilityIs(side, idx, MAGIC_GUARD),
+        poisonBlocked: m.status ? 1 : abilityIs(side, idx, POISON_BLOCKERS), misty: /misty/i.test(order.field.terrain ?? ''),
+      }, hz);
+      entryMemo.set(key, e);
+    }
+    return e;
+  };
+  const entryMean = (side: SideId, ids: readonly number[], hz?: Hazards): EntryEffect => {
+    if (!ids.length) return NO_ENTRY;
+    const t = {hpPct: 0, psn: 0, tox: 0, web: 0, absorbs: 0};
+    for (const i of ids) {
+      const e = hz === undefined ? entryOne(side, i) : entryOne(side, i, hz);
+      t.hpPct += e.hpPct; t.psn += e.psn; t.tox += e.tox; t.web += e.web; t.absorbs += e.absorbs;
+    }
+    return {hpPct: t.hpPct / ids.length, psn: t.psn / ids.length, tox: t.tox / ids.length, web: t.web / ids.length, absorbs: t.absorbs / ids.length};
+  };
+  /** Opposing species not seen yet: the replacement of an opposing switch or pivot is one of them. */
+  const unseenOpp = (): number[] => {
+    const u = state.sides.opp.team.map((m, i) => (!m.brought && !m.fainted ? i : -1)).filter(i => i >= 0);
+    return u.length ? u : benchOf('opp');
+  };
+  const entryAt = (side: SideId, slot: Slot, rep: boolean): {e: EntryEffect; w: number} | undefined => {
+    if (!hasHazard(sideHz(side))) return undefined;
+    if (rep) {
+      const l = leaverAt(side, slot);
+      if (!l) return undefined;
+      const ids = l.mix ?? (l.to === 'unknown' ? (side === 'opp' ? unseenOpp() : benchOf(side)) : [l.to]);
+      return {e: entryMean(side, ids), w: l.p ?? 1};
+    }
+    const a = actors[side][slot];
+    if (a.kind !== 'switch' || a.switchTo === undefined) return undefined;
+    return {e: a.switchTo === 'unknown' ? entryMean(side, side === 'opp' ? unseenOpp() : benchOf(side)) : entryOne(side, a.switchTo), w: 1};
   };
   /** P(opponent actor `o` acts before my actor `m`), moves included. */
   const oppBeforeMe = (o: Actor, m: Actor): number =>
@@ -712,7 +766,17 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     };
   };
   const dmgMemo = new Map<Hit, DamageSummary>();
-  const dmgOf = (h: Hit) => { let d = dmgMemo.get(h); if (!d) { d = blend(intimidated(h), h); dmgMemo.set(h, d); } return d; };
+  const dmgOf = (h: Hit) => {
+    let d = dmgMemo.get(h);
+    if (!d) {
+      d = blend(intimidated(h), h);
+      // A mon that took hazard damage on arrival is lower than the table assumed: the KO chance reads the HP it has now (M7c C8).
+      const o = h.ally ? undefined : occ(h.tSide, h.tSlot, h.rep);
+      if (o?.entry) d = {...d, koProb: Math.max(d.koProb, sumUniformTail(o.hp, hitInterval(d), [0, 0]))};
+      dmgMemo.set(h, d);
+    }
+    return d;
+  };
 
   // ---- mid-turn exits caused by this turn's actions (M7b A9) ----
   // Each adds a leaver, so later hits on the slot split between the mon that left and its replacement.
@@ -875,6 +939,23 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     }
   }
 
+  // ---- entry hazards: HP each mon that enters this turn loses on arrival (M7c C8) ----
+  for (const side of ['me', 'opp'] as SideId[]) {
+    for (const ts of SLOTS) {
+      for (const rep of leaverAt(side, ts) ? [false, true] : [false]) {
+        const x = entryAt(side, ts, rep);
+        if (!x || x.e.hpPct <= 0) continue;
+        const o = occ(side, ts, rep);
+        if (!o) continue;
+        const base = o.pre ?? o.hp;
+        const dmgTo = side === 'opp' ? dealt : taken, koTo = side === 'opp' ? koOpp : koMe;
+        dmgTo[ts] += x.w * Math.min(base, x.e.hpPct);
+        // Hazards that take all the HP knock the mon out on arrival, before it can act.
+        if (o.idx !== 'unknown' && x.e.hpPct >= base) koTo[ts] = clamp01(1 - (1 - koTo[ts]) * (1 - x.w));
+      }
+    }
+  }
+
   // ---- confusion self-hits: damage to the actor's own slot, and a KO when it is low ----
   for (const A of actors4) {
     const s = stat.get(A);
@@ -951,6 +1032,25 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
         // Magic Bounce sends a reflectable status move back at its user (A10).
         const mb = REFLECTABLE.has(A.id) ? abilityVs(A, h.tSide, o.idx, MAGIC_BOUNCE) : 0;
         statusValue += sign * a * h.share * coreOf(h) * sv.value * (keep * (1 - mb) - mb);
+      }
+    }
+  }
+
+  // Toxic Spikes poison and Sticky Web slow the mons that enter; Defiant, Competitive, Contrary and the Clear Body family answer the web (M7c C8).
+  for (const side of ['me', 'opp'] as SideId[]) {
+    for (const ts of SLOTS) {
+      for (const rep of leaverAt(side, ts) ? [false, true] : [false]) {
+        const x = entryAt(side, ts, rep);
+        if (!x || (x.e.psn <= 0 && x.e.tox <= 0 && x.e.web <= 0)) continue;
+        statusValue += (side === 'me' ? -1 : 1) * x.w * (x.e.psn * ctx.cfg.value.cure.psn + x.e.tox * ctx.cfg.value.cure.tox);
+        if (x.e.web <= 0) continue;
+        const o = occ(side, ts, rep);
+        const abs: [string, number][] = !o || o.idx === 'unknown' ? [['', 1]]
+          : side === 'me' ? [[toMyCalcMon(state.sides.me.team[o.idx]).ability ?? '', 1]] : Object.entries(abilityProbs(state, o.idx));
+        const tot = abs.reduce((t, [, w]) => t + w, 0) || 1;
+        for (const [ab, w] of abs) {
+          for (const [k, v] of Object.entries(dropStages(ab, {spe: -1})) as [StageStat, number][]) addStage(side, ts, k, v * x.w * x.e.web * w / tot);
+        }
       }
     }
   }
@@ -1188,6 +1288,13 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
         heal += RESIDUAL.poison * 100 * pHeal;
         chip += (m.status === 'tox' ? RESIDUAL.toxicStep * 100 * steps : RESIDUAL.poison * 100) * (1 - pHeal) * (1 - guard);
       }
+      // A mon poisoned by Toxic Spikes on arrival takes the first chip at the end of this turn (M7c C8).
+      const arr = rep || A.kind === 'switch' ? entryAt(side, s, rep)?.e : undefined;
+      if (arr && (arr.psn > 0 || arr.tox > 0)) {
+        const pHeal = abilityIs(side, idx, POISON_HEAL);
+        heal += RESIDUAL.poison * 100 * pHeal * (arr.psn + arr.tox);
+        chip += (RESIDUAL.poison * 100 * arr.psn + RESIDUAL.toxicStep * 100 * arr.tox) * (1 - pHeal) * (1 - guard);
+      }
       if (m.volatiles?.leechSeed) {
         const drain = RESIDUAL.leechSeed * 100 * (1 - guard);
         chip += drain;
@@ -1202,8 +1309,86 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
    }
   }
 
+  // ---- entry hazards: moves that set or clear them, and the cost of what stays (M7c C8) ----
+  const wv = ctx.cfg.value;
+  const hzW = {hp: wv.hp, hazardEntries: wv.hazardEntries, sashBreak: wv.sashBreak, hazardActive: wv.hazardActive};
+  /** Expected future cost of `hz` to `side`: entry damage, Sash breaks, poison and the Speed drop for each mon still to enter. */
+  const hzCost = (side: SideId, hz: Hazards | undefined): number => {
+    if (!hasHazard(hz)) return 0;
+    const team = state.sides[side].team;
+    const unseen = side === 'opp' ? team.filter(m => !m.brought && !m.fainted).length : 0;
+    const slotsLeft = Math.max(0, 4 - team.filter(m => m.brought).length);
+    const list: FutureEntry[] = [];
+    team.forEach((m, i) => {
+      if (m.fainted) return;
+      const active = state.sides[side].actives.includes(i);
+      const hidden = !m.brought && !active;
+      if (hidden && (side === 'me' || unseen === 0)) return;
+      const p = hidden ? Math.min(1, slotsLeft / unseen) : 1;
+      if (p > 0) list.push({entry: entryOne(side, i, hz), sash: sashP(side, i), active, p});
+    });
+    return hazardCost(list, hzW, {psn: wv.cure.psn * wv.status, tox: wv.cure.tox * wv.status}, wv.stage.spe);
+  };
+  /** What the screens on a side are worth to it, scaled by the turns they have left. */
+  const screenBenefit = (side: SideId): number => {
+    const f = state.field.sides[side];
+    return [f.reflect, f.lightScreen, f.auroraVeil].reduce((t, x) => t + (x ? wv.screen * clamp01(x.turnsLeft / 5) : 0), 0);
+  };
+  // Positive favours me: a cost on the opposing side is good for me.
+  let hazardValue = hzCost('opp', sideHz('opp')) - hzCost('me', sideHz('me'));
+  const addCost = (side: SideId, d: number): void => { hazardValue += (side === 'opp' ? 1 : -1) * d; };
+  const hitLands = (A: Actor): number => (allHits.get(A) ?? []).filter(h => !h.ally).reduce((t, h) => t + h.share * coreOf(h), 0);
+  for (const A of actors4) {
+    if (A.kind === 'switch' || A.kind === 'pass' || A.idx < 0 || !A.id) continue;
+    const a = acts.get(A) ?? 0;
+    if (a <= 0) continue;
+    const id = A.id, foe = other(A.side);
+    const setter = HAZARD_SETTERS[id];
+    if (setter) {
+      const onHit = HAZARD_ON_HIT.has(id);
+      // A status setter is never missed (it targets a side) but Magic Bounce on either foe sends it back; an attack sets it on a hit.
+      const mb = onHit ? 0 : 1 - live(foe).reduce<number>((t, s) => t * (1 - abilityVs(A, foe, actors[foe][s].idx, MAGIC_BOUNCE, actors[foe][s].mega)), 1);
+      const p = onHit ? clamp01(a * hitLands(A)) * (1 - abilityIs(A.side, A.idx, SHEER_FORCE, A.mega)) : a;
+      const to = (side: SideId, w: number): void => {
+        if (w > 0) addCost(side, w * (hzCost(side, withHazard(sideHz(side), setter)) - hzCost(side, sideHz(side))));
+      };
+      to(foe, p * (1 - mb));
+      to(A.side, p * mb);
+    }
+    if (SPIN_CLEARS.has(id) && A.kind === 'attack') {
+      const p = clamp01(a * hitLands(A));
+      if (p > 0) addCost(A.side, p * (hzCost(A.side, undefined) - hzCost(A.side, sideHz(A.side))));
+      if (id === 'rapidspin') addStage(A.side, A.slot, 'spe', p);
+    }
+    if (SWEEP_BOTH.has(id)) {
+      // Defog is aimed at a foe and can miss; Tidy Up cannot.
+      const p = id === 'defog' ? clamp01(a * (allHits.get(A)?.length ? hitLands(A) : 1)) : a;
+      if (p > 0) {
+        for (const side of ['me', 'opp'] as SideId[]) addCost(side, p * (hzCost(side, undefined) - hzCost(side, sideHz(side))));
+        // Defog also takes the screens off the target's side.
+        if (id === 'defog') addCost(foe, p * screenBenefit(foe));
+      }
+    }
+    if (id === 'courtchange') {
+      // Every side condition swaps: hazards and screens (Tailwind is not valued here).
+      for (const side of ['me', 'opp'] as SideId[]) {
+        addCost(side, a * (hzCost(side, sideHz(other(side))) - hzCost(side, sideHz(side))));
+        addCost(side, a * (screenBenefit(side) - screenBenefit(other(side))));
+      }
+    }
+    // Toxic Debris: a physical hit on the holder lays Toxic Spikes on the attacker's side.
+    if (A.kind === 'attack' && moveCategory(A.move!) === 'Physical') {
+      for (const h of allHits.get(A) ?? []) {
+        const o = occ(h.tSide, h.tSlot, h.rep);
+        if (h.ally || !o || o.idx === 'unknown') continue;
+        const p = a * h.share * coreOf(h) * abilityVs(A, h.tSide, o.idx, TOXIC_DEBRIS);
+        if (p > 0) addCost(A.side, p * (hzCost(A.side, withHazard(sideHz(A.side), 'toxicSpikes')) - hzCost(A.side, sideHz(A.side))));
+      }
+    }
+  }
+
   const koBefore: Record<SideId, [number, number]> = {me: [0, 0], opp: [0, 0]};
   for (const A of actors4) if (A.kind !== 'switch' && A.kind !== 'pass' && A.idx >= 0) koBefore[A.side][A.slot] = koBeforeOf(A);
 
-  return {dealt, taken, koOpp, koMe, koBefore, fieldDelta, statusValue, flags, eot, stages};
+  return {dealt, taken, koOpp, koMe, koBefore, fieldDelta, statusValue, flags, eot, stages, ...(hazardValue ? {hazardValue} : {})};
 }

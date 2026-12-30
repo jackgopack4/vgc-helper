@@ -17,7 +17,7 @@ const secondaryEntries = (): Record<string, Entry> => {
     const only = drops && !flinch && !status;
     // An accuracy or evasion drop is not valued at all, so the entry says so and the gate sees it.
     if (only && rows.every(r => !r.boosts || Object.keys(r.boosts).every(k => k === 'accuracy' || k === 'evasion'))) {
-      out[id] = E('partial', 'damage in the calc; the accuracy drop secondary is not valued', {milestone: 'unscheduled', where: 'turn/secondary#SECONDARY', test: 'cov:snarl'});
+      out[id] = E('partial', 'damage in the calc; the accuracy drop secondary is not valued', {milestone: 'C6', where: 'turn/secondary#SECONDARY', test: 'cov:snarl'});
       continue;
     }
     out[id] = E(only ? 'partial' : 'handled',
@@ -28,6 +28,8 @@ const secondaryEntries = (): Record<string, Entry> => {
 };
 
 /** Hand-reviewed moves (M7b A2): the category checklist from the plan, plus the table moves that need a limit stated. */
+/** The user decision that puts the hazard entries in the plan even below the gate. */
+const HAZ = '2026-12-30 user: hazards are important (Sash break)';
 export const MOVE_HAND: Record<string, Entry> = {
   ...secondaryEntries(),
   // Table moves modelled only in part
@@ -113,6 +115,17 @@ export const MOVE_HAND: Record<string, Entry> = {
   superfang: E('gap', 'halves the target\'s HP; the calc returns 0', {milestone: 'M8+'}),
   grassyglide: E('handled', '+1 priority on Grassy Terrain (calc/speed.movePriority); damage in the calc', {where: 'calc/speed#movePriority', test: 'cov:grassy-glide'}),
   lastrespects: E('calc', 'power 50 + 50 x fainted allies, fed through alliesFainted (calc/build.ts)'),
+  // Entry hazards (M7c C8): state, entry effect in the resolver and the future-cost term (turn/hazards).
+  stealthrock: E('handled', 'sets Stealth Rock on the foe side; entry damage by Rock effectiveness, Sash breaks and the future cost are valued; Magic Bounce sends it back', {where: 'turn/hazards#HAZARD_SETTERS', test: 'cov:stealth-rock', agreed: HAZ}),
+  spikes: E('handled', 'adds a Spikes layer (to 3); grounded entries take 1/8, 1/6 or 1/4; Magic Bounce sends it back', {where: 'turn/hazards#HAZARD_SETTERS', test: 'cov:spikes', agreed: HAZ}),
+  toxicspikes: E('handled', 'adds a Toxic Spikes layer (to 2); grounded entries are poisoned or badly poisoned, Poison and Steel are immune', {where: 'turn/hazards#HAZARD_SETTERS', test: 'cov:toxic-spikes', agreed: HAZ}),
+  stickyweb: E('handled', 'sets Sticky Web; grounded entries lose 1 Speed through the drop table (Defiant, Contrary, Clear Body)', {where: 'turn/hazards#HAZARD_SETTERS', test: 'cov:sticky-web', agreed: HAZ}),
+  ceaselessedge: E('handled', 'damage in the calc; adds a Spikes layer on a hit unless Sheer Force', {where: 'turn/hazards#HAZARD_ON_HIT', test: 'cov:ceaseless-edge', agreed: HAZ}),
+  stoneaxe: E('handled', 'damage in the calc; sets Stealth Rock on a hit unless Sheer Force', {where: 'turn/hazards#HAZARD_ON_HIT', test: 'cov:ceaseless-edge', agreed: HAZ}),
+  rapidspin: E('handled', 'damage in the calc; on a hit clears the user\'s side hazards and gives +1 Speed', {where: 'turn/hazards#SPIN_CLEARS', test: 'cov:rapid-spin', agreed: HAZ}),
+  defog: E('handled', 'clears the hazards of both sides and the target side\'s screens (valued at ValueWeights.screen); the evasion drop and the terrain clear are not valued', {where: 'turn/hazards#SWEEP_BOTH', test: 'cov:defog', agreed: HAZ}),
+  courtchange: E('handled', 'swaps hazards and screens between the sides; the Tailwind swap is not valued', {where: 'turn/resolve#resolvePair', test: 'cov:court-change', agreed: HAZ}),
+  tidyup: E('partial', 'clears the hazards of both sides (cov:tidy-up); the +1 Attack and Speed is not valued', {milestone: 'C5', where: 'turn/hazards#SWEEP_BOTH', test: 'cov:tidy-up'}),
 };
 /** Effects on the user (M7b A5): every move in the residual tables, tagged to the test that checks its group. */
 const SELF_EFFECTS: Record<string, Entry> = {};

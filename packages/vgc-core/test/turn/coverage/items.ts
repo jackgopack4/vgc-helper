@@ -27,6 +27,7 @@ export const ITEM_HAND: Record<string, Entry> = {
   choiceband: E('handled', 'the calc applies 1.5x; the move lock is in legalActions', {where: 'turn/actions#legalActions', test: 'cov:choice-lock'}),
   choicespecs: E('handled', 'the calc applies 1.5x; the move lock is in legalActions', {where: 'turn/actions#legalActions', test: 'cov:choice-lock'}),
   assaultvest: E('handled', 'the calc applies 1.5x Special Defense; status moves are removed in legalActions', {where: 'turn/actions#legalActions', test: 'cov:assault-vest'}),
+  airballoon: E('handled', 'grounding reads it (order.isGrounded): the holder skips Spikes, Toxic Spikes and Sticky Web, and Gravity grounds it; the pop on the first hit is not modelled (it only matters next turn)', {where: 'turn/order#isGrounded', test: 'cov:grounding', agreed: '2026-12-30 user: hazards are important (Sash break)'}),
   ironball: E('handled', 'halves the holder\'s Speed in the effective-speed order', {where: 'calc/speed#effectiveSpeed', test: 'cov:speed-items'}),
   sitrusberry: E('partial', 'heals 25% when the hits take the holder to 50% or less; a heal between two hits that changes the second hit\'s KO is not modelled', {where: 'turn/itemfx#ITEM_FX', test: 'cov:sitrus'}),
   leftovers: E('handled', 'heals 1/16 of max HP at the end of each turn', {where: 'turn/residual#RESIDUAL', test: 'cov:chip'}),

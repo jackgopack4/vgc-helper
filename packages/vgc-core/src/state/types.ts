@@ -1,5 +1,5 @@
 import type {PokemonSet, OpponentSheet, SideId} from '../types';
-import type {StatusCondition} from '../calc/types';
+import type {Hazards, StatusCondition} from '../calc/types';
 import type {InferenceState} from '../infer/types';
 import type {LevelTracker} from '../turn/types';
 
@@ -80,6 +80,8 @@ export interface Timer {
   setBy?: {side: SideId; species: string};
 }
 export interface SideFieldState {
+  /** Entry hazards against this side's mons. They have no timer. Absent when there are none (M7c C8). */
+  hazards?: Hazards;
   tailwind?: Timer;
   reflect?: Timer;
   lightScreen?: Timer;

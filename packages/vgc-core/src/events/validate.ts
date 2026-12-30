@@ -7,8 +7,10 @@ const SIDES = ['me', 'opp'];
 const STATUSES = ['brn', 'par', 'psn', 'tox', 'slp', 'frz'];
 const STATS = ['atk', 'def', 'spa', 'spd', 'spe'];
 const VOLATILES = ['taunt', 'encore', 'disable', 'confusion', 'substitute', 'perish', 'leechseed', 'yawn'];
-const FIELD_KINDS = ['weather', 'terrain', 'trickroom', 'tailwind', 'reflect', 'lightscreen', 'auroraveil', 'gravity', 'magicroom', 'wonderroom'];
-const SIDED_FIELD_KINDS = ['tailwind', 'reflect', 'lightscreen', 'auroraveil'];
+const FIELD_KINDS = ['weather', 'terrain', 'trickroom', 'tailwind', 'reflect', 'lightscreen', 'auroraveil', 'gravity', 'magicroom', 'wonderroom', 'stealthrock', 'spikes', 'toxicspikes', 'stickyweb'];
+const SIDED_FIELD_KINDS = ['tailwind', 'reflect', 'lightscreen', 'auroraveil', 'stealthrock', 'spikes', 'toxicspikes', 'stickyweb'];
+/** Hazards that stack: the most layers each takes. */
+const LAYERS: Record<string, number> = {spikes: 3, toxicspikes: 2};
 
 const isStr = (v: unknown): v is string => typeof v === 'string' && v.length > 0;
 const isStrArr = (v: unknown): v is string[] => Array.isArray(v) && v.every(isStr);
@@ -91,6 +93,9 @@ export function validateEvent(input: unknown): ValidationResult {
       if (!FIELD_KINDS.includes(e.kind as string)) { errors.push(`kind must be ${FIELD_KINDS.join('|')}`); break; }
       if (e.kind === 'weather' || e.kind === 'terrain') {
         if (typeof e.value !== 'string') errors.push(`${e.kind} value must be a string (use "none" to clear)`);
+      } else if (LAYERS[e.kind as string]) {
+        const max = LAYERS[e.kind as string];
+        if (!Number.isInteger(e.value) || (e.value as number) < 0 || (e.value as number) > max) errors.push(`${e.kind} value must be a layer count 0 to ${max}`);
       } else if (typeof e.value !== 'boolean') errors.push(`${e.kind} value must be boolean`);
       if (SIDED_FIELD_KINDS.includes(e.kind as string) && !SIDES.includes(e.side as string)) errors.push(`${e.kind} requires side me|opp`);
       if (e.by !== undefined && !(typeof e.by === 'object' && e.by !== null && SIDES.includes((e.by as Record<string, unknown>).side as string) && isStr((e.by as Record<string, unknown>).species))) errors.push('by must be {side, species}');

@@ -22,13 +22,14 @@ export interface StatusChanged extends Base { type: 'StatusChanged'; side: SideI
 export interface StatChanged extends Base { type: 'StatChanged'; side: SideId; species: string; stat: 'atk' | 'def' | 'spa' | 'spd' | 'spe'; delta: number }
 export interface ItemRevealed extends Base { type: 'ItemRevealed'; side: SideId; species: string; item: string; consumed?: boolean }
 export interface AbilityRevealed extends Base { type: 'AbilityRevealed'; side: SideId; species: string; ability: string }
-export type FieldKind = 'weather' | 'terrain' | 'trickroom' | 'tailwind' | 'reflect' | 'lightscreen' | 'auroraveil' | 'gravity' | 'magicroom' | 'wonderroom';
+export type FieldKind = 'weather' | 'terrain' | 'trickroom' | 'tailwind' | 'reflect' | 'lightscreen' | 'auroraveil' | 'gravity' | 'magicroom' | 'wonderroom'
+  | 'stealthrock' | 'spikes' | 'toxicspikes' | 'stickyweb';
 export interface FieldChanged extends Base {
   type: 'FieldChanged';
   kind: FieldKind;
-  /** weather/terrain name, or boolean on/off for the rest. */
-  value: string | boolean;
-  /** Required for tailwind and screens. */
+  /** weather/terrain name, boolean on/off for the rest, or a layer count for spikes (0 to 3) and toxicspikes (0 to 2); 0 clears (M7c C8). */
+  value: string | boolean | number;
+  /** Required for tailwind, screens and hazards. A hazard is stored on the side whose mons it hurts. */
   side?: SideId;
   /** The mon that set the weather, terrain or room, when known. Its Rock, Terrain Extender or Light Clay lengthens the field (M7b A12). */
   by?: {side: SideId; species: string};

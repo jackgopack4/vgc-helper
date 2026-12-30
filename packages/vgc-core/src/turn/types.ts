@@ -83,6 +83,14 @@ export interface ValueWeights {
   cure: Record<CureStatus, number>;
   /** What knocking off a held item is worth, in HP points (Knock Off). M8 fits this. */
   itemLoss: number;
+  /** Expected future entries per bench mon, for the entry-hazard cost (M7c C8). 1 = each live bench mon enters once. M8 fits this. */
+  hazardEntries: number;
+  /** What breaking a Focus Sash is worth, in HP points: hazard damage takes it off full HP (M7c C8). M8 fits this. */
+  sashBreak: number;
+  /** Weight of an active mon's later switch-out and back in against the hazards (M7c C8). M8 fits this. */
+  hazardActive: number;
+  /** What one screen on the field is worth, in HP points, when it is removed or swapped (Defog, Court Change; M7c C8). M8 fits this. */
+  screen: number;
 }
 
 export interface SearchCaps {

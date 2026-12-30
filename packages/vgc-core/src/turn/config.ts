@@ -30,6 +30,10 @@ export const TURN_CONFIG: TurnConfig = {
     cure: {brn: 15, par: 10, psn: 8, tox: 12, slp: 25, frz: 25},
     // M7b A11: M8 fits this.
     itemLoss: 8,
+    // M7c C8: M8 fits these. 1.0: each live bench mon is expected to enter once. 15: a Sash is worth about a free hit, so about
+    // a third of a KO. 0.3: an active mon switches out and back in about one game in three. 12: a screen cuts damage by a third
+    // for a few turns, the same size as Tailwind (12).
+    hazardEntries: 1, sashBreak: 15, hazardActive: 0.3, screen: 12,
   },
   search: {
     maxMyJoints: 160, maxPairs: 4000, oppTopK: 8, maxOppMoves: 5, minOppMoveProb: 0.10, candidateMass: 0.95,
