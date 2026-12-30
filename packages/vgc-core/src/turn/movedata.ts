@@ -80,6 +80,9 @@ export const FIELD_SETTERS: Readonly<Record<string, {weather?: string; terrain?:
   Drought: {weather: 'Sun'}, Drizzle: {weather: 'Rain'}, 'Sand Stream': {weather: 'Sand'}, 'Snow Warning': {weather: 'Snow'},
   'Grassy Surge': {terrain: 'Grassy'}, 'Psychic Surge': {terrain: 'Psychic'}, 'Electric Surge': {terrain: 'Electric'},
 };
+/** Hospitality heals the holder's ally by this share of its max HP when the holder switches in (Showdown abilities.ts). */
+export const HOSPITALITY = set('Hospitality');
+export const HOSPITALITY_HEAL = 25;
 /** Shadow Tag traps adjacent foes unless they are Ghost types, hold Shed Shell or have Shadow Tag themselves. */
 export const SHADOW_TAG = set('Shadow Tag');
 /** Intimidate lowers the Attack of each adjacent foe when its holder enters (switch-in or Mega Evolution). */

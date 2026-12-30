@@ -48,13 +48,13 @@ export const TURN_FLOW: Record<string, {status: Status; note: string}> = {
   'Friend Guard': {status: 'gap', note: 'the calc flag is never set from state'},
   'No Guard': {status: 'handled', note: 'accuracy is 1 for moves of or at the holder'},
   'Commander': {status: 'partial', note: 'Tatsugiri cannot act or be hit; the +2 on Dondozo comes from StatChanged events, not projected for a switch-in this turn'},
-  'Hospitality': {status: 'gap', note: 'no ally heal on switch-in'},
+  'Hospitality': {status: 'handled', note: 'ally heal of up to 25% on switch-in, in statusValue'},
   'Mega Sol': {status: 'handled', note: 'the holder attacks as if sunny'},
 };
 
 const abilityTables = (): ReadonlySet<string>[] => [
   T.FLINCH_IMMUNE, T.PRIORITY_BLOCKERS, T.REDIRECT_IMMUNE, T.POWDER_IMMUNE, T.BYPASS_PROTECT,
-  T.PRANKSTER, T.GOOD_AS_GOLD, T.NO_GUARD, T.MEGA_SOL, T.INTIMIDATE, T.SHADOW_TAG, new Set(Object.keys(T.INTIMIDATE_RESPONSE)), ...Object.values(T.DRAW_ABILITY), ...Object.keys(T.FIELD_SETTERS).map(n => new Set([n])),
+  T.PRANKSTER, T.GOOD_AS_GOLD, T.NO_GUARD, T.MEGA_SOL, T.INTIMIDATE, T.SHADOW_TAG, T.HOSPITALITY, new Set(Object.keys(T.INTIMIDATE_RESPONSE)), ...Object.values(T.DRAW_ABILITY), ...Object.keys(T.FIELD_SETTERS).map(n => new Set([n])),
 ];
 
 const holders = (ability: string): string[] =>

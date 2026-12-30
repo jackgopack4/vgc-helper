@@ -9,7 +9,7 @@ import type {BattleState, Slot} from '../state/types';
 import type {SideId} from '../types';
 import {isCommanding, megaFormeOf} from './actions';
 import {
-  BYPASS_PROTECT, CHARGE_MOVES, DRAW_ABILITY, GOOD_AS_GOLD, NO_GUARD, PRANKSTER, FIELD_SETTERS, INTIMIDATE, INTIMIDATE_RESPONSE, MEGA_SOL, POWDER_IMMUNE, PIERCE_DAMAGE, PRIORITY_BLOCKERS, REDIRECT, REDIRECT_IMMUNE, SPEED_CONTROL,
+  BYPASS_PROTECT, CHARGE_MOVES, DRAW_ABILITY, GOOD_AS_GOLD, NO_GUARD, PRANKSTER, FIELD_SETTERS, HOSPITALITY, HOSPITALITY_HEAL, INTIMIDATE, INTIMIDATE_RESPONSE, MEGA_SOL, POWDER_IMMUNE, PIERCE_DAMAGE, PRIORITY_BLOCKERS, REDIRECT, REDIRECT_IMMUNE, SPEED_CONTROL,
   STALL_MOVES, STATUS_VALUE, FLINCH_IMMUNE, accuracyOf, moveId, targetClass, type SpeedKind,
 } from './movedata';
 import type {OppActionInfo} from './opponent';
@@ -521,6 +521,19 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
         if (A.id === 'thunderwave' && typesOf(h.tSide, o.idx).includes('Ground')) continue;
         statusValue += sign * a * h.share * coreOf(h) * sv.value;
       }
+    }
+  }
+
+  // Hospitality: a holder that switches in heals the ally that stays in, before any move.
+  for (const side of ['me', 'opp'] as SideId[]) {
+    for (const s of SLOTS) {
+      const H = actors[side][s];
+      const ally = actors[side][partner(s)];
+      if (H.kind !== 'switch' || typeof H.switchTo !== 'number' || ally.kind === 'switch' || ally.idx < 0) continue;
+      const am = state.sides[side].team[ally.idx];
+      if (am.fainted) continue;
+      const heal = Math.min(HOSPITALITY_HEAL, 100 - am.hpPct);
+      statusValue += (side === 'me' ? 1 : -1) * heal * abilityIs(side, H.switchTo, HOSPITALITY);
     }
   }
 

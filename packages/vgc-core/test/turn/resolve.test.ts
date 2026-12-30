@@ -3,7 +3,7 @@ import {oppPositivePriorityProb} from '../../src/turn/order';
 import {resolvePair} from '../../src/turn/resolve';
 import {valueOf} from '../../src/turn/value';
 import {TURN_CONFIG} from '../../src/turn/config';
-import {FOE0, FOE1, SELF, SIDE, ctxOf, joint, mkSet, mv, oppMove, oppPass, oppSwitch, pass, scenario} from './helpers';
+import {FOE0, FOE1, SELF, SIDE, ctxOf, joint, mkSet, mv, oppMove, oppPass, oppSwitch, pass, scenario, sw} from './helpers';
 
 const G = mkSet('Gardevoir', 'Modest', [0, 0, 0, 32, 0, 32], {moves: ['Moonblast', 'Heat Wave', 'Protect', 'Wide Guard', 'Quick Guard', 'Solar Beam', 'Snipe Shot', 'Fake Out']});
 const K = mkSet('Kingambit', 'Adamant', [0, 32, 0, 0, 0, 0], {moves: ['Sucker Punch', 'Protect', 'Tailwind', 'Rock Slide', 'Earthquake', 'Wide Guard']});
@@ -284,6 +284,22 @@ describe('resolvePair (M7 step 7)', () => {
     it('without a Commander ability the Tatsugiri is hit', () => {
       const free = scenario({me: ME, opp: ['Tatsugiri', 'Dondozo', 'Incineroar', 'Sneasler'], events: [{type: 'AbilityRevealed', side: 'opp', species: 'Tatsugiri', ability: 'Storm Drain'}]});
       expect(run(free, joint(mv(0, 'Moonblast', FOE0), pass(1)), oppPass(0), oppPass(1)).dealt[0]).toBeGreaterThan(0);
+    });
+  });
+
+  describe('Hospitality (step 10j)', () => {
+    const Sin = mkSet('Sinistcha', 'Calm', [32, 0, 0, 0, 0, 0], {ability: 'Hospitality', moves: ['Matcha Gotcha', 'Protect']});
+    const hurt = (pct: number) => scenario({me: [G, K, Sin, B], opp: OPP, events: [...BENCH, {type: 'HpChanged', side: 'me', species: 'Kingambit', hpPct: pct}]});
+    const heal = (s: ReturnType<typeof hurt>) => run(s, joint(sw(0, 2), pass(1)), oppPass(0), oppPass(1)).statusValue;
+
+    it('a Hospitality switch-in heals the ally that stays, up to 25 percent', () => {
+      expect(heal(hurt(50))).toBeCloseTo(25, 6);
+      expect(heal(hurt(90))).toBeCloseTo(10, 6);
+    });
+    it('gives nothing when the ally is at full HP or the holder lacks the ability', () => {
+      expect(heal(hurt(100))).toBe(0);
+      const plain = scenario({me: [G, K, S, B], opp: OPP, events: [...BENCH, {type: 'HpChanged', side: 'me', species: 'Kingambit', hpPct: 50}]});
+      expect(run(plain, joint(sw(0, 2), pass(1)), oppPass(0), oppPass(1)).statusValue).toBe(0);
     });
   });
 
