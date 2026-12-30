@@ -23,6 +23,25 @@ describe('effectiveSpeed', () => {
     expect(effectiveSpeed(swimmer, {weather: 'rain'}, 'me')).toBe(base * 2);
     expect(effectiveSpeed(swimmer, {weather: 'sun'}, 'me')).toBe(base);
   });
+  it('cov:speed-abilities Swift Swim doubles Speed in rain', () => {
+    expect(effectiveSpeed({...garchomp, ability: 'Swift Swim'}, {weather: 'rain'}, 'me')).toBe(base * 2);
+  });
+  it('cov:speed-abilities Chlorophyll doubles Speed in sun', () => {
+    expect(effectiveSpeed({...garchomp, ability: 'Chlorophyll'}, {weather: 'sun'}, 'me')).toBe(base * 2);
+    expect(effectiveSpeed({...garchomp, ability: 'Chlorophyll'}, {weather: 'rain'}, 'me')).toBe(base);
+  });
+  it('cov:speed-abilities Sand Rush doubles Speed in sand', () => {
+    expect(effectiveSpeed({...garchomp, ability: 'Sand Rush'}, {weather: 'sand'}, 'me')).toBe(base * 2);
+    expect(effectiveSpeed({...garchomp, ability: 'Sand Rush'}, {weather: 'snow'}, 'me')).toBe(base);
+  });
+  it('cov:speed-abilities Slush Rush doubles Speed in snow', () => {
+    expect(effectiveSpeed({...garchomp, ability: 'Slush Rush'}, {weather: 'snow'}, 'me')).toBe(base * 2);
+    expect(effectiveSpeed({...garchomp, ability: 'Slush Rush'}, {weather: 'sand'}, 'me')).toBe(base);
+  });
+  it('cov:speed-abilities Surge Surfer doubles Speed on Electric Terrain', () => {
+    expect(effectiveSpeed({...garchomp, ability: 'Surge Surfer'}, {terrain: 'electric'}, 'me')).toBe(base * 2);
+    expect(effectiveSpeed({...garchomp, ability: 'Surge Surfer'}, undefined, 'me')).toBe(base);
+  });
   it('cov:speed-abilities Quick Feet ignores the paralysis drop and boosts instead', () => {
     expect(effectiveSpeed({...garchomp, ability: 'Quick Feet', status: 'par'}, undefined, 'me')).toBe(Math.floor(base * 1.5));
   });

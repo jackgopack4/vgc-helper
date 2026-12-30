@@ -1,5 +1,6 @@
 import {ACCURACY_PCT} from '../../../src/turn/accuracy.gen';
 import * as T from '../../../src/turn/movedata';
+import {autoMilestone} from './build';
 import {suggest} from './classify';
 import type {Cover, Entry} from './types';
 import {toId} from './types';
@@ -14,10 +15,12 @@ interface Rule {
   cover: Cover;
   note: string;
   test: string | ((id: string) => string);
+  /** The C-step that closes the limit stated in `note`. */
+  milestone?: string;
 }
 
 const names = (s: ReadonlySet<string> | Record<string, unknown>): string[] => (s instanceof Set ? [...s] : Object.keys(s));
-const rule = (table: string, src: ReadonlySet<string> | Record<string, unknown>, cover: Cover, note: string, test: Rule['test']): Rule => ({table, names: names(src), cover, note, test});
+const rule = (table: string, src: ReadonlySet<string> | Record<string, unknown>, cover: Cover, note: string, test: Rule['test'], milestone?: string): Rule => ({table, names: names(src), cover, note, test, milestone});
 
 /** First rule wins for an id, so the specific tables come first. */
 export const MOVE_RULES: Rule[] = [
@@ -27,12 +30,12 @@ export const MOVE_RULES: Rule[] = [
   rule('REDIRECT', T.REDIRECT, 'handled', 'draws single-target moves aimed at the partner', 'cov:redirect'),
   rule('IGNORE_REDIRECT_MOVES', T.IGNORE_REDIRECT_MOVES, 'handled', 'ignores redirection', 'cov:redirect'),
   rule('CHARGE_MOVES', T.CHARGE_MOVES, 'handled', 'deals nothing on the charge turn (sun and rain skip it)', 'cov:charge'),
-  rule('STATUS_VALUE', T.STATUS_VALUE, 'partial', 'valued as a status in HP points; the status effect itself is not applied (no P(acts) change yet)', 'cov:status-value'),
-  rule('ALLY_ONLY', T.ALLY_ONLY, 'partial', 'targets the partner; the effect is not valued', 'cov:target-class'),
-  rule('ALLY_OPTIONAL', T.ALLY_OPTIONAL, 'partial', 'may target the partner; the effect is not valued', 'cov:target-class'),
-  rule('SIDE_MOVES', T.SIDE_MOVES, 'partial', 'targets the side; the effect is not valued', 'cov:target-class'),
-  rule('FIELD_MOVES', T.FIELD_MOVES, 'partial', 'targets the field; the effect is not valued', 'cov:target-class'),
-  rule('SELF_MOVES', T.SELF_MOVES, 'partial', 'targets the user; the effect is not valued', 'cov:target-class'),
+  rule('STATUS_VALUE', T.STATUS_VALUE, 'partial', 'valued as a status in HP points (value.cure) for later turns; a slower target\'s P(acts) this turn does not change with the status it just received', 'cov:status-value'),
+  rule('ALLY_ONLY', T.ALLY_ONLY, 'partial', 'targets the partner; the effect is not valued', 'cov:target-class', 'C5'),
+  rule('ALLY_OPTIONAL', T.ALLY_OPTIONAL, 'partial', 'may target the partner; the effect is not valued', 'cov:target-class', 'C5'),
+  rule('SIDE_MOVES', T.SIDE_MOVES, 'partial', 'targets the side; the effect is not valued', 'cov:target-class', 'C5'),
+  rule('FIELD_MOVES', T.FIELD_MOVES, 'partial', 'targets the field; the effect is not valued', 'cov:target-class', 'C5'),
+  rule('SELF_MOVES', T.SELF_MOVES, 'partial', 'targets the user; the effect is not valued', 'cov:target-class', 'C5'),
   rule('POWDER_MOVES', T.POWDER_MOVES, 'handled', 'fails against Grass types and Overcoat', 'cov:powder-immunity'),
 ];
 /** Used only to check that every generated-accuracy move has an entry (its cover stays the classifier's, see `accuracyNote`). */
@@ -66,7 +69,7 @@ export function derive(rules: Rule[]): Record<string, Entry> {
     for (const n of r.names) {
       const id = toId(n);
       if (out[id]) continue;
-      out[id] = {cover: r.cover, note: r.note, where: WHERE[r.table], test: typeof r.test === 'string' ? r.test : r.test(id)};
+      out[id] = {cover: r.cover, note: r.note, where: WHERE[r.table], test: typeof r.test === 'string' ? r.test : r.test(id), ...(r.milestone ? {milestone: r.milestone} : {})};
     }
   }
   return out;
@@ -77,7 +80,7 @@ export function accuracyEntries(): Record<string, Entry> {
   const out: Record<string, Entry> = {};
   for (const id of ACCURACY_IDS) {
     const s = suggest('move', toId(id));
-    out[toId(id)] = {cover: s.cover, note: s.note + accuracyNote, where: 'turn/accuracy.gen#ACCURACY_PCT', test: 'cov:accuracy', auto: true};
+    out[toId(id)] = {cover: s.cover, note: s.note + accuracyNote, where: 'turn/accuracy.gen#ACCURACY_PCT', test: 'cov:accuracy', auto: true, ...(s.cover === 'gap' ? {milestone: autoMilestone('move', s.note)} : {})};
   }
   return out;
 }

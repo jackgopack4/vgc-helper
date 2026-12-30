@@ -22,11 +22,14 @@ import {CONDITIONS, CONDITION_HAND} from './conditions';
 import {ITEMS, ITEM_HAND} from './items';
 import {MOVES, MOVE_HAND} from './moves';
 import {SPECIES, SPECIES_HAND} from './species';
-import {allRows} from './index';
+import {allRows, gateFailure} from './index';
 import {buildReport} from './report';
 import {ABILITY_IDS, CONDITION_IDS, ITEM_IDS, LEGAL_SPECIES, MOVE_IDS} from './universe';
 import {GAP_GATE, toId, type Entry} from './types';
 import {suggest} from './classify';
+import {speciesCarry, TOTAL_USAGE, weightOf, weights} from './weights';
+import usageJson from '../../../data/usage-regmc.json';
+import AUTO_IDS from './auto-ids.json';
 
 const MODULES: Record<string, Record<string, unknown>> = {
   'turn/movedata': T, 'turn/accuracy.gen': accuracyGen, 'turn/status': status, 'turn/residual': residual, 'turn/itemfx': itemfx, 'state/reducer': reducer, 'turn/actions': actions, 'turn/order': order, 'turn/resolve': resolve, 'turn/table': table, 'turn/pivot': pivot, 'turn/abilityfx': abilityfx, 'turn/secondary': secondary,
@@ -129,6 +132,21 @@ describe('coverage registry: every movedata table name has an entry (M7b A2)', (
   }
 });
 
+describe('coverage registry: weights are carry rates (M7c C2)', () => {
+  const species = (usageJson as unknown as {species: Record<string, {usage: number}>}).species;
+  it('Sneasler Close Combat is carried by 0.996 of Sneasler, not a quarter of it', () => {
+    expect(speciesCarry('move', 'Sneasler', 'closecombat')).toBeCloseTo(0.996, 3);
+    expect(weightOf('move', 'closecombat')).toBeGreaterThanOrEqual(species.Sneasler.usage * 0.996 / TOTAL_USAGE - 1e-12);
+  });
+  it('the move weights sum to just under 4 (four slots) and the ability weights to 1', () => {
+    const sum = [...weights('move').values()].reduce((a, b) => a + b, 0);
+    // Four slots, minus the share the usage file leaves out (it keeps the top 8 moves) and the cap at 1 per species.
+    expect(sum).toBeGreaterThan(3.6);
+    expect(sum).toBeLessThan(4);
+    expect([...weights('ability').values()].reduce((a, b) => a + b, 0)).toBeCloseTo(1, 2);
+  });
+});
+
 describe('coverage registry: honesty (M7b A2)', () => {
   const rows = allRows();
 
@@ -142,6 +160,17 @@ describe('coverage registry: honesty (M7b A2)', () => {
       if (!MODULES[mod]) bad.push(`${r.kind}:${r.id} unknown module ${mod}`);
       else if (!(exp in MODULES[mod])) bad.push(`${r.kind}:${r.id} no export ${where}`);
       if (!hasTag(test)) bad.push(`${r.kind}:${r.id} no test titled ${test}`);
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it('every partial at or above the gate names a real `where` and a `test` tag, and its note states the limit (M7c C2)', () => {
+    const bad: string[] = [];
+    for (const r of rows) {
+      if (r.entry.cover !== 'partial' || r.weight < GAP_GATE || r.kind === 'species' || r.kind === 'condition') continue;
+      const {where, test, note} = r.entry;
+      if (!where || !test) bad.push(`${r.kind}:${r.id} lacks where or test`);
+      if (note.length < 20) bad.push(`${r.kind}:${r.id} note too short to state a limit`);
     }
     expect(bad).toEqual([]);
   });
@@ -160,15 +189,31 @@ describe('coverage registry: honesty (M7b A2)', () => {
     expect(bad).toEqual([]);
   });
 
-  it('deferred entries carry a milestone and a reason', () => {
-    expect(rows.filter(r => r.entry.cover === 'deferred' && (!r.entry.milestone || !r.entry.reason)).map(r => r.id)).toEqual([]);
+  it('deferred entries carry a milestone, a reason and the user decision (`agreed`)', () => {
+    expect(rows.filter(r => r.entry.cover === 'deferred' && (!r.entry.milestone || !r.entry.reason || !r.entry.agreed)).map(r => r.id)).toEqual([]);
+  });
+
+  it('every gap names the step that closes it (`milestone`)', () => {
+    expect(rows.filter(r => r.entry.cover === 'gap' && !r.entry.milestone).map(r => `${r.kind}:${r.id}`)).toEqual([]);
+  });
+
+  it('auto entries are the ones listed in auto-ids.json: a new calc name needs a hand entry or a line in that file (M7c C2)', () => {
+    const auto: Record<string, string[]> = {};
+    for (const r of rows) if (r.entry.auto) (auto[r.kind] ??= []).push(r.id);
+    const allowed = AUTO_IDS as Record<string, string[]>;
+    const extra = Object.entries(auto).flatMap(([k, ids]) => ids.filter(id => !(allowed[k] ?? []).includes(id)).map(id => `${k}:${id}`));
+    expect(extra).toEqual([]);
+    for (const [k, ids] of Object.entries(allowed)) expect(ids, k).toEqual([...ids].sort());
   });
 
   it('every hand entry that differs from the classifier has a note', () => {
     const diffs: string[] = [];
     const check = (kind: 'ability' | 'item' | 'move', hand: Record<string, Entry>) => {
-      for (const [id, e] of Object.entries(hand)) if (suggest(kind, id).cover !== e.cover) diffs.push(`${kind}:${id}`);
-      for (const [id, e] of Object.entries(hand)) expect(e.note.length, `${kind}:${id}`).toBeGreaterThan(4);
+      for (const [id, e] of Object.entries(hand)) {
+        if (suggest(kind, id).cover === e.cover) continue;
+        diffs.push(`${kind}:${id}`);
+        expect(e.note.length, `${kind}:${id} differs from the classifier and needs a real note`).toBeGreaterThanOrEqual(20);
+      }
     };
     check('ability', ABILITY_HAND);
     check('item', ITEM_HAND);
@@ -177,19 +222,20 @@ describe('coverage registry: honesty (M7b A2)', () => {
   });
 });
 
-describe('coverage registry: gate and report (M7b A2)', () => {
-  const gapRows = () => allRows().filter(r => r.entry.cover === 'gap' && r.weight >= GAP_GATE);
+describe('coverage registry: gate and report (M7b A2, M7c C2)', () => {
+  const failing = () => allRows().filter(r => gateFailure(r));
 
-  // A normal test since the last gap above the gate was closed (M7b A12, A13).
-  it('no gap entry carries a weight at or above the gate', () => {
-    expect(gapRows().map(r => `${r.kind}:${r.id} ${r.weight.toFixed(4)}`)).toEqual([]);
+  // The honest gate (M7c C2): a gap, a deferred without `agreed`, or a partial that values nothing, at or above GAP_GATE.
+  // `it.fails` until C9 closes the last one; it stops being a pass the day the list is empty.
+  it.fails('no gated entry is a gap, a deferred without agreed, or a partial that values nothing', () => {
+    expect(failing().map(r => `${r.kind}:${r.id} ${r.weight.toFixed(4)} ${gateFailure(r)}`)).toEqual([]);
   });
 
   it('logs the top gap and partial entries by weight', () => {
     const rows = allRows().filter(r => r.entry.cover === 'gap' || r.entry.cover === 'partial').sort((a, b) => b.weight - a.weight).slice(0, 30);
     console.log('[coverage] top 30 gap/partial\n' + rows.map(r => `  ${r.weight.toFixed(4)} ${r.entry.cover} ${r.kind}:${r.id} ${r.entry.milestone ?? ''} ${r.entry.note}`).join('\n'));
     const rs = allRows();
-    console.log(`[coverage] ${rs.filter(r => r.entry.auto).length} of ${rs.length} entries are auto (classifier only); gaps at or above the gate: ${gapRows().length}`);
+    console.log(`[coverage] ${rs.filter(r => r.entry.auto).length} of ${rs.length} entries are auto (classifier only); gate failures: ${failing().length}`);
   });
 
   it('builds a deterministic report', () => {
