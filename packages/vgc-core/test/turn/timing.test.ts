@@ -15,6 +15,10 @@ const SCENARIOS: Record<string, () => ReturnType<typeof scenario>> = {
   'lead, no Mega': () => scenario({me: [G, K, S, B], opp: OPP}),
   'lead, Mega available': () => scenario({opp: OPP}),
   'Trick Room up': () => scenario({me: [G, K, S, B], opp: OPP, events: [{type: 'FieldChanged', kind: 'trickroom', value: true}]}),
+  // Entry hazards on both sides (M7c C8): the replacement scoring reads `entryEffect` for every switch option.
+  'hazards up': () => scenario({me: [G, K, S, B], opp: OPP, events: [
+    {type: 'FieldChanged', kind: 'stealthrock', value: true, side: 'me'}, {type: 'FieldChanged', kind: 'spikes', value: 2, side: 'me'},
+    {type: 'FieldChanged', kind: 'stealthrock', value: true, side: 'opp'}, {type: 'FieldChanged', kind: 'stickyweb', value: true, side: 'opp'}]}),
 };
 
 describe('timing (M7 step 10, logged, not a gate)', () => {

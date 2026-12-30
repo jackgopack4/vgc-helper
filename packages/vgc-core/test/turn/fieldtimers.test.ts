@@ -123,3 +123,21 @@ describe('field value uses the turns left (M7b A12)', () => {
     expect(four).toBeGreaterThan(0.1);
   });
 });
+
+describe('Tailwind timer (M7c C9)', () => {
+  const setter = mk('Talonflame', 'Jolly', [0, 32, 0, 0, 0, 32], ['Tailwind', 'Protect']);
+  const mine = [setter, mk('Conkeldurr', 'Brave', [0, 32, 0, 0, 0, 0]), K, K];
+  const foes = ['Sneasler', 'Garchomp', 'Rillaboom', 'Incineroar'];
+  const gain = (events: Record<string, unknown>[]) =>
+    resolvePair(ctxOf(scenario({me: mine, opp: foes, events})), joint(mv(0, 'Tailwind', {kind: 'side'}), pass(1)), [oppPass(0), oppPass(1)]).fieldDelta.tailwind;
+  it('cov:field-timer Tailwind lasts 4 turns and ends after the turn with 1 left', () => {
+    const up = (n: number) => world([field("tailwind", true, {side: "me"}), ...turns(n)]).field.sides.me.tailwind?.turnsLeft;
+    expect(up(0)).toBe(4);
+    expect(up(3)).toBe(1);
+    expect(up(4)).toBeUndefined();
+  });
+  it('cov:field-timer setting Tailwind while it is up gains nothing, and setting it with none up gains speed', () => {
+    expect(gain([])).toBeGreaterThan(0.1);
+    expect(gain([field('tailwind', true, {side: 'me'}), ...turns(3)])).toBeCloseTo(0, 9);
+  });
+});
