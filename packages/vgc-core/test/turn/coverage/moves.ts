@@ -43,7 +43,7 @@ export const MOVE_HAND: Record<string, Entry> = {
   uturn: E('partial', 'user leaves after a landed hit; later hits go to the replacement (mine: the chosen bench mon, theirs: unknown). Order of two mons of one side is a 50/50 split', {where: 'turn/pivot#SELF_SWITCH', test: 'cov:pivot'}),
   voltswitch: E('partial', 'same as U-turn', {where: 'turn/pivot#SELF_SWITCH', test: 'cov:pivot'}),
   flipturn: E('partial', 'same as U-turn', {where: 'turn/pivot#SELF_SWITCH', test: 'cov:pivot'}),
-  partingshot: E('partial', 'target drops -1 Attack and Special Attack (Defiant, Competitive, Clear Body, Contrary, Mirror Armor answered), later attackers of that side are weaker, then the user leaves; blocked by Protect and Good as Gold', {where: 'turn/secondary#dropResponse', test: 'cov:parting-shot'}),
+  partingshot: E('partial', 'target drops -1 Attack and Special Attack (Defiant, Competitive, Clear Body, Contrary, Mirror Armor answered), later attackers of that side are weaker, then the user leaves (only if a drop lands: Clear Body and White Smoke stop it, Mirror Armor still switches); blocked by Protect and Good as Gold', {where: 'turn/secondary#dropResponse', test: 'cov:parting-shot'}),
   chillyreception: E('partial', 'pivot only: the Snow it sets is not modelled', {where: 'turn/pivot#SELF_SWITCH', test: 'cov:pivot'}),
   shedtail: E('partial', 'pivot only: the HP cost and the substitute are not modelled', {where: 'turn/pivot#SELF_SWITCH', test: 'cov:pivot'}),
   batonpass: E('partial', 'pivot only: stat changes are not passed', {where: 'turn/pivot#SELF_SWITCH', test: 'cov:pivot'}),

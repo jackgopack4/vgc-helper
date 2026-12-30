@@ -316,7 +316,13 @@ export function apply(state: BattleState, ev: BattleEvent): ApplyResult {
         case 'encore': if (typeof ev.value === 'string') v.encore = {move: canonicalName('move', ev.value) ?? ev.value, turns: 3}; else delete v.encore; break;
         case 'disable': if (typeof ev.value === 'string') v.disable = {move: canonicalName('move', ev.value) ?? ev.value, turns: 4}; else delete v.disable; break;
         case 'confusion': if (off) delete v.confusion; else v.confusion = 0; break;
-        case 'leechseed': if (off) delete v.leechSeed; else v.leechSeed = true; break;
+        case 'leechseed':
+          if (off) { delete v.leechSeed; delete v.leechSeedBy; } else {
+            v.leechSeed = true;
+            const la = a.state.lastAction;
+            if (la && la.side !== ev.side) v.leechSeedBy = la.idx; else delete v.leechSeedBy;
+          }
+          break;
       }
       return done(patchMon(a.state, ev.side, a.idx, {volatiles: tidy(v)}));
     }
@@ -464,7 +470,7 @@ function tickVolatiles(m: MonState): Volatiles | undefined {
   return tidy({
     taunt: tickTurns(v.taunt), yawn: tickTurns(v.yawn), encore: tickMove(v.encore), disable: tickMove(v.disable),
     confusion: v.confusion === undefined ? undefined : v.confusion + 1,
-    substitute: v.substitute, leechSeed: v.leechSeed,
+    substitute: v.substitute, leechSeed: v.leechSeed, leechSeedBy: v.leechSeedBy,
     // A count that was reported this turn is already the count after this turn's end.
     perish: v.perish === undefined ? undefined : v.perishFresh ? v.perish : Math.max(0, v.perish - 1),
     sleepTurns: v.sleepTurns === undefined ? undefined : v.sleepTurns + (m.status === 'slp' ? 1 : 0),

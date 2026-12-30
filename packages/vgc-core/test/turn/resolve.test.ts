@@ -319,7 +319,7 @@ describe('valueOf (M7 step 7)', () => {
     const o = {
       dealt: [30, 10] as [number, number], taken: [20, 0] as [number, number], koOpp: [1, 0] as [number, number], koMe: [0, 0.5] as [number, number], koBefore: {me: [0, 0] as [number, number], opp: [0, 0] as [number, number]},
       fieldDelta: {tailwind: 0.5, trickRoom: 0}, statusValue: 10,
-      flags: {spreadBlockedByWideGuard: false, redirected: false, koNeedsOutspeed: false, flinchMe: [0, 0] as [number, number]},
+      flags: {spreadBlockedByWideGuard: false, redirected: false, koNeedsOutspeed: false, flinchMe: [0, 0] as [number, number], protectFailsLast: [false, false] as [boolean, boolean]},
     };
     // hp 1 * (40 - 20) + ko 40 * (1 - 0.5) + field 1 * (12 * 0.5) + status 1 * 10
     expect(valueOf(o, TURN_CONFIG.value)).toBe(20 + 20 + 6 + 10);

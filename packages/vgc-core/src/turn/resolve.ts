@@ -4,6 +4,7 @@ import {abilityProbs, itemProbs, type DamageSummary} from '../infer/query';
 import {moveCategory, typeEffectiveness} from '../infer/rules';
 import {movePriority} from '../calc/speed';
 import {candidatesOf} from '../infer/query';
+import {megaPossible} from '../infer/calcmon';
 import {currentForme, isMegaForme, toMyCalcMon} from '../state/select';
 import type {BattleState, Slot} from '../state/types';
 import type {SideId} from '../types';
@@ -44,6 +45,8 @@ export interface Leaver {
   side: SideId; slot: Slot;
   after: {side: SideId; slot: Slot};
   to: number | 'unknown';
+  /** A random replacement on my side (Roar, Dragon Tail, Red Card): damage to the replacement is the mean over these bench mons; `to` is the first (M7c C3). */
+  mix?: number[];
   p?: number;
 }
 
@@ -56,6 +59,8 @@ export interface PairFlags {
   koNeedsOutspeed: boolean;
   /** P(each of my mons is flinched by Fake Out). */
   flinchMe: [number, number];
+  /** My Protect-family move fails because every other mon this turn switches or passes: nothing is left to protect from (M7c C3). */
+  protectFailsLast: [boolean, boolean];
 }
 
 /** All four of dealt, taken, koOpp, koMe are indexed by the slot of the mon that is hit. */
@@ -96,6 +101,11 @@ interface Occ {idx: number | 'unknown'; hp: number}
 interface Hit {X: Actor; tSlot: Slot; tSide: SideId; share: number; ally?: boolean; rep?: true}
 
 const SLOTS: readonly Slot[] = [0, 1];
+/** Taunt fails against these (Oblivious, Aroma Veil). */
+const TAUNT_IMMUNE: ReadonlySet<string> = new Set(['Oblivious', 'Aroma Veil']);
+/** Abilities that stop a stat drop of the move (Mirror Armor reflects it: Parting Shot still switches, an Icy Wind speed drop on the foe is lost). */
+const DROP_PROOF: ReadonlySet<string> = new Set(['Clear Body', 'White Smoke']);
+const DROP_PROOF_ALL: ReadonlySet<string> = new Set(['Clear Body', 'White Smoke', 'Mirror Armor']);
 const CONTACT_SETS: [ReadonlySet<string>, (typeof CONTACT_STATUS)[string]][] = Object.entries(CONTACT_STATUS).map(([ab, e]) => [new Set([ab]), e]);
 const SETTERS: [ReadonlySet<string>, {weather?: string; terrain?: string}][] = Object.entries(FIELD_SETTERS).map(([n, e]) => [new Set([n]), e]);
 const other = (s: SideId): SideId => (s === 'me' ? 'opp' : 'me');
@@ -299,8 +309,10 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
   /** P(a mon is forced out or stopped before it acts): forced switches, Eject Button (M7b A9), Throat Chop and Taunt (A11). */
   const forcedP = new Map<Actor, number>();
   // ---- the lands-core: everything that stops a hit except redirection and being KO'd ----
-  const flags: PairFlags = {spreadBlockedByWideGuard: false, redirected: false, koNeedsOutspeed: false, flinchMe: [0, 0]};
+  const flags: PairFlags = {spreadBlockedByWideGuard: false, redirected: false, koNeedsOutspeed: false, flinchMe: [0, 0], protectFailsLast: [false, false]};
 
+  /** A Protect-family move fails when no other mon is going to move after it: the others all switch or pass (the reducer's `TurnEnded` rule, M7c C3). */
+  const lastMover = (g: Actor): boolean => ![...actors.me, ...actors.opp].some(a => a !== g && a.idx >= 0 && a.kind !== 'switch' && a.kind !== 'pass');
   const NO_LAND = {full: 0, pierce: 0};
   /**
    * `full`: P(the hit lands at full strength). `pierce`: P(it lands through Protect or a guard at 1/4 damage:
@@ -343,6 +355,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     // A guard user also fails when Fake Out flinches it first or its status stops it (M7c C3). `stat` is not built yet, so ask `statusActs`.
     const notStopped = (g: Actor): number => {
       if (g.idx < 0) return 1 - (forcedP.get(g) ?? 0);
+      if (lastMover(g)) return 0;
       const sa = statusActs(state, g.side, g.idx, g.move);
       return (1 - (forcedP.get(g) ?? 0)) * (1 - flinch[g.side][g.slot]) * sa.pass * (1 - sa.selfHit) * sa.par;
     };
@@ -356,6 +369,11 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
       if (g.kind === 'quick' && X.pPos > 0) block(X.pPos * clamp01(before(g, X)) * notStopped(g));
     }
     let tail = 1;
+    // Upper Hand works only against a damaging priority move; it fails against status moves, Protect and non-priority moves (M7c C3; data/moves.ts upperhand onTry).
+    if (id === 'upperhand') {
+      const t = actors[tSide][tSlot];
+      tail = t.kind === 'attack' ? t.pPos : 0;
+    }
     if (id === 'suckerpunch') {
       const t = actors[tSide][tSlot];
       if (t.kind !== 'attack') return NO_LAND;
@@ -509,11 +527,20 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     }
   }
   flags.flinchMe = [flinch.me[0], flinch.me[1]];
+  for (const g of actors.me) if (g.idx >= 0 && (g.kind === 'protect' || g.kind === 'wide' || g.kind === 'quick') && lastMover(g)) flags.protectFailsLast[g.slot] = true;
   const allHits = new Map<Actor, Hit[]>();
 
-  const dmgWith = (h: Hit, boost: {atk?: number; spa?: number} | undefined, friendGuard: boolean): DamageSummary => {
+  const dmgWith = (h: Hit, boost: {atk?: number; spa?: number} | undefined, friendGuard: boolean, idxOverride?: number): DamageSummary => {
     const X = h.X;
-    const o = occ(h.tSide, h.tSlot, h.rep)!;
+    if (idxOverride === undefined && h.rep && !h.ally) {
+      const mix = leaverAt(h.tSide, h.tSlot)?.mix;
+      if (mix && mix.length > 1) {
+        const parts = mix.map(i => dmgWith(h, boost, friendGuard, i));
+        const avg = (f: (d: DamageSummary) => number) => parts.reduce((t, d) => t + f(d), 0) / parts.length;
+        return {meanPct: avg(d => d.meanPct), minPct: Math.min(...parts.map(d => d.minPct)), maxPct: Math.max(...parts.map(d => d.maxPct)), koProb: avg(d => d.koProb), hpRatio: parts[0].hpRatio, warnings: parts[0].warnings};
+      }
+    }
+    const o = idxOverride === undefined ? occ(h.tSide, h.tSlot, h.rep)! : {idx: idxOverride, hp: state.sides[h.tSide].team[idxOverride].hpPct};
     const n = nTargets(X);
     if (h.ally) {
       const j = o.idx as number;
@@ -561,21 +588,24 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
   };
   // ---- Intimidate this turn: Intimidates that enter against each side, before any move ----
   const intimidates: Record<SideId, number> = {me: 0, opp: 0};
+  /** Chances that an opponent Mega Evolution brings in Intimidate this turn, keyed by the side it lands on (M7c C3). */
+  const megaIntimidate: Record<SideId, number[]> = {me: [], opp: []};
   for (const holder of ['me', 'opp'] as SideId[]) {
     for (const s of SLOTS) {
       const a = actors[holder][s];
       if (a.kind === 'switch' && typeof a.switchTo === 'number' && abilityIs(holder, a.switchTo, INTIMIDATE) >= 0.5) intimidates[other(holder)]++;
       else if (holder === 'me' && a.mega && a.kind !== 'switch' && abilityIs('me', a.idx, INTIMIDATE, true) >= 0.5) intimidates.opp++;
       else if (holder === 'opp' && a.idx >= 0 && a.kind !== 'pass' && a.kind !== 'switch' && !isMegaForme(currentForme(state.sides.opp.team[a.idx]))) {
-        const mass = candidatesOf(state, a.idx).filter(c => c.forme !== c.baseForme && c.ability === 'Intimidate').reduce((x, c) => x + c.w, 0);
-        if (mass >= 0.5) intimidates.me++;
+        // P(Mega this turn with Intimidate): the candidate mass that can still Mega Evolve and would hold Intimidate (M5 `megaPossible`).
+        const mass = candidatesOf(state, a.idx).filter(c => c.forme !== c.baseForme && c.ability === 'Intimidate' && megaPossible(state, a.idx, c)).reduce((x, c) => x + c.w, 0);
+        if (mass > 1e-9) megaIntimidate.me.push(clamp01(mass));
       }
     }
   }
   /** The attacker's damage with the Attack drop of this turn's Intimidates, mixed over what the attacker's ability does with it. */
   /** Chances that each replacement with Intimidate has entered before X acts (M7b A6). */
   const lateIntimidate = (X: Actor): number[] => {
-    const out: number[] = [];
+    const out: number[] = [...megaIntimidate[X.side]];
     for (const l of leaversAll) {
       if (l.side === X.side) continue;
       const hasIt = typeof l.to === 'number' ? (abilityIs(l.side, l.to, INTIMIDATE) >= 0.5 ? 1 : 0) : benchRate(l.side, INTIMIDATE);
@@ -701,7 +731,11 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
       const to = A.side === 'me' ? A.then : replacementFor('opp');
       if (to === undefined) continue;
       const foe = A.target?.kind === 'foe';
-      const land = foe ? hitsOf(A).reduce((s, h) => s + h.share * landed(landsCore(A, h.tSide, h.tSlot)), 0) : 1;
+      const noDrop = (h: Hit): number => {
+        const o = occ(h.tSide, h.tSlot);
+        return A.id === 'partingshot' && o && o.idx !== 'unknown' ? abilityVs(A, h.tSide, o.idx, DROP_PROOF) : 0;
+      };
+      const land = foe ? hitsOf(A).reduce((s, h) => s + h.share * landed(landsCore(A, h.tSide, h.tSlot)) * (1 - noDrop(h)), 0) : 1;
       addLeaver({side: A.side, slot: A.slot, after: me, to, p: clamp01(tryEst(A) * land)});
     }
     if (FORCE_SWITCH.has(A.id) && (A.kind === 'attack' || A.kind === 'status')) {
@@ -712,7 +746,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
         if (!o || o.idx === 'unknown' || to === undefined || V.kind === 'switch') continue;
         const p = clamp01(tryEst(A) * h.share * landed(landsCore(A, h.tSide, h.tSlot)) * (1 - abilityIs(h.tSide, o.idx, FORCE_IMMUNE)));
         if (p <= 0) continue;
-        addLeaver({side: h.tSide, slot: h.tSlot, after: me, to, p});
+        addLeaver({side: h.tSide, slot: h.tSlot, after: me, to, p, ...(h.tSide === 'me' && benchOf('me').length > 1 ? {mix: benchOf('me')} : {})});
         forcedP.set(V, clamp01((forcedP.get(V) ?? 0) + p * before(A, V)));
       }
     }
@@ -724,7 +758,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
         if (h.ally || !o || V.kind === 'switch' || V.kind === 'pass' || V.idx < 0) continue;
         const stops = A.id === 'taunt' ? V.kind !== 'attack' : !!V.move && SOUND_MOVE(V.move);
         if (!stops) continue;
-        const p = clamp01(tryEst(A) * h.share * landed(landsCore(A, h.tSide, h.tSlot)) * before(A, V) * (o.idx === 'unknown' ? 1 : 1 - abilityVs(A, h.tSide, o.idx, new Set(['Oblivious', 'Aroma Veil']))));
+        const p = clamp01(tryEst(A) * h.share * landed(landsCore(A, h.tSide, h.tSlot)) * before(A, V) * (o.idx === 'unknown' ? 1 : 1 - abilityVs(A, h.tSide, o.idx, A.id === 'taunt' ? TAUNT_IMMUNE : SHIELD_DUST)));
         if (p > 0) forcedP.set(V, clamp01((forcedP.get(V) ?? 0) + p));
       }
     }
@@ -741,7 +775,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
         const V = actors[h.tSide][h.tSlot];
         forcedP.set(V, clamp01((forcedP.get(V) ?? 0) + pe * before(A, V)));
       }
-      if (pr > 0 && toA !== undefined) addLeaver({side: A.side, slot: A.slot, after: me, to: toA, p: clamp01(pr)});
+      if (pr > 0 && toA !== undefined) addLeaver({side: A.side, slot: A.slot, after: me, to: toA, p: clamp01(pr), ...(A.side === 'me' && benchOf('me').length > 1 ? {mix: benchOf('me')} : {})});
     }
   }
   for (const X of attackers) allHits.set(X, splitLeaves(X, hitsOf(X)));
@@ -887,7 +921,10 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
       for (const h of hits) {
         const o = occ(h.tSide, h.tSlot, h.rep);
         if (!o || o.idx === 'unknown') continue;
-        fieldDelta.tailwind += sign * a * h.share * coreOf(h) * gain(A.side, kind, [o.idx]);
+        // Weighted by the target surviving the hit, the secondary landing (Shield Dust, Serene Grace) and no drop-proof ability (M7c C3).
+        const sec = SECONDARY[A.id]?.find(e => e.boosts?.spe);
+        const drop = A.kind === 'attack' && sec ? secChance(A, h, sec.c) * (1 - dmgOf(h).koProb) * (1 - abilityVs(A, h.tSide, o.idx, DROP_PROOF_ALL)) : 1;
+        fieldDelta.tailwind += sign * a * h.share * coreOf(h) * drop * gain(A.side, kind, [o.idx]);
       }
     }
     const sv = STATUS_VALUE[A.id];
@@ -1085,7 +1122,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
       const pH = itemIs(side, A.idx, 'White Herb');
       if (pH <= 0) continue;
       for (const [k, v] of Object.entries(stages[side][s]) as [StageStat, number][]) if (v < 0) stages[side][s][k] = v * (1 - pH);
-      unburdenGain(side, s, A.idx, pH * Math.max(dropP[side][s], intimidates[side] > 0 ? 1 : 0));
+      unburdenGain(side, s, A.idx, pH * Math.max(dropP[side][s], Math.min(1, intimidates[side] + megaIntimidate[side].reduce((t, w) => t + w, 0))));
     }
   }
 
@@ -1129,7 +1166,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
       }
       // Speed Boost: +1 Speed at the end of each turn after the one it came in. Rattled: +1 Speed per Intimidate against it.
       if (A.kind !== 'switch' && !rep) addStage(side, s, 'spe', alive * abilityIs(side, idx, SPEED_BOOST, mega));
-      if (intimidates[side] > 0) addStage(side, s, 'spe', alive * intimidates[side] * abilityIs(side, idx, RATTLED, mega));
+      if (intimidates[side] > 0 || megaIntimidate[side].length) addStage(side, s, 'spe', alive * (intimidates[side] + megaIntimidate[side].reduce((t, w) => t + w, 0)) * abilityIs(side, idx, RATTLED, mega));
       if (m.volatiles?.perish === 1 && A.kind !== 'switch') {
         eot[side][s] -= alive * hpLeft;
         koNow[s] = clamp01(1 - (1 - koNow[s]) * (1 - wRep));
@@ -1154,7 +1191,10 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
       if (m.volatiles?.leechSeed) {
         const drain = RESIDUAL.leechSeed * 100 * (1 - guard);
         chip += drain;
-        const seeder = live(other(side))[0];
+        // The heal goes to the mon that planted the seed when the state knows it, else to the first live mon (M7c C3).
+        const by = m.volatiles.leechSeedBy;
+        const bySlot = by === undefined ? undefined : SLOTS.find(x => actors[other(side)][x].idx === by && live(other(side)).includes(x));
+        const seeder = bySlot ?? live(other(side))[0];
         if (seeder !== undefined) eot[other(side)][seeder] += alive * drain;
       }
       eot[side][s] += alive * (Math.min(heal, 100 - hpLeft) - Math.min(chip, hpLeft));

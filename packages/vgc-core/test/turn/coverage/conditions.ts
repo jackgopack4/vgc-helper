@@ -21,7 +21,7 @@ export const CONDITION_HAND: Record<string, Entry> = {
   confusion: E('handled', 'P(acts) loses the 33% self-hit (2 to 5 tries, the ending try does not roll); the self-hit damage and KO are counted on the actor\'s own slot', {where: 'turn/status#confusionHit', test: 'cov:confusion-acts'}),
   substitute: E('deferred', 'no volatile state', {milestone: 'M8+', reason: 'weight below the 0.005 gate'}),
   perish: E('partial', 'the count is tracked and ticks each turn; the faint at count 1 is valued at turn end (cov:perish-end); Perish Song itself is not modelled', {where: 'state/reducer#apply', test: 'cov:volatile-state'}),
-  leechseed: E('handled', '1/8 chip to the seeded mon, the same amount healed to a live foe slot', {where: 'turn/residual#RESIDUAL', test: 'cov:chip'}),
+  leechseed: E('handled', '1/8 chip to the seeded mon, the same amount healed to the seeder\'s slot (the mon that used Leech Seed just before the event; the first live foe slot when unknown)', {where: 'turn/residual#RESIDUAL', test: 'cov:chip'}),
   sleepTurns: E('handled', 'counter in MonState.volatiles, started by StatusChanged and ticked at TurnEnded while on the field', {where: 'state/reducer#apply', test: 'cov:volatile-state'}),
   disable: E('partial', 'tracked state removes the disabled move from my actions and the opponent policy; Disable cast earlier this turn is not applied', {where: 'turn/actions#legalActions', test: 'cov:taunt-actions'}),
   torment: E('deferred', 'no volatile state', {milestone: 'M8+', reason: 'weight below the 0.005 gate'}),

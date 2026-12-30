@@ -26,6 +26,8 @@ export interface Volatiles {
   /** Internal: the count was reported this turn, so the turn end does not tick it. */
   perishFresh?: boolean;
   leechSeed?: boolean;
+  /** Team index (on the other side) of the mon that planted the seed, from the move that came just before the event. Absent when unknown (M7c C3). */
+  leechSeedBy?: number;
   /** Yawn: turns left before sleep (2 when applied). */
   yawn?: number;
   /** Turns the mon has been asleep while on the field. 0 when it fell asleep. Survives a switch-out, as the game's counter does. */
