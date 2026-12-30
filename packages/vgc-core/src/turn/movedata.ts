@@ -1,9 +1,10 @@
 import {lookupMove} from '../dex';
+import {ACCURACY_PCT} from './accuracy.gen';
 export {STALL_MOVES, GUARD_MOVES} from '../state/reducer';
 
 /**
  * Hand tables for the turn engine. Gen 0 move data has `target` only on spread moves and no `accuracy`,
- * so target classes, accuracy and the other move facts come from here. Keys are ids (`toId` form).
+ * so target classes and the other move facts come from here. Accuracy comes from the generated `accuracy.gen.ts`. Keys are ids (`toId` form).
  * Showdown-derived; not checked against Champions. Every key must resolve in gen 0 or be listed in
  * MISSING_IN_GEN0 (a test checks both).
  */
@@ -49,20 +50,6 @@ export const CHARGE_MOVES: Readonly<Record<string, 'always' | 'unlessSun' | 'unl
   solarbeam: 'unlessSun', solarblade: 'unlessSun', meteorbeam: 'always', electroshot: 'unlessRain',
   skyattack: 'always', 
   fly: 'always', dig: 'always', dive: 'always', bounce: 'always', phantomforce: 'always', 
-};
-
-/** Accuracy below 100, as a fraction. A move that is not listed counts 1. */
-export const ACCURACY: Readonly<Record<string, number>> = {
-  thunder: 0.7, hurricane: 0.7, focusblast: 0.7, fireblast: 0.85, hydropump: 0.8, stoneedge: 0.8, rockslide: 0.9,
-  heatwave: 0.9, airslash: 0.95, muddywater: 0.85, willowisp: 0.85, thunderwave: 0.9, sleeppowder: 0.75, stunspore: 0.75,
-  leechseed: 0.9, toxic: 0.9, highjumpkick: 0.9, dynamicpunch: 0.5, zapcannon: 0.5, inferno: 0.5, gunkshot: 0.8,
-  leafstorm: 0.9, overheat: 0.9, hypnosis: 0.6, sing: 0.55, 
-  icywind: 0.95, electroweb: 0.95, rockblast: 0.9, drillrun: 0.95, megahorn: 0.85, headsmash: 0.8,
-  powerwhip: 0.85, crosschop: 0.8, irontail: 0.75, playrough: 0.9, axekick: 0.9, steelwing: 0.9, hyperbeam: 0.9,
-  gigaimpact: 0.9, blastburn: 0.9, hydrocannon: 0.9, frenzyplant: 0.9, dragonrush: 0.75,
-  magmastorm: 0.75, whirlpool: 0.85, firespin: 0.85, sandtomb: 0.85, mudshot: 0.95,
-  crabhammer: 0.95, razorshell: 0.95, snarl: 0.95, zenheadbutt: 0.9,
-  nightdaze: 0.95, swagger: 0.85, poisonpowder: 0.75, 
 };
 
 export type StatusKind = 'burn' | 'paralysis' | 'sleep' | 'encore' | 'taunt';
@@ -142,4 +129,28 @@ export function targetClass(move: string): TargetClass {
 }
 
 export const moveId = (move: string): string => (lookupMove(move) as {id?: string} | undefined)?.id ?? move.toLowerCase().replace(/[^a-z0-9]/g, '');
-export const accuracyOf = (move: string): number => ACCURACY[moveId(move)] ?? 1;
+/**
+ * Moves whose accuracy depends on the weather (Showdown `onModifyMove`; the test checks each has that hook in the data).
+ * `rain` and `sun` give the accuracy in percent points, `true` meaning the move cannot miss. Utility Umbrella and Air Lock
+ * would change the weather the move sees; Utility Umbrella is not in Champions. Bleakwind, Sandsear and Wildbolt Storm have the
+ * same rain rule but are not in gen 0.
+ */
+export const WEATHER_ACCURACY: Readonly<Record<string, {rain?: number | true; sun?: number | true; snow?: number | true}>> = {
+  thunder: {rain: true, sun: 50}, hurricane: {rain: true, sun: 50}, blizzard: {snow: true},
+};
+const weatherKind = (w?: string): 'rain' | 'sun' | 'snow' | undefined =>
+  /rain|primordial/i.test(w ?? '') ? 'rain' : /sun|desolate/i.test(w ?? '') ? 'sun' : /snow|hail/i.test(w ?? '') ? 'snow' : undefined;
+
+/**
+ * P(the move's own accuracy check passes) as a fraction, from the generated table (`accuracy.gen.ts`, Champions first).
+ * `accuracy: true` moves and unlisted moves return 1. Compound Eyes, Wide Lens, No Guard and evasion are applied by the
+ * resolver, not here.
+ */
+export function accuracyOf(move: string, field?: {weather?: string}): number {
+  const id = moveId(move);
+  const kind = weatherKind(field?.weather);
+  const w = kind ? WEATHER_ACCURACY[id]?.[kind] : undefined;
+  if (w === true) return 1;
+  if (typeof w === 'number') return w / 100;
+  return (ACCURACY_PCT[id] ?? 100) / 100;
+}

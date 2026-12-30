@@ -67,7 +67,6 @@ export const SECONDARY: Readonly<Record<string, readonly Secondary[]>> = {
   floatyfall: [{c: 30, flinch: true}],
   focusblast: [{c: 10, boosts: {spd: -1}}],
   forcepalm: [{c: 30, status: 'par'}],
-  freezedry: [{c: 10, status: 'frz'}],
   freezeshock: [{c: 30, status: 'par'}],
   freezingglare: [{c: 10, status: 'frz'}],
   glaciate: [{c: 100, boosts: {spe: -1}}],

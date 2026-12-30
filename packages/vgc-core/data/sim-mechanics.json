@@ -3,7 +3,12 @@
  "ref": "3d04c821e98f0eb57591433cd517e0a25963319e",
  "moves": {
   "absorb": {
-   "flags": [],
+   "flags": [
+    "heal",
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "drain": [
@@ -24,7 +29,11 @@
    "accuracy": 100
   },
   "acid": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "allAdjacentFoes",
    "secondary": [
@@ -111,7 +120,13 @@
    "accuracy": true
   },
   "aeroblast": {
-   "flags": [],
+   "flags": [
+    "distance",
+    "metronome",
+    "mirror",
+    "protect",
+    "wind"
+   ],
    "priority": 0,
    "target": "any",
    "accuracy": 95
@@ -223,7 +238,12 @@
    "accuracy": true
   },
   "anchorshot": {
-   "flags": [],
+   "flags": [
+    "contact",
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "secondary": [
@@ -260,7 +280,10 @@
    "accuracy": 100
   },
   "appleacid": {
-   "flags": [],
+   "flags": [
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "secondary": [
@@ -355,7 +378,12 @@
    "accuracy": 100
   },
   "armthrust": {
-   "flags": [],
+   "flags": [
+    "contact",
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "multihit": [
@@ -417,7 +445,12 @@
    "accuracy": 100
   },
   "astonish": {
-   "flags": [],
+   "flags": [
+    "contact",
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "secondary": [
@@ -429,13 +462,20 @@
    "accuracy": 100
   },
   "astralbarrage": {
-   "flags": [],
+   "flags": [
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "allAdjacentFoes",
    "accuracy": 100
   },
   "attackorder": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 100
@@ -496,7 +536,11 @@
    ]
   },
   "aurorabeam": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "secondary": [
@@ -597,7 +641,10 @@
    "accuracy": 95
   },
   "banefulbunker": {
-   "flags": [],
+   "flags": [
+    "failcopycat",
+    "noassist"
+   ],
    "priority": 4,
    "target": "self",
    "volatileStatus": "banefulbunker",
@@ -668,7 +715,15 @@
    ]
   },
   "beakblast": {
-   "flags": [],
+   "flags": [
+    "bullet",
+    "failcopycat",
+    "failinstruct",
+    "failmefirst",
+    "noassist",
+    "nosleeptalk",
+    "protect"
+   ],
    "priority": -3,
    "target": "normal",
    "accuracy": 100,
@@ -693,19 +748,40 @@
    ]
   },
   "behemothbash": {
-   "flags": [],
+   "flags": [
+    "contact",
+    "failcopycat",
+    "failmimic",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 100
   },
   "behemothblade": {
-   "flags": [],
+   "flags": [
+    "contact",
+    "failcopycat",
+    "failmimic",
+    "mirror",
+    "protect",
+    "slicing"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 100
   },
   "belch": {
-   "flags": [],
+   "flags": [
+    "failcopycat",
+    "failinstruct",
+    "failmefirst",
+    "failmimic",
+    "noassist",
+    "nosleeptalk",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 90,
@@ -862,7 +938,17 @@
    "accuracy": 90
   },
   "blazingtorque": {
-   "flags": [],
+   "flags": [
+    "failcopycat",
+    "failencore",
+    "failinstruct",
+    "failmefirst",
+    "failmimic",
+    "noassist",
+    "nosketch",
+    "nosleeptalk",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "secondary": [
@@ -874,7 +960,12 @@
    "accuracy": 100
   },
   "bleakwindstorm": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "protect",
+    "wind"
+   ],
    "priority": 0,
    "target": "allAdjacentFoes",
    "secondary": [
@@ -925,7 +1016,12 @@
    ]
   },
   "bloodmoon": {
-   "flags": [],
+   "flags": [
+    "cantusetwice",
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 100
@@ -937,7 +1033,11 @@
    "accuracy": true
   },
   "blueflare": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "secondary": [
@@ -978,13 +1078,23 @@
    "accuracy": 100
   },
   "boltbeak": {
-   "flags": [],
+   "flags": [
+    "contact",
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 100
   },
   "boltstrike": {
-   "flags": [],
+   "flags": [
+    "contact",
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "secondary": [
@@ -1023,7 +1133,11 @@
    "accuracy": 90
   },
   "bonerush": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "multihit": [
@@ -1087,7 +1201,11 @@
    "accuracy": 100
   },
   "branchpoke": {
-   "flags": [],
+   "flags": [
+    "contact",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 100
@@ -1147,7 +1265,11 @@
    ]
   },
   "brine": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 100,
@@ -1185,7 +1307,11 @@
    "accuracy": 100
   },
   "bubblebeam": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "secondary": [
@@ -1292,7 +1418,11 @@
    "accuracy": 100
   },
   "burningbulwark": {
-   "flags": [],
+   "flags": [
+    "failcopycat",
+    "metronome",
+    "noassist"
+   ],
    "priority": 4,
    "target": "self",
    "volatileStatus": "burningbulwark",
@@ -1323,7 +1453,12 @@
    ]
   },
   "burnup": {
-   "flags": [],
+   "flags": [
+    "defrost",
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 100,
@@ -1414,7 +1549,13 @@
    ]
   },
   "celebrate": {
-   "flags": [],
+   "flags": [
+    "failcopycat",
+    "failinstruct",
+    "failmimic",
+    "noassist",
+    "nosleeptalk"
+   ],
    "priority": 0,
    "target": "self",
    "accuracy": true,
@@ -1540,7 +1681,11 @@
    "accuracy": 100
   },
   "chloroblast": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 95
@@ -1584,7 +1729,11 @@
    "accuracy": 100
   },
   "clangoroussoul": {
-   "flags": [],
+   "flags": [
+    "dance",
+    "snatch",
+    "sound"
+   ],
    "priority": 0,
    "target": "self",
    "boosts": {
@@ -1670,7 +1819,11 @@
    "accuracy": true
   },
   "collisioncourse": {
-   "flags": [],
+   "flags": [
+    "contact",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 100,
@@ -1679,7 +1832,17 @@
    ]
   },
   "combattorque": {
-   "flags": [],
+   "flags": [
+    "failcopycat",
+    "failencore",
+    "failinstruct",
+    "failmefirst",
+    "failmimic",
+    "noassist",
+    "nosketch",
+    "nosleeptalk",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "secondary": [
@@ -1722,7 +1885,13 @@
    ]
   },
   "confide": {
-   "flags": [],
+   "flags": [
+    "bypasssub",
+    "metronome",
+    "mirror",
+    "reflectable",
+    "sound"
+   ],
    "priority": 0,
    "target": "normal",
    "boosts": {
@@ -1743,7 +1912,11 @@
    "accuracy": 100
   },
   "confusion": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "secondary": [
@@ -1840,7 +2013,13 @@
    "accuracy": true
   },
   "corrosivegas": {
-   "flags": [],
+   "flags": [
+    "allyanim",
+    "metronome",
+    "mirror",
+    "protect",
+    "reflectable"
+   ],
    "priority": 0,
    "target": "allAdjacent",
    "accuracy": 100,
@@ -1935,7 +2114,12 @@
    ]
   },
   "crabhammer": {
-   "flags": [],
+   "flags": [
+    "contact",
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 95
@@ -2033,10 +2217,12 @@
    "accuracy": 100
   },
   "curse": {
-   "flags": [],
+   "flags": [
+    "bypasssub",
+    "metronome"
+   ],
    "priority": 0,
    "target": "normal",
-   "volatileStatus": "curse",
    "accuracy": true,
    "hooks": [
     "onHit",
@@ -2047,7 +2233,13 @@
    ]
   },
   "cut": {
-   "flags": [],
+   "flags": [
+    "contact",
+    "metronome",
+    "mirror",
+    "protect",
+    "slicing"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 95
@@ -2082,7 +2274,13 @@
    "accuracy": 100
   },
   "darkvoid": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "nosketch",
+    "protect",
+    "reflectable"
+   ],
    "priority": 0,
    "target": "allAdjacentFoes",
    "status": "slp",
@@ -2114,7 +2312,10 @@
    "accuracy": true
   },
   "defendorder": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "snatch"
+   ],
    "priority": 0,
    "target": "self",
    "boosts": {
@@ -2124,7 +2325,10 @@
    "accuracy": true
   },
   "defensecurl": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "snatch"
+   ],
    "priority": 0,
    "target": "self",
    "boosts": {
@@ -2190,7 +2394,10 @@
    "accuracy": true
   },
   "diamondstorm": {
-   "flags": [],
+   "flags": [
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "allAdjacentFoes",
    "secondary": [
@@ -2244,7 +2451,13 @@
    ]
   },
   "disable": {
-   "flags": [],
+   "flags": [
+    "bypasssub",
+    "metronome",
+    "mirror",
+    "protect",
+    "reflectable"
+   ],
    "priority": 0,
    "target": "normal",
    "volatileStatus": "disable",
@@ -2258,7 +2471,13 @@
    ]
   },
   "disarmingvoice": {
-   "flags": [],
+   "flags": [
+    "bypasssub",
+    "metronome",
+    "mirror",
+    "protect",
+    "sound"
+   ],
    "priority": 0,
    "target": "allAdjacentFoes",
    "accuracy": true
@@ -2330,7 +2549,10 @@
    ]
   },
   "doomdesire": {
-   "flags": [],
+   "flags": [
+    "futuremove",
+    "metronome"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 100,
@@ -2384,7 +2606,12 @@
    "accuracy": 100
   },
   "doublekick": {
-   "flags": [],
+   "flags": [
+    "contact",
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "multihit": 2,
@@ -2446,7 +2673,12 @@
    "accuracy": 90
   },
   "dragonascent": {
-   "flags": [],
+   "flags": [
+    "contact",
+    "distance",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "any",
    "selfBoosts": {
@@ -2456,7 +2688,11 @@
    "accuracy": 100
   },
   "dragonbreath": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "secondary": [
@@ -2531,7 +2767,12 @@
    "accuracy": 100
   },
   "dragonhammer": {
-   "flags": [],
+   "flags": [
+    "contact",
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 100
@@ -2624,7 +2865,12 @@
    "accuracy": 100
   },
   "dreameater": {
-   "flags": [],
+   "flags": [
+    "heal",
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "drain": [
@@ -2701,7 +2947,15 @@
    "accuracy": 90
   },
   "dynamaxcannon": {
-   "flags": [],
+   "flags": [
+    "failcopycat",
+    "failencore",
+    "failinstruct",
+    "failmimic",
+    "noparentalbond",
+    "nosleeptalk",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 100
@@ -2755,7 +3009,13 @@
    "accuracy": 100
   },
   "echoedvoice": {
-   "flags": [],
+   "flags": [
+    "bypasssub",
+    "metronome",
+    "mirror",
+    "protect",
+    "sound"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 100,
@@ -2828,7 +3088,12 @@
    ]
   },
   "electrify": {
-   "flags": [],
+   "flags": [
+    "allyanim",
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "volatileStatus": "electrify",
@@ -2851,7 +3116,11 @@
    "accuracy": 100
   },
   "electrodrift": {
-   "flags": [],
+   "flags": [
+    "contact",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 100,
@@ -2908,7 +3177,11 @@
    ]
   },
   "ember": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "secondary": [
@@ -2920,7 +3193,14 @@
    "accuracy": 100
   },
   "encore": {
-   "flags": [],
+   "flags": [
+    "bypasssub",
+    "failencore",
+    "metronome",
+    "mirror",
+    "protect",
+    "reflectable"
+   ],
    "priority": 0,
    "target": "normal",
    "volatileStatus": "encore",
@@ -3010,7 +3290,11 @@
    "accuracy": 100
   },
   "esperwing": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "secondary": [
@@ -3129,13 +3413,23 @@
    ]
   },
   "fairywind": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "protect",
+    "wind"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 100
   },
   "fakeout": {
-   "flags": [],
+   "flags": [
+    "contact",
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 3,
    "target": "normal",
    "secondary": [
@@ -3166,13 +3460,22 @@
    "accuracy": 100
   },
   "falsesurrender": {
-   "flags": [],
+   "flags": [
+    "contact",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": true
   },
   "falseswipe": {
-   "flags": [],
+   "flags": [
+    "contact",
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 100,
@@ -3266,7 +3569,10 @@
    "accuracy": 100
   },
   "fierywrath": {
-   "flags": [],
+   "flags": [
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "allAdjacentFoes",
    "secondary": [
@@ -3278,7 +3584,9 @@
    "accuracy": 100
   },
   "filletaway": {
-   "flags": [],
+   "flags": [
+    "snatch"
+   ],
    "priority": 0,
    "target": "self",
    "boosts": {
@@ -3339,7 +3647,12 @@
    "accuracy": 95
   },
   "firelash": {
-   "flags": [],
+   "flags": [
+    "contact",
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "secondary": [
@@ -3353,7 +3666,13 @@
    "accuracy": 100
   },
   "firepledge": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "nonsky",
+    "pledgecombo",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 100,
@@ -3395,7 +3714,12 @@
    "accuracy": 85
   },
   "firstimpression": {
-   "flags": [],
+   "flags": [
+    "contact",
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 2,
    "target": "normal",
    "accuracy": 100,
@@ -3405,7 +3729,13 @@
    ]
   },
   "fishiousrend": {
-   "flags": [],
+   "flags": [
+    "bite",
+    "contact",
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 100
@@ -3484,7 +3814,13 @@
    "accuracy": 100
   },
   "flamewheel": {
-   "flags": [],
+   "flags": [
+    "contact",
+    "defrost",
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "secondary": [
@@ -3566,7 +3902,10 @@
    "accuracy": 100
   },
   "fleurcannon": {
-   "flags": [],
+   "flags": [
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "selfBoosts": {
@@ -3620,7 +3959,13 @@
    "accuracy": 95
   },
   "floralhealing": {
-   "flags": [],
+   "flags": [
+    "allyanim",
+    "heal",
+    "metronome",
+    "protect",
+    "reflectable"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": true,
@@ -3759,7 +4104,12 @@
    ]
   },
   "forcepalm": {
-   "flags": [],
+   "flags": [
+    "contact",
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "secondary": [
@@ -3816,22 +4166,26 @@
    "accuracy": 100
   },
   "freezedry": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
-   "secondary": [
-    {
-     "chance": 10,
-     "status": "frz"
-    }
-   ],
    "accuracy": 100,
    "hooks": [
     "onEffectiveness"
    ]
   },
   "freezeshock": {
-   "flags": [],
+   "flags": [
+    "charge",
+    "failinstruct",
+    "mirror",
+    "nosleeptalk",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "secondary": [
@@ -3846,7 +4200,10 @@
    ]
   },
   "freezingglare": {
-   "flags": [],
+   "flags": [
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "secondary": [
@@ -3882,7 +4239,11 @@
    "accuracy": 90
   },
   "frostbreath": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 100
@@ -3899,7 +4260,12 @@
    "accuracy": 100
   },
   "furyattack": {
-   "flags": [],
+   "flags": [
+    "contact",
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "multihit": [
@@ -3909,7 +4275,13 @@
    "accuracy": 85
   },
   "furycutter": {
-   "flags": [],
+   "flags": [
+    "contact",
+    "metronome",
+    "mirror",
+    "protect",
+    "slicing"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 95,
@@ -3919,7 +4291,12 @@
    ]
   },
   "furyswipes": {
-   "flags": [],
+   "flags": [
+    "contact",
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "multihit": [
@@ -3929,7 +4306,11 @@
    "accuracy": 80
   },
   "fusionbolt": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 100,
@@ -3938,7 +4319,12 @@
    ]
   },
   "fusionflare": {
-   "flags": [],
+   "flags": [
+    "defrost",
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 100,
@@ -3978,7 +4364,12 @@
    ]
   },
   "geargrind": {
-   "flags": [],
+   "flags": [
+    "contact",
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "multihit": 2,
@@ -4077,13 +4468,20 @@
    "accuracy": true
   },
   "glaciallance": {
-   "flags": [],
+   "flags": [
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "allAdjacentFoes",
    "accuracy": 100
   },
   "glaciate": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "allAdjacentFoes",
    "secondary": [
@@ -4444,7 +4842,13 @@
    ]
   },
   "grasspledge": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "nonsky",
+    "pledgecombo",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 100,
@@ -4501,7 +4905,10 @@
    ]
   },
   "gravapple": {
-   "flags": [],
+   "flags": [
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "secondary": [
@@ -4536,7 +4943,14 @@
    ]
   },
   "growl": {
-   "flags": [],
+   "flags": [
+    "bypasssub",
+    "metronome",
+    "mirror",
+    "protect",
+    "reflectable",
+    "sound"
+   ],
    "priority": 0,
    "target": "allAdjacentFoes",
    "boosts": {
@@ -4545,7 +4959,10 @@
    "accuracy": 100
   },
   "growth": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "snatch"
+   ],
    "priority": 0,
    "target": "self",
    "boosts": {
@@ -4635,7 +5052,13 @@
    "accuracy": 80
   },
   "gust": {
-   "flags": [],
+   "flags": [
+    "distance",
+    "metronome",
+    "mirror",
+    "protect",
+    "wind"
+   ],
    "priority": 0,
    "target": "any",
    "accuracy": 100
@@ -4677,7 +5100,9 @@
    "accuracy": 90
   },
   "happyhour": {
-   "flags": [],
+   "flags": [
+    "metronome"
+   ],
    "priority": 0,
    "target": "allySide",
    "accuracy": true,
@@ -4686,7 +5111,10 @@
    ]
   },
   "harden": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "snatch"
+   ],
    "priority": 0,
    "target": "self",
    "boosts": {
@@ -4718,7 +5146,12 @@
    ]
   },
   "headbutt": {
-   "flags": [],
+   "flags": [
+    "contact",
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "secondary": [
@@ -4875,7 +5308,13 @@
    "accuracy": 100
   },
   "heartswap": {
-   "flags": [],
+   "flags": [
+    "allyanim",
+    "bypasssub",
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": true,
@@ -5143,7 +5582,12 @@
    ]
   },
   "holdback": {
-   "flags": [],
+   "flags": [
+    "contact",
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 100,
@@ -5152,13 +5596,23 @@
    ]
   },
   "holdhands": {
-   "flags": [],
+   "flags": [
+    "bypasssub",
+    "failcopycat",
+    "failinstruct",
+    "failmimic",
+    "noassist",
+    "nosleeptalk"
+   ],
    "priority": 0,
    "target": "adjacentAlly",
    "accuracy": true
   },
   "honeclaws": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "snatch"
+   ],
    "priority": 0,
    "target": "self",
    "boosts": {
@@ -5168,7 +5622,12 @@
    "accuracy": true
   },
   "hornattack": {
-   "flags": [],
+   "flags": [
+    "contact",
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 100
@@ -5258,7 +5717,12 @@
    "accuracy": 80
   },
   "hydrosteam": {
-   "flags": [],
+   "flags": [
+    "defrost",
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 100
@@ -5281,7 +5745,10 @@
    "accuracy": 90
   },
   "hyperdrill": {
-   "flags": [],
+   "flags": [
+    "contact",
+    "mirror"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 100
@@ -5305,7 +5772,11 @@
    "accuracy": 90
   },
   "hyperspacefury": {
-   "flags": [],
+   "flags": [
+    "bypasssub",
+    "mirror",
+    "nosketch"
+   ],
    "priority": 0,
    "target": "normal",
    "selfBoosts": {
@@ -5318,7 +5789,10 @@
    ]
   },
   "hyperspacehole": {
-   "flags": [],
+   "flags": [
+    "bypasssub",
+    "mirror"
+   ],
    "priority": 0,
    "target": "normal",
    "breaksProtect": true,
@@ -5386,7 +5860,13 @@
    "accuracy": 100
   },
   "iceburn": {
-   "flags": [],
+   "flags": [
+    "charge",
+    "failinstruct",
+    "mirror",
+    "nosleeptalk",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "secondary": [
@@ -5544,7 +6024,11 @@
    ]
   },
   "incinerate": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "allAdjacentFoes",
    "accuracy": 100,
@@ -5553,7 +6037,11 @@
    ]
   },
   "infernalparade": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "secondary": [
@@ -5655,7 +6143,12 @@
    "accuracy": true
   },
   "ironhead": {
-   "flags": [],
+   "flags": [
+    "contact",
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "secondary": [
@@ -5686,7 +6179,11 @@
    "accuracy": 75
   },
   "ivycudgel": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 100,
@@ -5722,7 +6219,11 @@
    "accuracy": 100
   },
   "judgment": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 100,
@@ -5746,7 +6247,11 @@
    ]
   },
   "junglehealing": {
-   "flags": [],
+   "flags": [
+    "allyanim",
+    "bypasssub",
+    "heal"
+   ],
    "priority": 0,
    "target": "allies",
    "accuracy": true,
@@ -5780,7 +6285,11 @@
    "accuracy": 80
   },
   "kingsshield": {
-   "flags": [],
+   "flags": [
+    "failcopycat",
+    "failinstruct",
+    "noassist"
+   ],
    "priority": 4,
    "target": "self",
    "volatileStatus": "kingsshield",
@@ -5861,7 +6370,12 @@
    ]
   },
   "lastresort": {
-   "flags": [],
+   "flags": [
+    "contact",
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 100,
@@ -5897,7 +6411,11 @@
    "accuracy": 100
   },
   "leafage": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 100
@@ -5979,7 +6497,12 @@
    ]
   },
   "leer": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "protect",
+    "reflectable"
+   ],
    "priority": 0,
    "target": "allAdjacentFoes",
    "boosts": {
@@ -5996,7 +6519,12 @@
    "accuracy": true
   },
   "lick": {
-   "flags": [],
+   "flags": [
+    "contact",
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "secondary": [
@@ -6022,7 +6550,10 @@
    "accuracy": true
   },
   "lightofruin": {
-   "flags": [],
+   "flags": [
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "recoil": [
@@ -6169,7 +6700,11 @@
    "accuracy": 100
   },
   "lunarblessing": {
-   "flags": [],
+   "flags": [
+    "heal",
+    "metronome",
+    "snatch"
+   ],
    "priority": 0,
    "target": "allies",
    "accuracy": true,
@@ -6178,7 +6713,12 @@
    ]
   },
   "lunardance": {
-   "flags": [],
+   "flags": [
+    "dance",
+    "heal",
+    "metronome",
+    "snatch"
+   ],
    "priority": 0,
    "target": "self",
    "accuracy": true,
@@ -6238,13 +6778,27 @@
    "accuracy": 100
   },
   "magicalleaf": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": true
   },
   "magicaltorque": {
-   "flags": [],
+   "flags": [
+    "failcopycat",
+    "failencore",
+    "failinstruct",
+    "failmefirst",
+    "failmimic",
+    "noassist",
+    "nosketch",
+    "nosleeptalk",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "secondary": [
@@ -6369,7 +6923,10 @@
    ]
   },
   "makeitrain": {
-   "flags": [],
+   "flags": [
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "allAdjacentFoes",
    "selfBoosts": {
@@ -6387,7 +6944,11 @@
    "accuracy": true
   },
   "malignantchain": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "secondary": [
@@ -6659,7 +7220,12 @@
    ]
   },
   "megadrain": {
-   "flags": [],
+   "flags": [
+    "heal",
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "drain": [
@@ -6691,7 +7257,13 @@
    "accuracy": 75
   },
   "megapunch": {
-   "flags": [],
+   "flags": [
+    "contact",
+    "metronome",
+    "mirror",
+    "protect",
+    "punch"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 85
@@ -6753,7 +7325,15 @@
    "accuracy": 95
   },
   "metalsound": {
-   "flags": [],
+   "flags": [
+    "allyanim",
+    "bypasssub",
+    "metronome",
+    "mirror",
+    "protect",
+    "reflectable",
+    "sound"
+   ],
    "priority": 0,
    "target": "normal",
    "boosts": {
@@ -6762,7 +7342,12 @@
    "accuracy": 100
   },
   "meteorassault": {
-   "flags": [],
+   "flags": [
+    "failinstruct",
+    "mirror",
+    "protect",
+    "recharge"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 100
@@ -6803,7 +7388,14 @@
    "accuracy": 90
   },
   "metronome": {
-   "flags": [],
+   "flags": [
+    "failcopycat",
+    "failencore",
+    "failinstruct",
+    "failmimic",
+    "noassist",
+    "nosleeptalk"
+   ],
    "priority": 0,
    "target": "self",
    "accuracy": true,
@@ -6812,13 +7404,22 @@
    ]
   },
   "mightycleave": {
-   "flags": [],
+   "flags": [
+    "contact",
+    "metronome",
+    "mirror",
+    "slicing"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 100
   },
   "milkdrink": {
-   "flags": [],
+   "flags": [
+    "heal",
+    "metronome",
+    "snatch"
+   ],
    "priority": 0,
    "target": "adjacentAllyOrSelf",
    "heal": [
@@ -6828,7 +7429,17 @@
    "accuracy": true
   },
   "mimic": {
-   "flags": [],
+   "flags": [
+    "allyanim",
+    "bypasssub",
+    "failcopycat",
+    "failencore",
+    "failinstruct",
+    "failmimic",
+    "noassist",
+    "nosleeptalk",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": true,
@@ -6950,7 +7561,10 @@
    "accuracy": 85
   },
   "mist": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "snatch"
+   ],
    "priority": 0,
    "target": "allySide",
    "sideCondition": "mist",
@@ -7011,7 +7625,11 @@
    ]
   },
   "moonblast": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "secondary": [
@@ -7025,7 +7643,10 @@
    "accuracy": 100
   },
   "moongeistbeam": {
-   "flags": [],
+   "flags": [
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 100
@@ -7078,7 +7699,11 @@
    ]
   },
   "mountaingale": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "secondary": [
@@ -7211,7 +7836,11 @@
    "accuracy": 100
   },
   "mysticalpower": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "secondary": [
@@ -7300,7 +7929,11 @@
    "accuracy": true
   },
   "nightdaze": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "secondary": [
@@ -7339,13 +7972,23 @@
    "accuracy": 100
   },
   "nightslash": {
-   "flags": [],
+   "flags": [
+    "contact",
+    "metronome",
+    "mirror",
+    "protect",
+    "slicing"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 100
   },
   "nihillight": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "allAdjacentFoes",
    "accuracy": 100
@@ -7368,7 +8011,10 @@
    "accuracy": 100
   },
   "noretreat": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "snatch"
+   ],
    "priority": 0,
    "target": "self",
    "boosts": {
@@ -7386,7 +8032,17 @@
    ]
   },
   "noxioustorque": {
-   "flags": [],
+   "flags": [
+    "failcopycat",
+    "failencore",
+    "failinstruct",
+    "failmefirst",
+    "failmimic",
+    "noassist",
+    "nosketch",
+    "nosleeptalk",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "secondary": [
@@ -7431,7 +8087,9 @@
    "accuracy": 100
   },
   "obstruct": {
-   "flags": [],
+   "flags": [
+    "failinstruct"
+   ],
    "priority": 4,
    "target": "self",
    "volatileStatus": "obstruct",
@@ -7469,7 +8127,11 @@
    "accuracy": 85
   },
   "octolock": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "volatileStatus": "octolock",
@@ -7522,7 +8184,9 @@
    "accuracy": 100
   },
   "orderup": {
-   "flags": [],
+   "flags": [
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 100,
@@ -7531,7 +8195,11 @@
    ]
   },
   "originpulse": {
-   "flags": [],
+   "flags": [
+    "mirror",
+    "protect",
+    "pulse"
+   ],
    "priority": 0,
    "target": "allAdjacentFoes",
    "accuracy": 85
@@ -7630,13 +8298,23 @@
    "accuracy": 100
   },
   "payday": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 100
   },
   "peck": {
-   "flags": [],
+   "flags": [
+    "contact",
+    "distance",
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "any",
    "accuracy": 100
@@ -7701,7 +8379,10 @@
    ]
   },
   "photongeyser": {
-   "flags": [],
+   "flags": [
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 100,
@@ -7745,7 +8426,12 @@
    "accuracy": 100
   },
   "playnice": {
-   "flags": [],
+   "flags": [
+    "bypasssub",
+    "metronome",
+    "mirror",
+    "reflectable"
+   ],
    "priority": 0,
    "target": "normal",
    "boosts": {
@@ -7806,7 +8492,12 @@
    "accuracy": 100
   },
   "poisongas": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "protect",
+    "reflectable"
+   ],
    "priority": 0,
    "target": "allAdjacentFoes",
    "status": "psn",
@@ -7843,7 +8534,11 @@
    "accuracy": 75
   },
   "poisonsting": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "secondary": [
@@ -7855,7 +8550,12 @@
    "accuracy": 100
   },
   "poisontail": {
-   "flags": [],
+   "flags": [
+    "contact",
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "secondary": [
@@ -7957,7 +8657,11 @@
    ]
   },
   "powdersnow": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "allAdjacentFoes",
    "secondary": [
@@ -7979,7 +8683,9 @@
    "accuracy": 100
   },
   "powershift": {
-   "flags": [],
+   "flags": [
+    "snatch"
+   ],
    "priority": 0,
    "target": "self",
    "volatileStatus": "powershift",
@@ -8079,13 +8785,21 @@
    "accuracy": 85
   },
   "precipiceblades": {
-   "flags": [],
+   "flags": [
+    "mirror",
+    "nonsky",
+    "protect"
+   ],
    "priority": 0,
    "target": "allAdjacentFoes",
    "accuracy": 85
   },
   "present": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 90,
@@ -8094,13 +8808,21 @@
    ]
   },
   "prismaticlaser": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "protect",
+    "recharge"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 100
   },
   "protect": {
-   "flags": [],
+   "flags": [
+    "failcopycat",
+    "noassist"
+   ],
    "priority": 4,
    "target": "self",
    "volatileStatus": "protect",
@@ -8113,7 +8835,11 @@
    ]
   },
   "psybeam": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "secondary": [
@@ -8125,7 +8851,13 @@
    "accuracy": 100
   },
   "psyblade": {
-   "flags": [],
+   "flags": [
+    "contact",
+    "metronome",
+    "mirror",
+    "protect",
+    "slicing"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 100,
@@ -8201,7 +8933,11 @@
    ]
   },
   "psychoboost": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "selfBoosts": {
@@ -8248,7 +8984,12 @@
    ]
   },
   "psyshieldbash": {
-   "flags": [],
+   "flags": [
+    "contact",
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "secondary": [
@@ -8273,7 +9014,11 @@
    "accuracy": 100
   },
   "psystrike": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 100
@@ -8308,7 +9053,12 @@
    "accuracy": 100
   },
   "purify": {
-   "flags": [],
+   "flags": [
+    "heal",
+    "metronome",
+    "protect",
+    "reflectable"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": true,
@@ -8418,7 +9168,12 @@
    ]
   },
   "ragefist": {
-   "flags": [],
+   "flags": [
+    "contact",
+    "mirror",
+    "protect",
+    "punch"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 100
@@ -8496,7 +9251,12 @@
    ]
   },
   "razorleaf": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "protect",
+    "slicing"
+   ],
    "priority": 0,
    "target": "allAdjacentFoes",
    "accuracy": 95
@@ -8605,7 +9365,12 @@
    ]
   },
   "relicsong": {
-   "flags": [],
+   "flags": [
+    "bypasssub",
+    "mirror",
+    "protect",
+    "sound"
+   ],
    "priority": 0,
    "target": "allAdjacentFoes",
    "secondary": [
@@ -8634,7 +9399,12 @@
    ]
   },
   "retaliate": {
-   "flags": [],
+   "flags": [
+    "contact",
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 100,
@@ -8654,7 +9424,12 @@
    "accuracy": 100
   },
   "revelationdance": {
-   "flags": [],
+   "flags": [
+    "dance",
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 100,
@@ -8724,7 +9499,12 @@
    "accuracy": true
   },
   "roaroftime": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "protect",
+    "recharge"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 90
@@ -8774,7 +9554,11 @@
    "accuracy": true
   },
   "rockslide": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "allAdjacentFoes",
    "secondary": [
@@ -8786,7 +9570,12 @@
    "accuracy": 95
   },
   "rocksmash": {
-   "flags": [],
+   "flags": [
+    "contact",
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "secondary": [
@@ -8800,7 +9589,11 @@
    "accuracy": 100
   },
   "rockthrow": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 90
@@ -8867,7 +9660,14 @@
    "accuracy": 85
   },
   "rollout": {
-   "flags": [],
+   "flags": [
+    "contact",
+    "failinstruct",
+    "metronome",
+    "mirror",
+    "noparentalbond",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 90,
@@ -8926,13 +9726,21 @@
    ]
   },
   "ruination": {
-   "flags": [],
+   "flags": [
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 90
   },
   "sacredfire": {
-   "flags": [],
+   "flags": [
+    "defrost",
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "secondary": [
@@ -8972,7 +9780,10 @@
    ]
   },
   "saltcure": {
-   "flags": [],
+   "flags": [
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "secondary": [
@@ -8989,7 +9800,12 @@
    ]
   },
   "sandattack": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "protect",
+    "reflectable"
+   ],
    "priority": 0,
    "target": "normal",
    "boosts": {
@@ -8998,7 +9814,12 @@
    "accuracy": 100
   },
   "sandsearstorm": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "protect",
+    "wind"
+   ],
    "priority": 0,
    "target": "allAdjacentFoes",
    "secondary": [
@@ -9013,7 +9834,10 @@
    ]
   },
   "sandstorm": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "wind"
+   ],
    "priority": 0,
    "target": "all",
    "weather": "Sandstorm",
@@ -9113,13 +9937,26 @@
    "accuracy": 100
   },
   "scratch": {
-   "flags": [],
+   "flags": [
+    "contact",
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 100
   },
   "screech": {
-   "flags": [],
+   "flags": [
+    "allyanim",
+    "bypasssub",
+    "metronome",
+    "mirror",
+    "protect",
+    "reflectable",
+    "sound"
+   ],
    "priority": 0,
    "target": "normal",
    "boosts": {
@@ -9172,7 +10009,11 @@
    ]
   },
   "secretsword": {
-   "flags": [],
+   "flags": [
+    "mirror",
+    "protect",
+    "slicing"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 100
@@ -9189,7 +10030,11 @@
    "accuracy": 100
   },
   "seedflare": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "secondary": [
@@ -9275,7 +10120,15 @@
    "accuracy": 100
   },
   "shadowforce": {
-   "flags": [],
+   "flags": [
+    "charge",
+    "contact",
+    "failinstruct",
+    "metronome",
+    "mirror",
+    "noassist",
+    "nosleeptalk"
+   ],
    "priority": 0,
    "target": "normal",
    "breaksProtect": true,
@@ -9387,7 +10240,14 @@
    "accuracy": true
   },
   "shelltrap": {
-   "flags": [],
+   "flags": [
+    "failcopycat",
+    "failinstruct",
+    "failmefirst",
+    "noassist",
+    "nosleeptalk",
+    "protect"
+   ],
    "priority": -3,
    "target": "allAdjacentFoes",
    "accuracy": 100,
@@ -9423,13 +10283,21 @@
    "accuracy": true
   },
   "shockwave": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": true
   },
   "shoreup": {
-   "flags": [],
+   "flags": [
+    "heal",
+    "metronome",
+    "snatch"
+   ],
    "priority": 0,
    "target": "self",
    "accuracy": true,
@@ -9543,7 +10411,17 @@
    "accuracy": 100
   },
   "sketch": {
-   "flags": [],
+   "flags": [
+    "allyanim",
+    "bypasssub",
+    "failcopycat",
+    "failencore",
+    "failinstruct",
+    "failmimic",
+    "noassist",
+    "nosketch",
+    "nosleeptalk"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": true,
@@ -9683,13 +10561,25 @@
    "accuracy": true
   },
   "slam": {
-   "flags": [],
+   "flags": [
+    "contact",
+    "metronome",
+    "mirror",
+    "nonsky",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 75
   },
   "slash": {
-   "flags": [],
+   "flags": [
+    "contact",
+    "metronome",
+    "mirror",
+    "protect",
+    "slicing"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 100
@@ -9725,7 +10615,11 @@
    ]
   },
   "sludge": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "secondary": [
@@ -9811,7 +10705,11 @@
    ]
   },
   "smog": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "secondary": [
@@ -9823,7 +10721,12 @@
    "accuracy": 70
   },
   "smokescreen": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "protect",
+    "reflectable"
+   ],
    "priority": 0,
    "target": "normal",
    "boosts": {
@@ -9832,7 +10735,11 @@
    "accuracy": 100
   },
   "snaptrap": {
-   "flags": [],
+   "flags": [
+    "contact",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "volatileStatus": "partiallytrapped",
@@ -9874,7 +10781,11 @@
    ]
   },
   "snipeshot": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 100
@@ -9990,13 +10901,22 @@
    "accuracy": true
   },
   "spacialrend": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 95
   },
   "spark": {
-   "flags": [],
+   "flags": [
+    "contact",
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "secondary": [
@@ -10127,7 +11047,10 @@
    ]
   },
   "spikyshield": {
-   "flags": [],
+   "flags": [
+    "failcopycat",
+    "noassist"
+   ],
    "priority": 4,
    "target": "self",
    "volatileStatus": "spikyshield",
@@ -10140,7 +11063,12 @@
    ]
   },
   "spinout": {
-   "flags": [],
+   "flags": [
+    "contact",
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "selfBoosts": {
@@ -10167,7 +11095,11 @@
    "accuracy": 100
   },
   "spiritshackle": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "secondary": [
@@ -10209,7 +11141,10 @@
    ]
   },
   "splash": {
-   "flags": [],
+   "flags": [
+    "gravity",
+    "metronome"
+   ],
    "priority": 0,
    "target": "self",
    "accuracy": true,
@@ -10275,7 +11210,11 @@
    ]
   },
   "springtidestorm": {
-   "flags": [],
+   "flags": [
+    "mirror",
+    "protect",
+    "wind"
+   ],
    "priority": 0,
    "target": "allAdjacentFoes",
    "secondary": [
@@ -10304,7 +11243,11 @@
    ]
   },
   "steameruption": {
-   "flags": [],
+   "flags": [
+    "defrost",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "secondary": [
@@ -10362,7 +11305,12 @@
    ]
   },
   "steelwing": {
-   "flags": [],
+   "flags": [
+    "contact",
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "secondary": [
@@ -10419,7 +11367,14 @@
    "accuracy": true
   },
   "stomp": {
-   "flags": [],
+   "flags": [
+    "contact",
+    "metronome",
+    "minimize",
+    "mirror",
+    "nonsky",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "secondary": [
@@ -10478,13 +11433,21 @@
    "accuracy": 100
   },
   "stormthrow": {
-   "flags": [],
+   "flags": [
+    "contact",
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 100
   },
   "strangesteam": {
-   "flags": [],
+   "flags": [
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "secondary": [
@@ -10496,13 +11459,24 @@
    "accuracy": 95
   },
   "strength": {
-   "flags": [],
+   "flags": [
+    "contact",
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 100
   },
   "strengthsap": {
-   "flags": [],
+   "flags": [
+    "heal",
+    "metronome",
+    "mirror",
+    "protect",
+    "reflectable"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 100,
@@ -10563,7 +11537,10 @@
    "accuracy": 100
   },
   "stuffcheeks": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "snatch"
+   ],
    "priority": 0,
    "target": "self",
    "accuracy": true,
@@ -10649,7 +11626,11 @@
    "accuracy": true
   },
   "sunsteelstrike": {
-   "flags": [],
+   "flags": [
+    "contact",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 100
@@ -10696,7 +11677,14 @@
    "accuracy": 100
   },
   "supersonic": {
-   "flags": [],
+   "flags": [
+    "bypasssub",
+    "metronome",
+    "mirror",
+    "protect",
+    "reflectable",
+    "sound"
+   ],
    "priority": 0,
    "target": "normal",
    "volatileStatus": "confusion",
@@ -10720,7 +11708,12 @@
    "accuracy": 100
   },
   "surgingstrikes": {
-   "flags": [],
+   "flags": [
+    "contact",
+    "mirror",
+    "protect",
+    "punch"
+   ],
    "priority": 0,
    "target": "normal",
    "multihit": 3,
@@ -10783,7 +11776,11 @@
    "accuracy": 100
   },
   "swift": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "allAdjacentFoes",
    "accuracy": true
@@ -10844,7 +11841,12 @@
    ]
   },
   "syrupbomb": {
-   "flags": [],
+   "flags": [
+    "bullet",
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "secondary": [
@@ -10862,20 +11864,33 @@
    ]
   },
   "tachyoncutter": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "protect",
+    "slicing"
+   ],
    "priority": 0,
    "target": "normal",
    "multihit": 2,
    "accuracy": true
   },
   "tackle": {
-   "flags": [],
+   "flags": [
+    "contact",
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 100
   },
   "tailglow": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "snatch"
+   ],
    "priority": 0,
    "target": "self",
    "boosts": {
@@ -10899,7 +11914,12 @@
    "accuracy": 85
   },
   "tailwhip": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "protect",
+    "reflectable"
+   ],
    "priority": 0,
    "target": "allAdjacentFoes",
    "boosts": {
@@ -10924,7 +11944,12 @@
    ]
   },
   "takedown": {
-   "flags": [],
+   "flags": [
+    "contact",
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "recoil": [
@@ -10934,7 +11959,10 @@
    "accuracy": 85
   },
   "takeheart": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "snatch"
+   ],
    "priority": 0,
    "target": "self",
    "accuracy": true,
@@ -10943,7 +11971,12 @@
    ]
   },
   "tarshot": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "protect",
+    "reflectable"
+   ],
    "priority": 0,
    "target": "normal",
    "boosts": {
@@ -11054,7 +12087,9 @@
    ]
   },
   "teleport": {
-   "flags": [],
+   "flags": [
+    "metronome"
+   ],
    "priority": -6,
    "target": "self",
    "selfSwitch": "true",
@@ -11075,7 +12110,12 @@
    "accuracy": 100
   },
   "terablast": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "mustpressure",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 100,
@@ -11086,7 +12126,14 @@
    ]
   },
   "terastarstorm": {
-   "flags": [],
+   "flags": [
+    "failcopycat",
+    "failmimic",
+    "mirror",
+    "noassist",
+    "nosketch",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 100,
@@ -11235,7 +12282,11 @@
    "accuracy": 90
   },
   "thunderclap": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 1,
    "target": "normal",
    "accuracy": 100,
@@ -11263,7 +12314,11 @@
    "accuracy": 95
   },
   "thunderouskick": {
-   "flags": [],
+   "flags": [
+    "contact",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "secondary": [
@@ -11295,7 +12350,11 @@
    "accuracy": 100
   },
   "thundershock": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "secondary": [
@@ -11427,7 +12486,12 @@
    ]
   },
   "toxicthread": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "protect",
+    "reflectable"
+   ],
    "priority": 0,
    "target": "normal",
    "boosts": {
@@ -11506,7 +12570,13 @@
    ]
   },
   "trickortreat": {
-   "flags": [],
+   "flags": [
+    "allyanim",
+    "metronome",
+    "mirror",
+    "protect",
+    "reflectable"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 100,
@@ -11557,21 +12627,36 @@
    "accuracy": 90
   },
   "tripledive": {
-   "flags": [],
+   "flags": [
+    "contact",
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "multihit": 3,
    "accuracy": 95
   },
   "triplekick": {
-   "flags": [],
+   "flags": [
+    "contact",
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "multihit": 3,
    "accuracy": 90
   },
   "tropkick": {
-   "flags": [],
+   "flags": [
+    "contact",
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "secondary": [
@@ -11629,7 +12714,12 @@
    "accuracy": true
   },
   "twister": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "protect",
+    "wind"
+   ],
    "priority": 0,
    "target": "allAdjacentFoes",
    "secondary": [
@@ -11705,7 +12795,11 @@
    "accuracy": 100
   },
   "vcreate": {
-   "flags": [],
+   "flags": [
+    "contact",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "selfBoosts": {
@@ -11753,7 +12847,11 @@
    ]
   },
   "victorydance": {
-   "flags": [],
+   "flags": [
+    "dance",
+    "metronome",
+    "snatch"
+   ],
    "priority": 0,
    "target": "self",
    "boosts": {
@@ -11764,13 +12862,23 @@
    "accuracy": true
   },
   "vinewhip": {
-   "flags": [],
+   "flags": [
+    "contact",
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 100
   },
   "visegrip": {
-   "flags": [],
+   "flags": [
+    "contact",
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 100
@@ -11850,13 +12958,23 @@
    "accuracy": 100
   },
   "watergun": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 100
   },
   "waterpledge": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "nonsky",
+    "pledgecombo",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 100,
@@ -11982,13 +13100,28 @@
    "accuracy": true
   },
   "wickedblow": {
-   "flags": [],
+   "flags": [
+    "contact",
+    "mirror",
+    "protect",
+    "punch"
+   ],
    "priority": 0,
    "target": "normal",
    "accuracy": 100
   },
   "wickedtorque": {
-   "flags": [],
+   "flags": [
+    "failcopycat",
+    "failencore",
+    "failinstruct",
+    "failmefirst",
+    "failmimic",
+    "noassist",
+    "nosketch",
+    "nosleeptalk",
+    "protect"
+   ],
    "priority": 0,
    "target": "normal",
    "secondary": [
@@ -12015,7 +13148,12 @@
    ]
   },
   "wildboltstorm": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "mirror",
+    "protect",
+    "wind"
+   ],
    "priority": 0,
    "target": "allAdjacentFoes",
    "secondary": [
@@ -12057,13 +13195,23 @@
    "accuracy": 85
   },
   "wingattack": {
-   "flags": [],
+   "flags": [
+    "contact",
+    "distance",
+    "metronome",
+    "mirror",
+    "protect"
+   ],
    "priority": 0,
    "target": "any",
    "accuracy": 100
   },
   "wish": {
-   "flags": [],
+   "flags": [
+    "heal",
+    "metronome",
+    "snatch"
+   ],
    "priority": 0,
    "target": "self",
    "accuracy": true,
@@ -12075,7 +13223,10 @@
    ]
   },
   "withdraw": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "snatch"
+   ],
    "priority": 0,
    "target": "self",
    "boosts": {
@@ -12115,7 +13266,10 @@
    "accuracy": 100
   },
   "workup": {
-   "flags": [],
+   "flags": [
+    "metronome",
+    "snatch"
+   ],
    "priority": 0,
    "target": "self",
    "boosts": {
@@ -15568,7 +16722,14 @@
     "onSourceAfterFaint",
     "onStart"
    ],
-   "flags": []
+   "flags": [
+    "cantsuppress",
+    "failroleplay",
+    "failskillswap",
+    "noentrain",
+    "noreceiver",
+    "notrace"
+   ]
   },
   "asonespectrier": {
    "hooks": [
@@ -15577,20 +16738,31 @@
     "onSourceAfterFaint",
     "onStart"
    ],
-   "flags": []
+   "flags": [
+    "cantsuppress",
+    "failroleplay",
+    "failskillswap",
+    "noentrain",
+    "noreceiver",
+    "notrace"
+   ]
   },
   "aurabreak": {
    "hooks": [
     "onAnyTryPrimaryHit",
     "onStart"
    ],
-   "flags": []
+   "flags": [
+    "breakable"
+   ]
   },
   "auraguard": {
    "hooks": [
     "onSourceModifyDamage"
    ],
-   "flags": []
+   "flags": [
+    "breakable"
+   ]
   },
   "baddreams": {
    "hooks": [
@@ -15718,7 +16890,14 @@
     "onSetStatus",
     "onStart"
    ],
-   "flags": []
+   "flags": [
+    "cantsuppress",
+    "failroleplay",
+    "failskillswap",
+    "noentrain",
+    "noreceiver",
+    "notrace"
+   ]
   },
   "commander": {
    "hooks": [
@@ -15824,7 +17003,9 @@
    "hooks": [
     "onFoeTryMove"
    ],
-   "flags": []
+   "flags": [
+    "breakable"
+   ]
   },
   "defeatist": {
    "hooks": [
@@ -15931,7 +17112,9 @@
    "hooks": [
     "onSourceAfterFaint"
    ],
-   "flags": []
+   "flags": [
+    "breakable"
+   ]
   },
   "effectspore": {
    "hooks": [
@@ -15955,25 +17138,53 @@
    "hooks": [
     "onStart"
    ],
-   "flags": []
+   "flags": [
+    "failroleplay",
+    "failskillswap",
+    "noentrain",
+    "noreceiver",
+    "notrace",
+    "notransform"
+   ]
   },
   "embodyaspecthearthflame": {
    "hooks": [
     "onStart"
    ],
-   "flags": []
+   "flags": [
+    "failroleplay",
+    "failskillswap",
+    "noentrain",
+    "noreceiver",
+    "notrace",
+    "notransform"
+   ]
   },
   "embodyaspectteal": {
    "hooks": [
     "onStart"
    ],
-   "flags": []
+   "flags": [
+    "failroleplay",
+    "failskillswap",
+    "noentrain",
+    "noreceiver",
+    "notrace",
+    "notransform"
+   ]
   },
   "embodyaspectwellspring": {
    "hooks": [
     "onStart"
    ],
-   "flags": []
+   "flags": [
+    "failroleplay",
+    "failskillswap",
+    "noentrain",
+    "noreceiver",
+    "notrace",
+    "notransform"
+   ]
   },
   "emergencyexit": {
    "hooks": [
@@ -16023,7 +17234,9 @@
     "onStart",
     "onTryHit"
    ],
-   "flags": []
+   "flags": [
+    "breakable"
+   ]
   },
   "flowergift": {
    "hooks": [
@@ -16032,7 +17245,13 @@
     "onStart",
     "onWeatherChange"
    ],
-   "flags": []
+   "flags": [
+    "breakable",
+    "failroleplay",
+    "noentrain",
+    "noreceiver",
+    "notrace"
+   ]
   },
   "flowerveil": {
    "hooks": [
@@ -16177,7 +17396,10 @@
     "onDamagingHit",
     "onSourceTryPrimaryHit"
    ],
-   "flags": []
+   "flags": [
+    "cantsuppress",
+    "notransform"
+   ]
   },
   "guts": {
    "hooks": [
@@ -16287,13 +17509,24 @@
     "onUpdate",
     "onWeatherChange"
    ],
-   "flags": []
+   "flags": [
+    "breakable",
+    "cantsuppress",
+    "failroleplay",
+    "failskillswap",
+    "noentrain",
+    "noreceiver",
+    "notrace",
+    "notransform"
+   ]
   },
   "icescales": {
    "hooks": [
     "onSourceModifyDamage"
    ],
-   "flags": []
+   "flags": [
+    "breakable"
+   ]
   },
   "illuminate": {
    "hooks": [
@@ -16561,7 +17794,9 @@
     "onModifyMove",
     "onTryBoost"
    ],
-   "flags": []
+   "flags": [
+    "breakable"
+   ]
   },
   "minus": {
    "hooks": [
@@ -16619,7 +17854,14 @@
    ]
   },
   "multitype": {
-   "flags": []
+   "flags": [
+    "cantsuppress",
+    "failroleplay",
+    "failskillswap",
+    "noentrain",
+    "noreceiver",
+    "notrace"
+   ]
   },
   "mummy": {
    "hooks": [
@@ -16652,7 +17894,14 @@
     "onEnd",
     "onSwitchIn"
    ],
-   "flags": []
+   "flags": [
+    "failroleplay",
+    "failskillswap",
+    "noentrain",
+    "noreceiver",
+    "notrace",
+    "notransform"
+   ]
   },
   "noguard": {
    "hooks": [
@@ -16740,7 +17989,9 @@
     "onStart",
     "onUpdate"
    ],
-   "flags": []
+   "flags": [
+    "breakable"
+   ]
   },
   "perishbody": {
    "hooks": [
@@ -16795,7 +18046,13 @@
    "hooks": [
     "onAnyAfterSetStatus"
    ],
-   "flags": []
+   "flags": [
+    "failroleplay",
+    "failskillswap",
+    "noentrain",
+    "noreceiver",
+    "notrace"
+   ]
   },
   "poisontouch": {
    "hooks": [
@@ -16807,13 +18064,25 @@
    "hooks": [
     "onResidual"
    ],
-   "flags": []
+   "flags": [
+    "cantsuppress",
+    "failroleplay",
+    "failskillswap",
+    "noentrain",
+    "noreceiver",
+    "notrace"
+   ]
   },
   "powerofalchemy": {
    "hooks": [
     "onAllyFaint"
    ],
-   "flags": []
+   "flags": [
+    "failroleplay",
+    "noentrain",
+    "noreceiver",
+    "notrace"
+   ]
   },
   "powerspot": {
    "hooks": [
@@ -16871,7 +18140,14 @@
     "onStart",
     "onWeatherChange"
    ],
-   "flags": []
+   "flags": [
+    "failroleplay",
+    "failskillswap",
+    "noentrain",
+    "noreceiver",
+    "notrace",
+    "notransform"
+   ]
   },
   "psychicsurge": {
    "hooks": [
@@ -16916,7 +18192,14 @@
     "onStart",
     "onTerrainChange"
    ],
-   "flags": []
+   "flags": [
+    "failroleplay",
+    "failskillswap",
+    "noentrain",
+    "noreceiver",
+    "notrace",
+    "notransform"
+   ]
   },
   "queenlymajesty": {
    "hooks": [
@@ -16998,7 +18281,14 @@
    "flags": []
   },
   "rkssystem": {
-   "flags": []
+   "flags": [
+    "cantsuppress",
+    "failroleplay",
+    "failskillswap",
+    "noentrain",
+    "noreceiver",
+    "notrace"
+   ]
   },
   "rockhead": {
    "hooks": [
@@ -17075,7 +18365,14 @@
     "onResidual",
     "onStart"
    ],
-   "flags": []
+   "flags": [
+    "cantsuppress",
+    "failroleplay",
+    "failskillswap",
+    "noentrain",
+    "noreceiver",
+    "notrace"
+   ]
   },
   "scrappy": {
    "hooks": [
@@ -17157,7 +18454,14 @@
     "onStart",
     "onTryAddVolatile"
    ],
-   "flags": []
+   "flags": [
+    "cantsuppress",
+    "failroleplay",
+    "failskillswap",
+    "noentrain",
+    "noreceiver",
+    "notrace"
+   ]
   },
   "simple": {
    "hooks": [
@@ -17477,16 +18781,37 @@
    "hooks": [
     "onAfterTerastallization"
    ],
-   "flags": []
+   "flags": [
+    "failroleplay",
+    "failskillswap",
+    "noentrain",
+    "noreceiver",
+    "notrace"
+   ]
   },
   "terashell": {
-   "flags": []
+   "flags": [
+    "breakable",
+    "failroleplay",
+    "failskillswap",
+    "noentrain",
+    "noreceiver",
+    "notrace"
+   ]
   },
   "terashift": {
    "hooks": [
     "onSwitchIn"
    ],
-   "flags": []
+   "flags": [
+    "cantsuppress",
+    "failroleplay",
+    "failskillswap",
+    "noentrain",
+    "noreceiver",
+    "notrace",
+    "notransform"
+   ]
   },
   "teravolt": {
    "hooks": [
@@ -17705,7 +19030,9 @@
    "hooks": [
     "onTryHit"
    ],
-   "flags": []
+   "flags": [
+    "breakable"
+   ]
   },
   "whitesmoke": {
    "hooks": [
@@ -17734,19 +19061,29 @@
     "onStart",
     "onTryHit"
    ],
-   "flags": []
+   "flags": [
+    "breakable"
+   ]
   },
   "wonderguard": {
    "hooks": [
     "onTryHit"
    ],
-   "flags": []
+   "flags": [
+    "breakable",
+    "failroleplay",
+    "failskillswap",
+    "noentrain",
+    "noreceiver"
+   ]
   },
   "wonderskin": {
    "hooks": [
     "onModifyAccuracy"
    ],
-   "flags": []
+   "flags": [
+    "breakable"
+   ]
   },
   "zenmode": {
    "hooks": [
@@ -17754,7 +19091,14 @@
     "onResidual",
     "onStart"
    ],
-   "flags": []
+   "flags": [
+    "cantsuppress",
+    "failroleplay",
+    "failskillswap",
+    "noentrain",
+    "noreceiver",
+    "notrace"
+   ]
   },
   "zerotohero": {
    "hooks": [

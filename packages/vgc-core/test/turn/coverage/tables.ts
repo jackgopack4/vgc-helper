@@ -1,3 +1,4 @@
+import {ACCURACY_PCT} from '../../../src/turn/accuracy.gen';
 import * as T from '../../../src/turn/movedata';
 import {suggest} from './classify';
 import type {Cover, Entry} from './types';
@@ -33,9 +34,9 @@ export const MOVE_RULES: Rule[] = [
   rule('FIELD_MOVES', T.FIELD_MOVES, 'partial', 'targets the field; the effect is not valued', 'cov:target-class'),
   rule('SELF_MOVES', T.SELF_MOVES, 'partial', 'targets the user; the effect is not valued', 'cov:target-class'),
 ];
-/** Used only to check that every ACCURACY move has an entry (its cover stays the classifier's, see `accuracyNote`). */
-export const ACCURACY_IDS = names(T.ACCURACY);
-export const accuracyNote = ' [accuracy from movedata.ACCURACY]';
+/** Used only to check that every generated-accuracy move has an entry (its cover stays the classifier's, see `accuracyNote`). */
+export const ACCURACY_IDS = names(ACCURACY_PCT);
+export const accuracyNote = ' [accuracy from accuracy.gen]';
 
 export const ABILITY_RULES: Rule[] = [
   rule('INTIMIDATE', T.INTIMIDATE, 'handled', 'switch-in and Mega Attack drop, mixed over the victim ability', 'cov:intimidate'),
@@ -70,12 +71,12 @@ export function derive(rules: Rule[]): Record<string, Entry> {
   return out;
 }
 
-/** An ACCURACY move keeps its classifier cover; the note says the accuracy is modelled. */
+/** A move in the generated accuracy table keeps its classifier cover; the note says the accuracy is modelled. */
 export function accuracyEntries(): Record<string, Entry> {
   const out: Record<string, Entry> = {};
   for (const id of ACCURACY_IDS) {
     const s = suggest('move', toId(id));
-    out[toId(id)] = {cover: s.cover, note: s.note + accuracyNote, where: 'turn/movedata#ACCURACY', test: 'cov:accuracy', auto: true};
+    out[toId(id)] = {cover: s.cover, note: s.note + accuracyNote, where: 'turn/accuracy.gen#ACCURACY_PCT', test: 'cov:accuracy', auto: true};
   }
   return out;
 }

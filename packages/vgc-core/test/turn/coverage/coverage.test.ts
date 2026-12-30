@@ -16,6 +16,7 @@ import * as itemfx from '../../../src/turn/itemfx';
 import * as pivot from '../../../src/turn/pivot';
 import * as abilityfx from '../../../src/turn/abilityfx';
 import * as secondary from '../../../src/turn/secondary';
+import * as accuracyGen from '../../../src/turn/accuracy.gen';
 import {ABILITY_HAND, ABILITIES} from './abilities';
 import {CONDITIONS, CONDITION_HAND} from './conditions';
 import {ITEMS, ITEM_HAND} from './items';
@@ -28,7 +29,7 @@ import {GAP_GATE, toId, type Entry} from './types';
 import {suggest} from './classify';
 
 const MODULES: Record<string, Record<string, unknown>> = {
-  'turn/movedata': T, 'turn/status': status, 'turn/residual': residual, 'turn/itemfx': itemfx, 'state/reducer': reducer, 'turn/actions': actions, 'turn/order': order, 'turn/resolve': resolve, 'turn/table': table, 'turn/pivot': pivot, 'turn/abilityfx': abilityfx, 'turn/secondary': secondary,
+  'turn/movedata': T, 'turn/accuracy.gen': accuracyGen, 'turn/status': status, 'turn/residual': residual, 'turn/itemfx': itemfx, 'state/reducer': reducer, 'turn/actions': actions, 'turn/order': order, 'turn/resolve': resolve, 'turn/table': table, 'turn/pivot': pivot, 'turn/abilityfx': abilityfx, 'turn/secondary': secondary,
   'calc/build': build, 'calc/speed': speed, 'state/select': select,
 };
 
@@ -80,7 +81,7 @@ describe('coverage registry: completeness (M7b A2)', () => {
 });
 
 describe('coverage registry: every movedata table name has an entry (M7b A2)', () => {
-  const MOVE_TABLES = ['STALL_MOVES', 'GUARD_MOVES', 'SELF_MOVES', 'SIDE_MOVES', 'FIELD_MOVES', 'ALLY_ONLY', 'ALLY_OPTIONAL', 'REDIRECT', 'GUARDS', 'SPEED_CONTROL', 'CHARGE_MOVES', 'ACCURACY', 'STATUS_VALUE', 'IGNORE_REDIRECT_MOVES'];
+  const MOVE_TABLES = ['STALL_MOVES', 'GUARD_MOVES', 'SELF_MOVES', 'SIDE_MOVES', 'FIELD_MOVES', 'ALLY_ONLY', 'ALLY_OPTIONAL', 'REDIRECT', 'GUARDS', 'SPEED_CONTROL', 'CHARGE_MOVES', 'WEATHER_ACCURACY', 'STATUS_VALUE', 'IGNORE_REDIRECT_MOVES'];
   const ABILITY_TABLES = ['HOSPITALITY', 'SHADOW_TAG', 'INTIMIDATE', 'INTIMIDATE_RESPONSE', 'FIELD_SETTERS', 'MEGA_SOL', 'FLINCH_IMMUNE', 'PRIORITY_BLOCKERS', 'REDIRECT_IMMUNE', 'POWDER_IMMUNE', 'BYPASS_PROTECT', 'PRANKSTER', 'GOOD_AS_GOLD', 'NO_GUARD', 'DRAW_ABILITY'];
   const names = (v: unknown): string[] => {
     if (v instanceof Set) return [...v] as string[];
@@ -95,8 +96,13 @@ describe('coverage registry: every movedata table name has an entry (M7b A2)', (
     expect(exported.sort()).toEqual([...MOVE_TABLES, ...ABILITY_TABLES].sort());
   });
 
+  it('ACCURACY_PCT (generated): every move in gen 0 has an entry', () => {
+    const missing = Object.keys(accuracyGen.ACCURACY_PCT).filter(id => MOVE_IDS.includes(id) && !MOVES[toId(id)]);
+    expect(missing).toEqual([]);
+  });
+
   for (const name of MOVE_TABLES) {
-    it(`${name}: every move has an entry${name === 'ACCURACY' ? '' : ' that is handled or partial'}`, () => {
+    it(`${name}: every move has an entry that is handled or partial`, () => {
       const missing: string[] = [];
       const weak: string[] = [];
       for (const n of names((T as Record<string, unknown>)[name])) {
@@ -104,7 +110,7 @@ describe('coverage registry: every movedata table name has an entry (M7b A2)', (
         if (T.MISSING_IN_GEN0.moves.includes(id)) continue;
         const e = MOVES[id];
         if (!e) missing.push(id);
-        else if (name !== 'ACCURACY' && e.cover !== 'handled' && e.cover !== 'partial') weak.push(`${id}:${e.cover}`);
+        else if (e.cover !== 'handled' && e.cover !== 'partial') weak.push(`${id}:${e.cover}`);
       }
       expect({missing, weak}).toEqual({missing: [], weak: []});
     });

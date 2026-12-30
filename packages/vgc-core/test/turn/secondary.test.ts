@@ -29,6 +29,10 @@ const OPP = ['Rillaboom', 'Incineroar', 'Garchomp', 'Sneasler'];
 
 describe('data tables (M7b A11)', () => {
   const data = JSON.parse(readFileSync(join(__dirname, '../../data/sim-mechanics.json'), 'utf8')).moves as Record<string, {secondary?: {chance?: number; status?: string; volatileStatus?: string; boosts?: Record<string, number>; self?: unknown}[]; breaksProtect?: boolean}>;
+  it('cov:secondary-table Freeze-Dry has no freeze secondary: Champions sets `secondary: undefined` (M7c C1)', () => {
+    expect(SECONDARY.freezedry).toBeUndefined();
+    expect(data.freezedry.secondary).toBeUndefined();
+  });
   it('cov:secondary-table SECONDARY lists every non-self secondary with a flinch, status or stat drop in the sim data', () => {
     const want: Record<string, string> = {};
     for (const [id, m] of Object.entries(data)) {

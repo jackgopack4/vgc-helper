@@ -155,6 +155,11 @@ describe('hand tables against the Showdown data (M7b A10)', () => {
   const data = JSON.parse(readFileSync(join(__dirname, '..', '..', 'data', 'sim-mechanics.json'), 'utf8')) as {
     moves: Record<string, {flags?: string[]}>; abilities: Record<string, {flags?: string[]}>;
   };
+  it('REFLECTABLE has the moves a wiped flags overlay hid (M7c C1)', () => {
+    for (const m of ['encore', 'disable', 'growl', 'leer', 'screech', 'tailwhip', 'sandattack', 'smokescreen', 'strengthsap', 'toxicthread', 'poisongas']) {
+      expect(REFLECTABLE.has(m), m).toBe(true);
+    }
+  });
   it('REFLECTABLE is exactly the reflectable moves of the data', () => {
     const want = Object.entries(data.moves).filter(([, v]) => v.flags?.includes('reflectable')).map(([k]) => k).sort();
     expect([...REFLECTABLE].sort()).toEqual(want);

@@ -310,7 +310,8 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     const o = occ(tSide, tSlot);
     if (!o) return NO_LAND;
     const id = X.id!;
-    let l = accuracyOf(X.move!);
+    const wx = (fieldFor(X) ?? fieldNow).weather ?? '';
+    let l = accuracyOf(X.move!, {weather: wx});
     if (l < 1 && X.idx >= 0) {
       l = Math.min(1, l * (1 + (COMPOUND_EYES_ACC - 1) * abilityIs(X.side, X.idx, COMPOUND_EYES, X.mega)) * (1 + (WIDE_LENS_ACC - 1) * itemIs(X.side, X.idx, 'Wide Lens')));
     }
@@ -329,7 +330,6 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
       l *= 1 - X.pPos * blk;
     }
     const ch = CHARGE_MOVES[id];
-    const wx = (fieldFor(X) ?? fieldNow).weather ?? '';
     const sunny = /sun/i.test(wx), rainy = /rain/i.test(wx);
     if (ch && !(ch === 'unlessSun' && sunny) && !(ch === 'unlessRain' && rainy)) return NO_LAND;
     if (!ally && X.pPos > 0 && /psychic/i.test(fieldNow.terrain ?? '') && o.idx !== 'unknown') l *= 1 - X.pPos * isGrounded(state, {side: tSide, idx: o.idx});

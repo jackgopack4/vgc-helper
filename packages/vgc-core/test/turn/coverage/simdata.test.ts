@@ -61,3 +61,18 @@ describe('sim-mechanics.json (M7b A1)', () => {
     for (const m of ['roar', 'whirlwind', 'dragontail', 'circlethrow']) expect(force).toContain(m);
   });
 });
+
+describe('sim-mechanics.json flags (M7c C1)', () => {
+  const flags = (m: string): string[] => sim.moves[m].flags;
+  it('keeps base flags under Champions inherit overrides', () => {
+    expect(flags('moonblast')).toEqual(expect.arrayContaining(['protect', 'mirror']));
+    expect(flags('tackle')).toContain('contact');
+    expect(flags('flamewheel')).toContain('defrost');
+    expect(flags('icebeam')).toContain('protect');
+  });
+  it('has no wiped flags: 86 moves are empty in Showdown (Max, Z and a few status moves), a wiped overlay left 330', () => {
+    const empty = Object.entries(sim.moves).filter(([, m]: any) => m.flags.length === 0).map(([k]) => k);
+    expect(empty.length, empty.join(',')).toBeLessThan(100);
+  });
+});
+

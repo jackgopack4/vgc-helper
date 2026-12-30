@@ -45,13 +45,16 @@ export const DARK_AURA = set('Dark Aura');
  * the data).
  */
 export const REFLECTABLE: ReadonlySet<string> = set(
-  'attract', 'babydolleyes', 'block', 'captivate', 'charm', 'confuseray', 'cottonspore', 'defog', 'eerieimpulse', 'embargo',
-  'entrainment', 'faketears', 'featherdance', 'flash', 'flatter', 'foresight', 'forestscurse', 'gastroacid', 'glare', 'grasswhistle',
-  'healblock', 'healpulse', 'hypnosis', 'kinesis', 'leechseed', 'lovelykiss', 'magicpowder', 'meanlook', 'miracleeye', 'nobleroar',
-  'odorsleuth', 'partingshot', 'poisonpowder', 'powder', 'roar', 'sappyseed', 'scaryface', 'simplebeam', 'sing', 'sleeppowder',
-  'soak', 'spicyextract', 'spiderweb', 'spikes', 'spite', 'spore', 'spotlight', 'stealthrock', 'stickyweb', 'stringshot',
-  'stunspore', 'swagger', 'sweetkiss', 'sweetscent', 'taunt', 'tearfullook', 'telekinesis', 'thunderwave', 'tickle', 'topsyturvy',
-  'torment', 'toxic', 'toxicspikes', 'venomdrench', 'whirlwind', 'willowisp', 'worryseed', 'yawn',
+  'attract', 'babydolleyes', 'block', 'captivate', 'charm', 'confide', 'confuseray', 'corrosivegas', 'cottonspore', 'darkvoid',
+  'defog', 'disable', 'eerieimpulse', 'embargo', 'encore', 'entrainment', 'faketears', 'featherdance', 'flash', 'flatter',
+  'floralhealing', 'foresight', 'forestscurse', 'gastroacid', 'glare', 'grasswhistle', 'growl', 'healblock', 'healpulse',
+  'hypnosis', 'kinesis', 'leechseed', 'leer', 'lovelykiss', 'magicpowder', 'meanlook', 'metalsound', 'miracleeye', 'nobleroar',
+  'odorsleuth', 'partingshot', 'playnice', 'poisongas', 'poisonpowder', 'powder', 'purify', 'roar', 'sandattack', 'sappyseed',
+  'scaryface', 'screech', 'simplebeam', 'sing', 'sleeppowder', 'smokescreen', 'soak', 'spicyextract', 'spiderweb', 'spikes',
+  'spite', 'spore', 'spotlight', 'stealthrock', 'stickyweb', 'strengthsap', 'stringshot', 'stunspore', 'supersonic', 'swagger',
+  'sweetkiss', 'sweetscent', 'tailwhip', 'tarshot', 'taunt', 'tearfullook', 'telekinesis', 'thunderwave', 'tickle',
+  'topsyturvy', 'torment', 'toxic', 'toxicspikes', 'toxicthread', 'trickortreat', 'venomdrench', 'whirlwind', 'willowisp',
+  'worryseed', 'yawn',
 );
 
 /**
