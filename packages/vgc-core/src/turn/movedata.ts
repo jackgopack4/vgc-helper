@@ -47,6 +47,15 @@ export const SPEED_CONTROL: Readonly<Record<string, SpeedKind>> = {
   tailwind: 'tailwind', trickroom: 'trickRoom', icywind: 'speedDrop', electroweb: 'speedDrop',
   thunderwave: 'paralysis', glare: 'paralysis', stunspore: 'paralysis', nuzzle: 'paralysis',
 };
+/**
+ * Semi-invulnerable two-turn moves (M7c C10): from the end of the charge turn until it strikes, the user cannot be hit by a move that is not
+ * on its list, whatever the accuracy (`hitStepInvulnerabilityEvent`, `sim/battle-actions.ts:687`). Lists from `data/moves.ts`: Fly 5925, Bounce
+ * 1731, Dig 3616, Dive 3785, Phantom Force 13335 (no exception). No Guard on either mon lets every move through (`data/abilities.ts:2970`).
+ */
+const SKY_HITTERS = ['gust', 'twister', 'skyuppercut', 'thunder', 'hurricane', 'smackdown', 'thousandarrows'] as const;
+export const SEMI_INVULNERABLE: Readonly<Record<string, readonly string[]>> = {
+  fly: SKY_HITTERS, bounce: SKY_HITTERS, dig: ['earthquake', 'magnitude'], dive: ['surf', 'whirlpool'], phantomforce: [],
+};
 /** Charge and semi-invulnerable moves deal nothing on the first turn. */
 export const CHARGE_MOVES: Readonly<Record<string, 'always' | 'unlessSun' | 'unlessRain'>> = {
   solarbeam: 'unlessSun', solarblade: 'unlessSun', meteorbeam: 'always', electroshot: 'unlessRain',

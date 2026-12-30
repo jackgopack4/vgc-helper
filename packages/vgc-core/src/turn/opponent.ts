@@ -116,6 +116,13 @@ function listActions(x: Ctx, slot: Slot): {infos: OppActionInfo[]; hasProtect: n
     for (const m of Object.keys(probs)) delete probs[m];
     probs[locked] = 1;
   }
+  // M7c C10: a mon that charged a two-turn move uses it, and does not switch (the mover list below reads the flag).
+  const lockedCharge = vol?.charging;
+  if (lockedCharge) {
+    const locked = Object.keys(probs).find(m => moveId(m) === moveId(lockedCharge.move)) ?? lockedCharge.move;
+    for (const m of Object.keys(probs)) delete probs[m];
+    probs[locked] = 1;
+  }
   let restricted = false;
   const myImprisoned = new Set(state.sides.me.actives.flatMap(i => {
     const t = i === null ? undefined : state.sides.me.team[i];
@@ -148,7 +155,9 @@ function listActions(x: Ctx, slot: Slot): {infos: OppActionInfo[]; hasProtect: n
     const damaging = moveCategory(move) !== 'Status';
     const push = (target: TargetRef, hits: OppHit[]) => infos.push({action: {kind: 'move', slot, idx, move, target}, weight: p, kind: 'move', hits, score: 0});
     if (cls === 'foe' || cls === 'allyOptional') {
-      for (const m of mine) push({kind: 'foe', slot: m.slot}, damaging ? [hitOn(x, idx, move, m, 1)] : []);
+      // The target of a charged move was fixed when it was charged, unless that slot has emptied.
+      const fixed = lockedCharge?.target !== undefined && mine.some(q => q.slot === lockedCharge.target) ? lockedCharge.target : undefined;
+      for (const m of mine) if (fixed === undefined || m.slot === fixed) push({kind: 'foe', slot: m.slot}, damaging ? [hitOn(x, idx, move, m, 1)] : []);
     } else if (cls === 'spreadFoes' || cls === 'spreadAll') {
       const n = spreadCount(state);
       push({kind: cls}, mine.map(m => hitOn(x, idx, move, m, n)));
@@ -158,7 +167,7 @@ function listActions(x: Ctx, slot: Slot): {infos: OppActionInfo[]; hasProtect: n
   if (protectMove) infos.push({action: {kind: 'move', slot, idx, move: protectMove, target: {kind: 'self'}}, weight: hasProtect, kind: 'protect', hits: [], score: 0});
 
   const bench = state.sides.opp.team.map((m, i) => ({m, i})).filter(({m}) => m.brought && !m.fainted && !m.active);
-  const trapped = trappedByShadowTag(state, 'opp', mon);
+  const trapped = !!lockedCharge || trappedByShadowTag(state, 'opp', mon);
   if (!trapped) for (const {i} of bench) infos.push({action: {kind: 'switch', slot, idx, to: i}, weight: 1, kind: 'switch', hits: [], score: 0});
   const broughtN = state.sides.opp.team.filter(m => m.brought).length;
   const unseen = state.sides.opp.team.filter(m => !m.brought && !m.fainted).length;

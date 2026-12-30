@@ -117,6 +117,10 @@ export function legalActions(state: BattleState, slot: Slot, cfg: TurnConfig = T
   // An encored move that Taunt or Disable also blocks leaves nothing to use (the game would play Struggle, which is not modelled).
   if (vol?.encore && set.moves.some(m => moveId(m) === moveId(vol.encore!.move))) moves = moves.filter(m => moveId(m) === moveId(vol.encore!.move));
   if (cfg.search.pruneFailing && mon.turnsActive > 0) moves = moves.filter(m => !FIRST_TURN_ONLY.has(moveId(m)));
+  // M7c C10: a mon that charged a two-turn move has no choice: it uses the move, and cannot switch (`sim/pokemon.ts:1104` `getMoveRequestData` sets `trapped`).
+  const charging = vol?.charging;
+  const hardLocked = !!charging && moves.length > 0 && set.moves.some(m => moveId(m) === moveId(charging.move));
+  if (hardLocked) moves = set.moves.filter(m => moveId(m) === moveId(charging!.move) && !!lookupMove(m));
 
   const mega = canMega(state, mon);
   const out: Action[] = [];
@@ -125,9 +129,11 @@ export function legalActions(state: BattleState, slot: Slot, cfg: TurnConfig = T
     const targets: TargetRef[] = [];
     const cls = targetClass(m, onPsychicTerrain(state, {side: 'me', idx: state.sides.me.actives[slot]!}));
     const damaging = moveCategory(m) !== 'Status';
-    if (cls === 'foe' || cls === 'allyOptional') for (const s of foes) targets.push({kind: 'foe', slot: s});
-    if (cls === 'allyOptional' && partner) targets.push({kind: 'ally'});
-    if (cls === 'foe' && damaging && cfg.search.allowAllyAttacks && partner) targets.push({kind: 'ally'});
+    // The target was fixed when the move was charged; it moves to the other foe if that slot has emptied.
+    const lockedSlot = hardLocked && charging!.target !== undefined && foes.includes(charging!.target) ? charging!.target : undefined;
+    if (cls === 'foe' || cls === 'allyOptional') for (const s of foes) if (lockedSlot === undefined || s === lockedSlot) targets.push({kind: 'foe', slot: s});
+    if (cls === 'allyOptional' && partner && !hardLocked) targets.push({kind: 'ally'});
+    if (cls === 'foe' && damaging && cfg.search.allowAllyAttacks && partner && !hardLocked) targets.push({kind: 'ally'});
     if (cls === 'spreadFoes' && foes.length) targets.push({kind: 'spreadFoes'});
     if (cls === 'spreadAll') targets.push({kind: 'spreadAll'});
     if (cls === 'self') targets.push({kind: 'self'});
@@ -143,7 +149,7 @@ export function legalActions(state: BattleState, slot: Slot, cfg: TurnConfig = T
       }
     }
   }
-  const trapped = trappedByShadowTag(state, 'me', mon);
+  const trapped = hardLocked || trappedByShadowTag(state, 'me', mon);
   for (let i = 0; !trapped && i < state.sides.me.team.length; i++) {
     const t = state.sides.me.team[i];
     if (t.brought && !t.fainted && !t.active) out.push({kind: 'switch', slot, to: i});

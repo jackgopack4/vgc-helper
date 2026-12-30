@@ -34,10 +34,11 @@ export interface FieldChanged extends Base {
   /** The mon that set the weather, terrain or room, when known. Its Rock, Terrain Extender or Light Clay lengthens the field (M7b A12). */
   by?: {side: SideId; species: string};
 }
-export type VolatileKind = 'taunt' | 'encore' | 'disable' | 'confusion' | 'substitute' | 'perish' | 'leechseed' | 'yawn' | 'throatchop' | 'imprison' | 'torment';
+export type VolatileKind = 'taunt' | 'encore' | 'disable' | 'confusion' | 'substitute' | 'perish' | 'leechseed' | 'yawn' | 'throatchop' | 'imprison' | 'torment' | 'twoturn';
 /**
  * A volatile condition starts or ends. `value`: `false` ends it. Taunt, perish, yawn and substitute take a number (`true` = the
- * usual start value: taunt 3, perish 3, yawn 2, substitute 25). Encore and disable take the move name. Confusion and leechseed take `true`.
+ * usual start value: taunt 3, perish 3, yawn 2, substitute 25). Encore, disable and twoturn take the move name (twoturn: the mon is
+ * charging a two-turn move and uses it next turn; the reducer also sets it from a `MoveUsed` of such a move, M7c C10). Confusion and leechseed take `true`.
  */
 export interface VolatileChanged extends Base { type: 'VolatileChanged'; side: SideId; species: string; volatile: VolatileKind; value: boolean | number | string }
 export interface Fainted extends Base { type: 'Fainted'; side: SideId; species: string }

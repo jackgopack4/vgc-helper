@@ -10,7 +10,7 @@ import type {BattleState, Slot} from '../state/types';
 import type {SideId} from '../types';
 import {isCommanding, megaFormeOf, trappedByShadowTag} from './actions';
 import {
-  BYPASS_PROTECT, CHARGE_MOVES, DRAW_ABILITY, GOOD_AS_GOLD, NO_GUARD, PRANKSTER, FIELD_SETTERS, HOSPITALITY, HOSPITALITY_HEAL, INTIMIDATE, INTIMIDATE_RESPONSE, MEGA_SOL, POWDER_IMMUNE, POWDER_MOVES, PIERCE_DAMAGE, PRIORITY_BLOCKERS, REDIRECT, REDIRECT_IMMUNE, SPEED_CONTROL,
+  BYPASS_PROTECT, CHARGE_MOVES, SEMI_INVULNERABLE, DRAW_ABILITY, GOOD_AS_GOLD, NO_GUARD, PRANKSTER, FIELD_SETTERS, HOSPITALITY, HOSPITALITY_HEAL, INTIMIDATE, INTIMIDATE_RESPONSE, MEGA_SOL, POWDER_IMMUNE, POWDER_MOVES, PIERCE_DAMAGE, PRIORITY_BLOCKERS, REDIRECT, REDIRECT_IMMUNE, SPEED_CONTROL,
   STALL_MOVES, STATUS_VALUE, FLINCH_IMMUNE, accuracyOf, moveId, targetClass, type SpeedKind,
 } from './movedata';
 import type {OppActionInfo} from './opponent';
@@ -422,6 +422,33 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
   /** A Protect-family move fails when no other mon is going to move after it: the others all switch or pass (the reducer's `TurnEnded` rule, M7c C3). */
   const lastMover = (g: Actor): boolean => ![...actors.me, ...actors.opp].some(a => a !== g && a.idx >= 0 && a.kind !== 'switch' && a.kind !== 'pass');
   const NO_LAND = {full: 0, pierce: 0};
+  /** The mon charged this move last turn, so it strikes now (M7c C10). */
+  const striking = (A: Actor): boolean => {
+    const c = A.idx >= 0 && A.id ? state.sides[A.side].team[A.idx].volatiles?.charging : undefined;
+    return !!c && moveId(c.move) === A.id;
+  };
+  /** The actor's move is the first turn of a two-turn move: it charges and deals nothing yet (Solar Beam in sun and Electro Shot in rain skip it). */
+  const chargesNow = (A: Actor): boolean => {
+    const ch = A.id ? CHARGE_MOVES[A.id] : undefined;
+    if (!ch || striking(A)) return false;
+    const wx = (fieldFor(A) ?? fieldNow).weather ?? '';
+    return !(ch === 'unlessSun' && /sun/i.test(wx)) && !(ch === 'unlessRain' && /rain/i.test(wx));
+  };
+  /**
+   * P(X's move finds the target of the slot out of reach): the target is in the air, underground, underwater or in the shadows. On the charge
+   * turn that holds when the target's move goes first and is not stopped; on the strike turn, until the target's own move comes (M7c C10).
+   * A move on the list of exceptions, and No Guard on either mon, go through.
+   */
+  const outOfReach = (X: Actor, tSide: SideId, tSlot: Slot): number => {
+    const T = actors[tSide][tSlot];
+    if (T === X || T.idx < 0 || T.kind !== 'attack' || !T.id || !SEMI_INVULNERABLE[T.id] || !X.id) return 0;
+    const sa = statusActs(state, T.side, T.idx, T.move);
+    const moves = (1 - (forcedP.get(T) ?? 0)) * (1 - flinch[T.side][T.slot]) * sa.pass * (1 - sa.selfHit) * sa.par;
+    const held = striking(T) ? 1 - before(T, X) : chargesNow(T) ? before(T, X) * moves : 0;
+    if (held <= 0 || SEMI_INVULNERABLE[T.id].includes(X.id)) return 0;
+    const noGuard = 1 - (1 - abilityIs(X.side, X.idx, NO_GUARD, X.mega)) * (1 - abilityIs(tSide, T.idx, NO_GUARD, T.mega));
+    return clamp01(held * (1 - noGuard));
+  };
   /**
    * `full`: P(the hit lands at full strength). `pierce`: P(it lands through Protect or a guard at 1/4 damage:
    * Unseen Fist, Piercing Drill).
@@ -452,9 +479,9 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
       const blk = Math.max(0, ...actors[tSide].filter(a => a.idx >= 0).map(a => abilityVs(X, tSide, a.idx, PRIORITY_BLOCKERS, a.mega)));
       l *= 1 - X.pPos * blk;
     }
-    const ch = CHARGE_MOVES[id];
-    const sunny = /sun/i.test(wx), rainy = /rain/i.test(wx);
-    if (ch && !(ch === 'unlessSun' && sunny) && !(ch === 'unlessRain' && rainy)) return NO_LAND;
+    // A two-turn move deals nothing on its charge turn; the strike turn lands as usual (M7c C10). Champions has no Power Herb (`lookupItem` finds none).
+    if (chargesNow(X)) return NO_LAND;
+    if (!ally) l *= 1 - outOfReach(X, tSide, tSlot);
     if (!ally && X.pPos > 0 && /psychic/i.test(fieldNow.terrain ?? '') && o.idx !== 'unknown') l *= 1 - X.pPos * isGrounded(state, {side: tSide, idx: o.idx});
     const bypass = contact(X) ? abilityIs(X.side, X.idx, BYPASS_PROTECT, X.mega) : 0;
     let open = 1, through = 1;
@@ -1389,6 +1416,23 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
       for (const [stat, delta] of Object.entries(ss) as [StageStat, number][]) {
         stages[X.side][X.slot][stat] = (stages[X.side][X.slot][stat] ?? 0) + delta * flip * lands;
       }
+    }
+  }
+
+  // Charge turn (M7c C10): the attack comes next turn. Its damage is valued at `delayed`, for the part of the time the user lives to use it,
+  // the target is still there, and the strike hits. Next turn's Protect and speed are not read.
+  for (const X of attackers) {
+    if (X.kind !== 'attack' || X.idx < 0 || !chargesNow(X)) continue;
+    const a = acts.get(X) ?? 0;
+    if (a <= 0) continue;
+    const acc = accuracyOf(X.move!, {weather: (fieldFor(X) ?? fieldNow).weather ?? ''});
+    const alive = 1 - (X.side === 'me' ? koMe : koOpp)[X.slot];
+    for (const h of allHits.get(X)!) {
+      const o = h.ally ? undefined : occ(h.tSide, h.tSlot, h.rep);
+      if (!o || o.idx === 'unknown') continue;
+      const stays = 1 - (h.tSide === 'opp' ? koOpp : koMe)[h.tSlot];
+      const d = dmgOf(h);
+      eot[h.tSide][h.tSlot] -= a * alive * stays * h.share * acc * Math.min(o.hp, d.meanPct) * ctx.cfg.value.delayed;
     }
   }
 

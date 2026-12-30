@@ -4,6 +4,7 @@ import {heldItem, isMegaForme} from './select';
 import {castformForme, formeAfterMove, formeAfterSwitchOut, formeFamily, hungerSwitched} from '../data/formes';
 import {toId} from '../format';
 import {normalizeTerrain, normalizeWeather} from '../calc/build';
+import {CHARGE_MOVES} from '../turn/movedata';
 import type {PokemonSet, SideId} from '../types';
 import type {ApplyResult, BattleState, BoostId, MonState, SideFieldState, SideState, StateIssue, Volatiles} from './types';
 
@@ -42,7 +43,7 @@ const afterLeaving = (m: MonState): Volatiles | undefined => {
   return tidy({sleepTurns, freezeTurns, toxicTurns: m.status === 'tox' ? 0 : undefined});
 };
 const tickTurns = (t: number | undefined): number | undefined => (t !== undefined && t > 1 ? t - 1 : undefined);
-const tickMove = (t: {move: string; turns: number} | undefined): {move: string; turns: number} | undefined =>
+const tickMove = <T extends {move: string; turns: number}>(t: T | undefined): T | undefined =>
   (t && t.turns > 1 ? {...t, turns: t.turns - 1} : undefined);
 
 const zeroBoosts = (): Record<BoostId, number> => ({atk: 0, def: 0, spa: 0, spd: 0, spe: 0});
@@ -271,7 +272,22 @@ export function apply(state: BattleState, ev: BattleEvent): ApplyResult {
         moves.push(move);
       }
       const isProtect = PROTECT_MOVES.has(id);
+      // A two-turn move (M7c C10): the first use charges, the next one (the volatile has ticked once) strikes. Sun and rain skip the charge of
+      // Solar Beam and Electro Shot.
+      let vols = a.mon.volatiles;
+      const ch = CHARGE_MOVES[id];
+      if (ch && !ev.failed) {
+        const wx = state.field.weather?.name ?? '';
+        const cur = vols?.charging;
+        if (cur && toId(cur.move) === id && cur.turns === 1) vols = tidy({...vols, charging: undefined});
+        else if (!(cur && toId(cur.move) === id) && !(ch === 'unlessSun' && /sun/i.test(wx)) && !(ch === 'unlessRain' && /rain/i.test(wx))) {
+          const foe = ev.target === undefined ? -1 : findMon(state, ev.side === 'me' ? 'opp' : 'me', ev.target);
+          const slot = foe < 0 ? undefined : state.sides[ev.side === 'me' ? 'opp' : 'me'].team[foe].slot;
+          vols = {...vols, charging: {move, turns: 2, ...(slot === undefined ? {} : {target: slot})}};
+        }
+      }
       const moved = patchMon(state, ev.side, a.idx, {
+        ...(vols === a.mon.volatiles ? {} : {volatiles: vols}),
         revealed: {...a.mon.revealed, moves}, lastMove: move,
         allySwitchStreak: id === 'allyswitch' ? (a.mon.lastMove && toId(a.mon.lastMove) === 'allyswitch' ? (a.mon.allySwitchStreak ?? 0) + 1 : 1) : 0,
         usedProtectThisTurn: isProtect || a.mon.usedProtectThisTurn,
@@ -323,6 +339,7 @@ export function apply(state: BattleState, ev: BattleEvent): ApplyResult {
         case 'substitute': { const n = off ? 0 : num(25); if (n > 0) v.substitute = n; else delete v.substitute; break; }
         case 'perish': if (off) { delete v.perish; delete v.perishFresh; } else { v.perish = num(3); v.perishFresh = true; } break;
         case 'encore': if (typeof ev.value === 'string') v.encore = {move: canonicalName('move', ev.value) ?? ev.value, turns: 3}; else delete v.encore; break;
+        case 'twoturn': if (typeof ev.value === 'string') v.charging = {move: canonicalName('move', ev.value) ?? ev.value, turns: 2, ...(v.charging?.target === undefined ? {} : {target: v.charging.target})}; else delete v.charging; break;
         case 'disable': if (typeof ev.value === 'string') v.disable = {move: canonicalName('move', ev.value) ?? ev.value, turns: 4}; else delete v.disable; break;
         case 'confusion': if (off) delete v.confusion; else v.confusion = 0; break;
         case 'leechseed':
@@ -501,7 +518,7 @@ export function apply(state: BattleState, ev: BattleEvent): ApplyResult {
 function tickVolatiles(m: MonState): Volatiles | undefined {
   const v = m.volatiles!;
   return tidy({
-    taunt: tickTurns(v.taunt), throatChop: tickTurns(v.throatChop), imprison: v.imprison, torment: v.torment, yawn: tickTurns(v.yawn), encore: tickMove(v.encore), disable: tickMove(v.disable),
+    taunt: tickTurns(v.taunt), throatChop: tickTurns(v.throatChop), imprison: v.imprison, torment: v.torment, yawn: tickTurns(v.yawn), encore: tickMove(v.encore), disable: tickMove(v.disable), charging: tickMove(v.charging),
     confusion: v.confusion === undefined ? undefined : v.confusion + 1,
     substitute: v.substitute, leechSeed: v.leechSeed, leechSeedBy: v.leechSeedBy,
     // A count that was reported this turn is already the count after this turn's end.

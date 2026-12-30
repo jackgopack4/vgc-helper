@@ -6,7 +6,7 @@ const SOURCES = ['cli', 'voice', 'vision', 'tap'];
 const SIDES = ['me', 'opp'];
 const STATUSES = ['brn', 'par', 'psn', 'tox', 'slp', 'frz'];
 const STATS = ['atk', 'def', 'spa', 'spd', 'spe'];
-const VOLATILES = ['taunt', 'encore', 'disable', 'confusion', 'substitute', 'perish', 'leechseed', 'yawn', 'throatchop', 'imprison', 'torment'];
+const VOLATILES = ['taunt', 'encore', 'disable', 'confusion', 'substitute', 'perish', 'leechseed', 'yawn', 'throatchop', 'imprison', 'torment', 'twoturn'];
 const FIELD_KINDS = ['weather', 'terrain', 'trickroom', 'tailwind', 'reflect', 'lightscreen', 'auroraveil', 'gravity', 'magicroom', 'wonderroom', 'stealthrock', 'spikes', 'toxicspikes', 'stickyweb'];
 const SIDED_FIELD_KINDS = ['tailwind', 'reflect', 'lightscreen', 'auroraveil', 'stealthrock', 'spikes', 'toxicspikes', 'stickyweb'];
 /** Hazards that stack: the most layers each takes. */
@@ -73,7 +73,7 @@ export function validateEvent(input: unknown): ValidationResult {
       side(); species();
       if (!VOLATILES.includes(e.volatile as string)) { errors.push(`volatile must be ${VOLATILES.join('|')}`); break; }
       if (e.value === false) break;
-      if (['encore', 'disable'].includes(e.volatile as string)) {
+      if (['encore', 'disable', 'twoturn'].includes(e.volatile as string)) {
         if (!isStr(e.value)) errors.push(`${String(e.volatile)} value must be a move name, or false to end it`);
       } else if (['confusion', 'leechseed', 'imprison', 'torment'].includes(e.volatile as string)) {
         if (e.value !== true) errors.push(`${String(e.volatile)} value must be true or false`);

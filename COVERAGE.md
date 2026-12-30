@@ -9,7 +9,7 @@ Gap gate: no `gap`, no `deferred` without `agreed`, and no `partial` that values
 |---|---|---|---|---|---|---|---|---|
 | ability | 46 | 67 | 8 | 96 | 11 | 0 | 132 | 228 |
 | item | 43 | 112 | 3 | 19 | 1 | 0 | 44 | 178 |
-| move | 118 | 164 | 114 | 139 | 0 | 0 | 250 | 535 |
+| move | 118 | 169 | 109 | 139 | 0 | 0 | 250 | 535 |
 | condition | 0 | 26 | 10 | 2 | 0 | 0 | 1 | 38 |
 | species | 0 | 92 | 7 | 10 | 0 | 0 | 0 | 109 |
 
@@ -296,7 +296,7 @@ Entries at or above the gate that are a gap, a deferred without `agreed`, or a p
 | species | Zoroark | unmeasured | gap | M8+ | Illusion shows the last team member; not modelled |
 | species | Zoroark-Hisui | unmeasured | gap | M8+ | Illusion shows the last team member; not modelled |
 
-## Partial and deferred (142)
+## Partial and deferred (137)
 
 | kind | id | weight | cover | closes in | note |
 |---|---|---|---|---|---|
@@ -339,7 +339,6 @@ Entries at or above the gate that are a gap, a deferred without `agreed`, or a p
 | move | banefulbunker | 0.0027 | partial |  | blocks like Protect; the contact poison is not modelled |
 | move | kingsshield | 0.0025 | partial |  | blocks like Protect; the Attack drop on contact is not modelled |
 | item | ejectbutton | 0.0024 | partial |  | a surviving hit sends the holder out; only the strongest hit counts, the replacement is unknown (opponent) or the first bench mon (mine) |
-| move | phantomforce | 0.0024 | partial |  | deals nothing on the charge turn; the user is still hittable on that turn, as for Fly |
 | move | luminacrash | 0.0024 | partial |  | secondary stat drop on the target: chance x P(lands) x P(it has not moved); Attack and Special Attack drops weaken its later hits, other drops are valued as stage points; evasion drops are ignored; Serene Grace and Shield Dust answered |
 | move | batonpass | 0.0022 | partial |  | pivot only: stat changes are not passed |
 | move | raindance | 0.0022 | partial | C5 | targets the field; the effect is not valued |
@@ -395,22 +394,18 @@ Entries at or above the gate that are a gap, a deferred without `agreed`, or a p
 | item | redcard | unmeasured | partial |  | a surviving hit sends the attacker out after its move; the replacement is unknown or the first bench mon |
 | move | aquaring | unmeasured | partial | C5 | targets the user; the effect is not valued |
 | move | aromaticmist | unmeasured | partial | C5 | targets the partner; the effect is not valued |
-| move | bounce | unmeasured | partial |  | deals nothing on the charge turn; the user is still hittable on that turn, as for Fly |
 | move | bulldoze | unmeasured | partial |  | secondary stat drop on the target: chance x P(lands) x P(it has not moved); Attack and Special Attack drops weaken its later hits, other drops are valued as stage points; evasion drops are ignored; Serene Grace and Shield Dust answered |
 | move | charge | unmeasured | partial |  | the +1 Special Defense is valued; the Electric boost on the next move is not |
 | move | chillingwater | unmeasured | partial |  | secondary stat drop on the target: chance x P(lands) x P(it has not moved); Attack and Special Attack drops weaken its later hits, other drops are valued as stage points; evasion drops are ignored; Serene Grace and Shield Dust answered |
 | move | circlethrow | unmeasured | partial |  | target leaves after the move; the replacement is unknown (opponent) or the first bench mon (mine); Suction Cups and Guard Dog hold |
 | move | counter | unmeasured | partial |  | returns twice the physical damage taken from a foe hit that lands first; both max HPs are taken as equal |
 | move | crushclaw | unmeasured | partial |  | secondary stat drop on the target: chance x P(lands) x P(it has not moved); Attack and Special Attack drops weaken its later hits, other drops are valued as stage points; evasion drops are ignored; Serene Grace and Shield Dust answered |
-| move | dig | unmeasured | partial |  | deals nothing on the charge turn; the user is still hittable on that turn, as for Fly |
-| move | dive | unmeasured | partial |  | deals nothing on the charge turn; the user is still hittable on that turn, as for Fly |
 | move | doodle | unmeasured | partial |  | the user gets the target ability for later reads this turn; the partner copy is left out |
 | move | dragontail | unmeasured | partial |  | target leaves after the move; the replacement is unknown (opponent) or the first bench mon (mine); Suction Cups and Guard Dog hold |
 | move | drumbeating | unmeasured | partial |  | secondary stat drop on the target: chance x P(lands) x P(it has not moved); Attack and Special Attack drops weaken its later hits, other drops are valued as stage points; evasion drops are ignored; Serene Grace and Shield Dust answered |
 | move | electricterrain | unmeasured | partial | C5 | targets the field; the effect is not valued |
 | move | endure | unmeasured | partial |  | counted in the Protect chain; the 1 HP survival is not modelled |
 | move | firelash | unmeasured | partial |  | secondary stat drop on the target: chance x P(lands) x P(it has not moved); Attack and Special Attack drops weaken its later hits, other drops are valued as stage points; evasion drops are ignored; Serene Grace and Shield Dust answered |
-| move | fly | unmeasured | partial |  | deals nothing on the charge turn; the user is still hittable on that turn (semi-invulnerable, not modelled) |
 | move | gastroacid | unmeasured | partial |  | the target ability is removed for later reads this turn; the calc damage and the long-term value are left out |
 | move | grassyterrain | unmeasured | partial | C5 | targets the field; the effect is not valued |
 | move | gravity | unmeasured | partial | C5 | targets the field; the effect is not valued |

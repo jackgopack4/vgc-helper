@@ -21,6 +21,12 @@ export interface Volatiles {
   imprison?: boolean;
   /** Torment: the mon cannot use the move it used last (data/moves.ts:19708). Lasts while it stays in (M7c C6). */
   torment?: boolean;
+  /**
+   * A two-turn move the mon charged and has yet to use (Fly, Dig, Dive, Bounce, Phantom Force, Solar Beam...): `turns` 2 on the charge turn,
+   * 1 on the turn it strikes. While set the mon's only action is that move, and Fly, Dig, Dive, Bounce and Phantom Force make it
+   * semi-invulnerable until it strikes (`data/conditions.ts:287`, M7c C10). `target`: the foe slot the move was aimed at.
+   */
+  charging?: {move: string; turns: number; target?: Slot};
   /** Disable: the blocked move and the turns left (4 when applied). */
   disable?: {move: string; turns: number};
   /** Confusion: turns the mon has already spent confused while on the field (0 when applied). */
