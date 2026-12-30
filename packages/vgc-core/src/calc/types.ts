@@ -43,6 +43,10 @@ export interface FieldState {
   /** A Fairy Aura or Dark Aura holder is on the field: all Fairy or Dark moves are 1.33x (M7b A10). */
   fairyAura?: boolean;
   darkAura?: boolean;
+  /** Gravity grounds everything; Magic Room turns items off; Wonder Room swaps Defense and Special Defense (M7b A12). */
+  gravity?: boolean;
+  magicRoom?: boolean;
+  wonderRoom?: boolean;
   sides?: Partial<Record<SideId, SideEffects>>;
 }
 

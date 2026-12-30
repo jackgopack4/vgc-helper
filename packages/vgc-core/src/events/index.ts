@@ -22,7 +22,7 @@ export interface StatusChanged extends Base { type: 'StatusChanged'; side: SideI
 export interface StatChanged extends Base { type: 'StatChanged'; side: SideId; species: string; stat: 'atk' | 'def' | 'spa' | 'spd' | 'spe'; delta: number }
 export interface ItemRevealed extends Base { type: 'ItemRevealed'; side: SideId; species: string; item: string; consumed?: boolean }
 export interface AbilityRevealed extends Base { type: 'AbilityRevealed'; side: SideId; species: string; ability: string }
-export type FieldKind = 'weather' | 'terrain' | 'trickroom' | 'tailwind' | 'reflect' | 'lightscreen' | 'auroraveil';
+export type FieldKind = 'weather' | 'terrain' | 'trickroom' | 'tailwind' | 'reflect' | 'lightscreen' | 'auroraveil' | 'gravity' | 'magicroom' | 'wonderroom';
 export interface FieldChanged extends Base {
   type: 'FieldChanged';
   kind: FieldKind;
@@ -30,6 +30,8 @@ export interface FieldChanged extends Base {
   value: string | boolean;
   /** Required for tailwind and screens. */
   side?: SideId;
+  /** The mon that set the weather, terrain or room, when known. Its Rock, Terrain Extender or Light Clay lengthens the field (M7b A12). */
+  by?: {side: SideId; species: string};
 }
 export type VolatileKind = 'taunt' | 'encore' | 'disable' | 'confusion' | 'substitute' | 'perish' | 'leechseed' | 'yawn';
 /**

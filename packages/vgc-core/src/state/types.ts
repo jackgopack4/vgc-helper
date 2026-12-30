@@ -83,6 +83,10 @@ export interface FieldTracker {
   weather?: Timer & {name: string};
   terrain?: Timer & {name: string};
   trickRoom?: Timer;
+  /** Gravity, Magic Room and Wonder Room (M7b A12). */
+  gravity?: Timer;
+  magicRoom?: Timer;
+  wonderRoom?: Timer;
   sides: Record<SideId, SideFieldState>;
 }
 

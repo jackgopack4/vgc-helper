@@ -8,7 +8,23 @@ import type {PokemonSet, SideId} from '../types';
 import type {ApplyResult, BattleState, BoostId, MonState, SideFieldState, SideState, StateIssue, Volatiles} from './types';
 
 const MAX_BROUGHT = 4;
-const DURATION = {weather: 5, terrain: 5, trickRoom: 5, tailwind: 4, screen: 5};
+const DURATION = {weather: 5, terrain: 5, trickRoom: 5, tailwind: 4, screen: 5, room: 5, gravity: 5};
+/** Turns a field lasts with the extending item (Heat Rock, Damp Rock, Smooth Rock, Icy Rock, Terrain Extender, Light Clay). */
+const EXTENDED = 8;
+const WEATHER_ROCK: Record<string, string> = {Sun: 'Heat Rock', Rain: 'Damp Rock', Sand: 'Smooth Rock', Snow: 'Icy Rock', Hail: 'Icy Rock'};
+/** The item a mon is known to hold: my set (unless used up) or what the opponent revealed. */
+const knownItem = (state: BattleState, side: SideId, idx: number | null): string | undefined => {
+  const m = idx === null ? undefined : state.sides[side].team[idx];
+  return !m || m.revealed.itemConsumed ? undefined : side === 'me' ? m.set?.item : m.revealed.item;
+};
+/** Does a mon that could have set the field hold `item`? `by` names the setter; without it any active mon on `sides` counts. */
+const holds = (state: BattleState, item: string, sides: SideId[], by?: {side: SideId; species: string}): boolean => {
+  if (by) {
+    const idx = findMon(state, by.side, by.species);
+    return idx >= 0 && knownItem(state, by.side, idx) === item;
+  }
+  return sides.some(s => state.sides[s].actives.some(i => knownItem(state, s, i) === item));
+};
 /** Protect family. Their success chance is 1/3^streak. */
 export const STALL_MOVES = new Set(['protect', 'detect', 'spikyshield', 'banefulbunker', 'kingsshield', 'silktrap', 'obstruct', 'burningbulwark', 'endure']);
 /** Wide Guard and Quick Guard: they can repeat without a failure chance, but a guard that works still advances the streak. */
@@ -321,7 +337,22 @@ export function apply(state: BattleState, ev: BattleEvent): ApplyResult {
       if (!canonicalName('item', ev.item)) warn('UnknownEntity', `item "${ev.item}" is not in Champions data`);
       const known = a.mon.set?.item ?? a.mon.sheet?.item;
       if (known && toId(known) !== toId(item)) warn('ItemMismatch', `${a.mon.species} is listed with ${known}, not ${item}`);
-      return done(patchMon(a.state, ev.side, a.idx, {revealed: {...a.mon.revealed, item, itemConsumed: ev.consumed ?? a.mon.revealed.itemConsumed}}));
+      let next = patchMon(a.state, ev.side, a.idx, {revealed: {...a.mon.revealed, item, itemConsumed: ev.consumed ?? a.mon.revealed.itemConsumed}});
+      // An extending item is shown when the field starts: a field still at its first-turn length becomes 8 turns long (M7b A12).
+      const f = next.field;
+      const long = (t: {turnsLeft: number} | undefined, base: number, on: boolean) => (on && t && t.turnsLeft === base ? {...t, turnsLeft: EXTENDED} : t);
+      if (!ev.consumed && a.mon.revealed.item !== item) {
+        const side = f.sides[ev.side];
+        next = {...next, field: {
+          ...f,
+          weather: f.weather ? long(f.weather, DURATION.weather, WEATHER_ROCK[f.weather.name] === item) as typeof f.weather : undefined,
+          terrain: f.terrain ? long(f.terrain, DURATION.terrain, item === 'Terrain Extender') as typeof f.terrain : undefined,
+          sides: {...f.sides, [ev.side]: item === 'Light Clay'
+            ? {...side, reflect: long(side.reflect, DURATION.screen, true), lightScreen: long(side.lightScreen, DURATION.screen, true), auroraVeil: long(side.auroraVeil, DURATION.screen, true)}
+            : side},
+        }};
+      }
+      return done(next);
     }
 
     case 'AbilityRevealed': {
@@ -343,15 +374,19 @@ export function apply(state: BattleState, ev: BattleEvent): ApplyResult {
         if (on) next[key] = {turnsLeft: turns}; else delete next[key];
         field = {...field, sides: {...field.sides, [id]: next}};
       };
+      // Light Clay on a mon of the side that sets a screen lengthens it to 8 turns.
+      const screenTurns = (): number => (ev.side && holds(state, 'Light Clay', [ev.side], ev.by) ? EXTENDED : DURATION.screen);
       switch (ev.kind) {
         case 'weather': {
           const w = normalizeWeather(String(ev.value));
-          field = {...field, weather: w ? {name: w, turnsLeft: DURATION.weather} : undefined};
+          const long = !!w && !!WEATHER_ROCK[w] && holds(state, WEATHER_ROCK[w], ['me', 'opp'], ev.by);
+          field = {...field, weather: w ? {name: w, turnsLeft: long ? EXTENDED : DURATION.weather} : undefined};
           break;
         }
         case 'terrain': {
           const t = normalizeTerrain(String(ev.value));
-          field = {...field, terrain: t ? {name: t, turnsLeft: DURATION.terrain} : undefined};
+          const long = !!t && holds(state, 'Terrain Extender', ['me', 'opp'], ev.by);
+          field = {...field, terrain: t ? {name: t, turnsLeft: long ? EXTENDED : DURATION.terrain} : undefined};
           break;
         }
         case 'trickroom':
@@ -361,13 +396,22 @@ export function apply(state: BattleState, ev: BattleEvent): ApplyResult {
           setSide(ev.side!, 'tailwind', ev.value === true, DURATION.tailwind);
           break;
         case 'reflect':
-          setSide(ev.side!, 'reflect', ev.value === true, DURATION.screen);
+          setSide(ev.side!, 'reflect', ev.value === true, screenTurns());
           break;
         case 'lightscreen':
-          setSide(ev.side!, 'lightScreen', ev.value === true, DURATION.screen);
+          setSide(ev.side!, 'lightScreen', ev.value === true, screenTurns());
           break;
         case 'auroraveil':
-          setSide(ev.side!, 'auroraVeil', ev.value === true, DURATION.screen);
+          setSide(ev.side!, 'auroraVeil', ev.value === true, screenTurns());
+          break;
+        case 'gravity':
+          field = {...field, gravity: ev.value === true ? {turnsLeft: DURATION.gravity} : undefined};
+          break;
+        case 'magicroom':
+          field = {...field, magicRoom: ev.value === true ? {turnsLeft: DURATION.room} : undefined};
+          break;
+        case 'wonderroom':
+          field = {...field, wonderRoom: ev.value === true ? {turnsLeft: DURATION.room} : undefined};
           break;
       }
       return done(syncCastform({...state, field}));
@@ -392,6 +436,7 @@ export function apply(state: BattleState, ev: BattleEvent): ApplyResult {
         weather: f.weather ? (f.weather.turnsLeft > 1 ? {...f.weather, turnsLeft: f.weather.turnsLeft - 1} : undefined) : undefined,
         terrain: f.terrain ? (f.terrain.turnsLeft > 1 ? {...f.terrain, turnsLeft: f.terrain.turnsLeft - 1} : undefined) : undefined,
         trickRoom: decrement(f.trickRoom),
+        gravity: decrement(f.gravity), magicRoom: decrement(f.magicRoom), wonderRoom: decrement(f.wonderRoom),
         sides: {me: clean(sideTick(f.sides.me)), opp: clean(sideTick(f.sides.opp))},
       };
       // A Protect-family move also fails when its user acts last in the turn: nothing is left to protect from.

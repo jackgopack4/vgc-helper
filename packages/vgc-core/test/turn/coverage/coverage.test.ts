@@ -174,8 +174,8 @@ describe('coverage registry: honesty (M7b A2)', () => {
 describe('coverage registry: gate and report (M7b A2)', () => {
   const gapRows = () => allRows().filter(r => r.entry.cover === 'gap' && r.weight >= GAP_GATE);
 
-  // Turned into a normal test in step A13, when the gaps are closed.
-  it.fails('no gap entry carries a weight at or above the gate', () => {
+  // A normal test since the last gap above the gate was closed (M7b A12, A13).
+  it('no gap entry carries a weight at or above the gate', () => {
     expect(gapRows().map(r => `${r.kind}:${r.id} ${r.weight.toFixed(4)}`)).toEqual([]);
   });
 

@@ -23,7 +23,10 @@ export function toFieldState(state: BattleState): FieldState {
   const side = (id: SideId) => ({
     reflect: !!f.sides[id].reflect, lightScreen: !!f.sides[id].lightScreen, auroraVeil: !!f.sides[id].auroraVeil, tailwind: !!f.sides[id].tailwind,
   });
-  return {weather: f.weather?.name ?? null, terrain: f.terrain?.name ?? null, trickRoom: !!f.trickRoom, sides: {me: side('me'), opp: side('opp')}};
+  return {
+    weather: f.weather?.name ?? null, terrain: f.terrain?.name ?? null, trickRoom: !!f.trickRoom,
+    gravity: !!f.gravity, magicRoom: !!f.magicRoom, wonderRoom: !!f.wonderRoom, sides: {me: side('me'), opp: side('opp')},
+  };
 }
 
 /** A Mega forme name ('Charizard-Mega-Y', 'Kangaskhan-Mega'). */

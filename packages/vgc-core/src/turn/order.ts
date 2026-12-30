@@ -44,7 +44,7 @@ export function hitInterval(d: DamageSummary): [number, number] {
 /** P(the Pokémon touches the ground). Opponents: the mixture over their candidates. */
 export function isGrounded(state: BattleState, ref: MonRef): number {
   const mon = state.sides[ref.side].team[ref.idx];
-  if (!mon) return 1;
+  if (!mon || state.field.gravity) return 1; // Gravity grounds everything (M7b A12)
   const types = (lookupSpecies(currentForme(mon)) as {types?: string[]} | undefined)?.types ?? [];
   if (types.includes('Flying')) return 0;
   if (ref.side === 'me') {

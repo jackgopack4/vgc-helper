@@ -7,7 +7,7 @@ const SIDES = ['me', 'opp'];
 const STATUSES = ['brn', 'par', 'psn', 'tox', 'slp', 'frz'];
 const STATS = ['atk', 'def', 'spa', 'spd', 'spe'];
 const VOLATILES = ['taunt', 'encore', 'disable', 'confusion', 'substitute', 'perish', 'leechseed', 'yawn'];
-const FIELD_KINDS = ['weather', 'terrain', 'trickroom', 'tailwind', 'reflect', 'lightscreen', 'auroraveil'];
+const FIELD_KINDS = ['weather', 'terrain', 'trickroom', 'tailwind', 'reflect', 'lightscreen', 'auroraveil', 'gravity', 'magicroom', 'wonderroom'];
 const SIDED_FIELD_KINDS = ['tailwind', 'reflect', 'lightscreen', 'auroraveil'];
 
 const isStr = (v: unknown): v is string => typeof v === 'string' && v.length > 0;
@@ -93,6 +93,7 @@ export function validateEvent(input: unknown): ValidationResult {
         if (typeof e.value !== 'string') errors.push(`${e.kind} value must be a string (use "none" to clear)`);
       } else if (typeof e.value !== 'boolean') errors.push(`${e.kind} value must be boolean`);
       if (SIDED_FIELD_KINDS.includes(e.kind as string) && !SIDES.includes(e.side as string)) errors.push(`${e.kind} requires side me|opp`);
+      if (e.by !== undefined && !(typeof e.by === 'object' && e.by !== null && SIDES.includes((e.by as Record<string, unknown>).side as string) && isStr((e.by as Record<string, unknown>).species))) errors.push('by must be {side, species}');
       break;
     case 'Fainted':
       side(); species();

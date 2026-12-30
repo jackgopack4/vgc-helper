@@ -23,7 +23,7 @@ const sideKey = (s: FieldState['sides'], id: 'me' | 'opp') => {
   return e ? [e.reflect, e.lightScreen, e.auroraVeil, e.tailwind, e.helpingHand, e.friendGuard].map(x => (x ? 1 : 0)).join('') : '000000';
 };
 export const fieldKey = (f: FieldState | undefined) =>
-  [f?.weather ?? '', f?.terrain ?? '', f?.fairyAura ? 1 : 0, f?.darkAura ? 1 : 0, sideKey(f?.sides, 'me'), sideKey(f?.sides, 'opp')].join('/');
+  [f?.weather ?? '', f?.terrain ?? '', f?.fairyAura ? 1 : 0, f?.darkAura ? 1 : 0, f?.gravity ? 1 : 0, f?.magicRoom ? 1 : 0, f?.wonderRoom ? 1 : 0, sideKey(f?.sides, 'me'), sideKey(f?.sides, 'opp')].join('/');
 
 /**
  * Damage of one move from `attacker` to `defender`. Memoized on

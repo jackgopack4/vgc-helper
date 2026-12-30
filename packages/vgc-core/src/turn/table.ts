@@ -94,7 +94,7 @@ export class DamageTable {
   /** My team mon `j` hits my own partner (Earthquake and other spread moves). Both sets are known. */
   ally(j: number, move: string, partner: number, o: Pick<TableOpts, 'targets' | 'field'> = {}): DamageSummary {
     const f = o.field ?? this.baseField;
-    const field: FieldState = {weather: f.weather, terrain: f.terrain, trickRoom: f.trickRoom, fairyAura: f.fairyAura, darkAura: f.darkAura};
+    const field: FieldState = {weather: f.weather, terrain: f.terrain, trickRoom: f.trickRoom, fairyAura: f.fairyAura, darkAura: f.darkAura, gravity: f.gravity, magicRoom: f.magicRoom, wonderRoom: f.wonderRoom};
     const key = `a${j}|${moveId(move)}|a${partner}|${o.targets ?? 2}|${fieldKey(field)}`;
     return this.get(key, () => {
       const me = this.state.sides.me.team;

@@ -204,7 +204,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
   /** P(the mon holds `name` and it is not used up). */
   const itemIs = (side: SideId, idx: number, name: string): number => {
     const m = state.sides[side].team[idx];
-    if (m.revealed.itemConsumed) return 0;
+    if (m.revealed.itemConsumed || state.field.magicRoom) return 0; // Magic Room turns every item off (M7b A12)
     return side === 'me' ? (m.set?.item === name ? 1 : 0) : clamp01(itemProbs(state, idx)[name] ?? 0);
   };
   /** HP% change at the end of the turn per slot (positive heals) and stage changes this turn per slot (M7b A5). */
@@ -870,7 +870,8 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     const kind = SPEED_CONTROL[A.id];
     const hits = allHits.get(A);
     if (kind === 'tailwind') fieldDelta.tailwind += sign * a * gain(A.side, kind);
-    else if (kind === 'trickRoom') fieldDelta.trickRoom += sign * a * gain(A.side, kind);
+    // Ending a Trick Room that is nearly over is worth little: it is scaled by the turns it still had after this one (A12).
+    else if (kind === 'trickRoom') fieldDelta.trickRoom += sign * a * gain(A.side, kind) * (state.field.trickRoom ? clamp01((state.field.trickRoom.turnsLeft - 1) / 4) : 1);
     else if (kind && hits) {
       for (const h of hits) {
         const o = occ(h.tSide, h.tSlot, h.rep);

@@ -83,6 +83,9 @@ export function makeField(f: FieldState | undefined, attackerSide: SideId): Fiel
     terrain: normalizeTerrain(f?.terrain) as any,
     isFairyAura: !!f?.fairyAura,
     isDarkAura: !!f?.darkAura,
+    isGravity: !!f?.gravity,
+    isMagicRoom: !!f?.magicRoom,
+    isWonderRoom: !!f?.wonderRoom,
     attackerSide: toSide(f?.sides?.[attackerSide]),
     defenderSide: toSide(f?.sides?.[defenderSide]),
   });
