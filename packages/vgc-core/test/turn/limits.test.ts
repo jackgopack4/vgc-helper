@@ -1,0 +1,109 @@
+import {describe, expect, it} from 'vitest';
+import {resolvePair} from '../../src/turn/resolve';
+import {FOE0, FOE1, SELF, ctxOf, joint, mkSet, mv, oppMove, oppPass, pass, scenario} from './helpers';
+
+/**
+ * Limit tests (M7c C12a). Each registry entry that is `partial` at or above the gate names a `limit` tag (`lim:<id>`).
+ * The test with that tag asserts that the stated limit still holds. When a later change removes the limit, the test
+ * fails and the registry note has to change with it. Do not loosen these: change the note, then the test.
+ */
+const OPP = ['Rillaboom', 'Incineroar', 'Garchomp', 'Gholdengo'];
+const KING = mkSet('Kingambit', 'Adamant', [32, 32, 0, 0, 0, 0]);
+const IDLE = [oppPass(0), oppPass(1)] as const;
+const pair = (me: ReturnType<typeof mkSet>[], a: ReturnType<typeof mv>, b: ReturnType<typeof mv>, events: Record<string, unknown>[] = [], opp = OPP) => {
+  const s = scenario({me, opp, events});
+  return resolvePair(ctxOf(s), joint(a, b), IDLE);
+};
+
+describe('limits that the registry states (M7c C12a)', () => {
+  it('lim:secondary-def-drop a Special Defense drop from a secondary does not raise a later hit this turn', () => {
+    const fast = mkSet('Gardevoir', 'Timid', [0, 0, 0, 32, 0, 32], {moves: ['Earth Power', 'Protect']});
+    const slow = mkSet('Gholdengo', 'Modest', [0, 0, 0, 32, 0, 0], {moves: ['Make It Rain', 'Protect']});
+    const me = [fast, slow, KING, KING];
+    const both = pair(me, mv(0, 'Earth Power', FOE0), mv(1, 'Make It Rain', FOE0));
+    const first = pair(me, mv(0, 'Earth Power', FOE0), pass(1));
+    const second = pair(me, pass(0), mv(1, 'Make It Rain', FOE0));
+    expect(first.dealt[0]).toBeGreaterThan(1);
+    // A raised Special Defense would make the second hit weaker, not stronger, for the target; the drop makes it stronger: the sum must not grow.
+    expect(both.dealt[0]).toBeLessThanOrEqual(first.dealt[0] + second.dealt[0] + 1e-6);
+    expect(both.stages!.opp[0].spd).toBeLessThan(0);
+  });
+
+  it('lim:unknown-replacement a foe pivot sends my later hit at an unknown mon: a bench item that is known is not read for it', () => {
+    const me = [mkSet('Kingambit', 'Adamant', [0, 32, 0, 0, 0, 0], {moves: ['Iron Head', 'Protect']}), mkSet('Conkeldurr', 'Adamant', [32, 32, 0, 0, 0, 0]), mkSet('Basculegion', 'Adamant', [0, 32, 0, 0, 0, 0]), mkSet('Sneasler', 'Jolly', [0, 32, 0, 0, 0, 32])];
+    const run = (events: Record<string, unknown>[]) => {
+      const s = scenario({me, opp: OPP, events});
+      return resolvePair(ctxOf(s), joint(mv(0, 'Iron Head', FOE0), pass(1)), [oppMove(s, 0, 'U-turn', FOE0), oppPass(1)]);
+    };
+    const bare = run([]);
+    const helmet = run([{type: 'ItemRevealed', side: 'opp', species: 'Garchomp', item: 'Rocky Helmet'}, {type: 'ItemRevealed', side: 'opp', species: 'Gholdengo', item: 'Rocky Helmet'}]);
+    expect(bare.dealt[0]).toBeGreaterThan(1);
+    expect(helmet.taken[0]).toBeCloseTo(bare.taken[0], 6);
+  });
+
+  it('lim:knock-off-later-hit Knock Off does not take the item away from a later hit of the same turn', () => {
+    const user = mkSet('Sneasler', 'Jolly', [0, 32, 0, 0, 0, 32], {moves: ['Knock Off', 'Protect']});
+    const partner = mkSet('Gholdengo', 'Modest', [0, 0, 0, 32, 0, 0], {moves: ['Make It Rain', 'Protect']});
+    const me = [user, partner, KING, KING];
+    const vest = [{type: 'ItemRevealed', side: 'opp', species: 'Garchomp', item: 'Assault Vest'}];
+    const opp = ['Garchomp', 'Incineroar', 'Rillaboom', 'Gholdengo'];
+    const both = pair(me, mv(0, 'Knock Off', FOE0), mv(1, 'Make It Rain', FOE0), vest, opp);
+    const first = pair(me, mv(0, 'Knock Off', FOE0), pass(1), vest, opp);
+    const second = pair(me, pass(0), mv(1, 'Make It Rain', FOE0), vest, opp);
+    expect(second.dealt[0]).toBeGreaterThan(1);
+    expect(both.dealt[0]).toBeLessThanOrEqual(first.dealt[0] + second.dealt[0] + 1e-6);
+  });
+
+  it('lim:encore-effect an Encore that replaces a slower foe\'s move does not add the repeated move\'s own effect', () => {
+    const user = mkSet('Sneasler', 'Jolly', [0, 32, 0, 0, 0, 32], {moves: ['Encore', 'Protect']});
+    const events = [{type: 'MoveUsed', side: 'opp', species: 'Incineroar', move: 'Swords Dance'}];
+    const s = scenario({me: [user, KING, KING, KING], opp: OPP, oppLead: [1, 0], events});
+    const o = resolvePair(ctxOf(s), joint(mv(0, 'Encore', FOE0), pass(1)), [oppMove(s, 0, 'Knock Off', {kind: 'foe', slot: 1}), oppPass(1)]);
+    expect(o.taken[1]).toBeLessThan(1);
+    expect(o.stages?.opp[0].atk ?? 0).toBeCloseTo(0, 9);
+  });
+
+  it('lim:roost-flying a Ground hit after Roost still does nothing to the Flying type', () => {
+    const user = mkSet('Charizard', 'Timid', [0, 0, 0, 32, 0, 32], {moves: ['Roost', 'Protect']});
+    const s = scenario({me: [user, KING, KING, KING], opp: OPP, oppLead: [2, 1], events: [{type: 'HpChanged', side: 'me', species: 'Charizard', hpPct: 50}]});
+    const o = resolvePair(ctxOf(s), joint(mv(0, 'Roost', SELF), pass(1)), [oppMove(s, 0, 'Earth Power', {kind: 'foe', slot: 0}), oppPass(1)]);
+    expect(o.taken[0]).toBeCloseTo(0, 6);
+  });
+
+  it('lim:status-this-turn a faster Sleep Powder, Will-O-Wisp or Hypnosis does not change what a slower target does this turn', () => {
+    for (const m of ['Sleep Powder', 'Will-O-Wisp', 'Hypnosis']) {
+      const user = mkSet('Sneasler', 'Jolly', [0, 32, 0, 0, 0, 32], {moves: [m, 'Protect']});
+      const s = scenario({me: [user, KING, KING, KING], opp: ['Incineroar', 'Garchomp', 'Rillaboom', 'Gholdengo']});
+      const act = (my: ReturnType<typeof mv>) => resolvePair(ctxOf(s), joint(my, pass(1)), [oppMove(s, 0, 'Knock Off', {kind: 'foe', slot: 1}), oppPass(1)]).taken[1];
+      expect(act(pass(0)), m).toBeGreaterThan(5);
+      expect(act(mv(0, m, FOE0)), m).toBeCloseTo(act(pass(0)), 6);
+    }
+  });
+
+  it('lim:ancient-power-boost the 10% all-stat boost of Ancient Power is not valued', () => {
+    const user = mkSet('Gardevoir', 'Modest', [0, 0, 0, 32, 0, 32], {moves: ['Ancient Power', 'Protect']});
+    const o = pair([user, KING, KING, KING], mv(0, 'Ancient Power', FOE0), pass(1));
+    expect(o.dealt[0]).toBeGreaterThan(1);
+    expect(Object.values(o.stages?.me[0] ?? {}).every(v => !v)).toBe(true);
+  });
+
+  it('lim:screen-breaker-later Psychic Fangs breaks the screen for its own hit only: a later hit still meets it', () => {
+    const fast = mkSet('Sneasler', 'Jolly', [0, 32, 0, 0, 0, 32], {moves: ['Psychic Fangs', 'Protect']});
+    const slow = mkSet('Kingambit', 'Adamant', [0, 32, 0, 0, 0, 0], {moves: ['Iron Head', 'Protect']});
+    const me = [fast, slow, KING, KING];
+    const reflect = [{type: 'FieldChanged', kind: 'reflect', value: true, side: 'opp'}];
+    const both = pair(me, mv(0, 'Psychic Fangs', FOE0), mv(1, 'Iron Head', FOE0), reflect);
+    const first = pair(me, mv(0, 'Psychic Fangs', FOE0), pass(1), reflect);
+    const second = pair(me, pass(0), mv(1, 'Iron Head', FOE0), reflect);
+    expect(second.dealt[0]).toBeGreaterThan(1);
+    expect(both.dealt[0]).toBeLessThanOrEqual(first.dealt[0] + second.dealt[0] + 1e-6);
+  });
+
+  it('lim:yawn-flat Yawn is worth the same flat value on a target that is nearly fainted', () => {
+    const user = mkSet('Sneasler', 'Jolly', [0, 32, 0, 0, 0, 32], {moves: ['Yawn', 'Protect']});
+    const val = (hp: number) => pair([user, KING, KING, KING], mv(0, 'Yawn', FOE0), pass(1), [{type: 'HpChanged', side: 'opp', species: 'Rillaboom', hpPct: hp}]).statusValue;
+    expect(val(100)).toBeGreaterThan(10);
+    expect(val(10)).toBeCloseTo(val(100), 6);
+  });
+});
+void FOE1; void SELF; void oppMove;

@@ -23,12 +23,12 @@ const secondaryEntries = (): Record<string, Entry> => {
       continue;
     }
     if (only && rows.every(r => !r.boosts || Object.keys(r.boosts).every(k => k === 'accuracy' || k === 'evasion'))) {
-      out[id] = E('partial', 'damage in the calc; the evasion drop secondary is ignored (no weight)', {where: 'turn/secondary#SECONDARY', test: 'cov:snarl'});
+      out[id] = E('partial', 'damage in the calc; the evasion drop secondary is ignored (no weight)', {where: 'turn/secondary#SECONDARY', test: 'cov:snarl', limit: 'lim:secondary-def-drop'});
       continue;
     }
     out[id] = E(only ? 'partial' : 'handled',
-      `secondary ${parts} on the target: chance x P(lands) x P(it has not moved)${drops ? '; Attack and Special Attack drops weaken its later hits, other drops are valued as stage points; evasion drops are ignored' : ''}; Serene Grace and Shield Dust answered`,
-      {where: 'turn/secondary#SECONDARY', test: conf ? 'cov:confusion' : flinch ? 'cov:iron-head' : status ? 'cov:flamethrower' : 'cov:snarl'});
+      `secondary ${parts} on the target: chance x P(lands) x P(it has not moved)${drops ? '; Attack and Special Attack drops weaken its later hits; other drops are valued as stage points and do not change the later hits of the turn (a Defense or Special Defense drop does not raise them); evasion drops are ignored' : ''}; Serene Grace and Shield Dust answered`,
+      {where: 'turn/secondary#SECONDARY', test: conf ? 'cov:confusion' : flinch ? 'cov:iron-head' : status ? 'cov:flamethrower' : 'cov:snarl', ...(only ? {limit: 'lim:secondary-def-drop'} : {})});
   }
   return out;
 };
@@ -57,15 +57,15 @@ export const MOVE_HAND: Record<string, Entry> = {
   trick: E('handled', 'swaps items: the target loses its item, the user loses its own, and a Choice lock moves to the target (ValueWeights.choiceLock); fails on Sticky Hold and on a Mega Stone. A Choice Scarf, Band or Specs that moves adds a stage to the new holder and removes it from the old one (cov:trick); the order of this turn is not re-sorted', {where: 'turn/selffx#TRICK_MOVES', test: 'cov:trick'}),
   switcheroo: E('handled', 'swaps items as Trick does', {where: 'turn/selffx#TRICK_MOVES', test: 'cov:trick'}),
   // Honest limits (M7c C2): each names the C-step that closes it.
-  encore: E('partial', 'valued as a flat status; a slower target whose last move differs from its chosen move loses the chosen action (Mental Herb and moves that fail Encore excepted), and later turns are locked by the tracked state; the locked move\'s own effect that turn is not added', {where: 'turn/resolve#resolvePair', test: 'cov:encore-lock'}),
+  encore: E('partial', 'valued as a flat status; a slower target whose last move differs from its chosen move loses the chosen action (Mental Herb and moves that fail Encore excepted), and later turns are locked by the tracked state; the locked move\'s own effect that turn is not added', {where: 'turn/resolve#resolvePair', test: 'cov:encore-lock', limit: 'lim:encore-effect'}),
   hurricane: E('handled', 'accuracy by weather is applied; the 30% confusion secondary is valued (ValueWeights.confusion; Own Tempo, Misty Terrain, Lum Berry, Shield Dust and Serene Grace answered)', {where: 'turn/secondary#SECONDARY', test: 'cov:confusion'}),
   expandingforce: E('handled', 'damage in the calc (1.5x on Psychic Terrain); a grounded user on that terrain hits both foes, so the spread cut and Wide Guard apply', {where: 'turn/movedata#targetClass', test: 'cov:expanding-force'}),
-  ancientpower: E('partial', 'damage in the calc; the 10% all-stat boost secondary is ignored on purpose (below the 30% line)', {where: 'turn/secondary#SECONDARY', test: 'cov:ancient-power'}),
+  ancientpower: E('partial', 'damage in the calc; the 10% all-stat boost secondary is ignored on purpose (below the 30% line)', {where: 'turn/secondary#SECONDARY', test: 'cov:ancient-power', limit: 'lim:ancient-power-boost'}),
   // Pivots, forced switches (A9)
-  uturn: E('partial', 'user leaves after a landed hit; later hits go to the replacement (mine: the chosen bench mon, theirs: unknown). Order of two mons of one side is a 50/50 split', {where: 'turn/pivot#SELF_SWITCH', test: 'cov:pivot'}),
-  voltswitch: E('partial', 'user leaves after a landed hit and later hits go to the replacement, as for U-turn', {where: 'turn/pivot#SELF_SWITCH', test: 'cov:pivot'}),
-  flipturn: E('partial', 'user leaves after a landed hit and later hits go to the replacement, as for U-turn', {where: 'turn/pivot#SELF_SWITCH', test: 'cov:pivot'}),
-  partingshot: E('partial', 'target drops -1 Attack and Special Attack (Defiant, Competitive, Clear Body, Contrary, Mirror Armor answered), later attackers of that side are weaker, then the user leaves (only if a drop lands: Clear Body and White Smoke stop it, Mirror Armor still switches); blocked by Protect and Good as Gold', {where: 'turn/secondary#dropResponse', test: 'cov:parting-shot'}),
+  uturn: E('partial', 'user leaves after a landed hit; later hits go to the replacement (mine: the chosen bench mon; theirs: an unknown mon, so no bench item, ability or Sash is read for the hit on it, and entry hazards use the mean over the unseen mons). Order of two mons of one side is a 50/50 split', {where: 'turn/pivot#SELF_SWITCH', test: 'cov:pivot', limit: 'lim:unknown-replacement'}),
+  voltswitch: E('partial', 'user leaves after a landed hit and later hits go to the replacement, as for U-turn (a foe\'s replacement is an unknown mon)', {where: 'turn/pivot#SELF_SWITCH', test: 'cov:pivot', limit: 'lim:unknown-replacement'}),
+  flipturn: E('partial', 'user leaves after a landed hit and later hits go to the replacement, as for U-turn (a foe\'s replacement is an unknown mon)', {where: 'turn/pivot#SELF_SWITCH', test: 'cov:pivot', limit: 'lim:unknown-replacement'}),
+  partingshot: E('partial', 'target drops -1 Attack and Special Attack (Defiant, Competitive, Clear Body, Contrary, Mirror Armor answered), later attackers of that side are weaker, then the user leaves (only if a drop lands: Clear Body and White Smoke stop it, Mirror Armor still switches); blocked by Protect and Good as Gold; a foe\'s replacement is an unknown mon', {where: 'turn/secondary#dropResponse', test: 'cov:parting-shot', limit: 'lim:unknown-replacement'}),
   chillyreception: E('partial', 'pivot only: the Snow it sets is not modelled', {where: 'turn/pivot#SELF_SWITCH', test: 'cov:pivot'}),
   shedtail: E('partial', 'pivot only: the HP cost and the substitute are not modelled', {where: 'turn/pivot#SELF_SWITCH', test: 'cov:pivot'}),
   batonpass: E('partial', 'pivot only: stat changes are not passed', {where: 'turn/pivot#SELF_SWITCH', test: 'cov:pivot'}),
@@ -96,18 +96,18 @@ export const MOVE_HAND: Record<string, Entry> = {
   roleplay: E('partial', 'the user gets the target ability for later reads this turn; the calc damage and the long-term value are left out', {where: 'turn/resolve#resolvePair', test: 'cov:ability-change'}),
   // Moves with a named effect at depth 1
   direclaw: E('handled', '30% poison, paralysis or sleep, one third each; Serene Grace and Shield Dust answered', {where: 'turn/secondary#DIRE_CLAW', test: 'cov:dire-claw'}),
-  knockoff: E('partial', 'flat item-loss value and the Leftovers heal removed; the calc applies the 1.5x power; later hits and a held item\'s other effects are not re-evaluated', {where: 'turn/resolve#resolvePair', test: 'cov:knock-off'}),
+  knockoff: E('partial', 'flat item-loss value and the Leftovers heal removed; the calc applies the 1.5x power; later hits and a held item\'s other effects are not re-evaluated', {where: 'turn/resolve#resolvePair', test: 'cov:knock-off', limit: 'lim:knock-off-later-hit'}),
   throatchop: E('handled', 'a sound move of a slower target fails this turn, and sound moves are removed from the target\'s next two turns (my actions and the opponent policy)', {where: 'turn/resolve#resolvePair', test: 'cov:throat-chop'}),
   feint: E('handled', 'goes through Protect, Wide Guard and Quick Guard', {where: 'turn/secondary#BREAKS_PROTECT', test: 'cov:feint'}),
-  brickbreak: E('partial', 'removes the target side\'s screens for its own hit; later hits that turn still see them', {where: 'turn/secondary#SCREEN_BREAKERS', test: 'cov:brick-break'}),
-  psychicfangs: E('partial', 'removes the target side\'s screens for its own hit; later hits still see them, as for Brick Break', {where: 'turn/secondary#SCREEN_BREAKERS', test: 'cov:brick-break'}),
-  ragingbull: E('partial', 'removes the target side\'s screens for its own hit; later hits still see them, as for Brick Break', {where: 'turn/secondary#SCREEN_BREAKERS', test: 'cov:brick-break'}),
+  brickbreak: E('partial', 'removes the target side\'s screens for its own hit; later hits that turn still see them', {where: 'turn/secondary#SCREEN_BREAKERS', test: 'cov:brick-break', limit: 'lim:screen-breaker-later'}),
+  psychicfangs: E('partial', 'removes the target side\'s screens for its own hit; later hits still see them, as for Brick Break', {where: 'turn/secondary#SCREEN_BREAKERS', test: 'cov:brick-break', limit: 'lim:screen-breaker-later'}),
+  ragingbull: E('partial', 'removes the target side\'s screens for its own hit; later hits still see them, as for Brick Break', {where: 'turn/secondary#SCREEN_BREAKERS', test: 'cov:brick-break', limit: 'lim:screen-breaker-later'}),
   taunt: E('partial', 'valued as a status (5); a slower status move of the target also fails; Encore: see its own entry', {where: 'turn/resolve#resolvePair', test: 'cov:taunt'}),
-  yawn: E('partial', 'valued as a delayed sleep (18); the sleep itself and Chesto and Lum Berry answers apply, the turn it lands is not modelled', {where: 'turn/movedata#STATUS_VALUE', test: 'cov:yawn'}),
+  yawn: E('partial', 'valued as a delayed sleep (18), the same flat value whatever the target\'s HP; Chesto and Lum Berry answers apply; the sleep two turns later is not played out', {where: 'turn/movedata#STATUS_VALUE', test: 'cov:yawn', limit: 'lim:yawn-flat'}),
   allyswitch: E('handled', 'a hit aimed at the user moves to the partner with chance of success x 1/3 per use in a row; spread moves are unaffected', {where: 'turn/resolve#resolvePair', test: 'cov:ally-switch'}),
   perishsong: E('handled', 'every mon on the field without Soundproof is worth ValueWeights.perish if it cannot leave in three turns (no bench, or trapped by Shadow Tag) and perishSwitchCost if it can; only Shadow Tag and an empty bench count as trapped (Arena Trap and Magnet Pull are not read)', {where: 'turn/selffx#PERISH_SONG', test: 'cov:perish-song'}),
   wish: E('handled', 'heals half of the user\'s max HP next turn, valued at ValueWeights.delayed', {where: 'turn/selffx#WISH_SHARE', test: 'cov:wish'}),
-  substitute: E('partial', 'targets the user; the substitute (blocks status and most damage) is not modelled', {where: 'turn/movedata#SELF_MOVES', test: 'cov:target-class'}),
+  substitute: E('partial', 'costs 25% of max HP; the substitute absorbs damage and blocks status and secondary effects (resolve.ts, C7); contact effects of the holder still apply and a stat drop is not stopped by it', {where: 'turn/resolve#resolvePair', test: 'cov:substitute'}),
   haze: E('partial', 'targets the field; the stage reset is not modelled', {where: 'turn/movedata#FIELD_MOVES', test: 'cov:target-class'}),
   // Variable-power moves the calc computes from weight or speed (the probe checks damage > 0)
   lowkick: E('calc', 'power from the target\'s weight'),
@@ -155,7 +155,7 @@ for (const id of Object.keys(SELF_BOOSTS)) {
   SELF_EFFECTS[id] = E(NOTE[id] ? 'partial' : 'handled', NOTE[id] ?? 'stat stages for the user x P(it acts), valued with the stage weights; Contrary flips them', {where: 'turn/selffx#SELF_BOOSTS', test: 'cov:setup'});
 }
 for (const id of Object.keys(HEAL_SHARE)) {
-  if (LEGAL.has(id)) SELF_EFFECTS[id] = E(NOTE[id] ? 'partial' : 'handled', NOTE[id] ?? 'heals half of the user\'s max HP at the end of the turn, capped at full', {where: 'turn/selffx#HEAL_SHARE', test: 'cov:recover'});
+  if (LEGAL.has(id)) SELF_EFFECTS[id] = E(NOTE[id] ? 'partial' : 'handled', NOTE[id] ?? 'heals half of the user\'s max HP at the end of the turn, capped at full', {where: 'turn/selffx#HEAL_SHARE', test: 'cov:recover', ...(id === 'roost' ? {limit: 'lim:roost-flying'} : {})});
 }
 for (const id of WEATHER_HEAL) {
   if (LEGAL.has(id)) SELF_EFFECTS[id] = E('handled', 'heals 2/3 of max HP in sun, 1/4 in rain, sand or snow, else 1/2', {where: 'turn/selffx#weatherHeal', test: 'cov:recover'});

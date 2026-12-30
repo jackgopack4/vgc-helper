@@ -177,6 +177,28 @@ describe('coverage registry: honesty (M7b A2)', () => {
     expect(bad).toEqual([]);
   });
 
+  it('every partial at or above the gate names a `limit` tag, and a test titled with it asserts the limit still holds (M7c C12a)', () => {
+    const bad: string[] = [];
+    for (const r of rows) {
+      if (r.entry.cover !== 'partial' || r.weight < GAP_GATE || r.kind === 'species' || r.kind === 'condition') continue;
+      const {limit} = r.entry;
+      if (!limit) bad.push(`${r.kind}:${r.id} has no limit tag`);
+      else if (!/^lim:[a-z0-9-]+$/.test(limit)) bad.push(`${r.kind}:${r.id} limit ${limit} is not a lim:<id> tag`);
+      else if (!hasTag(limit)) bad.push(`${r.kind}:${r.id} no test titled ${limit}`);
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it('a `limit` tag appears only on a partial or deferred entry, and names a real test (M7c C12a)', () => {
+    const bad: string[] = [];
+    for (const r of rows) {
+      if (!r.entry.limit) continue;
+      if (r.entry.cover !== 'partial' && r.entry.cover !== 'deferred') bad.push(`${r.kind}:${r.id} is ${r.entry.cover} but has a limit`);
+      if (!hasTag(r.entry.limit)) bad.push(`${r.kind}:${r.id} no test titled ${r.entry.limit}`);
+    }
+    expect(bad).toEqual([]);
+  });
+
   it('partial entries that name a `where` or `test` name real ones', () => {
     const bad: string[] = [];
     for (const r of rows) {

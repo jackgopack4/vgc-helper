@@ -14,6 +14,8 @@ export interface Entry {
   where?: string;
   /** A `cov:<id>` tag that appears in the title of a test. */
   test?: string;
+  /** A `lim:<id>` tag (M7c C12a): the title of a test that asserts the limit stated in `note` still holds. A gated `partial` needs one. */
+  limit?: string;
   milestone?: string;
   /** Date and source of the user decision that leaves a `deferred` entry open, e.g. `2026-12-30 user: hazards later`. Without it a `deferred` entry counts as a `gap` in the gate. */
   agreed?: string;

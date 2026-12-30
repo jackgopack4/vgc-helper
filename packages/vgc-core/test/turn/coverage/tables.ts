@@ -17,10 +17,12 @@ interface Rule {
   test: string | ((id: string) => string);
   /** The C-step that closes the limit stated in `note`. */
   milestone?: string;
+  /** The `lim:<id>` tag of the test that asserts the limit in `note` (M7c C12a). */
+  limit?: string;
 }
 
 const names = (s: ReadonlySet<string> | Record<string, unknown>): string[] => (s instanceof Set ? [...s] : Object.keys(s));
-const rule = (table: string, src: ReadonlySet<string> | Record<string, unknown>, cover: Cover, note: string, test: Rule['test'], milestone?: string): Rule => ({table, names: names(src), cover, note, test, milestone});
+const rule = (table: string, src: ReadonlySet<string> | Record<string, unknown>, cover: Cover, note: string, test: Rule['test'], milestone?: string, limit?: string): Rule => ({table, names: names(src), cover, note, test, milestone, limit});
 
 /** First rule wins for an id, so the specific tables come first. */
 export const MOVE_RULES: Rule[] = [
@@ -29,10 +31,10 @@ export const MOVE_RULES: Rule[] = [
   rule('STALL_MOVES', T.STALL_MOVES, 'handled', 'Protect chain 1, 1/3, 1/9', 'cov:protect'),
   rule('REDIRECT', T.REDIRECT, 'handled', 'draws single-target moves aimed at the partner', 'cov:redirect'),
   rule('IGNORE_REDIRECT_MOVES', T.IGNORE_REDIRECT_MOVES, 'handled', 'ignores redirection', 'cov:redirect'),
-  rule('CHARGE_MOVES', T.CHARGE_MOVES, 'handled', 'deals nothing on the charge turn (sun and rain skip it); the strike comes next turn and is valued at `delayed`', 'cov:charge'),
+  rule('CHARGE_MOVES', T.CHARGE_MOVES, 'handled', 'deals nothing on the charge turn (sun and rain skip it); the strike comes next turn and is valued at `delayed`; a sun or rain move earlier in the same turn does not skip the charge', 'cov:charge'),
   rule('TARGET_DROP', T.TARGET_DROP, 'handled', 'drops the target by two stages in one stat, through its ability (Clear Body, Contrary, Defiant); Magic Bounce sends the drop back; the drop is valued as stage points', 'cov:target-drop'),
   rule('SEMI_INVULNERABLE', T.SEMI_INVULNERABLE, 'handled', 'the user cannot be hit from its charge turn until it strikes, except by the listed moves and through No Guard', 'cov:semi-invulnerable'),
-  rule('STATUS_VALUE', T.STATUS_VALUE, 'partial', 'valued as a status in HP points (value.cure, value.leechSeed for Leech Seed) for later turns; Poison and Steel resist Toxic and Grass resists Leech Seed; a slower target\'s P(acts) this turn does not change with the status it just received', 'cov:status-value'),
+  rule('STATUS_VALUE', T.STATUS_VALUE, 'partial', 'valued as a status in HP points (value.cure, value.leechSeed for Leech Seed) for later turns; Poison and Steel resist Toxic and Grass resists Leech Seed; a slower target\'s P(acts) this turn does not change with the status it just received', 'cov:status-value', undefined, 'lim:status-this-turn'),
   rule('FIELD_MOVE_EFFECT', T.FIELD_MOVE_EFFECT, 'partial', 'the weather or terrain it sets (Defog: the terrain it clears) reaches the later hits of the turn, weather accuracy and the end-of-turn residuals; fails when the same field is up; no value for the later turns of the field', 'cov:field-move'),
   rule('ALLY_ONLY', T.ALLY_ONLY, 'partial', 'targets the partner; the effect is not valued', 'cov:target-class', 'C5'),
   rule('ALLY_OPTIONAL', T.ALLY_OPTIONAL, 'partial', 'may target the partner; the effect is not valued', 'cov:target-class', 'C5'),
@@ -47,7 +49,7 @@ export const accuracyNote = ' [accuracy from accuracy.gen]';
 
 export const ABILITY_RULES: Rule[] = [
   rule('INTIMIDATE', T.INTIMIDATE, 'handled', 'switch-in and Mega Attack drop, mixed over the victim ability', 'cov:intimidate'),
-  rule('INTIMIDATE_RESPONSE', T.INTIMIDATE_RESPONSE, 'handled', 'response to an Intimidate drop only (INTIMIDATE_RESPONSE); other sources of the same stage change are not modelled', 'cov:intimidate-response'),
+  rule('INTIMIDATE_RESPONSE', T.INTIMIDATE_RESPONSE, 'handled', 'response to an Intimidate drop (INTIMIDATE_RESPONSE); Clear Body, White Smoke, Mirror Armor, Hyper Cutter, Contrary, Defiant and Competitive also answer Parting Shot, Charm and the secondary drops (secondary.ts dropResponse); Inner Focus, Scrappy and Oblivious answer Intimidate only', 'cov:intimidate-response'),
   rule('FIELD_SETTERS', T.FIELD_SETTERS, 'handled', 'weather or terrain on switch-in and Mega Evolution, both sides', 'cov:field-setter'),
   rule('PRANKSTER', T.PRANKSTER, 'handled', '+1 priority on status moves; fails against Dark-type foes', 'cov:prankster'),
   rule('GOOD_AS_GOLD', T.GOOD_AS_GOLD, 'handled', 'status moves aimed at the holder fail', 'cov:good-as-gold'),
@@ -72,7 +74,7 @@ export function derive(rules: Rule[]): Record<string, Entry> {
     for (const n of r.names) {
       const id = toId(n);
       if (out[id]) continue;
-      out[id] = {cover: r.cover, note: r.note, where: WHERE[r.table], test: typeof r.test === 'string' ? r.test : r.test(id), ...(r.milestone ? {milestone: r.milestone} : {})};
+      out[id] = {cover: r.cover, note: r.note, where: WHERE[r.table], test: typeof r.test === 'string' ? r.test : r.test(id), ...(r.milestone ? {milestone: r.milestone} : {}), ...(r.limit ? {limit: r.limit} : {})};
     }
   }
   return out;
