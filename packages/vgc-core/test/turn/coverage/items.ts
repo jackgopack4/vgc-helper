@@ -29,7 +29,7 @@ export const ITEM_HAND: Record<string, Entry> = {
   assaultvest: E('handled', 'the calc applies 1.5x Special Defense; status moves are removed in legalActions', {where: 'turn/actions#legalActions', test: 'cov:assault-vest'}),
   airballoon: E('handled', 'grounding reads it (order.isGrounded): the holder skips Spikes, Toxic Spikes and Sticky Web, and Gravity grounds it; the pop on the first hit is not modelled (it only matters next turn)', {where: 'turn/order#isGrounded', test: 'cov:grounding', agreed: '2026-12-30 user: hazards are important (Sash break)'}),
   ironball: E('handled', 'halves the holder\'s Speed in the effective-speed order', {where: 'calc/speed#effectiveSpeed', test: 'cov:speed-items'}),
-  sitrusberry: E('handled', 'heals 25% when the hits take the holder to 50% or less, and the heal lands between the two strongest hits of the turn (resolve.ts, C7); a third hit does not see it', {where: 'turn/itemfx#ITEM_FX', test: 'cov:sitrus'}),
+  sitrusberry: E('handled', 'heals 25% when the hits take the holder to 50% or less, and the heal lands between the two strongest hits of the turn (resolve.ts, C7); a third hit does not see it; a Knock Off before the second hit removes it (C12c)', {where: 'turn/itemfx#ITEM_FX', test: 'cov:sitrus'}),
   leftovers: E('handled', 'heals 1/16 of max HP at the end of each turn', {where: 'turn/residual#RESIDUAL', test: 'cov:chip'}),
   whiteherb: E('handled', 'cancels the first stat drop: the holder\'s own, or one Intimidate', {where: 'turn/resolve#resolvePair', test: 'cov:white-herb'}),
   mentalherb: E('handled', 'the value of Taunt and Encore on the holder is cancelled', {where: 'turn/resolve#resolvePair', test: 'cov:mental-herb'}),

@@ -105,6 +105,8 @@ export interface ValueWeights {
   accDropEquiv: number;
   /** HP points of value when Leech Seed lands on a target with no seed (M7c C10). */
   leechSeed: number;
+  /** Below this chance that Knock Off took the item first, the extra calc for the item-less hit is skipped (M7c C12c). M8 fits this. */
+  itemGoneMin: number;
   /** Weight of a heal that comes next turn (Wish) against one that comes now (M7c C5). M8 fits this. */
   delayed: number;
 }

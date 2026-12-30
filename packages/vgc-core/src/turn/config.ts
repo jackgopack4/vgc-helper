@@ -44,6 +44,9 @@ export const TURN_CONFIG: TurnConfig = {
     // M7c C10: M8 fits this. 14: a seed drains an eighth a turn and heals the seeder the same, for about two turns of the
     // battle before the target switches out, so about 2 x 12.5 x 0.55 of HP points.
     leechSeed: 14,
+    // M7c C12c: M8 fits this. 0.02: below a 2% chance that Knock Off took the item first, the extra calc moves the result by less than the
+    // calc's own rounding, so it is skipped to save time.
+    itemGoneMin: 0.02,
   },
   search: {
     maxMyJoints: 160, maxPairs: 4000, oppTopK: 8, maxOppMoves: 5, minOppMoveProb: 0.10, candidateMass: 0.95,

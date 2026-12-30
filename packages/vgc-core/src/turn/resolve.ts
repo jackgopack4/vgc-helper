@@ -252,6 +252,20 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     if (m.revealed.itemConsumed || state.field.magicRoom) return 0; // Magic Room turns every item off (M7b A12)
     return side === 'me' ? (heldItem(m) === name ? 1 : 0) : clamp01(itemProbs(state, idx)[name] ?? 0);
   };
+  /** P(the mon holds an item), P(it is a Choice item) and P(it is a Mega Stone). */
+  const itemTraits = (side: SideId, idx: number): {has: number; choice: number; stone: number} => {
+    if (side === 'me') {
+      const it = heldItem(state.sides.me.team[idx]) ?? undefined;
+      return {has: it ? 1 : 0, choice: isChoiceItem(it) ? 1 : 0, stone: it && (lookupItem(it) as {megaStone?: unknown} | undefined)?.megaStone ? 1 : 0};
+    }
+    const probs = itemProbs(state, idx);
+    let choice = 0, stone = 0;
+    for (const [n, w] of Object.entries(probs)) {
+      if (isChoiceItem(n)) choice += w;
+      if ((lookupItem(n) as {megaStone?: unknown} | undefined)?.megaStone) stone += w;
+    }
+    return {has: 1 - clamp01(probs['(none)'] ?? 0), choice: clamp01(choice), stone: clamp01(stone)};
+  };
   /** HP% change at the end of the turn per slot (positive heals) and stage changes this turn per slot (M7b A5). */
   const eot: Record<SideId, [number, number]> = {me: [0, 0], opp: [0, 0]};
   const stages: Record<SideId, [StageDelta, StageDelta]> = {me: [{}, {}], opp: [{}, {}]};
@@ -754,12 +768,12 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
   for (const g of actors.me) if (g.idx >= 0 && (g.kind === 'protect' || g.kind === 'wide' || g.kind === 'quick') && lastMover(g)) flags.protectFailsLast[g.slot] = true;
   const allHits = new Map<Actor, Hit[]>();
 
-  const dmgWith = (h: Hit, boost: Boost | undefined, friendGuard: boolean, idxOverride?: number, screen?: 'reflect' | 'lightScreen', chg?: FieldPatch): DamageSummary => {
+  const dmgWith = (h: Hit, boost: Boost | undefined, friendGuard: boolean, idxOverride?: number, screen?: 'reflect' | 'lightScreen', chg?: FieldPatch, noItem?: boolean): DamageSummary => {
     const X = h.X;
     if (idxOverride === undefined && h.rep && !h.ally) {
       const mix = leaverAt(h.tSide, h.tSlot)?.mix;
       if (mix && mix.length > 1) {
-        const parts = mix.map(i => dmgWith(h, boost, friendGuard, i, screen, chg));
+        const parts = mix.map(i => dmgWith(h, boost, friendGuard, i, screen, chg, noItem));
         const avg = (f: (d: DamageSummary) => number) => parts.reduce((t, d) => t + f(d), 0) / parts.length;
         return {meanPct: avg(d => d.meanPct), minPct: Math.min(...parts.map(d => d.minPct)), maxPct: Math.max(...parts.map(d => d.maxPct)), koProb: avg(d => d.koProb), hpRatio: parts[0].hpRatio, warnings: parts[0].warnings};
       }
@@ -785,8 +799,8 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
       const base = fx ?? order.field;
       fx = {...base, sides: {...base.sides, [h.tSide]: {...base.sides?.[h.tSide], [screen]: true}}};
     }
-    if (X.side === 'me') return table.mine(X.idx, X.move!, o.idx, {targets: n, hh: helped(X), field: fx, mega: X.mega, boost});
-    return table.opp(X.idx, X.move!, o.idx as number, {targets: n, hh: helped(X), field: fx, boost, myForm: o.idx === actors.me[h.tSlot].idx ? myFormOf(h.tSlot) : undefined});
+    if (X.side === 'me') return table.mine(X.idx, X.move!, o.idx, {targets: n, hh: helped(X), field: fx, mega: X.mega, boost, noItem});
+    return table.opp(X.idx, X.move!, o.idx as number, {targets: n, hh: helped(X), field: fx, boost, noItem, myForm: o.idx === actors.me[h.tSlot].idx ? myFormOf(h.tSlot) : undefined});
   };
   /**
    * P(a screen that cuts this hit is set on the target's side before the hit lands, this turn): a setter on that side that
@@ -815,7 +829,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     };
   };
   /** Friend Guard on the target's partner cuts the damage to 0.75x; for an unknown partner the two results are mixed by P(Friend Guard). A screen set earlier this turn is mixed the same way. */
-  const dmg = (h: Hit, boost?: Boost): DamageSummary => {
+  const dmg = (h: Hit, boost?: Boost, noItem?: boolean): DamageSummary => {
     const P = actors[h.tSide][partner(h.tSlot)];
     const pf = h.ally || P.idx < 0 || state.sides[h.tSide].team[P.idx].fainted || P.kind === 'switch' ? 0 : abilityVs(h.X, h.tSide, P.idx, FRIEND_GUARD, P.mega);
     const ps = screenP(h);
@@ -826,7 +840,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
       for (const [ws, sc] of [[ps, true], [1 - ps, false]] as const) {
         for (const [wc, cg] of [[fc?.p ?? 0, fc?.patch], [1 - (fc?.p ?? 0), undefined]] as const) {
           const w = wf * ws * wc;
-          if (w > 1e-9 || (w > 0 && !parts.length)) parts.push([w, dmgWith(h, boost, fg, undefined, sc ? sk : undefined, cg)]);
+          if (w > 1e-9 || (w > 0 && !parts.length)) parts.push([w, dmgWith(h, boost, fg, undefined, sc ? sk : undefined, cg, noItem)]);
         }
       }
     }
@@ -1008,11 +1022,49 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     const s = 1 - b / 2;
     return {...d, meanPct: d.meanPct * s, minPct: d.minPct * s, maxPct: d.maxPct * s, koProb: (1 - b) * d.koProb + b * sumUniformTail(o.hp, [lo / 2, hi / 2], [0, 0])};
   };
+  // ---- Knock Off before a later hit (M7c C12c) ----
+  // Showdown `data/moves.ts:9982` (`onAfterHit`): `target.takeItem()`. `sim/pokemon.ts:1874` runs the `TakeItem` event, so Sticky Hold
+  // (`data/abilities.ts:4633`, which also names Knock Off) and the `onTakeItem` hook of the item stop it. In `sim-mechanics.json`
+  // (the Champions mod at the pinned ref) every legal item with that hook is a Mega Stone, so only Mega Stones are not removable.
+  // A Substitute takes the hit, so the item stays.
+  /** P(Knock Off `K` lands on the target, the target survives it, and its item is removable). */
+  const knockP = (K: Actor, tSide: SideId, tSlot: Slot, idx: number, kh: Hit): number => {
+    const tr = itemTraits(tSide, idx);
+    const removable = clamp01(tr.has - tr.stone) * (1 - abilityVs(K, tSide, idx, STICKY_HOLD)) * (1 - subCover(K, tSide, tSlot, idx));
+    return tryEst(K) * kh.share * landed(landsCore(K, tSide, tSlot)) * (1 - dmg(kh).koProb) * removable;
+  };
+  /** P(the target's item was knocked off before `X` acts); `X` undefined: at any time this turn. */
+  const itemGone = (X: Actor | undefined, tSide: SideId, tSlot: Slot, rep?: boolean): number => {
+    const o = occ(tSide, tSlot, rep);
+    if (!o || o.idx === 'unknown') return 0;
+    let keep = 1;
+    for (const K of actors4) {
+      if (K === X || K.kind !== 'attack' || K.id !== 'knockoff' || K.idx < 0 || K.side === tSide) continue;
+      for (const kh of hitsOf(K)) {
+        if (kh.ally || kh.tSide !== tSide || kh.tSlot !== tSlot) continue;
+        keep *= 1 - knockP(K, tSide, tSlot, o.idx, kh) * (X ? before(K, X) : 1);
+      }
+    }
+    return 1 - keep;
+  };
+  /** Mixes in the hit as it lands without the item: one cached calc, skipped under TURN_CONFIG.itemGoneMin. */
+  const itemMixed = (d: DamageSummary, h: Hit): DamageSummary => {
+    if (h.ally || h.rep || h.X.id === 'knockoff') return d;
+    const g = itemGone(h.X, h.tSide, h.tSlot);
+    if (g < ctx.cfg.value.itemGoneMin) return d;
+    const o = occ(h.tSide, h.tSlot);
+    const withItem = dmg(h), without = dmg(h, undefined, true);
+    if (!o || withItem.meanPct <= 1e-9) return d;
+    const r = without.meanPct / withItem.meanPct;
+    const [lo, hi] = hitInterval(d);
+    return {...d, meanPct: d.meanPct * (1 - g + g * r), minPct: d.minPct * Math.min(1, r), maxPct: d.maxPct * Math.max(1, r),
+      koProb: (1 - g) * d.koProb + g * sumUniformTail(o.hp, [lo * r, hi * r], [0, 0])};
+  };
   const dmgMemo = new Map<Hit, DamageSummary>();
   const dmgOf = (h: Hit) => {
     let d = dmgMemo.get(h);
     if (!d) {
-      d = burned(blend(intimidated(h), h), h);
+      d = itemMixed(burned(blend(intimidated(h), h), h), h);
       // A mon that took hazard damage on arrival is lower than the table assumed: the KO chance reads the HP it has now (M7c C8).
       const o = h.ally ? undefined : occ(h.tSide, h.tSlot, h.rep);
       if (o?.entry) d = {...d, koProb: Math.max(d.koProb, sumUniformTail(o.hp, hitInterval(d), [0, 0]))};
@@ -1300,7 +1352,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
         hits.sort((x, y) => y.p * kp(y) - x.p * kp(x));
         const [a, b] = hits;
         // Sitrus Berry (M7c C7): when the first hit takes the holder to the berry threshold without a KO, the berry heals before the second hit.
-        const pSit = o.idx !== 'unknown' && a.p > 0 ? itemIs(tSide, o.idx, 'Sitrus Berry') * Math.min(1, thresholdHit(hp, [{p: a.p, iv: hitInterval(a.d)}], ITEM_FX.sitrus.at) / a.p) : 0;
+        const pSit = o.idx !== 'unknown' && a.p > 0 ? itemIs(tSide, o.idx, 'Sitrus Berry') * (1 - itemGone(b.by, tSide, ts, rep)) * Math.min(1, thresholdHit(hp, [{p: a.p, iv: hitInterval(a.d)}], ITEM_FX.sitrus.at) / a.p) : 0;
         const tail = (1 - pSit) * sumUniformTail(hpK, hitInterval(a.d), hitInterval(b.d)) + pSit * sumUniformTail(hpK + ITEM_FX.sitrus.heal * 100, hitInterval(a.d), hitInterval(b.d));
         ko = a.p * b.p * tail + a.p * (1 - b.p) * kp(a) + b.p * (1 - a.p) * kp(b);
         for (const c of hits.slice(2)) ko = 1 - (1 - ko) * (1 - c.p * kp(c));
@@ -1309,7 +1361,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
       if (hits.length === 1 && !hits[0].multi && hp >= 100 && o.idx !== 'unknown') ko *= 1 - sashP(tSide, o.idx, hits[0].by, rep ? undefined : selfChip(tSide, ts, hits[0].by));
       // Sitrus Berry: eaten when the hits take the holder to 50% or lower without a KO (M7b A7).
       if (o.idx !== 'unknown') {
-        const pS = itemIs(tSide, o.idx, 'Sitrus Berry');
+        const pS = itemIs(tSide, o.idx, 'Sitrus Berry') * (1 - itemGone(undefined, tSide, ts, rep));
         if (pS > 0) {
           const pT = thresholdHit(hp, hits.map(x => ({p: x.p, iv: hitInterval(x.d)})), ITEM_FX.sitrus.at);
           eot[tSide][ts] += pS * ITEM_FX.sitrus.heal * 100 * pT;
@@ -1867,20 +1919,6 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
   }
 
   // ---- setup, recovery, screens and Coaching (M7c C5) ----
-  /** P(the mon holds an item), P(it is a Choice item) and P(it is a Mega Stone). */
-  const itemTraits = (side: SideId, idx: number): {has: number; choice: number; stone: number} => {
-    if (side === 'me') {
-      const it = heldItem(state.sides.me.team[idx]) ?? undefined;
-      return {has: it ? 1 : 0, choice: isChoiceItem(it) ? 1 : 0, stone: it && (lookupItem(it) as {megaStone?: unknown} | undefined)?.megaStone ? 1 : 0};
-    }
-    const probs = itemProbs(state, idx);
-    let choice = 0, stone = 0;
-    for (const [n, w] of Object.entries(probs)) {
-      if (isChoiceItem(n)) choice += w;
-      if ((lookupItem(n) as {megaStone?: unknown} | undefined)?.megaStone) stone += w;
-    }
-    return {has: 1 - clamp01(probs['(none)'] ?? 0), choice: clamp01(choice), stone: clamp01(stone)};
-  };
   /** Choice items and the stat each raises by 1.5x, the size of one stage. */
   const CHOICE_STAGE: Readonly<Record<string, string>> = {'Choice Scarf': 'spe', 'Choice Band': 'atk', 'Choice Specs': 'spa'};
   const flipOf = (side: SideId, idx: number, mega = false): number => 1 - 2 * abilityIs(side, idx, CONTRARY, mega);

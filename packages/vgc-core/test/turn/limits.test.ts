@@ -41,17 +41,16 @@ describe('limits that the registry states (M7c C12a)', () => {
     expect(helmet.taken[0]).toBeCloseTo(bare.taken[0], 6);
   });
 
-  it('lim:knock-off-later-hit Knock Off does not take the item away from a later hit of the same turn', () => {
-    const user = mkSet('Sneasler', 'Jolly', [0, 32, 0, 0, 0, 32], {moves: ['Knock Off', 'Protect']});
-    const partner = mkSet('Gholdengo', 'Modest', [0, 0, 0, 32, 0, 0], {moves: ['Make It Rain', 'Protect']});
-    const me = [user, partner, KING, KING];
-    const vest = [{type: 'ItemRevealed', side: 'opp', species: 'Garchomp', item: 'Assault Vest'}];
+  it('lim:knock-off-later-hit the later hit sees the item gone in the calc, but a Rocky Helmet still hurts a contact hit after Knock Off', () => {
+    const slow = mkSet('Kingambit', 'Adamant', [0, 32, 0, 0, 0, 0], {moves: ['Iron Head', 'Protect']});
+    const fast = mkSet('Sneasler', 'Jolly', [0, 32, 0, 0, 0, 32], {moves: ['Knock Off', 'Protect']});
+    const me = [fast, slow, KING, KING];
+    const helmet = [{type: 'ItemRevealed', side: 'opp', species: 'Garchomp', item: 'Rocky Helmet'}];
     const opp = ['Garchomp', 'Incineroar', 'Rillaboom', 'Gholdengo'];
-    const both = pair(me, mv(0, 'Knock Off', FOE0), mv(1, 'Make It Rain', FOE0), vest, opp);
-    const first = pair(me, mv(0, 'Knock Off', FOE0), pass(1), vest, opp);
-    const second = pair(me, pass(0), mv(1, 'Make It Rain', FOE0), vest, opp);
-    expect(second.dealt[0]).toBeGreaterThan(1);
-    expect(both.dealt[0]).toBeLessThanOrEqual(first.dealt[0] + second.dealt[0] + 1e-6);
+    const both = pair(me, mv(0, 'Knock Off', FOE0), mv(1, 'Iron Head', FOE0), helmet, opp);
+    const alone = pair(me, pass(0), mv(1, 'Iron Head', FOE0), helmet, opp);
+    expect(alone.taken[1]).toBeGreaterThan(1);
+    expect(both.taken[1]).toBeCloseTo(alone.taken[1], 6);
   });
 
   it('lim:encore-effect an Encore that replaces a slower foe\'s move does not add the repeated move\'s own effect', () => {
