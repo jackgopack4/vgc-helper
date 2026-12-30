@@ -1,7 +1,7 @@
 import type {FieldState} from '../calc/types';
 import {lookupMove, lookupSpecies} from '../dex';
 import {abilityProbs, itemProbs, type DamageSummary} from '../infer/query';
-import {moveCategory} from '../infer/rules';
+import {moveCategory, typeEffectiveness} from '../infer/rules';
 import {movePriority} from '../calc/speed';
 import {candidatesOf} from '../infer/query';
 import {currentForme, isMegaForme, toMyCalcMon} from '../state/select';
@@ -13,10 +13,11 @@ import {
   STALL_MOVES, STATUS_VALUE, FLINCH_IMMUNE, accuracyOf, moveId, targetClass, type SpeedKind,
 } from './movedata';
 import type {OppActionInfo} from './opponent';
-import {beforeProb, hitInterval, isGrounded, oppPositivePriorityProb, protectSuccess, sumUniformTail, type OrderCtx} from './order';
+import {beforeProb, hitInterval, isGrounded, oppPositivePriorityProb, protectSuccess, sumUniformTail, thresholdHit, type OrderCtx} from './order';
 import {speedGain} from './speedcontrol';
 import {statusActs, confusionHit, type StatusActs} from './status';
 import type {DamageTable} from './table';
+import {ITEM_FX, TERRAIN_SEEDS, WEAKNESS_POLICY} from './itemfx';
 import {CONTRARY, DRAIN, HEATPROOF, MAGIC_GUARD, NATURAL_CURE, POISON_HEAL, RECOIL, RECOIL_IMMUNE, REGENERATOR, RESIDUAL, SAND_IMMUNE_ABILITIES, SAND_IMMUNE_TYPES, SELF_STAGE, USER_HP_COST} from './residual';
 import type {JointAction, StageDelta, StageStat, TurnConfig} from './types';
 
@@ -173,6 +174,15 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     for (const n of names) t += p[n] ?? 0;
     return clamp01(t);
   };
+  /** P(the mon holds `name` and it is not used up). */
+  const itemIs = (side: SideId, idx: number, name: string): number => {
+    const m = state.sides[side].team[idx];
+    if (m.revealed.itemConsumed) return 0;
+    return side === 'me' ? (m.set?.item === name ? 1 : 0) : clamp01(itemProbs(state, idx)[name] ?? 0);
+  };
+  /** HP% change at the end of the turn per slot (positive heals) and stage changes this turn per slot (M7b A5). */
+  const eot: Record<SideId, [number, number]> = {me: [0, 0], opp: [0, 0]};
+  const stages: Record<SideId, [StageDelta, StageDelta]> = {me: [{}, {}], opp: [{}, {}]};
   // ---- field after switch-ins and Mega Evolutions ----
   // Later setters win: opposing Megas, opposing switch-ins, my switch-ins, my Mega.
   let field: FieldState | undefined;
@@ -444,12 +454,23 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     return out;
   };
   const intimidated = (h: Hit): DamageSummary => {
+    const pHerb = h.X.idx >= 0 && !h.ally ? itemIs(h.X.side, h.X.idx, 'White Herb') : 0;
+    if (pHerb <= 0) return intimidatedAll(h, 0);
+    // White Herb restores the first Attack drop and is used up; any later drop stays.
+    const a = intimidatedAll(h, 0), b = intimidatedAll(h, 1);
+    return {
+      meanPct: (1 - pHerb) * a.meanPct + pHerb * b.meanPct, minPct: Math.min(a.minPct, b.minPct), maxPct: Math.max(a.maxPct, b.maxPct),
+      koProb: (1 - pHerb) * a.koProb + pHerb * b.koProb, hpRatio: a.hpRatio, warnings: a.warnings,
+    };
+  };
+  /** `spare`: Intimidates the attacker shrugs off (a White Herb undoes one). */
+  const intimidatedAll = (h: Hit, spare: number): DamageSummary => {
     const late = lateIntimidate(h.X);
-    if (!late.length) return intimidatedWith(h, intimidates[h.X.side]);
+    if (!late.length) return intimidatedWith(h, Math.max(0, intimidates[h.X.side] - spare));
     // Distribution of how many extra Intimidates came in before the hit.
     let dist = [1];
     for (const w of late) dist = [...dist, 0].map((p, j) => p * (1 - w) + (j > 0 ? dist[j - 1] * w : 0));
-    const parts = dist.map((w, j) => ({w, d: intimidatedWith(h, intimidates[h.X.side] + j)})).filter(x => x.w > 1e-12);
+    const parts = dist.map((w, j) => ({w, d: intimidatedWith(h, Math.max(0, intimidates[h.X.side] + j - spare))})).filter(x => x.w > 1e-12);
     if (parts.length === 1) return parts[0].d;
     return {
       meanPct: parts.reduce((s, p) => s + p.w * p.d.meanPct, 0),
@@ -543,13 +564,13 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     for (const ts of SLOTS) for (const rep of leaverAt(tSide, ts) ? [false, true] : [false]) {
       const o = occ(tSide, ts, rep);
       if (!o) continue;
-      const hits: {p: number; d: DamageSummary}[] = [];
+      const hits: {p: number; d: DamageSummary; multi: boolean}[] = [];
       for (const X of attackers) {
         if (X.kind !== 'attack') continue;
         for (const h of allHits.get(X)!) {
           if (h.tSide !== tSide || h.tSlot !== ts || !!h.rep !== rep) continue;
           const p = (acts.get(X) ?? 0) * h.share * coreOf(h);
-          if (p > 0) hits.push({p, d: dmgOf(h)});
+          if (p > 0) hits.push({p, d: dmgOf(h), multi: !!(lookupMove(X.move!) as {multihit?: unknown} | undefined)?.multihit});
         }
       }
       if (!hits.length) continue;
@@ -563,7 +584,13 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
         ko = a.p * b.p * sumUniformTail(hp, hitInterval(a.d), hitInterval(b.d)) + a.p * (1 - b.p) * a.d.koProb + b.p * (1 - a.p) * b.d.koProb;
         for (const c of hits.slice(2)) ko = 1 - (1 - ko) * (1 - c.p * c.d.koProb);
       }
-      if (hits.length === 1 && hp >= 100 && o.idx !== 'unknown') ko *= 1 - sashP(tSide, o.idx);
+      // A Sash or Sturdy holds one hit only: a multi-hit move breaks it on its first hit.
+      if (hits.length === 1 && !hits[0].multi && hp >= 100 && o.idx !== 'unknown') ko *= 1 - sashP(tSide, o.idx);
+      // Sitrus Berry: eaten when the hits take the holder to 50% or lower without a KO (M7b A7).
+      if (o.idx !== 'unknown') {
+        const pS = itemIs(tSide, o.idx, 'Sitrus Berry');
+        if (pS > 0) eot[tSide][ts] += pS * ITEM_FX.sitrus.heal * 100 * thresholdHit(hp, hits.map(x => ({p: x.p, iv: hitInterval(x.d)})), ITEM_FX.sitrus.at);
+      }
       ko = clamp01(ko);
       dm = Math.max(dm, 0);
       const dmgTo = tSide === 'opp' ? dealt : taken, koTo = tSide === 'opp' ? koOpp : koMe;
@@ -628,6 +655,11 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
         if (!o || o.idx === 'unknown') continue;
         const tm = state.sides[h.tSide].team[o.idx];
         if ((sv.kind === 'encore' && tm.volatiles?.encore) || (sv.kind === 'taunt' && tm.volatiles?.taunt)) continue;
+        // Mental Herb cures Taunt and Encore; Lum Berry cures any status, Chesto Berry sleep (M7b A7).
+        let keep = 1;
+        if (sv.kind === 'taunt' || sv.kind === 'encore') keep -= itemIs(h.tSide, o.idx, 'Mental Herb');
+        if (sv.kind === 'burn' || sv.kind === 'paralysis' || sv.kind === 'sleep') keep -= itemIs(h.tSide, o.idx, 'Lum Berry') + (sv.kind === 'sleep' ? itemIs(h.tSide, o.idx, 'Chesto Berry') : 0);
+        keep = clamp01(keep);
         if (sv.kind === 'burn' || sv.kind === 'paralysis' || sv.kind === 'sleep') {
           if (tm.status) continue;
           // Misty Terrain stops every status on a grounded mon; Electric Terrain stops sleep.
@@ -637,7 +669,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
         }
         if (typesOf(h.tSide, o.idx).some(t => (STATUS_IMMUNE[sv.kind] ?? []).includes(t))) continue;
         if (A.id === 'thunderwave' && typesOf(h.tSide, o.idx).includes('Ground')) continue;
-        statusValue += sign * a * h.share * coreOf(h) * sv.value;
+        statusValue += sign * a * h.share * coreOf(h) * sv.value * keep;
       }
     }
   }
@@ -656,20 +688,12 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
   }
 
   // ---- effects of an attack on its own user: recoil, drain, Life Orb, self stage changes (M7b A5) ----
-  const eot: Record<SideId, [number, number]> = {me: [0, 0], opp: [0, 0]};
-  const stages: Record<SideId, [StageDelta, StageDelta]> = {me: [{}, {}], opp: [{}, {}]};
-  /** P(the mon holds `name` and it is not used up). */
-  const itemIs = (side: SideId, idx: number, name: string): number => {
-    const m = state.sides[side].team[idx];
-    if (m.revealed.itemConsumed) return 0;
-    return side === 'me' ? (m.set?.item === name ? 1 : 0) : clamp01(itemProbs(state, idx)[name] ?? 0);
-  };
   for (const X of attackers) {
     if (X.kind !== 'attack' || X.idx < 0) continue;
     const a = acts.get(X) ?? 0;
     if (a <= 0) continue;
     const id = X.id!;
-    let none = 1, points = 0;
+    let none = 1, points = 0, helmet = 0;
     for (const h of allHits.get(X)!) {
       const o = occ(h.tSide, h.tSlot, h.rep);
       if (!o) continue;
@@ -677,10 +701,19 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
       const p = a * h.share * coreOf(h);
       none *= 1 - p;
       points += p * Math.min(d.meanPct, o.hp) * (d.hpRatio ?? 1);
+      if (o.idx === 'unknown' || h.ally) continue;
+      // Rocky Helmet: a contact attacker loses 1/6 of its own max HP (M7b A7).
+      if (contact(X)) helmet += p * itemIs(h.tSide, o.idx, 'Rocky Helmet');
+      // Weakness Policy: +2 Attack and Special Attack for a holder that survives a super effective hit.
+      const mt = (lookupMove(X.move!) as {type?: string} | undefined)?.type;
+      if (mt && typeEffectiveness(mt, typesOf(h.tSide, o.idx)) > 1) {
+        const pw = p * itemIs(h.tSide, o.idx, 'Weakness Policy') * (1 - d.koProb);
+        if (pw > 0) for (const [k, v] of Object.entries(WEAKNESS_POLICY) as [StageStat, number][]) stages[h.tSide][h.tSlot][k] = (stages[h.tSide][h.tSlot][k] ?? 0) + v * pw;
+      }
     }
     const lands = 1 - none;
     const guard = abilityIs(X.side, X.idx, MAGIC_GUARD, X.mega);
-    let loss = 0;
+    let loss = helmet * 100 * ITEM_FX.rockyHelmet * (1 - guard);
     if (RECOIL[id]) loss += RECOIL[id] * points * (1 - abilityIs(X.side, X.idx, RECOIL_IMMUNE, X.mega));
     if (USER_HP_COST[id]) loss += USER_HP_COST[id] * 100 * a;
     loss += RESIDUAL.lifeOrb * 100 * lands * itemIs(X.side, X.idx, 'Life Orb') * (1 - guard);
@@ -689,12 +722,24 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
       own[X.slot] = Math.min(state.sides[X.side].team[X.idx].hpPct, own[X.slot] + loss);
     }
     if (DRAIN[id]) eot[X.side][X.slot] += DRAIN[id] * points;
+    eot[X.side][X.slot] += ITEM_FX.shellBell * points * itemIs(X.side, X.idx, 'Shell Bell');
     const ss = SELF_STAGE[id];
     if (ss) {
       const flip = 1 - 2 * abilityIs(X.side, X.idx, CONTRARY, X.mega);
       for (const [stat, delta] of Object.entries(ss) as [StageStat, number][]) {
         stages[X.side][X.slot][stat] = (stages[X.side][X.slot][stat] ?? 0) + delta * flip * lands;
       }
+    }
+  }
+
+  // White Herb: the first stat drop is undone and the item is used up, so the negative stages of a holder are cancelled (M7b A7).
+  for (const side of ['me', 'opp'] as SideId[]) {
+    for (const s of SLOTS) {
+      const A = actors[side][s];
+      if (A.kind === 'switch' || A.kind === 'pass' || A.idx < 0) continue;
+      const pH = itemIs(side, A.idx, 'White Herb');
+      if (pH <= 0) continue;
+      for (const [k, v] of Object.entries(stages[side][s]) as [StageStat, number][]) if (v < 0) stages[side][s][k] = v * (1 - pH);
     }
   }
 
@@ -725,6 +770,12 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
       const koNow = side === 'me' ? koMe : koOpp;
       const alive = lv ? 1 - repKo[side][s] : 1 - koNow[s];
       const hpLeft = Math.max(0, o.hp - (lv ? repDmg[side][s] : side === 'me' ? taken[s] : dealt[s]));
+      // Terrain seeds: eaten when the terrain starts under the holder or the holder enters under it (M7b A7).
+      const seed = TERRAIN_SEEDS[(/(electric|grassy|psychic|misty)/i.exec(terrainNow)?.[1] ?? '').toLowerCase()];
+      if (seed && (terrainNow !== (order.field.terrain ?? '') || A.kind === 'switch' || lv)) {
+        const pSeed = alive * itemIs(side, idx, seed.item);
+        for (const [k, v] of Object.entries(seed.stage) as [StageStat, number][]) stages[side][s][k] = (stages[side][s][k] ?? 0) + v * pSeed;
+      }
       if (m.volatiles?.perish === 1 && A.kind !== 'switch') {
         eot[side][s] -= alive * hpLeft;
         koNow[s] = 1;
