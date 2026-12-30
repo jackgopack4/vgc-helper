@@ -1,7 +1,7 @@
 import {calcDamage, fieldKey} from '../calc';
 import type {FieldState} from '../calc/types';
 import {lookupMove} from '../dex';
-import {expectedDamage, type DamageSummary} from '../infer/query';
+import {expectedDamage, expectedOppAllyDamage, type DamageSummary} from '../infer/query';
 import {megaFormeOf} from './actions';
 import {moveId} from './movedata';
 import {faintedCount, toFieldState, toMyCalcMon} from '../state/select';
@@ -89,6 +89,13 @@ export class DamageTable {
     const out: number[] = [];
     this.state.sides.opp.team.forEach((m, i) => { if (!m.brought && !m.fainted) out.push(i); });
     return out.slice(0, this.cfg.search.maxUnknownBench);
+  }
+
+  /** Opponent team mon `i` hits its own partner with a spread move (M7c C3). */
+  oppAlly(i: number, move: string, partner: number, o: Pick<TableOpts, 'targets' | 'field'> = {}): DamageSummary {
+    const f = o.field ?? this.baseField;
+    const field: FieldState = {weather: f.weather, terrain: f.terrain, trickRoom: f.trickRoom, fairyAura: f.fairyAura, darkAura: f.darkAura, gravity: f.gravity, magicRoom: f.magicRoom, wonderRoom: f.wonderRoom};
+    return this.get(`oa${i}|${moveId(move)}|a${partner}|${o.targets ?? 2}|${fieldKey(field)}`, () => expectedOppAllyDamage(this.state, i, move, partner, {targets: o.targets ?? 2, field}));
   }
 
   /** My team mon `j` hits my own partner (Earthquake and other spread moves). Both sets are known. */

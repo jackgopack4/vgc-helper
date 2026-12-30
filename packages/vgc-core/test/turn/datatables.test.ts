@@ -2,6 +2,7 @@ import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {describe, expect, it} from 'vitest';
 import {lookupMove} from '../../src/dex';
+import {POWDER_MOVES} from '../../src/turn/movedata';
 import {FORCE_SWITCH, SELF_SWITCH} from '../../src/turn/pivot';
 import {DRAIN, RECOIL, SELF_STAGE} from '../../src/turn/residual';
 
@@ -43,5 +44,8 @@ describe('hand tables against the Showdown data (M7c C1)', () => {
     for (const [id, delta] of Object.entries(SELF_STAGE)) expect(data[id].selfBoosts, id).toEqual(delta);
     const dropMoves = Object.entries(data).filter(([id, m]) => inGen0(id) && m.selfBoosts && Object.values(m.selfBoosts).every(v => v < 0)).map(([id]) => id);
     expect(sorted(Object.keys(SELF_STAGE))).toEqual(sorted(dropMoves));
+  });
+  it('POWDER_MOVES is the powder-flag moves of the data', () => {
+    expect(sorted(POWDER_MOVES)).toEqual(sorted(Object.entries(data).filter(([id, m]) => m.flags.includes('powder') && inGen0(id)).map(([id]) => id)));
   });
 });

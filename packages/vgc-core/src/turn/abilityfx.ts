@@ -63,5 +63,5 @@ export const REFLECTABLE: ReadonlySet<string> = set(
  */
 export const BREAKABLE_READ = set(
   'Good as Gold', 'Lightning Rod', 'Storm Drain', 'Armor Tail', 'Queenly Majesty', 'Sturdy', 'Inner Focus', 'Shield Dust',
-  'Magic Bounce', 'Friend Guard', 'Soundproof', 'Suction Cups', 'Guard Dog', 'Clear Body', 'White Smoke', 'Hyper Cutter', 'Mirror Armor',
+  'Magic Bounce', 'Friend Guard', 'Soundproof', 'Suction Cups', 'Guard Dog', 'Clear Body', 'White Smoke', 'Hyper Cutter', 'Mirror Armor', 'Overcoat',
 );

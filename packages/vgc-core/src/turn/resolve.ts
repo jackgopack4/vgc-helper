@@ -9,7 +9,7 @@ import type {BattleState, Slot} from '../state/types';
 import type {SideId} from '../types';
 import {isCommanding, megaFormeOf} from './actions';
 import {
-  BYPASS_PROTECT, CHARGE_MOVES, DRAW_ABILITY, GOOD_AS_GOLD, NO_GUARD, PRANKSTER, FIELD_SETTERS, HOSPITALITY, HOSPITALITY_HEAL, INTIMIDATE, INTIMIDATE_RESPONSE, MEGA_SOL, POWDER_IMMUNE, PIERCE_DAMAGE, PRIORITY_BLOCKERS, REDIRECT, REDIRECT_IMMUNE, SPEED_CONTROL,
+  BYPASS_PROTECT, CHARGE_MOVES, DRAW_ABILITY, GOOD_AS_GOLD, NO_GUARD, PRANKSTER, FIELD_SETTERS, HOSPITALITY, HOSPITALITY_HEAL, INTIMIDATE, INTIMIDATE_RESPONSE, MEGA_SOL, POWDER_IMMUNE, POWDER_MOVES, PIERCE_DAMAGE, PRIORITY_BLOCKERS, REDIRECT, REDIRECT_IMMUNE, SPEED_CONTROL,
   STALL_MOVES, STATUS_VALUE, FLINCH_IMMUNE, accuracyOf, moveId, targetClass, type SpeedKind,
 } from './movedata';
 import type {OppActionInfo} from './opponent';
@@ -324,6 +324,8 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
       if (typesOf(tSide, o.idx).includes('Dark')) l *= 1 - abilityIs(X.side, X.idx, PRANKSTER, X.mega);
     }
     if (SOUND_MOVE(X.move!) && o.idx !== 'unknown') l *= 1 - abilityVs(X, tSide, o.idx, SOUNDPROOF);
+    // Powder moves: Grass types and Overcoat are immune (M7c C3).
+    if (POWDER_MOVES.has(id) && !ally && o.idx !== 'unknown') l *= 1 - Math.max(typesOf(tSide, o.idx).includes('Grass') ? 1 : 0, abilityVs(X, tSide, o.idx, POWDER_IMMUNE));
     // Armor Tail and Queenly Majesty stop a priority move aimed at either mon of their side.
     if (!ally && X.pPos > 0) {
       const blk = Math.max(0, ...actors[tSide].filter(a => a.idx >= 0).map(a => abilityVs(X, tSide, a.idx, PRIORITY_BLOCKERS, a.mega)));
@@ -338,7 +340,12 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     const block = (b: number) => { open *= 1 - b; through *= 1 - b * (1 - bypass); };
     const target = actors[tSide][tSlot];
     // Feint and the other `breaksProtect` moves go through Protect and the guards (A11). A Taunted mon's status move fails.
-    const notStopped = (g: Actor): number => 1 - (forcedP.get(g) ?? 0);
+    // A guard user also fails when Fake Out flinches it first or its status stops it (M7c C3). `stat` is not built yet, so ask `statusActs`.
+    const notStopped = (g: Actor): number => {
+      if (g.idx < 0) return 1 - (forcedP.get(g) ?? 0);
+      const sa = statusActs(state, g.side, g.idx, g.move);
+      return (1 - (forcedP.get(g) ?? 0)) * (1 - flinch[g.side][g.slot]) * sa.pass * (1 - sa.selfHit) * sa.par;
+    };
     if (target.kind === 'protect' && target.idx >= 0 && !BREAKS_PROTECT.has(id)) block(protectSuccess(state.sides[tSide].team[target.idx].protectStreak) * notStopped(target));
     for (const g of actors[tSide]) {
       if (BREAKS_PROTECT.has(id)) break;
@@ -386,9 +393,9 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     const out: Hit[] = [];
     if (t.kind === 'spreadFoes' || t.kind === 'spreadAll') {
       for (const s of SLOTS) if (occ(tSide, s) && !isCommanding(state, tSide, s)) out.push({X, tSide, tSlot: s, share: 1});
-      if (t.kind === 'spreadAll' && X.side === 'me') {
+      if (t.kind === 'spreadAll') {
         const p = partner(X.slot);
-        if (live('me').includes(p)) out.push({X, tSide: 'me', tSlot: p, share: 1, ally: true});
+        if (live(X.side).includes(p)) out.push({X, tSide: X.side, tSlot: p, share: 1, ally: true});
       }
       return out;
     }
@@ -510,7 +517,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     const n = nTargets(X);
     if (h.ally) {
       const j = o.idx as number;
-      return table.ally(X.idx, X.move!, j);
+      return X.side === 'me' ? table.ally(X.idx, X.move!, j) : table.oppAlly(X.idx, X.move!, j);
     }
     let fx = fieldFor(X);
     if (SCREEN_BREAKERS.has(X.id!)) {
@@ -748,22 +755,26 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     acts.set(a, actsGiven(a, t));
   }
   const koBeforeOf = (A: Actor): number => {
-    const thr: {pb: number; k: number; iv: [number, number]; hp: number}[] = [];
+    const thr: {pb: number; k: number; iv: [number, number]; hp: number; multi: boolean; by: Actor; idx: number | 'unknown'}[] = [];
     for (const X of attackers) {
       if (X.side === A.side || X.kind !== 'attack') continue;
       for (const h of allHits.get(X)!) {
         if (h.tSide !== A.side || h.tSlot !== A.slot || h.rep) continue;
         const d = dmgOf(h);
         const pb = before(X, A) * (acts.get(X) ?? 0) * h.share * coreOf(h);
-        thr.push({pb, k: d.koProb, iv: hitInterval(d), hp: occ(h.tSide, h.tSlot)!.hp});
+        const o = occ(h.tSide, h.tSlot)!;
+        thr.push({pb, k: d.koProb, iv: hitInterval(d), hp: o.hp, multi: !!(lookupMove(X.move!) as {multihit?: unknown} | undefined)?.multihit, by: X, idx: o.idx});
       }
     }
     if (!thr.length) return 0;
-    if (thr.length === 1) return thr[0].pb * thr[0].k;
+    // A Sash or Sturdy holds when one single hit is the only hit that can land before A acts (M7c C3).
+    const live1 = thr.filter(x => x.pb > 0);
+    const hold = live1.length === 1 && !live1[0].multi && live1[0].hp >= 100 && live1[0].idx !== 'unknown' ? 1 - sashP(A.side, live1[0].idx as number, live1[0].by) : 1;
+    if (thr.length === 1) return thr[0].pb * thr[0].k * hold;
     const [a, b] = thr.sort((x, y) => y.pb * y.k - x.pb * x.k);
     let p = a.pb * b.pb * sumUniformTail(a.hp, a.iv, b.iv) + a.pb * (1 - b.pb) * a.k + b.pb * (1 - a.pb) * b.k;
     for (const c of thr.slice(2)) p = 1 - (1 - p) * (1 - c.pb * c.k);
-    return clamp01(p);
+    return clamp01(p) * hold;
   };
   for (let pass = 0; pass < 2; pass++) {
     const next = new Map<Actor, number>();

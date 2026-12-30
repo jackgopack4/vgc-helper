@@ -163,6 +163,38 @@ export function expectedDamage(state: BattleState, attacker: MonRef, move: strin
   }
 }
 
+/**
+ * Damage of an opponent spread move (Earthquake, Surf) to the attacker's own partner (M7c C3). The mixture runs over the
+ * attacker's candidates; the partner is calculated with the bulk worst case for the category and its reveal or sheet.
+ * Zeros with a warning for a bad index. Never throws.
+ */
+export function expectedOppAllyDamage(state: BattleState, attackerIdx: number, move: string, partnerIdx: number, opts: Pick<QueryOpts, 'targets' | 'field'> = {}): DamageSummary {
+  const cat = moveCategory(move);
+  if (cat !== 'Physical' && cat !== 'Special') return ZERO();
+  const mon = inferenceOf(state).opp[attackerIdx];
+  const partner = state.sides.opp.team[partnerIdx];
+  if (!mon || !partner || attackerIdx === partnerIdx) return ZERO([{code: 'BadQuery', message: 'no such Pokémon'}]);
+  const field = opts.field ?? toFieldState(state);
+  try {
+    const d = oppDefender(state, partnerIdx, cat);
+    let mean = 0, ko = 0, ratio = 0, lo = Infinity, hi = -Infinity, total = 0;
+    for (const c of mon.candidates) {
+      const r = calcDamage(oppAttacker(state, attackerIdx, c), move, d, field, {attackerSide: 'opp', targets: opts.targets ?? 2});
+      const hp = Math.max(1, Math.ceil(r.defenderMaxHp * (d.hpPct ?? 100) / 100));
+      const pcts = r.rolls.map(x => x / r.defenderMaxHp * 100);
+      mean += c.w * pcts.reduce((a, x) => a + x, 0) / pcts.length;
+      ko += c.w * r.rolls.filter(x => x >= hp).length / r.rolls.length;
+      ratio += c.w * r.defenderMaxHp / r.attackerMaxHp;
+      lo = Math.min(lo, pcts[0]); hi = Math.max(hi, pcts[pcts.length - 1]);
+      total += c.w;
+    }
+    if (total <= 0) return ZERO();
+    return {meanPct: mean / total, minPct: lo, maxPct: hi, koProb: ko / total, hpRatio: ratio / total, warnings: []};
+  } catch (e) {
+    return ZERO([{code: 'QueryFailed', message: (e as Error).message}]);
+  }
+}
+
 export interface OutspeedOpts {
   /** Moves for priority (default: no priority on either side). */
   oppMove?: string;

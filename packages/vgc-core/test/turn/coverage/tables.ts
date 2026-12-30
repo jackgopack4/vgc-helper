@@ -33,6 +33,7 @@ export const MOVE_RULES: Rule[] = [
   rule('SIDE_MOVES', T.SIDE_MOVES, 'partial', 'targets the side; the effect is not valued', 'cov:target-class'),
   rule('FIELD_MOVES', T.FIELD_MOVES, 'partial', 'targets the field; the effect is not valued', 'cov:target-class'),
   rule('SELF_MOVES', T.SELF_MOVES, 'partial', 'targets the user; the effect is not valued', 'cov:target-class'),
+  rule('POWDER_MOVES', T.POWDER_MOVES, 'handled', 'fails against Grass types and Overcoat', 'cov:powder-immunity'),
 ];
 /** Used only to check that every generated-accuracy move has an entry (its cover stays the classifier's, see `accuracyNote`). */
 export const ACCURACY_IDS = names(ACCURACY_PCT);

@@ -93,6 +93,8 @@ export const FLINCH_IMMUNE = set('Inner Focus', 'Shield Dust');
 export const PRIORITY_BLOCKERS = set('Armor Tail', 'Queenly Majesty');
 export const REDIRECT_IMMUNE = set('Stalwart');
 export const POWDER_IMMUNE = set('Overcoat');
+/** Powder moves (the `powder` flag in `sim-mechanics.json`; the calc's move flags have none). Grass types and Overcoat are immune (`sim/battle-actions.ts:735`). Tested against the data. Powder and Spore are not in gen 0 (no legal learner). */
+export const POWDER_MOVES = set('cottonspore', 'magicpowder', 'poisonpowder', 'ragepowder', 'sleeppowder', 'stunspore');
 /**
  * Contact moves from these abilities go through Protect, Wide Guard and Quick Guard, at 1/4 damage. In Champions
  * Unseen Fist works like Piercing Drill. Source: smogon/pokemon-showdown at the ref in data/legal-mD.json:
