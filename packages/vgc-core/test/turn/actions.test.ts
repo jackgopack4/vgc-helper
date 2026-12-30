@@ -11,7 +11,7 @@ const A = mkSet('Garchomp', 'Jolly', [0, 32, 0, 0, 0, 32], {moves: ['Earthquake'
 const B = mkSet('Gardevoir', 'Modest', [0, 0, 0, 32, 0, 32], {moves: ['Moonblast', 'Protect']});
 
 describe('legal actions (M7 step 4)', () => {
-  it('target codes per class', () => {
+  it('cov:target-class target codes per class', () => {
     const s = scenario({me: [A, B, mySets[2], mySets[3]], opp: OPP});
     const k = keys(legalActions(s, 0, cfg));
     expect(k).toContain('m:heatwave:sf');
@@ -36,7 +36,7 @@ describe('legal actions (M7 step 4)', () => {
     expect(legalActions(s, 1, cfg)).toEqual([{kind: 'pass', slot: 1}]);
   });
 
-  it('switches are my brought, live, benched mons', () => {
+  it('cov:switch switches are my brought, live, benched mons', () => {
     const s = scenario({me: [A, B, mySets[2], mySets[3]], opp: OPP});
     const sw = legalActions(s, 0, cfg).filter(a => a.kind === 'switch').map(a => (a as {to: number}).to);
     expect(sw).toEqual([2, 3]);
@@ -48,7 +48,7 @@ describe('legal actions (M7 step 4)', () => {
     const megaGengar = {type: 'MoveUsed', side: 'opp', species: 'Gengar-Mega', move: 'Shadow Ball'};
     const switches = (s: ReturnType<typeof scenario>, slot: 0 | 1) => legalActions(s, slot, cfg).filter(a => a.kind === 'switch');
 
-    it('a Mega Gengar removes my switches', () => {
+    it('cov:shadow-tag a Mega Gengar removes my switches', () => {
       const s = scenario({me: [A, B, mySets[2], mySets[3]], opp: GEN, events: [megaGengar]});
       expect(switches(s, 0)).toEqual([]);
       expect(legalActions(s, 0, cfg).some(a => a.kind === 'move')).toBe(true);
@@ -103,7 +103,7 @@ describe('legal actions (M7 step 4)', () => {
     for (const slot of [0, 1] as const) expect(legalActions(s, slot, cfg).some(a => a.kind === 'move' && a.mega)).toBe(false);
   });
 
-  it('Choice lock leaves one move, Assault Vest removes status moves, Fake Out is pruned after turn one', () => {
+  it('cov:choice-lock cov:assault-vest Choice lock leaves one move, Assault Vest removes status moves, Fake Out is pruned after turn one', () => {
     const band = mkSet('Garchomp', 'Jolly', [0, 32, 0, 0, 0, 32], {item: 'Choice Band', moves: ['Earthquake', 'Rock Slide', 'Protect']});
     const vest = mkSet('Gardevoir', 'Modest', [0, 0, 0, 32, 0, 32], {item: 'Assault Vest', moves: ['Moonblast', 'Protect', 'Fake Out']});
     let s = scenario({me: [band, vest, mySets[2], mySets[3]], opp: OPP});

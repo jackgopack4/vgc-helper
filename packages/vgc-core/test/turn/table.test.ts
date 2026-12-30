@@ -34,7 +34,7 @@ describe('DamageTable (M7 step 5)', () => {
     expect(t.entries).toBe(n);
   });
 
-  it('Helping Hand raises my damage', () => {
+  it('cov:helping-hand Helping Hand raises my damage', () => {
     const s = scenario({opp: OPP});
     const t = new DamageTable(s, cfg);
     expect(t.mine(1, 'Heat Wave', 0, {hh: true}).meanPct).toBeGreaterThan(t.mine(1, 'Heat Wave', 0).meanPct);

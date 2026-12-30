@@ -38,7 +38,7 @@ describe('order helpers (M7 step 5)', () => {
     expect(isGrounded(s, {side: 'me', idx: 2})).toBe(1);
   });
 
-  it('Trick Room flips a pair with no tie and no priority', () => {
+  it('cov:trick-room Trick Room flips a pair with no tie and no priority', () => {
     const s = scenario({opp: OPP});
     const f = toFieldState(s);
     const ctx = orderCtx(s, TURN_CONFIG, f);

@@ -1,0 +1,71 @@
+import {ABILITY_RULES, derive} from './tables';
+import {E, compose, gap} from './build';
+import {ABILITY_IDS} from './universe';
+import type {Entry} from './types';
+
+/**
+ * Hand-reviewed abilities (M7b A2). The Showdown hooks are in `data/sim-mechanics.json`. Where this map is silent,
+ * `tables.ts` derives the entry from `movedata.ts`, and then the classifier suggests one (`auto: true`).
+ * Plan steps in a gap note say where it closes: A4 volatiles and P(acts), A5 stages and end of turn, A7 items,
+ * A8 speed, A9 pivots, A10 abilities, A11 moves, A12 field.
+ */
+export const ABILITY_HAND: Record<string, Entry> = {
+  // Priority and speed (calc/speed.ts)
+  galewings: E('handled', '+1 priority for Flying moves at full HP, both sides', {where: 'calc/speed#movePriority', test: 'cov:gale-wings'}),
+  swiftswim: E('handled', 'doubles Speed in rain; the weather is the one at the start of the turn plus switch-in setters', {where: 'calc/speed#effectiveSpeed', test: 'cov:speed-abilities'}),
+  chlorophyll: E('handled', 'doubles Speed in sun; same weather rule as Swift Swim', {where: 'calc/speed#effectiveSpeed', test: 'cov:speed-abilities'}),
+  sandrush: E('handled', 'doubles Speed in sand; same weather rule as Swift Swim', {where: 'calc/speed#effectiveSpeed', test: 'cov:speed-abilities'}),
+  slushrush: E('handled', 'doubles Speed in snow; same weather rule as Swift Swim', {where: 'calc/speed#effectiveSpeed', test: 'cov:speed-abilities'}),
+  surgesurfer: E('handled', 'doubles Speed on Electric Terrain', {where: 'calc/speed#effectiveSpeed', test: 'cov:speed-abilities'}),
+  quickfeet: E('handled', '1.5x Speed with a status, and no paralysis drop', {where: 'calc/speed#effectiveSpeed', test: 'cov:speed-abilities'}),
+  unburden: E('partial', 'Speed doubles once the item is marked consumed; a terrain seed used on entry and an opponent\'s unknown item are not (A8)', {where: 'calc/speed#effectiveSpeed'}),
+  // Abilities that change who is hit or whether a move works
+  sturdy: E('partial', 'survives a single hit at full HP (sashP); multi-hit moves break it, Mold Breaker is not read, and it is lost after a berry (bug, A4)', {where: 'turn/resolve#resolvePair', test: 'cov:sash'}),
+  commander: E('partial', 'Tatsugiri cannot act or be hit; the +2 on Dondozo is not projected for a switch-in this turn (A10)', {where: 'turn/actions#isCommanding', test: 'cov:commander'}),
+  levitate: E('calc', 'grounded checks read it (order.grounded) and the calc applies the immunity'),
+  magicbounce: gap('A10', 'reflectable status moves are not reflected'),
+  friendguard: gap('A10', 'the calc flag is never set from state'),
+  moldbreaker: gap('A10', 'does not ignore breakable abilities (Good as Gold, Lightning Rod, Armor Tail, Sturdy)'),
+  trace: gap('A10', 'ability copy not modelled'),
+  mummy: gap('A10', 'ability change on contact not modelled'),
+  wanderingspirit: gap('A10', 'ability swap on contact not modelled'),
+  soundproof: gap('A10', 'sound moves are not stopped'),
+  // Stage changes and end-of-turn effects
+  speedboost: gap('A8', '+1 Speed at end of turn is not modelled'),
+  stamina: gap('A8', '+1 Defense when hit is not modelled'),
+  weakarmor: gap('A8', 'Defense and Speed change when hit is not modelled'),
+  rattled: gap('A8', '+1 Speed when hit by Bug, Dark or Ghost, or Intimidated, is not modelled'),
+  moxie: gap('A10', '+1 Attack after a KO is not modelled'),
+  roughskin: gap('A10', '1/8 damage to a contact attacker is not modelled'),
+  flamebody: gap('A10', '30% burn on contact is not modelled'),
+  static: gap('A10', '30% paralysis on contact is not modelled'),
+  poisonpoint: gap('A10', '30% poison on contact is not modelled'),
+  effectspore: gap('A10', 'status on contact is not modelled'),
+  poisontouch: gap('A10', '30% poison on the holder\'s contact moves is not modelled'),
+  regenerator: gap('A5', '1/3 heal on switch-out is not modelled'),
+  naturalcure: gap('A5', 'status cure on switch-out is not modelled'),
+  rockhead: gap('A5', 'no recoil damage; recoil itself is not modelled'),
+  magicguard: gap('A5', 'no indirect damage; indirect damage itself is not modelled'),
+  poisonheal: gap('A5', 'heals 1/8 each turn when poisoned; end-of-turn effects are not modelled'),
+  // Damage abilities the calc applies (A3 probes each one with weight > 0)
+  thickfat: E('calc', 'halves Fire and Ice damage'),
+  adaptability: E('calc', 'STAB 2x'),
+  flashfire: E('calc', 'Fire immunity and boost; the "activated" flag is not tracked'),
+  sandforce: E('calc', 'damage boost in sand'),
+  unaware: E('calc', 'ignores the other side\'s stage changes'),
+  waterbubble: E('calc', 'halves Fire damage taken, doubles Water damage dealt'),
+  cloudnine: E('calc', 'weather has no effect while it is on the field'),
+  // Judgment calls
+  unnerve: E('inert', 'stops the opposing side from eating berries; berries are not modelled yet (A7 revisits)'),
+  shellarmor: E('inert', 'no critical hits; critical hits are not modelled'),
+  battlearmor: E('inert', 'no critical hits; critical hits are not modelled'),
+  superluck: E('inert', 'critical-hit rate; critical hits are not modelled'),
+  illusion: gap('A10', 'disguise not modelled'),
+  imposter: gap('A10', 'transform not modelled'),
+  compoundeyes: gap('A10', '1.3x accuracy: the resolver reads only the ACCURACY table'),
+  thermalexchange: gap('A11', 'burn immunity and +1 Attack when hit by Fire are not modelled'),
+  toxicdebris: gap('A11', 'sets Toxic Spikes when hit by a physical move; hazards are not modelled'),
+  spicyspray: gap('A10', 'burns the attacker on contact when hit is not modelled'),
+  stancechange: E('partial', 'Aegislash forme is read from the dex entry as given; the Shield to Blade switch is not modelled', {where: 'state/select#toFieldState'}),
+};
+export const ABILITIES = compose('ability', ABILITY_IDS, derive(ABILITY_RULES), ABILITY_HAND);

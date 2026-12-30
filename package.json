@@ -11,7 +11,8 @@
     "cli": "tsx tools/cli/index.ts",
     "data:build": "tsx tools/data-build/index.ts",
     "eval:replays": "tsx tools/cli/eval-replays.ts",
-    "extract:sim": "tsx tools/extract-sim-data.ts"
+    "extract:sim": "tsx tools/extract-sim-data.ts",
+    "coverage:report": "tsx tools/coverage-report.ts"
   },
   "dependencies": {
     "@pkmn/sets": "^8.0.0",

@@ -16,7 +16,7 @@ const base = (events: Record<string, unknown>[] = []) => scenario({me: ME, opp: 
 const run = (s: ReturnType<typeof base>, my: ReturnType<typeof joint>, o0: ReturnType<typeof oppPass>, o1: ReturnType<typeof oppPass>) => resolvePair(ctxOf(s), my, [o0, o1]);
 
 describe('resolvePair (M7 step 7)', () => {
-  it('an attack into a Protecting mon at streak 0 deals 0', () => {
+  it('cov:protect an attack into a Protecting mon at streak 0 deals 0', () => {
     const s = base();
     const my = joint(mv(0, 'Moonblast', FOE0), pass(1));
     const open = run(s, my, oppPass(0), oppPass(1));
@@ -35,7 +35,7 @@ describe('resolvePair (M7 step 7)', () => {
     expect(r.dealt[0]).toBeCloseTo(want, 9);
   });
 
-  it('Wide Guard zeroes my spread move', () => {
+  it('cov:wide-guard Wide Guard zeroes my spread move', () => {
     const s = base();
     const my = joint(mv(0, 'Heat Wave', {kind: 'spreadFoes'}), pass(1));
     const open = run(s, my, oppPass(0), oppPass(1));
@@ -63,7 +63,7 @@ describe('resolvePair (M7 step 7)', () => {
     expect(prot.taken[0]).toBeCloseTo(open.taken[0] * (1 - 1 / 3), 9);
   });
 
-  it('Follow Me moves damage from the partner to the redirector, and Snipe Shot ignores it', () => {
+  it('cov:redirect Follow Me moves damage from the partner to the redirector, and Snipe Shot ignores it', () => {
     const s = base();
     const plain = run(s, joint(mv(0, 'Moonblast', FOE0), pass(1)), oppPass(0), oppMove(s, 1, 'Follow Me', SELF));
     expect(plain.dealt[1]).toBeGreaterThan(plain.dealt[0]);
@@ -73,7 +73,7 @@ describe('resolvePair (M7 step 7)', () => {
     expect(snipe.dealt[1]).toBe(0);
   });
 
-  it('a Fake Out that surely lands flinches my attacker, which then deals 0', () => {
+  it('cov:fake-out a Fake Out that surely lands flinches my attacker, which then deals 0', () => {
     const s = scenario({me: ME, opp: ['Incineroar', 'Rillaboom', 'Garchomp', 'Sneasler']});
     const r = run(s, joint(mv(0, 'Moonblast', FOE0), pass(1)), oppMove(s, 0, 'Fake Out', FOE0), oppPass(1));
     expect(r.flags.flinchMe[0]).toBeGreaterThan(0.99);
@@ -81,7 +81,7 @@ describe('resolvePair (M7 step 7)', () => {
     expect(r.taken[0]).toBeGreaterThan(0);
   });
 
-  it('Sucker Punch into Protect or a status move deals 0, and into an attack it deals damage', () => {
+  it('cov:sucker-punch Sucker Punch into Protect or a status move deals 0, and into an attack it deals damage', () => {
     const sk = scenario({me: [K, G, S, B], opp: OPP, events: BENCH});
     const j = joint(mv(0, 'Sucker Punch', FOE0), pass(1));
     expect(run(sk, j, oppMove(sk, 0, 'Protect', SELF), oppPass(1)).dealt[0]).toBe(0);
@@ -89,7 +89,7 @@ describe('resolvePair (M7 step 7)', () => {
     expect(run(sk, j, oppMove(sk, 0, 'Earthquake', {kind: 'spreadAll'}), oppPass(1)).dealt[0]).toBeGreaterThan(0);
   });
 
-  it('Solar Beam without sun deals 0; in sun it deals damage', () => {
+  it('cov:charge Solar Beam without sun deals 0; in sun it deals damage', () => {
     const j = joint(mv(0, 'Solar Beam', FOE0), pass(1));
     const none = base();
     const sun = base([{type: 'FieldChanged', kind: 'weather', value: 'Sun'}]);
@@ -115,7 +115,7 @@ describe('resolvePair (M7 step 7)', () => {
     expect(guard.taken[0]).toBeGreaterThan(0);
   });
 
-  it('Mega Golurk (Unseen Fist) breaks Protect for 1/4 damage, and only once it Mega Evolves', () => {
+  it('cov:unseen-fist Mega Golurk (Unseen Fist) breaks Protect for 1/4 damage, and only once it Mega Evolves', () => {
     const Gk = mkSet('Golurk-Mega', 'Adamant', [0, 32, 0, 0, 0, 0], {item: 'Golurkite', ability: 'Unseen Fist', moves: ['Drain Punch', 'Protect']});
     const s = scenario({me: [Gk, K, S, B], opp: OPP, events: BENCH});
     const my = (mega?: true) => joint(mv(0, 'Drain Punch', FOE0, mega), pass(1));
@@ -128,7 +128,7 @@ describe('resolvePair (M7 step 7)', () => {
     expect(hit(true).koOpp[0]).toBeLessThanOrEqual(open.koOpp[0]);
   });
 
-  it('Mega Excadrill (Piercing Drill) goes through Protect and Quick Guard at 1/4 damage; a non-contact move does not', () => {
+  it('cov:piercing-drill Mega Excadrill (Piercing Drill) goes through Protect and Quick Guard at 1/4 damage; a non-contact move does not', () => {
     const Ex = mkSet('Excadrill-Mega', 'Adamant', [0, 32, 0, 0, 0, 0], {item: 'Excadrite', ability: 'Piercing Drill', moves: ['Iron Head', 'Fake Out', 'Rock Slide', 'Protect']});
     const s = scenario({me: [Ex, K, S, B], opp: OPP, events: BENCH});
     const j = (move: string, mega?: true) => joint(mv(0, move, FOE0, mega), pass(1));
@@ -146,7 +146,7 @@ describe('resolvePair (M7 step 7)', () => {
     expect(fo(true)).toBeLessThan(foOpen + 1e-9);
   });
 
-  it('Quick Guard blocks part of an opposing Fake Out, by who is first', () => {
+  it('cov:quick-guard Quick Guard blocks part of an opposing Fake Out, by who is first', () => {
     const s = base();
     const fo = oppMove(s, 1, 'Fake Out', FOE0);
     const idle = run(s, joint(pass(0), pass(1)), oppPass(0), fo);
@@ -155,7 +155,7 @@ describe('resolvePair (M7 step 7)', () => {
     expect(guard.taken[0]).toBeLessThan(idle.taken[0]);
   });
 
-  it('opponent priority counts the holder ability: Gale Wings is stopped by Quick Guard, Prankster is read', () => {
+  it('cov:prankster cov:gale-wings opponent priority counts the holder ability: Gale Wings is stopped by Quick Guard, Prankster is read', () => {
     const s = scenario({me: ME, opp: ['Talonflame', 'Klefki', 'Incineroar', 'Sneasler'], events: BENCH});
     const bb = oppMove(s, 0, 'Brave Bird', FOE0);
     const idle = run(s, joint(pass(0), pass(1)), bb, oppPass(1));
@@ -174,7 +174,7 @@ describe('resolvePair (M7 step 7)', () => {
     const scn = (opp: string[], me = [T0, K, S, B]) => scenario({me, opp, events: opp.includes('Incineroar') ? BENCH : []});
     const j0 = (move: string, tgt = FOE0) => joint(mv(0, move, tgt), pass(1));
 
-    it('Lightning Rod on the partner draws my Electric move away from the target', () => {
+    it('cov:draw-ability Lightning Rod on the partner draws my Electric move away from the target', () => {
       const plain = scn(['Incineroar', 'Rillaboom', 'Garchomp', 'Sneasler']);
       const rod = scn(['Incineroar', 'Pikachu', 'Garchomp', 'Sneasler']);
       const open = run(plain, j0('Thunderbolt'), oppPass(0), oppPass(1)).dealt[0];
@@ -190,13 +190,13 @@ describe('resolvePair (M7 step 7)', () => {
       expect(run(s, j0('Thunderbolt'), oppPass(0), oppPass(1)).dealt[0]).toBe(0);
     });
 
-    it('Stalwart ignores the draw', () => {
+    it('cov:stalwart Stalwart ignores the draw', () => {
       const stal = mine('Gardevoir', 'Stalwart', ['Thunderbolt', 'Protect']);
       const s = scn(['Incineroar', 'Pikachu', 'Garchomp', 'Sneasler'], [stal, K, S, B]);
       expect(run(s, j0('Thunderbolt'), oppPass(0), oppPass(1)).dealt[0]).toBeGreaterThan(0);
     });
 
-    it('Prankster Thunder Wave fails against a Dark-type, and Good as Gold stops status moves', () => {
+    it('cov:good-as-gold Prankster Thunder Wave fails against a Dark-type, and Good as Gold stops status moves', () => {
       const prank = mine('Gardevoir', 'Prankster', ['Thunder Wave', 'Protect']);
       const val = (opp: string[], me = [prank, K, S, B], tgt = FOE0) => run(scn(opp, me), j0('Thunder Wave', tgt), oppPass(0), oppPass(1)).statusValue;
       expect(val(['Rillaboom', 'Garchomp', 'Incineroar', 'Sneasler'])).toBeGreaterThan(0);
@@ -206,7 +206,7 @@ describe('resolvePair (M7 step 7)', () => {
       expect(val(['Gholdengo', 'Garchomp', 'Rillaboom', 'Sneasler'], [T0, K, S, B])).toBeCloseTo(0, 9);
     });
 
-    it('No Guard makes Focus Blast certain', () => {
+    it('cov:no-guard cov:accuracy No Guard makes Focus Blast certain', () => {
       const ng = mine('Gardevoir', 'No Guard', ['Focus Blast', 'Protect']);
       const s0 = scn(['Rillaboom', 'Garchomp', 'Incineroar', 'Sneasler'], [T0, K, S, B]);
       const s1 = scn(['Rillaboom', 'Garchomp', 'Incineroar', 'Sneasler'], [ng, K, S, B]);
@@ -223,7 +223,7 @@ describe('resolvePair (M7 step 7)', () => {
     const hit = (s: ReturnType<typeof scn>, move: string, tgt: typeof FOE0, o0: ReturnType<typeof oppPass>) =>
       run(s, joint(mv(0, move, tgt), pass(1)), o0, oppPass(1));
 
-    it('an opposing switch-in with Drought halves my Water move', () => {
+    it('cov:field-setter an opposing switch-in with Drought halves my Water move', () => {
       const s = scn(['Incineroar', 'Garchomp', 'Torkoal', 'Sneasler']);
       const calm = hit(s, 'Hydro Pump', FOE1, oppPass(0)).dealt[1];
       const sun = hit(s, 'Hydro Pump', FOE1, oppSwitch(s, 0, 2)).dealt[1];
@@ -231,7 +231,7 @@ describe('resolvePair (M7 step 7)', () => {
       expect(sun).toBeLessThan(calm * 0.6);
     });
 
-    it('a Psychic Surge switch-in blocks my priority move against a grounded foe', () => {
+    it('cov:field-setter a Psychic Surge switch-in blocks my priority move against a grounded foe', () => {
       const s = scn(['Incineroar', 'Rillaboom', 'Indeedee', 'Sneasler']);
       const calm = hit(s, 'Fake Out', FOE1, oppPass(0)).dealt[1];
       const terrain = hit(s, 'Fake Out', FOE1, oppSwitch(s, 0, 2)).dealt[1];
@@ -239,7 +239,7 @@ describe('resolvePair (M7 step 7)', () => {
       expect(terrain).toBeLessThan(calm * 0.1);
     });
 
-    it('Mega Sol lets Solar Beam skip its charge turn, only once Meganium Mega Evolves', () => {
+    it('cov:mega-sol Mega Sol lets Solar Beam skip its charge turn, only once Meganium Mega Evolves', () => {
       const Mg = mkSet('Meganium', 'Modest', [0, 0, 0, 32, 0, 32], {item: 'Meganiumite', ability: 'Overgrow', moves: ['Solar Beam', 'Protect']});
       const s = scenario({me: [Mg, K, S, B], opp: ['Garchomp', 'Incineroar', 'Rillaboom', 'Sneasler'], events: BENCH});
       const sb = (mega?: true) => run(s, joint(mv(0, 'Solar Beam', FOE0, mega), pass(1)), oppPass(0), oppPass(1)).dealt[0];
@@ -257,10 +257,10 @@ describe('resolvePair (M7 step 7)', () => {
       return hit(s, oppSwitch(s, 0, 2)) / hit(s, oppSwitch(s, 0, 3));
     };
 
-    it('an Intimidate switch-in lowers my physical damage by one stage', () => {
+    it('cov:intimidate an Intimidate switch-in lowers my physical damage by one stage', () => {
       expect(ratio('Supreme Overlord')).toBeCloseTo(2 / 3, 1);
     });
-    it('Defiant turns the drop into a net gain', () => {
+    it('cov:intimidate-response Defiant turns the drop into a net gain', () => {
       expect(ratio('Defiant')).toBeGreaterThan(1.3);
     });
     it('Inner Focus blocks the drop', () => {
@@ -271,7 +271,7 @@ describe('resolvePair (M7 step 7)', () => {
   describe('Commander (step 10i)', () => {
     const cmd = [{type: 'AbilityRevealed', side: 'opp', species: 'Tatsugiri', ability: 'Commander'}];
     const s = scenario({me: ME, opp: ['Tatsugiri', 'Dondozo', 'Incineroar', 'Sneasler'], events: cmd});
-    it('a single-target move at a commanding Tatsugiri fails, and one at Dondozo lands', () => {
+    it('cov:commander a single-target move at a commanding Tatsugiri fails, and one at Dondozo lands', () => {
       const into = (f: typeof FOE0) => run(s, joint(mv(0, 'Moonblast', f), pass(1)), oppPass(0), oppPass(1)).dealt;
       expect(into(FOE0)).toEqual([0, 0]);
       expect(into(FOE1)[1]).toBeGreaterThan(0);
@@ -292,7 +292,7 @@ describe('resolvePair (M7 step 7)', () => {
     const hurt = (pct: number) => scenario({me: [G, K, Sin, B], opp: OPP, events: [...BENCH, {type: 'HpChanged', side: 'me', species: 'Kingambit', hpPct: pct}]});
     const heal = (s: ReturnType<typeof hurt>) => run(s, joint(sw(0, 2), pass(1)), oppPass(0), oppPass(1)).statusValue;
 
-    it('a Hospitality switch-in heals the ally that stays, up to 25 percent', () => {
+    it('cov:hospitality a Hospitality switch-in heals the ally that stays, up to 25 percent', () => {
       expect(heal(hurt(50))).toBeCloseTo(25, 6);
       expect(heal(hurt(90))).toBeCloseTo(10, 6);
     });
@@ -303,7 +303,7 @@ describe('resolvePair (M7 step 7)', () => {
     });
   });
 
-  it('a Mega twin of my move deals more and an invalid slot gives zeros', () => {
+  it('cov:mega a Mega twin of my move deals more and an invalid slot gives zeros', () => {
     const C = mkSet('Charizard', 'Timid', [0, 0, 0, 32, 0, 32], {item: 'Charizardite Y', moves: ['Heat Wave', 'Protect']});
     const s = scenario({me: [C, K, S, B], opp: OPP});
     const base0 = run(s, joint(mv(0, 'Heat Wave', {kind: 'spreadFoes'}), pass(1)), oppPass(0), oppPass(1));

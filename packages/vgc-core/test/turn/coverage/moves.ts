@@ -1,0 +1,70 @@
+import {E, compose, gap} from './build';
+import {MOVE_IDS} from './universe';
+import {MOVE_RULES, accuracyEntries, derive} from './tables';
+import type {Entry} from './types';
+
+/** Hand-reviewed moves (M7b A2): the category checklist from the plan, plus the table moves that need a limit stated. */
+export const MOVE_HAND: Record<string, Entry> = {
+  // Table moves modelled only in part
+  endure: E('partial', 'counted in the Protect chain; the 1 HP survival is not modelled (A11)', {where: 'turn/movedata#STALL_MOVES', test: 'cov:protect'}),
+  spikyshield: E('partial', 'blocks like Protect; the contact damage is not modelled (A11)', {where: 'turn/movedata#STALL_MOVES', test: 'cov:protect'}),
+  banefulbunker: E('partial', 'blocks like Protect; the contact poison is not modelled (A11)', {where: 'turn/movedata#STALL_MOVES', test: 'cov:protect'}),
+  kingsshield: E('partial', 'blocks like Protect; the Attack drop on contact is not modelled (A11)', {where: 'turn/movedata#STALL_MOVES', test: 'cov:protect'}),
+  fly: E('partial', 'deals nothing on the charge turn; the user is still hittable on that turn (semi-invulnerable, A11)', {where: 'turn/movedata#CHARGE_MOVES', test: 'cov:charge'}),
+  dig: E('partial', 'same as Fly', {where: 'turn/movedata#CHARGE_MOVES', test: 'cov:charge'}),
+  dive: E('partial', 'same as Fly', {where: 'turn/movedata#CHARGE_MOVES', test: 'cov:charge'}),
+  bounce: E('partial', 'same as Fly', {where: 'turn/movedata#CHARGE_MOVES', test: 'cov:charge'}),
+  phantomforce: E('partial', 'same as Fly', {where: 'turn/movedata#CHARGE_MOVES', test: 'cov:charge'}),
+  helpinghand: E('handled', 'raises the partner\'s damage', {where: 'turn/table#DamageTable', test: 'cov:helping-hand'}),
+  fakeout: E('handled', 'flinch by order, Quick Guard, Armor Tail flinch block, Psychic Terrain; first-turn only', {where: 'turn/resolve#resolvePair', test: 'cov:fake-out'}),
+  suckerpunch: E('handled', 'fails against Protect, a status move, or a mon that moved first', {where: 'turn/resolve#resolvePair', test: 'cov:sucker-punch'}),
+  protect: E('handled', 'Protect chain 1, 1/3, 1/9, reset on any other action', {where: 'turn/movedata#STALL_MOVES', test: 'cov:protect'}),
+  // Pivots, forced switches (A9)
+  uturn: gap('A9', 'pivot'),
+  voltswitch: gap('A9', 'pivot'),
+  flipturn: gap('A9', 'pivot'),
+  partingshot: gap('A9', 'pivot with a -1 Attack and Special Attack drop'),
+  chillyreception: gap('A9', 'Snow, then a pivot'),
+  shedtail: gap('A9', 'pivot with a substitute'),
+  batonpass: gap('A9', 'pivot that passes stat changes'),
+  roar: gap('A9', 'forced switch'),
+  whirlwind: gap('A9', 'forced switch'),
+  dragontail: gap('A9', 'damage and a forced switch'),
+  circlethrow: gap('A9', 'damage and a forced switch'),
+  // Self-KO, sacrifice, counters
+  explosion: gap('A11', 'the user faints; not counted in koMe'),
+  selfdestruct: gap('A11', 'the user faints; not counted in koMe'),
+  mistyexplosion: gap('A11', 'the user faints; not counted in koMe'),
+  memento: gap('A11', 'the user faints and the target drops two stages'),
+  finalgambit: gap('A11', 'the user faints and deals its HP as damage'),
+  healingwish: gap('A11', 'the user faints and the replacement is healed'),
+  counter: gap('A11', 'returns physical damage'),
+  mirrorcoat: gap('A11', 'returns special damage'),
+  metalburst: gap('A11', 'returns the last hit\'s damage'),
+  destinybond: E('partial', 'targets the user; takes the attacker down with the user; not modelled (A11)', {where: 'turn/movedata#SELF_MOVES', test: 'cov:target-class', milestone: 'A11'}),
+  // Restrictions, ability changers
+  disable: gap('A4', 'volatile state does not exist yet'),
+  torment: gap('A11', 'volatile state does not exist yet'),
+  imprison: E('partial', 'targets the user; volatile state does not exist yet (A11)', {where: 'turn/movedata#SELF_MOVES', test: 'cov:target-class', milestone: 'A11'}),
+  throatchop: gap('A11', 'sound moves are not blocked; the 80 power damage is calc'),
+  gastroacid: gap('A10', 'ability suppression is not modelled'),
+  worryseed: gap('A10', 'ability change is not modelled'),
+  simplebeam: gap('A10', 'ability change is not modelled'),
+  entrainment: gap('A10', 'ability change is not modelled'),
+  doodle: gap('A10', 'ability change is not modelled'),
+  roleplay: gap('A10', 'ability copy is not modelled'),
+  // Moves with a named effect at depth 1
+  knockoff: gap('A11', 'item removal is not modelled; the calc does apply the 1.5x power'),
+  brickbreak: gap('A11', 'does not remove screens'),
+  psychicfangs: gap('A11', 'does not remove screens'),
+  feint: gap('A11', 'does not break Protect (FeintRisk is only a note)'),
+  allyswitch: gap('A11', 'does not swap slots'),
+  perishsong: gap('A11', 'perish count is not modelled'),
+  yawn: gap('A11', 'sleep next turn is not modelled'),
+  wish: E('partial', 'targets the user; heal next turn is not modelled (A11)', {where: 'turn/movedata#SELF_MOVES', test: 'cov:target-class', milestone: 'A11'}),
+  substitute: E('partial', 'targets the user; the substitute (blocks status and most damage) is not modelled (A11)', {where: 'turn/movedata#SELF_MOVES', test: 'cov:target-class', milestone: 'A11'}),
+  haze: E('partial', 'targets the field; the stage reset is not modelled (A11)', {where: 'turn/movedata#FIELD_MOVES', test: 'cov:target-class', milestone: 'A11'}),
+  grassyglide: E('handled', '+1 priority on Grassy Terrain (calc/speed.movePriority); damage in the calc', {where: 'calc/speed#movePriority', test: 'cov:grassy-glide'}),
+  lastrespects: E('calc', 'power 50 + 50 x fainted allies, fed through alliesFainted (calc/build.ts)'),
+};
+export const MOVES = compose('move', MOVE_IDS, {...accuracyEntries(), ...derive(MOVE_RULES)}, MOVE_HAND);

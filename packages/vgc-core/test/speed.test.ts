@@ -5,10 +5,10 @@ const garchomp: CalcMon = {species: 'Garchomp', nature: 'Jolly', ability: 'Rough
 const base = effectiveSpeed(garchomp, undefined, 'me');
 
 describe('effectiveSpeed', () => {
-  it('Choice Scarf x1.5', () => {
+  it('cov:speed-items Choice Scarf x1.5', () => {
     expect(effectiveSpeed({...garchomp, item: 'Choice Scarf'}, undefined, 'me')).toBe(Math.floor(base * 1.5));
   });
-  it('Tailwind x2 only for its own side', () => {
+  it('cov:tailwind-speed Tailwind x2 only for its own side', () => {
     const f = {sides: {me: {tailwind: true}}};
     expect(effectiveSpeed(garchomp, f, 'me')).toBe(base * 2);
     expect(effectiveSpeed(garchomp, f, 'opp')).toBe(base);
@@ -18,12 +18,12 @@ describe('effectiveSpeed', () => {
     expect(effectiveSpeed({...garchomp, boosts: {spe: 1}}, undefined, 'me')).toBe(Math.floor(base * 1.5));
     expect(effectiveSpeed({...garchomp, boosts: {spe: -1}}, undefined, 'me')).toBe(Math.floor((base * 2) / 3));
   });
-  it('weather abilities double in their weather only', () => {
+  it('cov:speed-abilities weather abilities double in their weather only', () => {
     const swimmer = {...garchomp, ability: 'Swift Swim'};
     expect(effectiveSpeed(swimmer, {weather: 'rain'}, 'me')).toBe(base * 2);
     expect(effectiveSpeed(swimmer, {weather: 'sun'}, 'me')).toBe(base);
   });
-  it('Quick Feet ignores the paralysis drop and boosts instead', () => {
+  it('cov:speed-abilities Quick Feet ignores the paralysis drop and boosts instead', () => {
     expect(effectiveSpeed({...garchomp, ability: 'Quick Feet', status: 'par'}, undefined, 'me')).toBe(Math.floor(base * 1.5));
   });
 });
@@ -40,7 +40,7 @@ describe('movePriority', () => {
     expect(movePriority(p, 'Tailwind', undefined)).toBe(1);
     expect(movePriority(p, 'Earthquake', undefined)).toBe(0);
   });
-  it('Grassy Glide gains priority in Grassy Terrain', () => {
+  it('cov:grassy-glide Grassy Glide gains priority in Grassy Terrain', () => {
     expect(movePriority(garchomp, 'Grassy Glide', undefined)).toBe(0);
     expect(movePriority(garchomp, 'Grassy Glide', {terrain: 'grassy'})).toBe(1);
   });

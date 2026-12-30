@@ -1,0 +1,81 @@
+import * as T from '../../../src/turn/movedata';
+import {suggest} from './classify';
+import type {Cover, Entry} from './types';
+import {toId} from './types';
+
+/**
+ * Entries that follow from the hand tables in `src/turn/movedata.ts`. A move or ability named in a table is modelled
+ * by the code that reads that table; `test` is a `cov:` tag on a behaviour test. The hand maps override these.
+ */
+interface Rule {
+  table: string;
+  names: string[];
+  cover: Cover;
+  note: string;
+  test: string | ((id: string) => string);
+}
+
+const names = (s: ReadonlySet<string> | Record<string, unknown>): string[] => (s instanceof Set ? [...s] : Object.keys(s));
+const rule = (table: string, src: ReadonlySet<string> | Record<string, unknown>, cover: Cover, note: string, test: Rule['test']): Rule => ({table, names: names(src), cover, note, test});
+
+/** First rule wins for an id, so the specific tables come first. */
+export const MOVE_RULES: Rule[] = [
+  rule('SPEED_CONTROL', T.SPEED_CONTROL, 'handled', 'speed-control term in the value (Tailwind, Trick Room, speed drops, paralysis)', 'cov:speed-control'),
+  rule('GUARDS', T.GUARDS, 'handled', 'blocks spread or priority moves', id => (id === 'wideguard' ? 'cov:wide-guard' : 'cov:quick-guard')),
+  rule('STALL_MOVES', T.STALL_MOVES, 'handled', 'Protect chain 1, 1/3, 1/9', 'cov:protect'),
+  rule('REDIRECT', T.REDIRECT, 'handled', 'draws single-target moves aimed at the partner', 'cov:redirect'),
+  rule('IGNORE_REDIRECT_MOVES', T.IGNORE_REDIRECT_MOVES, 'handled', 'ignores redirection', 'cov:redirect'),
+  rule('CHARGE_MOVES', T.CHARGE_MOVES, 'handled', 'deals nothing on the charge turn (sun and rain skip it)', 'cov:charge'),
+  rule('STATUS_VALUE', T.STATUS_VALUE, 'partial', 'valued as a status in HP points; the status effect itself is not applied (no P(acts) change yet)', 'cov:status-value'),
+  rule('ALLY_ONLY', T.ALLY_ONLY, 'partial', 'targets the partner; the effect is not valued', 'cov:target-class'),
+  rule('ALLY_OPTIONAL', T.ALLY_OPTIONAL, 'partial', 'may target the partner; the effect is not valued', 'cov:target-class'),
+  rule('SIDE_MOVES', T.SIDE_MOVES, 'partial', 'targets the side; the effect is not valued', 'cov:target-class'),
+  rule('FIELD_MOVES', T.FIELD_MOVES, 'partial', 'targets the field; the effect is not valued', 'cov:target-class'),
+  rule('SELF_MOVES', T.SELF_MOVES, 'partial', 'targets the user; the effect is not valued', 'cov:target-class'),
+];
+/** Used only to check that every ACCURACY move has an entry (its cover stays the classifier's, see `accuracyNote`). */
+export const ACCURACY_IDS = names(T.ACCURACY);
+export const accuracyNote = ' [accuracy from movedata.ACCURACY]';
+
+export const ABILITY_RULES: Rule[] = [
+  rule('INTIMIDATE', T.INTIMIDATE, 'handled', 'switch-in and Mega Attack drop, mixed over the victim ability', 'cov:intimidate'),
+  rule('INTIMIDATE_RESPONSE', T.INTIMIDATE_RESPONSE, 'handled', 'response to an Intimidate drop only (INTIMIDATE_RESPONSE); other sources of the same stage change are not modelled', 'cov:intimidate-response'),
+  rule('FIELD_SETTERS', T.FIELD_SETTERS, 'handled', 'weather or terrain on switch-in and Mega Evolution, both sides', 'cov:field-setter'),
+  rule('PRANKSTER', T.PRANKSTER, 'handled', '+1 priority on status moves; fails against Dark-type foes', 'cov:prankster'),
+  rule('GOOD_AS_GOLD', T.GOOD_AS_GOLD, 'handled', 'status moves aimed at the holder fail', 'cov:good-as-gold'),
+  rule('NO_GUARD', T.NO_GUARD, 'handled', 'accuracy is 1 for moves of or at the holder', 'cov:no-guard'),
+  rule('MEGA_SOL', T.MEGA_SOL, 'handled', 'the holder attacks as if sunny', 'cov:mega-sol'),
+  rule('SHADOW_TAG', T.SHADOW_TAG, 'handled', 'removes switches (Ghost, Shed Shell and Shadow Tag exempt)', 'cov:shadow-tag'),
+  rule('HOSPITALITY', T.HOSPITALITY, 'handled', 'ally heal of up to 25% on switch-in', 'cov:hospitality'),
+  rule('FLINCH_IMMUNE', T.FLINCH_IMMUNE, 'handled', 'not flinched by Fake Out', 'cov:flinch-immune'),
+  rule('PRIORITY_BLOCKERS', T.PRIORITY_BLOCKERS, 'partial', 'stops the Fake Out flinch for the side; the blocked move\'s damage is still counted in the resolver (Showdown blocks the whole move)', 'cov:priority-blockers'),
+  rule('REDIRECT_IMMUNE', T.REDIRECT_IMMUNE, 'handled', 'ignores redirection', 'cov:stalwart'),
+  rule('POWDER_IMMUNE', T.POWDER_IMMUNE, 'handled', 'Rage Powder does not redirect the holder', 'cov:powder-immune'),
+  rule('BYPASS_PROTECT', T.BYPASS_PROTECT, 'handled', 'contact moves go through protection at 1/4 damage', id => (id === 'unseenfist' ? 'cov:unseen-fist' : 'cov:piercing-drill')),
+  rule('DRAW_ABILITY', Object.fromEntries(Object.values(T.DRAW_ABILITY).flatMap(s => [...s].map(n => [n, 1]))), 'handled', 'draws single-target moves of its type from either side', 'cov:draw-ability'),
+];
+
+const WHERE: Record<string, string> = {};
+for (const r of [...MOVE_RULES, ...ABILITY_RULES]) WHERE[r.table] = `turn/movedata#${r.table}`;
+
+export function derive(rules: Rule[]): Record<string, Entry> {
+  const out: Record<string, Entry> = {};
+  for (const r of rules) {
+    for (const n of r.names) {
+      const id = toId(n);
+      if (out[id]) continue;
+      out[id] = {cover: r.cover, note: r.note, where: WHERE[r.table], test: typeof r.test === 'string' ? r.test : r.test(id)};
+    }
+  }
+  return out;
+}
+
+/** An ACCURACY move keeps its classifier cover; the note says the accuracy is modelled. */
+export function accuracyEntries(): Record<string, Entry> {
+  const out: Record<string, Entry> = {};
+  for (const id of ACCURACY_IDS) {
+    const s = suggest('move', toId(id));
+    out[toId(id)] = {cover: s.cover, note: s.note + accuracyNote, where: 'turn/movedata#ACCURACY', test: 'cov:accuracy', auto: true};
+  }
+  return out;
+}
