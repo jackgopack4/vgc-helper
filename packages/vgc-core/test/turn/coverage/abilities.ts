@@ -20,7 +20,7 @@ export const ABILITY_HAND: Record<string, Entry> = {
   quickfeet: E('handled', '1.5x Speed with a status, and no paralysis drop', {where: 'calc/speed#effectiveSpeed', test: 'cov:speed-abilities'}),
   unburden: E('partial', 'Speed doubles once the item is marked consumed; a terrain seed used on entry and an opponent\'s unknown item are not (A8)', {where: 'calc/speed#effectiveSpeed'}),
   // Abilities that change who is hit or whether a move works
-  sturdy: E('partial', 'survives a single hit at full HP (sashP); multi-hit moves break it, Mold Breaker is not read, and it is lost after a berry (bug, A4)', {where: 'turn/resolve#resolvePair', test: 'cov:sash'}),
+  sturdy: E('partial', 'survives a single hit at full HP (sashP); multi-hit moves break it and Mold Breaker is not read (A10); it still works after the item is used', {where: 'turn/resolve#resolvePair', test: 'cov:sash'}),
   commander: E('partial', 'Tatsugiri cannot act or be hit; the +2 on Dondozo is not projected for a switch-in this turn (A10)', {where: 'turn/actions#isCommanding', test: 'cov:commander'}),
   levitate: E('calc', 'grounded checks read it (order.grounded) and the calc applies the immunity'),
   magicbounce: gap('A10', 'reflectable status moves are not reflected'),

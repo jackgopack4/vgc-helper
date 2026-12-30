@@ -6,6 +6,34 @@ import type {LevelTracker} from '../turn/types';
 export type BoostId = 'atk' | 'def' | 'spa' | 'spd' | 'spe';
 export type Slot = 0 | 1;
 
+/**
+ * Volatile conditions the tracker keeps (M7b A4). All clear when the mon leaves the field or faints.
+ * Counters that say "turns" count the turns still to come, including the current one, unless noted.
+ */
+export interface Volatiles {
+  /** Taunt turns left (3 when applied). While > 0 the mon cannot pick a status move. */
+  taunt?: number;
+  /** Encore: the locked move and the turns left (3 when applied). */
+  encore?: {move: string; turns: number};
+  /** Disable: the blocked move and the turns left (4 when applied). */
+  disable?: {move: string; turns: number};
+  /** Confusion: turns the mon has already spent confused while on the field (0 when applied). */
+  confusion?: number;
+  /** Substitute HP, as a share of the holder's max HP. */
+  substitute?: number;
+  /** Perish count as the game shows it (3, 2, 1; 0 = faints at the end of this turn). */
+  perish?: number;
+  /** Internal: the count was reported this turn, so the turn end does not tick it. */
+  perishFresh?: boolean;
+  leechSeed?: boolean;
+  /** Yawn: turns left before sleep (2 when applied). */
+  yawn?: number;
+  /** Turns the mon has been asleep while on the field. 0 when it fell asleep. Survives a switch-out, as the game's counter does. */
+  sleepTurns?: number;
+  /** Turns the mon has been frozen while on the field. */
+  freezeTurns?: number;
+}
+
 export interface MonState {
   /** Team identity as listed at preview (base forme, e.g. "Charizard"). */
   species: string;
@@ -31,6 +59,7 @@ export interface MonState {
   /** This turn's Protect-family move failed (the event said so). A Protect that was the turn's last move also fails; `TurnEnded` checks that. */
   protectFailed?: boolean;
   lastMove?: string;
+  volatiles?: Volatiles;
 }
 
 export interface SideState {

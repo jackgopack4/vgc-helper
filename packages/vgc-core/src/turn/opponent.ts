@@ -107,8 +107,18 @@ function listActions(x: Ctx, slot: Slot): {infos: OppActionInfo[]; hasProtect: n
   if (idx === null || idx === undefined || !mon || mon.fainted || isCommanding(state, 'opp', slot)) return {infos: [{action: {kind: 'pass', slot}, weight: 1, kind: 'pass', hits: [], score: 0}], hasProtect: 0};
   const mine = myOccupied(state);
   const partnerAlive = (() => { const o = state.sides.opp.actives[slot === 0 ? 1 : 0]; return o !== null && o !== undefined && !state.sides.opp.team[o].fainted; })();
-  const probs = moveProbs(state, idx);
+  const probs = {...moveProbs(state, idx)};
   const revealed = new Set(mon.revealed.moves.map(moveId));
+  // Volatile restrictions (M7b A4): Encore locks the mon to the move it showed; Taunt and Disable remove moves.
+  const vol = mon.volatiles;
+  if (vol?.encore) {
+    const locked = Object.keys(probs).find(m => moveId(m) === moveId(vol.encore!.move)) ?? vol.encore.move;
+    for (const m of Object.keys(probs)) delete probs[m];
+    probs[locked] = 1;
+  }
+  for (const m of Object.keys(probs)) {
+    if ((vol?.taunt && moveCategory(m) === 'Status') || (vol?.disable && moveId(m) === moveId(vol.disable.move))) delete probs[m];
+  }
 
   let hasProtect = 0, protectMove: string | undefined;
   const cand: {move: string; p: number}[] = [];

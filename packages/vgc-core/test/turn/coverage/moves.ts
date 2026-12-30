@@ -43,7 +43,7 @@ export const MOVE_HAND: Record<string, Entry> = {
   metalburst: gap('A11', 'returns the last hit\'s damage'),
   destinybond: E('partial', 'targets the user; takes the attacker down with the user; not modelled (A11)', {where: 'turn/movedata#SELF_MOVES', test: 'cov:target-class', milestone: 'A11'}),
   // Restrictions, ability changers
-  disable: gap('A4', 'volatile state does not exist yet'),
+  disable: E('partial', 'tracked state removes the disabled move from my actions and the opponent policy; Disable cast earlier this turn is not applied (A11)', {where: 'turn/actions#legalActions', test: 'cov:taunt-actions'}),
   torment: gap('A11', 'volatile state does not exist yet'),
   imprison: E('partial', 'targets the user; volatile state does not exist yet (A11)', {where: 'turn/movedata#SELF_MOVES', test: 'cov:target-class', milestone: 'A11'}),
   throatchop: gap('A11', 'sound moves are not blocked; the 80 power damage is calc'),

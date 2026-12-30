@@ -15,6 +15,7 @@ import {
 import type {OppActionInfo} from './opponent';
 import {beforeProb, hitInterval, isGrounded, oppPositivePriorityProb, protectSuccess, sumUniformTail, type OrderCtx} from './order';
 import {speedGain} from './speedcontrol';
+import {statusActs, confusionHit, type StatusActs} from './status';
 import type {DamageTable} from './table';
 import type {JointAction, TurnConfig} from './types';
 
@@ -180,11 +181,13 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     abilityIs(X.side, X.idx, MEGA_SOL, X.mega) >= 0.5 ? {...(field ?? order.field), weather: 'Sun'} : field;
   const fieldNow = field ?? order.field;
   const typesOf = (side: SideId, idx: number): string[] => (lookupSpecies(currentForme(state.sides[side].team[idx])) as {types?: string[]} | undefined)?.types ?? [];
+  /** P(the mon survives one hit from full HP): Sturdy always, Focus Sash only while the item is not used up. */
   const sashP = (side: SideId, idx: number): number => {
     const m = state.sides[side].team[idx];
-    if (m.revealed.itemConsumed) return 0;
-    if (side === 'me') return m.set?.item === 'Focus Sash' || m.set?.ability === 'Sturdy' ? 1 : 0;
-    return clamp01((itemProbs(state, idx)['Focus Sash'] ?? 0) + (abilityProbs(state, idx)['Sturdy'] ?? 0));
+    const used = m.revealed.itemConsumed;
+    if (side === 'me') return (!used && m.set?.item === 'Focus Sash') || m.set?.ability === 'Sturdy' ? 1 : 0;
+    const sash = used ? 0 : itemProbs(state, idx)['Focus Sash'] ?? 0;
+    return clamp01(1 - (1 - sash) * (1 - (abilityProbs(state, idx)['Sturdy'] ?? 0)));
   };
   /** P(opponent actor `o` acts before my actor `m`), moves included. */
   const oppBeforeMe = (o: Actor, m: Actor): number =>
@@ -415,7 +418,21 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
   // ---- P(acts), two passes ----
   const acts = new Map<Actor, number>();
   const actors4 = [...actors.me, ...actors.opp];
-  for (const a of actors4) acts.set(a, a.kind === 'switch' || a.kind === 'pass' ? 0 : 1 - flinch[a.side][a.slot]);
+  // Sleep, freeze, paralysis and confusion (M7b A4). Order in the game: sleep and freeze, flinch, confusion, paralysis.
+  const stat = new Map<Actor, StatusActs>();
+  for (const a of actors4) if (a.kind !== 'switch' && a.kind !== 'pass' && a.idx >= 0 && !state.sides[a.side].team[a.idx].fainted) stat.set(a, statusActs(state, a.side, a.idx, a.move));
+  /** P(the mon gets to try its move): not asleep or frozen, not flinched, not KO'd first. */
+  const tries = new Map<Actor, number>();
+  const actsGiven = (A: Actor, tryP: number): number => {
+    const s = stat.get(A);
+    return s ? tryP * (1 - s.selfHit) * s.par : tryP;
+  };
+  const tryOf = (A: Actor, ko: number): number => (stat.get(A)?.pass ?? 1) * (1 - flinch[A.side][A.slot]) * (1 - ko);
+  for (const a of actors4) {
+    const t = a.kind === 'switch' || a.kind === 'pass' ? 0 : tryOf(a, 0);
+    tries.set(a, t);
+    acts.set(a, actsGiven(a, t));
+  }
   const koBeforeOf = (A: Actor): number => {
     const thr: {pb: number; k: number; iv: [number, number]; hp: number}[] = [];
     for (const X of attackers) {
@@ -436,11 +453,15 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
   };
   for (let pass = 0; pass < 2; pass++) {
     const next = new Map<Actor, number>();
+    const nextTry = new Map<Actor, number>();
     for (const A of actors4) {
-      if (A.kind === 'switch' || A.kind === 'pass' || A.idx < 0) { next.set(A, 0); continue; }
-      next.set(A, (1 - flinch[A.side][A.slot]) * (1 - koBeforeOf(A)));
+      if (A.kind === 'switch' || A.kind === 'pass' || A.idx < 0) { next.set(A, 0); nextTry.set(A, 0); continue; }
+      const t = tryOf(A, koBeforeOf(A));
+      nextTry.set(A, t);
+      next.set(A, actsGiven(A, t));
     }
     next.forEach((v, k) => acts.set(k, v));
+    nextTry.forEach((v, k) => tries.set(k, v));
   }
 
   // ---- totals per hit slot ----
@@ -474,6 +495,20 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
       dm = Math.max(dm, 0);
       if (tSide === 'opp') { dealt[ts] = dm; koOpp[ts] = ko; } else { taken[ts] = dm; koMe[ts] = ko; }
     }
+  }
+
+  // ---- confusion self-hits: damage to the actor's own slot, and a KO when it is low ----
+  for (const A of actors4) {
+    const s = stat.get(A);
+    if (!s || s.selfHit <= 0) continue;
+    const p = (tries.get(A) ?? 0) * s.selfHit;
+    if (p <= 0) continue;
+    const hit = confusionHit(state, A.side, A.idx);
+    const hp = state.sides[A.side].team[A.idx].hpPct;
+    const own = A.side === 'me' ? taken : dealt;
+    const kos = A.side === 'me' ? koMe : koOpp;
+    own[A.slot] = Math.min(hp, own[A.slot] + p * Math.min(hp, hit.meanPct));
+    kos[A.slot] = clamp01(1 - (1 - kos[A.slot]) * (1 - p * hit.koProb));
   }
 
   // ---- KO that needs outspeeding (for risk notes) ----
@@ -516,7 +551,14 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
         const o = occ(h.tSide, h.tSlot);
         if (!o || o.idx === 'unknown') continue;
         const tm = state.sides[h.tSide].team[o.idx];
-        if (tm.status) continue;
+        if ((sv.kind === 'encore' && tm.volatiles?.encore) || (sv.kind === 'taunt' && tm.volatiles?.taunt)) continue;
+        if (sv.kind === 'burn' || sv.kind === 'paralysis' || sv.kind === 'sleep') {
+          if (tm.status) continue;
+          // Misty Terrain stops every status on a grounded mon; Electric Terrain stops sleep.
+          const terrain = fieldNow.terrain ?? '';
+          const grounded = isGrounded(state, {side: h.tSide, idx: o.idx});
+          if (grounded > 0 && (/misty/i.test(terrain) || (sv.kind === 'sleep' && /electric/i.test(terrain)))) continue;
+        }
         if (typesOf(h.tSide, o.idx).some(t => (STATUS_IMMUNE[sv.kind] ?? []).includes(t))) continue;
         if (A.id === 'thunderwave' && typesOf(h.tSide, o.idx).includes('Ground')) continue;
         statusValue += sign * a * h.share * coreOf(h) * sv.value;

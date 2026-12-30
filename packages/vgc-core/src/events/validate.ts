@@ -6,6 +6,7 @@ const SOURCES = ['cli', 'voice', 'vision', 'tap'];
 const SIDES = ['me', 'opp'];
 const STATUSES = ['brn', 'par', 'psn', 'tox', 'slp', 'frz'];
 const STATS = ['atk', 'def', 'spa', 'spd', 'spe'];
+const VOLATILES = ['taunt', 'encore', 'disable', 'confusion', 'substitute', 'perish', 'leechseed', 'yawn'];
 const FIELD_KINDS = ['weather', 'terrain', 'trickroom', 'tailwind', 'reflect', 'lightscreen', 'auroraveil'];
 const SIDED_FIELD_KINDS = ['tailwind', 'reflect', 'lightscreen', 'auroraveil'];
 
@@ -65,6 +66,18 @@ export function validateEvent(input: unknown): ValidationResult {
       side(); species();
       if (!STATS.includes(e.stat as string)) errors.push(`stat must be ${STATS.join('|')}`);
       if (!isNum(e.delta) || !Number.isInteger(e.delta) || e.delta < -6 || e.delta > 6 || e.delta === 0) errors.push('delta must be a non-zero integer in -6..6');
+      break;
+    case 'VolatileChanged':
+      side(); species();
+      if (!VOLATILES.includes(e.volatile as string)) { errors.push(`volatile must be ${VOLATILES.join('|')}`); break; }
+      if (e.value === false) break;
+      if (['encore', 'disable'].includes(e.volatile as string)) {
+        if (!isStr(e.value)) errors.push(`${String(e.volatile)} value must be a move name, or false to end it`);
+      } else if (['confusion', 'leechseed'].includes(e.volatile as string)) {
+        if (e.value !== true) errors.push(`${String(e.volatile)} value must be true or false`);
+      } else if (e.value !== true && !(isNum(e.value) && Number.isInteger(e.value) && e.value >= 0 && e.value <= 100)) {
+        errors.push(`${String(e.volatile)} value must be true, false or an integer 0..100`);
+      }
       break;
     case 'ItemRevealed':
       side(); species();

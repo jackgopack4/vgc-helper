@@ -5,7 +5,7 @@ import {castformForme, formeAfterMove, formeAfterSwitchOut, formeFamily, hungerS
 import {toId} from '../format';
 import {normalizeTerrain, normalizeWeather} from '../calc/build';
 import type {PokemonSet, SideId} from '../types';
-import type {ApplyResult, BattleState, BoostId, MonState, SideFieldState, SideState, StateIssue} from './types';
+import type {ApplyResult, BattleState, BoostId, MonState, SideFieldState, SideState, StateIssue, Volatiles} from './types';
 
 const MAX_BROUGHT = 4;
 const DURATION = {weather: 5, terrain: 5, trickRoom: 5, tailwind: 4, screen: 5};
@@ -14,6 +14,17 @@ export const STALL_MOVES = new Set(['protect', 'detect', 'spikyshield', 'baneful
 /** Wide Guard and Quick Guard: they can repeat without a failure chance, but a guard that works still advances the streak. */
 export const GUARD_MOVES = new Set(['wideguard', 'quickguard']);
 const PROTECT_MOVES = new Set([...STALL_MOVES, ...GUARD_MOVES]);
+
+/** Volatiles with no keys are dropped, so equal states compare equal. */
+const tidy = (v: Volatiles): Volatiles | undefined => (Object.values(v).some(x => x !== undefined) ? v : undefined);
+/** What a mon keeps when it leaves the field: only the sleep and freeze counters. */
+const afterLeaving = (m: MonState): Volatiles | undefined => {
+  const {sleepTurns, freezeTurns} = m.volatiles ?? {};
+  return tidy({sleepTurns, freezeTurns});
+};
+const tickTurns = (t: number | undefined): number | undefined => (t !== undefined && t > 1 ? t - 1 : undefined);
+const tickMove = (t: {move: string; turns: number} | undefined): {move: string; turns: number} | undefined =>
+  (t && t.turns > 1 ? {...t, turns: t.turns - 1} : undefined);
 
 const zeroBoosts = (): Record<BoostId, number> => ({atk: 0, def: 0, spa: 0, spd: 0, spe: 0});
 
@@ -212,7 +223,7 @@ export function apply(state: BattleState, ev: BattleEvent): ApplyResult {
         slot = outSlot;
         const outMon = next.sides[ev.side].team[out];
         const left = formeAfterSwitchOut(outMon.form ?? outMon.species);
-        next = patchMon(next, ev.side, out, {active: false, slot: undefined, boosts: zeroBoosts(), protectStreak: 0, usedProtectThisTurn: false, protectFailed: undefined, turnsActive: 0, lastMove: undefined,
+        next = patchMon(next, ev.side, out, {active: false, slot: undefined, boosts: zeroBoosts(), protectStreak: 0, usedProtectThisTurn: false, protectFailed: undefined, turnsActive: 0, lastMove: undefined, volatiles: afterLeaving(outMon),
           ...(left ? {form: toId(left) === toId(outMon.species) ? undefined : left} : {})});
         actives[slot] = null;
       } else if (slot === undefined) {
@@ -266,7 +277,31 @@ export function apply(state: BattleState, ev: BattleEvent): ApplyResult {
     case 'StatusChanged': {
       const a = actor(state, ev.side, ev.species, 'brought');
       if (!isCtx(a)) return a;
-      return done(patchMon(a.state, ev.side, a.idx, {status: ev.status}));
+      // The sleep and freeze counters start when the status starts, and end with it.
+      const v: Volatiles = {...(a.mon.volatiles ?? {})};
+      if (ev.status === 'slp') { if (a.mon.status !== 'slp') v.sleepTurns = 0; } else delete v.sleepTurns;
+      if (ev.status === 'frz') { if (a.mon.status !== 'frz') v.freezeTurns = 0; } else delete v.freezeTurns;
+      if (ev.status === 'slp') delete v.yawn;
+      return done(patchMon(a.state, ev.side, a.idx, {status: ev.status, volatiles: tidy(v)}));
+    }
+
+    case 'VolatileChanged': {
+      const a = actor(state, ev.side, ev.species, 'active');
+      if (!isCtx(a)) return a;
+      const v: Volatiles = {...(a.mon.volatiles ?? {})};
+      const off = ev.value === false;
+      const num = (dflt: number): number => (typeof ev.value === 'number' ? ev.value : dflt);
+      switch (ev.volatile) {
+        case 'taunt': { const n = off ? 0 : num(3); if (n > 0) v.taunt = n; else delete v.taunt; break; }
+        case 'yawn': { const n = off ? 0 : num(2); if (n > 0) v.yawn = n; else delete v.yawn; break; }
+        case 'substitute': { const n = off ? 0 : num(25); if (n > 0) v.substitute = n; else delete v.substitute; break; }
+        case 'perish': if (off) { delete v.perish; delete v.perishFresh; } else { v.perish = num(3); v.perishFresh = true; } break;
+        case 'encore': if (typeof ev.value === 'string') v.encore = {move: canonicalName('move', ev.value) ?? ev.value, turns: 3}; else delete v.encore; break;
+        case 'disable': if (typeof ev.value === 'string') v.disable = {move: canonicalName('move', ev.value) ?? ev.value, turns: 4}; else delete v.disable; break;
+        case 'confusion': if (off) delete v.confusion; else v.confusion = 0; break;
+        case 'leechseed': if (off) delete v.leechSeed; else v.leechSeed = true; break;
+      }
+      return done(patchMon(a.state, ev.side, a.idx, {volatiles: tidy(v)}));
     }
 
     case 'StatChanged': {
@@ -368,6 +403,7 @@ export function apply(state: BattleState, ev: BattleEvent): ApplyResult {
           protectStreak: m.usedProtectThisTurn && !m.protectFailed && !(last?.side === side && last.idx === i) ? m.protectStreak + 1 : 0,
           usedProtectThisTurn: false,
           protectFailed: undefined,
+          ...(m.active && !m.fainted && m.volatiles ? {volatiles: tickVolatiles(m)} : {}),
           ...(m.active && !m.fainted && formeFamily(m.species)?.preview === 'Morpeko' ? hungerForm(m) : {}),
         })),
       });
@@ -376,10 +412,24 @@ export function apply(state: BattleState, ev: BattleEvent): ApplyResult {
   }
 }
 
+/** End-of-turn counters of a mon on the field. */
+function tickVolatiles(m: MonState): Volatiles | undefined {
+  const v = m.volatiles!;
+  return tidy({
+    taunt: tickTurns(v.taunt), yawn: tickTurns(v.yawn), encore: tickMove(v.encore), disable: tickMove(v.disable),
+    confusion: v.confusion === undefined ? undefined : v.confusion + 1,
+    substitute: v.substitute, leechSeed: v.leechSeed,
+    // A count that was reported this turn is already the count after this turn's end.
+    perish: v.perish === undefined ? undefined : v.perishFresh ? v.perish : Math.max(0, v.perish - 1),
+    sleepTurns: v.sleepTurns === undefined ? undefined : v.sleepTurns + (m.status === 'slp' ? 1 : 0),
+    freezeTurns: v.freezeTurns === undefined ? undefined : v.freezeTurns + (m.status === 'frz' ? 1 : 0),
+  });
+}
+
 function faint(state: BattleState, side: SideId, idx: number): BattleState {
   const s = state.sides[side];
   const actives = s.actives.map(a => (a === idx ? null : a)) as [number | null, number | null];
-  const next = patchMon(state, side, idx, {fainted: true, hpPct: 0, active: false, slot: undefined, status: null, boosts: zeroBoosts(), protectStreak: 0, usedProtectThisTurn: false, protectFailed: undefined});
+  const next = patchMon(state, side, idx, {fainted: true, hpPct: 0, active: false, slot: undefined, status: null, boosts: zeroBoosts(), protectStreak: 0, usedProtectThisTurn: false, protectFailed: undefined, volatiles: undefined});
   return patchSide(next, side, {actives});
 }
 

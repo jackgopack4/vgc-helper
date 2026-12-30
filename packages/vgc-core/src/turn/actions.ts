@@ -103,6 +103,12 @@ export function legalActions(state: BattleState, slot: Slot, cfg: TurnConfig = T
     if (locked.length) moves = locked;
   }
   if (item && /assault vest/i.test(item)) moves = moves.filter(m => moveCategory(m) !== 'Status');
+  // Volatile restrictions (M7b A4). Encore beats a Choice lock: it sets the move.
+  const vol = mon.volatiles;
+  if (vol?.taunt) moves = moves.filter(m => moveCategory(m) !== 'Status');
+  if (vol?.disable) moves = moves.filter(m => moveId(m) !== moveId(vol.disable!.move));
+  // An encored move that Taunt or Disable also blocks leaves nothing to use (the game would play Struggle, which is not modelled).
+  if (vol?.encore && set.moves.some(m => moveId(m) === moveId(vol.encore!.move))) moves = moves.filter(m => moveId(m) === moveId(vol.encore!.move));
   if (cfg.search.pruneFailing && mon.turnsActive > 0) moves = moves.filter(m => !FIRST_TURN_ONLY.has(moveId(m)));
 
   const mega = canMega(state, mon);
