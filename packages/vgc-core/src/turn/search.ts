@@ -7,7 +7,7 @@ import {resolveTurnConfig} from './config';
 import {effectiveLevels} from './levels';
 import {moveId, targetClass} from './movedata';
 import {oppPolicy, type OppActionInfo} from './opponent';
-import {orderCtx} from './order';
+import {onPsychicTerrain, orderCtx} from './order';
 import {resolvePair, type PairOutcome, type ResolveCtx} from './resolve';
 import {riskNote, type MixEntry} from './risk';
 import {DamageTable} from './table';
@@ -30,7 +30,7 @@ function preScore(state: BattleState, table: DamageTable, cfg: TurnConfig, j: Jo
     if (a.kind !== 'move') continue;
     const mi = state.sides.me.actives[a.slot];
     if (mi === null || mi === undefined) continue;
-    const t = targetClass(a.move);
+    const t = targetClass(a.move, onPsychicTerrain(state, {side: 'me', idx: mi}));
     if (t === 'self' || t === 'side' || t === 'field' || t === 'ally') { s += 1; continue; }
     const foes = a.target.kind === 'foe'
       ? ([state.sides.opp.actives[a.target.slot]].filter(x => x !== null && x !== undefined) as number[])
@@ -158,7 +158,7 @@ export function advise(state: BattleState, opts: TurnOptions = {}): SearchResult
         slot, species: mi === null || mi === undefined ? '' : plain(currentForme(view.sides.me.team[mi])),
         action: a, label: actionLabel(view, a), target: targetText(view, a),
       };
-      if (a.kind === 'move' && mi !== null && mi !== undefined && targetClass(a.move) !== 'self' && !['side', 'field', 'ally'].includes(targetClass(a.move))) {
+      if (a.kind === 'move' && mi !== null && mi !== undefined && targetClass(a.move, onPsychicTerrain(state, {side: 'me', idx: mi})) !== 'self' && !['side', 'field', 'ally'].includes(targetClass(a.move, onPsychicTerrain(state, {side: 'me', idx: mi})))) {
         const spread = a.target.kind === 'spreadFoes' || a.target.kind === 'spreadAll';
         const foes = a.target.kind === 'foe' ? [a.target.slot] : SLOTS.filter(s => view.sides.opp.actives[s] !== null && view.sides.opp.actives[s] !== undefined);
         let lo = Infinity, hi = 0, kLow = 0, kHigh = 0, any = false;

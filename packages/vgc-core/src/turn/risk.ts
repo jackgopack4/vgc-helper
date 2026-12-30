@@ -3,7 +3,7 @@ import {currentForme} from '../state/select';
 import type {BattleState, Slot} from '../state/types';
 import {FLINCH_IMMUNE, STALL_MOVES, moveId, targetClass} from './movedata';
 import type {OppActionInfo} from './opponent';
-import {protectSuccess} from './order';
+import {onPsychicTerrain, protectSuccess} from './order';
 import {resolvePair, type PairOutcome, type ResolveCtx} from './resolve';
 import {valueOf} from './value';
 import type {JointAction, RiskNote} from './types';
@@ -55,7 +55,7 @@ export function riskNote(rc: ResolveCtx, my: JointAction, mix: readonly MixEntry
   // 1. Wide Guard
   for (const slot of SLOTS) {
     const a = my.actions[slot];
-    if (a.kind !== 'move' || targetClass(a.move) !== 'spreadFoes') continue;
+    if (a.kind !== 'move' || targetClass(a.move, state.sides.me.actives[slot] != null && onPsychicTerrain(state, {side: 'me', idx: state.sides.me.actives[slot]!})) !== 'spreadFoes') continue;
     for (const o of oppActives) {
       const p = Math.min(1, moveProbs(state, o.idx)['Wide Guard'] ?? 0);
       if (p >= 0.15) notes.push({code: 'WideGuard', text: `Loses to Wide Guard (${plain(state, 'opp', o.idx)} ${pct(p)}%)`, evLoss: p * attackValue(slot)});

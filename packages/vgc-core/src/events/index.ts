@@ -20,7 +20,7 @@ export interface MoveUsed extends Base {
 export interface HpChanged extends Base { type: 'HpChanged'; side: SideId; species: string; hpPct: number; /** Exact HP points, when the source shows them (my mons). */ hp?: number }
 export interface StatusChanged extends Base { type: 'StatusChanged'; side: SideId; species: string; status: 'brn' | 'par' | 'psn' | 'tox' | 'slp' | 'frz' | null }
 export interface StatChanged extends Base { type: 'StatChanged'; side: SideId; species: string; stat: 'atk' | 'def' | 'spa' | 'spd' | 'spe'; delta: number }
-export interface ItemRevealed extends Base { type: 'ItemRevealed'; side: SideId; species: string; item: string; consumed?: boolean }
+export interface ItemRevealed extends Base { type: 'ItemRevealed'; side: SideId; species: string; item: string; consumed?: boolean; /** The mon holds this item after Trick or Switcheroo (not a reveal of its set item). */ swapped?: boolean }
 export interface AbilityRevealed extends Base { type: 'AbilityRevealed'; side: SideId; species: string; ability: string }
 export type FieldKind = 'weather' | 'terrain' | 'trickroom' | 'tailwind' | 'reflect' | 'lightscreen' | 'auroraveil' | 'gravity' | 'magicroom' | 'wonderroom'
   | 'stealthrock' | 'spikes' | 'toxicspikes' | 'stickyweb';
@@ -34,7 +34,7 @@ export interface FieldChanged extends Base {
   /** The mon that set the weather, terrain or room, when known. Its Rock, Terrain Extender or Light Clay lengthens the field (M7b A12). */
   by?: {side: SideId; species: string};
 }
-export type VolatileKind = 'taunt' | 'encore' | 'disable' | 'confusion' | 'substitute' | 'perish' | 'leechseed' | 'yawn';
+export type VolatileKind = 'taunt' | 'encore' | 'disable' | 'confusion' | 'substitute' | 'perish' | 'leechseed' | 'yawn' | 'throatchop' | 'imprison' | 'torment';
 /**
  * A volatile condition starts or ends. `value`: `false` ends it. Taunt, perish, yawn and substitute take a number (`true` = the
  * usual start value: taunt 3, perish 3, yawn 2, substitute 25). Encore and disable take the move name. Confusion and leechseed take `true`.

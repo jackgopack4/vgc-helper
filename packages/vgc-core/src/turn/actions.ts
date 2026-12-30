@@ -1,11 +1,12 @@
 import {lookupItem, lookupMove, lookupSpecies} from '../dex';
 import {abilityProbs} from '../infer/query';
 import {isChoiceItem, moveCategory} from '../infer/rules';
-import {currentForme, isMegaForme, megaUsed, toMyCalcMon} from '../state/select';
+import {currentForme, heldItem, isMegaForme, megaUsed, toMyCalcMon} from '../state/select';
 import type {BattleState, MonState, Slot} from '../state/types';
 import type {SideId, Warning} from '../types';
 import {TURN_CONFIG} from './config';
 import {moveId, targetClass} from './movedata';
+import {onPsychicTerrain} from './order';
 import {SELF_SWITCH} from './pivot';
 import type {Action, JointAction, TargetRef, TurnConfig} from './types';
 
@@ -65,7 +66,7 @@ export function trappedByShadowTag(state: BattleState, side: SideId, mon: MonSta
   if (!hasShadowTag(state, side === 'me' ? 'opp' : 'me')) return false;
   const form = currentForme(mon);
   if (lookupSpecies(form)?.types.includes('Ghost')) return false;
-  if (!mon.revealed.itemConsumed && (mon.set?.item ?? mon.revealed.item) === 'Shed Shell') return false;
+  if (!mon.revealed.itemConsumed && (mon.set ? heldItem(mon) : mon.revealed.item) === 'Shed Shell') return false;
   if (side === 'me' ? !!mon.set && toMyCalcMon(mon).ability === 'Shadow Tag' : mon.revealed.ability === 'Shadow Tag') return false;
   return true;
 }
@@ -92,7 +93,7 @@ export function legalActions(state: BattleState, slot: Slot, cfg: TurnConfig = T
   const set = mon.set;
   const foes = occupiedFoeSlots(state);
   const partner = partnerOf(state, slot);
-  const item = mon.revealed.itemConsumed ? undefined : set.item;
+  const item = heldItem(mon);
 
   let moves = set.moves.filter(m => {
     if (lookupMove(m)) return true;
@@ -108,6 +109,11 @@ export function legalActions(state: BattleState, slot: Slot, cfg: TurnConfig = T
   const vol = mon.volatiles;
   if (vol?.taunt) moves = moves.filter(m => moveCategory(m) !== 'Status');
   if (vol?.disable) moves = moves.filter(m => moveId(m) !== moveId(vol.disable!.move));
+  // M7c C6: Throat Chop blocks sound moves, Torment the move used last, and a foe's Imprison every move that foe has shown.
+  if (vol?.throatChop) moves = moves.filter(m => !(lookupMove(m) as {flags?: {sound?: number}} | undefined)?.flags?.sound);
+  if (vol?.torment && mon.lastMove) moves = moves.filter(m => moveId(m) !== moveId(mon.lastMove!));
+  const imprisoned = new Set(state.sides.opp.actives.flatMap(i => (i === null || !state.sides.opp.team[i].volatiles?.imprison ? [] : state.sides.opp.team[i].revealed.moves.map(moveId))));
+  if (imprisoned.size) moves = moves.filter(m => !imprisoned.has(moveId(m)));
   // An encored move that Taunt or Disable also blocks leaves nothing to use (the game would play Struggle, which is not modelled).
   if (vol?.encore && set.moves.some(m => moveId(m) === moveId(vol.encore!.move))) moves = moves.filter(m => moveId(m) === moveId(vol.encore!.move));
   if (cfg.search.pruneFailing && mon.turnsActive > 0) moves = moves.filter(m => !FIRST_TURN_ONLY.has(moveId(m)));
@@ -117,7 +123,7 @@ export function legalActions(state: BattleState, slot: Slot, cfg: TurnConfig = T
   const bench = state.sides.me.team.flatMap((t, i) => (t.brought && !t.fainted && !t.active ? [i] : []));
   for (const m of moves) {
     const targets: TargetRef[] = [];
-    const cls = targetClass(m);
+    const cls = targetClass(m, onPsychicTerrain(state, {side: 'me', idx: state.sides.me.actives[slot]!}));
     const damaging = moveCategory(m) !== 'Status';
     if (cls === 'foe' || cls === 'allyOptional') for (const s of foes) targets.push({kind: 'foe', slot: s});
     if (cls === 'allyOptional' && partner) targets.push({kind: 'ally'});

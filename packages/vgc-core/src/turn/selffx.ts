@@ -92,3 +92,10 @@ export function sapHealPct(state: BattleState, user: {side: SideId; idx: number}
   const uHp = atkAndHp(state, user.side, user.idx).hp;
   return uHp > 0 ? stageMult(tAtk, b) / uHp * 100 : 0;
 }
+
+/** Spiky Shield: a contact attacker that it blocks loses 1/8 of its max HP (`data/moves.ts:17539`, `onTryHit` at 17577: `damage(source.baseMaxhp / 8)` on contact; the Champions mod changes only PP). */
+export const SPIKY_SHIELD_SHARE = 1 / 8;
+/** Trick and Switcheroo swap items (`data/moves.ts:19872` Trick, `18651` Switcheroo; both fail on Sticky Hold and on a Mega Stone). */
+export const TRICK_MOVES: ReadonlySet<string> = new Set(['trick', 'switcheroo']);
+/** Perish Song (`data/moves.ts:13238`): every Pokémon without Soundproof gets a three-turn count. */
+export const PERISH_SONG = 'perishsong';

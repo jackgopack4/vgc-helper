@@ -37,6 +37,10 @@ export const TURN_CONFIG: TurnConfig = {
     // M7c C5: M8 fits these. 3: a screen lasts 5 turns and the battle is short, so about three later turns of benefit count.
     // 0.8: a Wish heal comes a turn late and its target may be gone or KO'd first.
     screenHorizon: 3, delayed: 0.8,
+    // M7c C6: M8 fits these. 10: a Choice lock costs about one wasted turn of a move. 60: a doomed mon is about a KO (40) plus a
+    // third of its HP. 10: a forced switch costs a tempo, the same as a lock. 8: confusion hits itself a third of its turns for a few turns.
+    // 0.75: (1 - 3/4) / (1 - 2/3), the damage lost at accuracy -1 over the damage lost at Attack -1.
+    choiceLock: 10, perish: 60, perishSwitchCost: 10, confusion: 8, accDropEquiv: 0.75,
   },
   search: {
     maxMyJoints: 160, maxPairs: 4000, oppTopK: 8, maxOppMoves: 5, minOppMoveProb: 0.10, candidateMass: 0.95,

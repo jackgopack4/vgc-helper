@@ -93,6 +93,16 @@ export interface ValueWeights {
   screen: number;
   /** Turns of a new screen's benefit beyond this one that count when a screen is set (M7c C5). The turn it is set is in the damage. M8 fits this. */
   screenHorizon: number;
+  /** What a Choice lock on the target is worth, in HP points (Trick, Switcheroo; M7c C6). M8 fits this. */
+  choiceLock: number;
+  /** What a mon that cannot leave before its Perish count ends is worth losing, in HP points (M7c C6). M8 fits this. */
+  perish: number;
+  /** What one forced switch costs, in HP points: the loss of a mon that can leave before its count ends (Perish Song; M7c C6). M8 fits this. */
+  perishSwitchCost: number;
+  /** What confusion on the target is worth, in HP points (Hurricane and the other confusion secondaries; M7c C6). M8 fits this. */
+  confusion: number;
+  /** An accuracy stage drop on the target counts as this share of an Attack and of a Special Attack drop (M7c C6). M8 fits this. */
+  accDropEquiv: number;
   /** Weight of a heal that comes next turn (Wish) against one that comes now (M7c C5). M8 fits this. */
   delayed: number;
 }

@@ -16,5 +16,8 @@ export const COVERS: Record<string, string[]> = {
   // Setup and recovery (M7c C5): the family test in `selffx.test.ts` gives each a user and checks the stages or the heal.
   'cov:setup': ['acidarmor', 'agility', 'amnesia', 'bulkup', 'calmmind', 'charge', 'coil', 'cosmicpower', 'cottonguard', 'dragondance', 'growth', 'irondefense', 'noretreat', 'quiverdance', 'rockpolish', 'shellsmash', 'shelter', 'shiftgear'],
   'cov:recover': ['recover', 'roost', 'slackoff', 'milkdrink', 'moonlight', 'synthesis', 'morningsun'],
+  // Confusion and accuracy drops (M7c C6): `restrict.test.ts` gives each a user and checks the value or the stages.
+  'cov:confusion': ['axekick', 'chatter', 'dynamicpunch', 'hurricane', 'magicaltorque'],
+  'cov:accuracy-drop': ['leaftornado', 'mirrorshot', 'mudbomb', 'muddywater', 'mudslap', 'nightdaze', 'octazooka'],
   'cov:terrain-seed': ['grassyseed', 'psychicseed'],
 };

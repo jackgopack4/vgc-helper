@@ -1,29 +1,29 @@
 import type {FieldState, Hazards} from '../calc/types';
-import {lookupMove, lookupSpecies} from '../dex';
-import {abilityProbs, itemProbs, type DamageSummary} from '../infer/query';
-import {moveCategory, typeEffectiveness} from '../infer/rules';
+import {lookupItem, lookupMove, lookupSpecies} from '../dex';
+import {abilityProbs, itemProbs, moveProbs, type DamageSummary} from '../infer/query';
+import {isChoiceItem, moveCategory, typeEffectiveness} from '../infer/rules';
 import {movePriority} from '../calc/speed';
 import {candidatesOf} from '../infer/query';
 import {megaPossible} from '../infer/calcmon';
-import {currentForme, isMegaForme, toMyCalcMon} from '../state/select';
+import {currentForme, heldItem, isMegaForme, toMyCalcMon} from '../state/select';
 import type {BattleState, Slot} from '../state/types';
 import type {SideId} from '../types';
-import {isCommanding, megaFormeOf} from './actions';
+import {isCommanding, megaFormeOf, trappedByShadowTag} from './actions';
 import {
   BYPASS_PROTECT, CHARGE_MOVES, DRAW_ABILITY, GOOD_AS_GOLD, NO_GUARD, PRANKSTER, FIELD_SETTERS, HOSPITALITY, HOSPITALITY_HEAL, INTIMIDATE, INTIMIDATE_RESPONSE, MEGA_SOL, POWDER_IMMUNE, POWDER_MOVES, PIERCE_DAMAGE, PRIORITY_BLOCKERS, REDIRECT, REDIRECT_IMMUNE, SPEED_CONTROL,
   STALL_MOVES, STATUS_VALUE, FLINCH_IMMUNE, accuracyOf, moveId, targetClass, type SpeedKind,
 } from './movedata';
 import type {OppActionInfo} from './opponent';
-import {beforeProb, hitInterval, isGrounded, oppPositivePriorityProb, protectSuccess, sumUniformTail, thresholdHit, type OrderCtx} from './order';
+import {beforeProb, hitInterval, isGrounded, onPsychicTerrain, oppPositivePriorityProb, protectSuccess, sumUniformTail, thresholdHit, type OrderCtx} from './order';
 import {speedGain} from './speedcontrol';
 import {
-  BREAKABLE_READ, COMPOUND_EYES, COMPOUND_EYES_ACC, CONTACT_STATUS, DARK_AURA, FAIRY_AURA, FRIEND_GUARD, LONG_REACH, MAGIC_BOUNCE, MOLD_BREAKER, MOXIE,
-  POISON_TOUCH, POISON_TOUCH_CHANCE, REFLECTABLE, ROUGH_SKIN, ROUGH_SKIN_SHARE, SOUNDPROOF, WIDE_LENS_ACC,
+  BREAKABLE_READ, COMPOUND_EYES, COMPOUND_EYES_ACC, CONTACT_STATUS, DARK_AURA, FAIRY_AURA, FRIEND_GUARD, LONG_REACH, MAGIC_BOUNCE, MOLD_BREAKER, MOXIE, OWN_TEMPO,
+  POISON_TOUCH, POISON_TOUCH_CHANCE, REFLECTABLE, ROUGH_SKIN, ROUGH_SKIN_SHARE, SOUNDPROOF, STICKY_HOLD, WIDE_LENS_ACC,
 } from './abilityfx';
-import {COACHING, HEAL_SHARE, LIFE_DEW, SCREENS_VS, SCREEN_MOVES, SELF_BOOSTS, STATUS_DROPS, WEATHER_HEAL, WISH_SHARE, isSnow, sapHealPct, weatherHeal} from './selffx';
+import {SPIKY_SHIELD_SHARE, TRICK_MOVES, PERISH_SONG, COACHING, HEAL_SHARE, LIFE_DEW, SCREENS_VS, SCREEN_MOVES, SELF_BOOSTS, STATUS_DROPS, WEATHER_HEAL, WISH_SHARE, isSnow, sapHealPct, weatherHeal} from './selffx';
 import {HAZARD_ON_HIT, HAZARD_SETTERS, NO_ENTRY, POISON_BLOCKERS, SHEER_FORCE, SPIN_CLEARS, SWEEP_BOTH, TOXIC_DEBRIS, entryEffect, hasHazard, hazardCost, withHazard, type EntryEffect, type FutureEntry} from './hazards';
 import {EJECT_ITEM, FORCE_IMMUNE, FORCE_SWITCH, RED_CARD_ITEM, SELF_SWITCH} from './pivot';
-import {BREAKS_PROTECT, DIRE_CLAW, SCREEN_BREAKERS, SECONDARY, SECONDARY_IMMUNE, SERENE_GRACE, SHIELD_DUST, dropResponse, dropStages} from './secondary';
+import {BREAKS_PROTECT, DIRE_CLAW, accuracyStages, SCREEN_BREAKERS, SECONDARY, SECONDARY_IMMUNE, SERENE_GRACE, SHIELD_DUST, dropResponse, dropStages} from './secondary';
 import {statusActs, confusionHit, type StatusActs} from './status';
 import type {DamageTable} from './table';
 import {ITEM_FX, ON_HIT_STAGE, RATTLED, SPEED_BOOST, TERRAIN_SEEDS, UNBURDEN, UNBURDEN_STAGES, WEAKNESS_POLICY} from './itemfx';
@@ -225,7 +225,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
   const itemIs = (side: SideId, idx: number, name: string): number => {
     const m = state.sides[side].team[idx];
     if (m.revealed.itemConsumed || state.field.magicRoom) return 0; // Magic Room turns every item off (M7b A12)
-    return side === 'me' ? (m.set?.item === name ? 1 : 0) : clamp01(itemProbs(state, idx)[name] ?? 0);
+    return side === 'me' ? (heldItem(m) === name ? 1 : 0) : clamp01(itemProbs(state, idx)[name] ?? 0);
   };
   /** HP% change at the end of the turn per slot (positive heals) and stage changes this turn per slot (M7b A5). */
   const eot: Record<SideId, [number, number]> = {me: [0, 0], opp: [0, 0]};
@@ -292,7 +292,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     const m = state.sides[side].team[idx];
     const used = m.revealed.itemConsumed;
     const ignored = by ? abilityIs(by.side, by.idx, MOLD_BREAKER, by.mega) : 0;
-    if (side === 'me') return (!used && m.set?.item === 'Focus Sash') || (m.set?.ability === 'Sturdy' && ignored < 1) ? 1 : 0;
+    if (side === 'me') return (!used && heldItem(m) === 'Focus Sash') || (m.set?.ability === 'Sturdy' && ignored < 1) ? 1 : 0;
     const sash = used ? 0 : itemProbs(state, idx)['Focus Sash'] ?? 0;
     return clamp01(1 - (1 - sash) * (1 - (abilityProbs(state, idx)['Sturdy'] ?? 0) * (1 - ignored)));
   };
@@ -348,13 +348,13 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
   const before = (X: Actor, A: Actor): number => (X.side === 'opp' ? oppBeforeMe(X, A) : 1 - oppBeforeMe(A, X));
 
   const nTargets = (X: Actor): 1 | 2 => {
-    const cls = targetClass(X.move!);
+    const cls = targetClass(X.move!, X.idx >= 0 && onPsychicTerrain(state, {side: X.side, idx: X.idx}));
     if (cls === 'spreadFoes') return live(other(X.side)).length >= 2 ? 2 : 1;
     if (cls === 'spreadAll') return live(other(X.side)).length + live(X.side).length - 1 >= 2 ? 2 : 1;
     return 1;
   };
   const isSpread = (X: Actor): boolean => {
-    const c = targetClass(X.move!);
+    const c = targetClass(X.move!, X.idx >= 0 && onPsychicTerrain(state, {side: X.side, idx: X.idx}));
     return c === 'spreadFoes' || c === 'spreadAll';
   };
   const contact = (X: Actor): boolean => !!(lookupMove(X.move!) as {flags?: {contact?: number}} | undefined)?.flags?.contact && abilityIs(X.side, X.idx, LONG_REACH, X.mega) < 0.5;
@@ -860,6 +860,35 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
         if (p > 0) forcedP.set(V, clamp01((forcedP.get(V) ?? 0) + p));
       }
     }
+    // Encore (M7c C6): a target whose last move differs from its chosen move is locked back to the last one, so the chosen action is lost.
+    // The locked move's own effect this turn is not added (it replaces a move that the pair already scored).
+    if (A.id === 'encore') {
+      for (const h of hitsOf(A)) {
+        const V = actors[h.tSide][h.tSlot];
+        const o = occ(h.tSide, h.tSlot);
+        if (h.ally || !o || o.idx === 'unknown' || V.kind === 'switch' || V.kind === 'pass' || V.idx < 0 || !V.id) continue;
+        const tm = state.sides[h.tSide].team[o.idx];
+        const lm = lookupMove(tm.lastMove ?? '') as {flags?: {failencore?: number}} | undefined;
+        if (!tm.lastMove || !lm || lm.flags?.failencore || tm.volatiles?.encore || moveId(tm.lastMove) === V.id) continue;
+        // Mental Herb keeps the chosen action (`data_mods_champions_moves.ts:289` Encore `onStart`, `changeAction` unless `hasItem('mentalherb')`).
+        const p = clamp01(tryEst(A) * h.share * landed(landsCore(A, h.tSide, h.tSlot)) * before(A, V) * (1 - itemIs(h.tSide, o.idx, 'Mental Herb')));
+        if (p > 0) forcedP.set(V, clamp01((forcedP.get(V) ?? 0) + p));
+      }
+    }
+    // Imprison (M7c C6): the opposing mons cannot use a move the user has. This turn it stops a foe that has not moved yet and
+    // chose one of them; the volatile (next turns) is in the legal actions and the opponent policy.
+    if (A.id === 'imprison') {
+      const mine = A.side === 'me' ? new Set((state.sides.me.team[A.idx]?.set?.moves ?? []).map(moveId)) : undefined;
+      const theirs = A.side === 'opp' && A.idx >= 0 ? moveProbs(state, A.idx) : undefined;
+      for (const s of SLOTS) {
+        const V = actors[A.side === 'me' ? 'opp' : 'me'][s];
+        if (V.kind === 'switch' || V.kind === 'pass' || V.idx < 0 || !V.id) continue;
+        const known = mine ? (mine.has(V.id) ? 1 : 0)
+          : Math.min(1, Object.entries(theirs ?? {}).reduce((t, [m, w]) => t + (moveId(m) === V.id ? w : 0), 0));
+        const p = clamp01(tryEst(A) * known * before(A, V));
+        if (p > 0) forcedP.set(V, clamp01((forcedP.get(V) ?? 0) + p));
+      }
+    }
     if (A.kind !== 'attack') continue;
     // Eject Button and Red Card: the holder of a surviving hit leaves, or sends the attacker out.
     for (const h of hitsOf(A)) {
@@ -1174,10 +1203,19 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
           statusValue += (X.side === 'me' ? 1 : -1) * p * secChance(X, h, e.c) * (1 - d.koProb) * cure * kept;
         }
       }
+      // Confusion secondaries (Hurricane, Axe Kick, Chatter, Dynamic Punch, Magical Torque; M7c C6). Own Tempo and Misty Terrain stop it.
+      const conf = (SECONDARY[id] ?? []).find(e => e.confusion);
+      if (conf && tmon.volatiles?.confusion === undefined) {
+        const grounded = isGrounded(state, {side: h.tSide, idx: o.idx}) > 0;
+        if (!(grounded && /misty/i.test(fieldNow.terrain ?? ''))) {
+          const kept = (1 - abilityVs(X, h.tSide, o.idx, OWN_TEMPO)) * (1 - itemIs(h.tSide, o.idx, 'Lum Berry'));
+          statusValue += (X.side === 'me' ? 1 : -1) * p * secChance(X, h, conf.c) * (1 - d.koProb) * kept * ctx.cfg.value.confusion;
+        }
+      }
       // Knock Off: the target's item is lost. A holder of Leftovers also loses the heal (A11).
       if (id === 'knockoff') {
         const lo = p * (1 - d.koProb);
-        const held = h.tSide === 'me' ? (tmon.set?.item && !tmon.revealed.itemConsumed ? 1 : 0) : 1 - clamp01(itemProbs(state, o.idx)['(none)'] ?? 0);
+        const held = h.tSide === 'me' ? (heldItem(tmon) ? 1 : 0) : 1 - clamp01(itemProbs(state, o.idx)['(none)'] ?? 0);
         const sign = X.side === 'me' ? 1 : -1;
         statusValue += sign * lo * held * ctx.cfg.value.itemLoss;
         eot[h.tSide][h.tSlot] -= lo * RESIDUAL.leftovers * 100 * itemIs(h.tSide, o.idx, 'Leftovers');
@@ -1215,6 +1253,23 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     }
   }
 
+  // Spiky Shield (M7c C6): a contact attacker that Protect blocks loses 1/8 of its max HP (`data/moves.ts:17539`, `onTryHit` at 17577; the Champions mod only changes PP).
+  // Protect-breaking moves go through, so no chip. The blocked share is the protect success times the chance the user is not stopped.
+  for (const X of attackers) {
+    if (X.kind !== 'attack' || !X.id || X.idx < 0 || BREAKS_PROTECT.has(X.id) || !contact(X)) continue;
+    const a = acts.get(X) ?? 0;
+    let spiky = 0;
+    for (const h of allHits.get(X) ?? []) {
+      const V = actors[h.tSide][h.tSlot];
+      if (h.ally || V.kind !== 'protect' || V.id !== 'spikyshield' || V.idx < 0) continue;
+      spiky += a * h.share * protectSuccess(state.sides[h.tSide].team[V.idx].protectStreak) * (1 - (forcedP.get(V) ?? 0));
+    }
+    if (spiky <= 0) continue;
+    const chip = spiky * 100 * SPIKY_SHIELD_SHARE * (1 - abilityIs(X.side, X.idx, MAGIC_GUARD, X.mega));
+    const own = X.side === 'me' ? taken : dealt;
+    own[X.slot] = Math.min(state.sides[X.side].team[X.idx].hpPct, own[X.slot] + chip);
+  }
+
   // Stat drops on the target: Parting Shot and the secondary drops of attacks (M7b A11).
   for (const X of attackers) {
     const ps = X.kind === 'status' && !!STATUS_DROPS[X.id ?? ''];
@@ -1235,14 +1290,18 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
           // Speed drops of speed-control moves are valued as order changes elsewhere.
           if (v && !(k === 'spe' && SPEED_CONTROL[X.id])) want[k] = v;
         }
-        if (!Object.keys(want).length) continue;
+        // Accuracy drops (Muddy Water, Mud-Slap and the rest) count as a share of an Attack and a Special Attack drop (M7c C6).
+        const acc = (e.boosts as Partial<Record<string, number>>).accuracy ?? 0;
+        if (!Object.keys(want).length && !acc) continue;
         dropP[h.tSide][h.tSlot] = Math.max(dropP[h.tSide][h.tSlot], p);
         const abs: [string, number][] = h.tSide === 'me'
           ? [[toMyCalcMon(state.sides.me.team[o.idx]).ability ?? '', 1]]
           : Object.entries(abilityProbs(state, o.idx));
         const tot = abs.reduce((t, [, w]) => t + w, 0) || 1;
         for (const [ab, w] of abs) {
-          for (const [k, v] of Object.entries(dropStages(ab, want)) as [StageStat, number][]) addStage(h.tSide, h.tSlot, k, v * p * w / tot);
+          const net = dropStages(ab, want);
+          if (acc) for (const [k, v] of Object.entries(accuracyStages(ab, acc, ctx.cfg.value.accDropEquiv)) as [StageStat, number][]) net[k] = (net[k] ?? 0) + v;
+          for (const [k, v] of Object.entries(net) as [StageStat, number][]) addStage(h.tSide, h.tSlot, k, v * p * w / tot);
         }
       }
     }
@@ -1422,6 +1481,20 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
   }
 
   // ---- setup, recovery, screens and Coaching (M7c C5) ----
+  /** P(the mon holds an item), P(it is a Choice item) and P(it is a Mega Stone). */
+  const itemTraits = (side: SideId, idx: number): {has: number; choice: number; stone: number} => {
+    if (side === 'me') {
+      const it = heldItem(state.sides.me.team[idx]) ?? undefined;
+      return {has: it ? 1 : 0, choice: isChoiceItem(it) ? 1 : 0, stone: it && (lookupItem(it) as {megaStone?: unknown} | undefined)?.megaStone ? 1 : 0};
+    }
+    const probs = itemProbs(state, idx);
+    let choice = 0, stone = 0;
+    for (const [n, w] of Object.entries(probs)) {
+      if (isChoiceItem(n)) choice += w;
+      if ((lookupItem(n) as {megaStone?: unknown} | undefined)?.megaStone) stone += w;
+    }
+    return {has: 1 - clamp01(probs['(none)'] ?? 0), choice: clamp01(choice), stone: clamp01(stone)};
+  };
   const flipOf = (side: SideId, idx: number, mega = false): number => 1 - 2 * abilityIs(side, idx, CONTRARY, mega);
   const healBy = (side: SideId, slot: Slot, pct: number, p: number): void => {
     const o = p > 0 ? occ(side, slot) : undefined;
@@ -1469,6 +1542,33 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
           const o = occ(h.tSide, h.tSlot, h.rep);
           if (h.ally || !o || o.idx === 'unknown') continue;
           healBy(A.side, A.slot, sapHealPct(state, {side: A.side, idx: A.idx}, {side: h.tSide, idx: o.idx}), a * h.share * coreOf(h));
+        }
+      }
+      // Trick and Switcheroo (M7c C6): the two mons swap items. It fails on Sticky Hold and on a Mega Stone either side. Value for the
+      // user: the target loses its item, the user loses its own, and a Choice lock moves from the user's item to the target's.
+      if (TRICK_MOVES.has(id)) {
+        const mineI = itemTraits(A.side, A.idx);
+        for (const h of allHits.get(A) ?? []) {
+          const o = occ(h.tSide, h.tSlot, h.rep);
+          if (h.ally || !o || o.idx === 'unknown') continue;
+          const theirs = itemTraits(h.tSide, o.idx);
+          const p = a * h.share * coreOf(h) * (1 - abilityVs(A, h.tSide, o.idx, STICKY_HOLD)) * (1 - mineI.stone) * (1 - theirs.stone);
+          statusValue += (A.side === 'me' ? 1 : -1) * p * (wv.itemLoss * (theirs.has - mineI.has) + wv.choiceLock * (mineI.choice - theirs.choice));
+        }
+      }
+      // Perish Song (M7c C6): every mon on the field without Soundproof faints in three turns unless it leaves. A mon that cannot
+      // leave (Shadow Tag, or nothing on the bench) is worth `perish`; one that can leave costs `perishSwitchCost`.
+      if (id === PERISH_SONG) {
+        for (const side of ['me', 'opp'] as SideId[]) {
+          for (const s of SLOTS) {
+            const o = occ(side, s);
+            if (!o || o.idx === 'unknown' || state.sides[side].team[o.idx].fainted) continue;
+            const vm = state.sides[side].team[o.idx];
+            if (vm.volatiles?.perish) continue;
+            const trapped = benchOf(side).length === 0 || trappedByShadowTag(state, side, vm);
+            const sound = 1 - abilityVs(A, side, o.idx, SOUNDPROOF);
+            statusValue += (side === 'opp' ? 1 : -1) * a * tryEst(A) * sound * (trapped ? wv.perish : wv.perishSwitchCost);
+          }
         }
       }
       // A screen: this turn's hits are in the damage (`screenP`); the later turns count at `screen` x `screenHorizon` / 5.

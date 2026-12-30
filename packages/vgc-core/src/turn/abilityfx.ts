@@ -29,10 +29,14 @@ export const LONG_REACH = set('Long Reach');
 export const MOXIE = set('Moxie');
 /** Sound moves fail against the holder. */
 export const SOUNDPROOF = set('Soundproof');
+/** Sticky Hold keeps its item against Trick and Switcheroo (`data/abilities.ts` stickyhold; breakable). */
+export const STICKY_HOLD = set('Sticky Hold');
 export const MAGIC_BOUNCE = set('Magic Bounce');
 export const FRIEND_GUARD = set('Friend Guard');
 /** The partner of a Friend Guard holder takes 0.75x damage. */
 export const MOLD_BREAKER = set('Mold Breaker');
+/** Own Tempo stops confusion (`data/abilities.ts` `onTryAddVolatile`; breakable). */
+export const OWN_TEMPO = set('Own Tempo');
 export const COMPOUND_EYES = set('Compound Eyes');
 /** Accuracy multipliers: Compound Eyes 5325/4096, Wide Lens 4505/4096 (Showdown). */
 export const COMPOUND_EYES_ACC = 5325 / 4096;
@@ -63,5 +67,5 @@ export const REFLECTABLE: ReadonlySet<string> = set(
  */
 export const BREAKABLE_READ = set(
   'Good as Gold', 'Lightning Rod', 'Storm Drain', 'Armor Tail', 'Queenly Majesty', 'Sturdy', 'Inner Focus', 'Shield Dust',
-  'Magic Bounce', 'Friend Guard', 'Soundproof', 'Suction Cups', 'Guard Dog', 'Clear Body', 'White Smoke', 'Hyper Cutter', 'Mirror Armor', 'Overcoat',
+  'Magic Bounce', 'Friend Guard', 'Soundproof', 'Own Tempo', 'Sticky Hold', 'Suction Cups', 'Guard Dog', 'Clear Body', 'White Smoke', 'Hyper Cutter', 'Mirror Armor', 'Overcoat',
 );

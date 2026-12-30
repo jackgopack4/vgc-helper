@@ -64,13 +64,19 @@ export interface MyCalcCtx {
   myForm?: string;
 }
 
+/** The item my mon holds now: the set's item, or what a swap left it (M7c C6). Undefined when none or used up. */
+export function heldItem(mon: MonState): string | undefined {
+  if (mon.revealed.itemConsumed) return undefined;
+  return mon.held !== undefined ? mon.held ?? undefined : mon.set?.item;
+}
+
 /** Calc input for one of my own Pokémon: the full set plus live HP, status and stages. */
 export function toMyCalcMon(mon: MonState, ctx: MyCalcCtx = {}): CalcMon {
   const set = mon.set;
   if (!set) throw new Error(`${mon.species} has no set; only my own team has one`);
   return {
     species: ctx.myForm ?? mon.form ?? set.species, level: set.level, nature: set.nature,
-    item: mon.revealed.itemConsumed ? undefined : set.item, ability: abilityIn(set, ctx.myForm ?? currentForme(mon)), statPoints: set.statPoints,
+    item: heldItem(mon), ability: abilityIn(set, ctx.myForm ?? currentForme(mon)), statPoints: set.statPoints,
     alliesFainted: ctx.alliesFainted,
     hpPct: mon.hpPct, status: mon.status, boosts: mon.boosts, itemConsumed: mon.revealed.itemConsumed, teraType: set.teraType,
   };

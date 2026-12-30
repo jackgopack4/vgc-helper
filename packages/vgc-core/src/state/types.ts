@@ -15,6 +15,12 @@ export interface Volatiles {
   taunt?: number;
   /** Encore: the locked move and the turns left (3 when applied). */
   encore?: {move: string; turns: number};
+  /** Throat Chop: turns left (2 when applied, data/moves.ts:19396). While > 0 the mon cannot use sound moves (M7c C6). */
+  throatChop?: number;
+  /** Imprison on this mon: foes cannot use moves it knows (data/moves.ts:9494). Lasts while it stays in (M7c C6). */
+  imprison?: boolean;
+  /** Torment: the mon cannot use the move it used last (data/moves.ts:19708). Lasts while it stays in (M7c C6). */
+  torment?: boolean;
   /** Disable: the blocked move and the turns left (4 when applied). */
   disable?: {move: string; turns: number};
   /** Confusion: turns the mon has already spent confused while on the field (0 when applied). */
@@ -43,6 +49,8 @@ export interface MonState {
   species: string;
   /** Current forme if it differs (Mega Evolution, Aegislash). */
   form?: string;
+  /** The item my mon holds after a swap (Trick, Switcheroo): a name, or null for none. Absent: the item of its set (M7c C6). */
+  held?: string | null;
   /** My own full set. Present for side 'me'. */
   set?: PokemonSet;
   /** Open team sheet entry for an opponent. Never has stat points. */

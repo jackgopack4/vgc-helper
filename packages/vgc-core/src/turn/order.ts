@@ -3,7 +3,7 @@ import type {FieldState} from '../calc/types';
 import {movePriority} from '../calc/speed';
 import {lookupMove, lookupSpecies} from '../dex';
 import {abilityProbs, itemProbs, outspeedProb, type DamageSummary, type MonRef} from '../infer/query';
-import {currentForme} from '../state/select';
+import {currentForme, heldItem} from '../state/select';
 import type {BattleState} from '../state/types';
 import type {TurnConfig} from './types';
 
@@ -42,13 +42,18 @@ export function hitInterval(d: DamageSummary): [number, number] {
 }
 
 /** P(the Pokémon touches the ground). Opponents: the mixture over their candidates. */
+/** Is the mon grounded on Psychic Terrain (Expanding Force then spreads)? A mon that may or may not be grounded counts at half or more. */
+export function onPsychicTerrain(state: BattleState, ref: MonRef): boolean {
+  return /psychic/i.test(state.field.terrain?.name ?? '') && isGrounded(state, ref) >= 0.5;
+}
+
 export function isGrounded(state: BattleState, ref: MonRef): number {
   const mon = state.sides[ref.side].team[ref.idx];
   if (!mon || state.field.gravity) return 1; // Gravity grounds everything (M7b A12)
   const types = (lookupSpecies(currentForme(mon)) as {types?: string[]} | undefined)?.types ?? [];
   if (types.includes('Flying')) return 0;
   if (ref.side === 'me') {
-    const item = mon.revealed.itemConsumed ? undefined : mon.set?.item;
+    const item = heldItem(mon);
     return mon.set?.ability === 'Levitate' || item === 'Air Balloon' ? 0 : 1;
   }
   const lev = abilityProbs(state, ref.idx)['Levitate'] ?? 0;

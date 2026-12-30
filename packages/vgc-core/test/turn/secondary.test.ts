@@ -33,14 +33,14 @@ describe('data tables (M7b A11)', () => {
     expect(SECONDARY.freezedry).toBeUndefined();
     expect(data.freezedry.secondary).toBeUndefined();
   });
-  it('cov:secondary-table SECONDARY lists every non-self secondary with a flinch, status or stat drop in the sim data', () => {
+  it('cov:secondary-table SECONDARY lists every non-self secondary with a flinch, status, stat drop or (at 30% and above) confusion in the sim data', () => {
     const want: Record<string, string> = {};
     for (const [id, m] of Object.entries(data)) {
-      const rows = (m.secondary ?? []).filter(e => !e.self && (e.status || e.volatileStatus === 'flinch' || e.boosts) && e.chance !== undefined);
-      if (rows.length) want[id] = rows.map(e => `${e.chance}:${e.volatileStatus === 'flinch' ? 'flinch' : e.status ?? JSON.stringify(e.boosts)}`).join('|');
+      const rows = (m.secondary ?? []).filter(e => !e.self && (e.status || e.volatileStatus === 'flinch' || e.boosts || (e.volatileStatus === 'confusion' && (e.chance ?? 0) >= 30)) && e.chance !== undefined);
+      if (rows.length) want[id] = rows.map(e => `${e.chance}:${e.volatileStatus === 'flinch' ? 'flinch' : e.volatileStatus === 'confusion' ? 'confusion' : e.status ?? JSON.stringify(e.boosts)}`).join('|');
     }
     const have: Record<string, string> = {};
-    for (const [id, rows] of Object.entries(SECONDARY)) have[id] = rows.map(e => `${e.c}:${e.flinch ? 'flinch' : e.status ?? JSON.stringify(e.boosts)}`).join('|');
+    for (const [id, rows] of Object.entries(SECONDARY)) have[id] = rows.map(e => `${e.c}:${e.flinch ? 'flinch' : e.confusion ? 'confusion' : e.status ?? JSON.stringify(e.boosts)}`).join('|');
     expect(have).toEqual(want);
   });
   it('cov:feint BREAKS_PROTECT equals the moves flagged `breaksProtect` in the sim data', () => {

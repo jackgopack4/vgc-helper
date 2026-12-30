@@ -1,6 +1,6 @@
 import type {BattleEvent} from '../events';
 import {canonicalName, lookupItem, lookupMove, lookupSpecies} from '../dex';
-import {isMegaForme} from './select';
+import {heldItem, isMegaForme} from './select';
 import {castformForme, formeAfterMove, formeAfterSwitchOut, formeFamily, hungerSwitched} from '../data/formes';
 import {toId} from '../format';
 import {normalizeTerrain, normalizeWeather} from '../calc/build';
@@ -15,7 +15,7 @@ const WEATHER_ROCK: Record<string, string> = {Sun: 'Heat Rock', Rain: 'Damp Rock
 /** The item a mon is known to hold: my set (unless used up), or what the opponent revealed or its open team sheet lists (M7c C4). */
 const knownItem = (state: BattleState, side: SideId, idx: number | null): string | undefined => {
   const m = idx === null ? undefined : state.sides[side].team[idx];
-  return !m || m.revealed.itemConsumed ? undefined : side === 'me' ? m.set?.item : m.revealed.item ?? m.sheet?.item;
+  return !m || m.revealed.itemConsumed ? undefined : side === 'me' ? heldItem(m) : m.revealed.item ?? m.sheet?.item;
 };
 /** Does a mon that could have set the field hold `item`? `by` names the setter; without it any active mon on `sides` counts. */
 const holds = (state: BattleState, item: string, sides: SideId[], by?: {side: SideId; species: string}): boolean => {
@@ -315,6 +315,9 @@ export function apply(state: BattleState, ev: BattleEvent): ApplyResult {
       switch (ev.volatile) {
         // Taunt lasts 3 turns, 4 when the target has been active before and already moved this turn (data/moves.ts:18981-18995, no Champions override).
         case 'taunt': { const n = off ? 0 : num(a.mon.movedThisTurn && a.mon.turnsActive > 0 ? 4 : 3); if (n > 0) v.taunt = n; else delete v.taunt; break; }
+        case 'throatchop': { const n = off ? 0 : num(2); if (n > 0) v.throatChop = n; else delete v.throatChop; break; }
+        case 'imprison': if (off) delete v.imprison; else v.imprison = true; break;
+        case 'torment': if (off) delete v.torment; else v.torment = true; break;
         case 'yawn': { const n = off ? 0 : num(2); if (n > 0) v.yawn = n; else delete v.yawn; break; }
         case 'substitute': { const n = off ? 0 : num(25); if (n > 0) v.substitute = n; else delete v.substitute; break; }
         case 'perish': if (off) { delete v.perish; delete v.perishFresh; } else { v.perish = num(3); v.perishFresh = true; } break;
@@ -347,8 +350,8 @@ export function apply(state: BattleState, ev: BattleEvent): ApplyResult {
       const item = canonicalName('item', ev.item) ?? ev.item;
       if (!canonicalName('item', ev.item)) warn('UnknownEntity', `item "${ev.item}" is not in Champions data`);
       const known = a.mon.set?.item ?? a.mon.sheet?.item;
-      if (known && toId(known) !== toId(item)) warn('ItemMismatch', `${a.mon.species} is listed with ${known}, not ${item}`);
-      let next = patchMon(a.state, ev.side, a.idx, {revealed: {...a.mon.revealed, item, itemConsumed: ev.consumed ?? a.mon.revealed.itemConsumed}});
+      if (!ev.swapped && known && toId(known) !== toId(item)) warn('ItemMismatch', `${a.mon.species} is listed with ${known}, not ${item}`);
+      let next = patchMon(a.state, ev.side, a.idx, {revealed: {...a.mon.revealed, item, itemConsumed: ev.consumed ?? a.mon.revealed.itemConsumed}, ...(ev.swapped && ev.side === 'me' ? {held: item} : {})});
       // An extending item is shown when the field starts: a field still at its first-turn length becomes 8 turns long (M7b A12).
       const f = next.field;
       // Only the mon that set the field extends it, in the turn it was set; a field with no named setter never extends on a reveal (M7c C4).
@@ -497,7 +500,7 @@ export function apply(state: BattleState, ev: BattleEvent): ApplyResult {
 function tickVolatiles(m: MonState): Volatiles | undefined {
   const v = m.volatiles!;
   return tidy({
-    taunt: tickTurns(v.taunt), yawn: tickTurns(v.yawn), encore: tickMove(v.encore), disable: tickMove(v.disable),
+    taunt: tickTurns(v.taunt), throatChop: tickTurns(v.throatChop), imprison: v.imprison, torment: v.torment, yawn: tickTurns(v.yawn), encore: tickMove(v.encore), disable: tickMove(v.disable),
     confusion: v.confusion === undefined ? undefined : v.confusion + 1,
     substitute: v.substitute, leechSeed: v.leechSeed, leechSeedBy: v.leechSeedBy,
     // A count that was reported this turn is already the count after this turn's end.

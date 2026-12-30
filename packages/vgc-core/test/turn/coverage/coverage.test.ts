@@ -228,8 +228,8 @@ describe('coverage registry: gate and report (M7b A2, M7c C2)', () => {
   const failing = () => allRows().filter(r => gateFailure(r));
 
   // The honest gate (M7c C2): a gap, a deferred without `agreed`, or a partial that values nothing, at or above GAP_GATE.
-  // `it.fails` until C9 closes the last one; it stops being a pass the day the list is empty.
-  it.fails('no gated entry is a gap, a deferred without agreed, or a partial that values nothing', () => {
+  // On from C6: the last gated entry closed there (the plan had C9), and a test that is expected to fail cannot pass an empty list.
+  it('no gated entry is a gap, a deferred without agreed, or a partial that values nothing', () => {
     expect(failing().map(r => `${r.kind}:${r.id} ${r.weight.toFixed(4)} ${gateFailure(r)}`)).toEqual([]);
   });
 

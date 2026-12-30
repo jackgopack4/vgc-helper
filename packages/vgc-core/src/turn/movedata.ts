@@ -118,9 +118,13 @@ export const IGNORE_REDIRECT_MOVES = set('snipeshot');
 
 export type TargetClass = 'foe' | 'spreadFoes' | 'spreadAll' | 'self' | 'side' | 'field' | 'ally' | 'allyOptional';
 
-/** The class of a move's target. An unknown move is a single-foe move. */
-export function targetClass(move: string): TargetClass {
+/**
+ * The class of a move's target. An unknown move is a single-foe move. `psychic`: the user is grounded on Psychic Terrain, where
+ * Expanding Force hits both foes (`data/moves.ts:4949` `onModifyMove`; the calc applies the 1.5x power).
+ */
+export function targetClass(move: string, psychic = false): TargetClass {
   const m = lookupMove(move) as {id?: string; target?: string} | undefined;
+  if (psychic && m?.id === 'expandingforce') return 'spreadFoes';
   if (m?.target === 'allAdjacentFoes') return 'spreadFoes';
   if (m?.target === 'allAdjacent') return 'spreadAll';
   const id = m?.id ?? move.toLowerCase().replace(/[^a-z0-9]/g, '');

@@ -6,6 +6,8 @@ const set = (...ids: string[]): ReadonlySet<string> => new Set(ids);
 export interface Secondary {
   c: number;
   flinch?: true;
+  /** Confusion (`volatileStatus: confusion` in the data; only the rows at 30% and above, as for the other secondaries). */
+  confusion?: true;
   status?: string;
   /** Stat changes on the target. */
   boosts?: Readonly<Partial<Record<StageStat | 'accuracy' | 'evasion', number>>>;
@@ -30,6 +32,7 @@ export const SECONDARY: Readonly<Record<string, readonly Secondary[]>> = {
   bodyslam: [{c: 30, status: 'par'}],
   boltstrike: [{c: 20, status: 'par'}],
   boneclub: [{c: 10, flinch: true}],
+  axekick: [{c: 30, confusion: true}],
   bounce: [{c: 30, status: 'par'}],
   breakingswipe: [{c: 100, boosts: {atk: -1}}],
   bubble: [{c: 10, boosts: {spe: -1}}],
@@ -37,6 +40,7 @@ export const SECONDARY: Readonly<Record<string, readonly Secondary[]>> = {
   bugbuzz: [{c: 10, boosts: {spd: -1}}],
   bulldoze: [{c: 100, boosts: {spe: -1}}],
   buzzybuzz: [{c: 100, status: 'par'}],
+  chatter: [{c: 100, confusion: true}],
   chillingwater: [{c: 100, boosts: {atk: -1}}],
   combattorque: [{c: 30, status: 'par'}],
   constrict: [{c: 10, boosts: {spe: -1}}],
@@ -49,6 +53,7 @@ export const SECONDARY: Readonly<Record<string, readonly Secondary[]>> = {
   dragonbreath: [{c: 30, status: 'par'}],
   dragonrush: [{c: 20, flinch: true}],
   drumbeating: [{c: 100, boosts: {spe: -1}}],
+  dynamicpunch: [{c: 100, confusion: true}],
   earthpower: [{c: 10, boosts: {spd: -1}}],
   electroweb: [{c: 100, boosts: {spe: -1}}],
   ember: [{c: 10, status: 'brn'}],
@@ -75,6 +80,7 @@ export const SECONDARY: Readonly<Record<string, readonly Secondary[]>> = {
   headbutt: [{c: 30, flinch: true}],
   heartstamp: [{c: 30, flinch: true}],
   heatwave: [{c: 10, status: 'brn'}],
+  hurricane: [{c: 30, confusion: true}],
   hyperfang: [{c: 10, flinch: true}],
   icebeam: [{c: 10, status: 'frz'}],
   iceburn: [{c: 30, status: 'brn'}],
@@ -94,6 +100,7 @@ export const SECONDARY: Readonly<Record<string, readonly Secondary[]>> = {
   luminacrash: [{c: 100, boosts: {spd: -2}}],
   lunge: [{c: 100, boosts: {atk: -1}}],
   lusterpurge: [{c: 50, boosts: {spd: -1}}],
+  magicaltorque: [{c: 30, confusion: true}],
   malignantchain: [{c: 50, status: 'tox'}],
   matchagotcha: [{c: 20, status: 'brn'}],
   mirrorshot: [{c: 30, boosts: {accuracy: -1}}],
@@ -203,6 +210,23 @@ export function dropResponse(ability: string, d: {atk: number; spa: number}): {a
     if (ability === 'Competitive') spa += 2;
   }
   return {atk, spa};
+}
+
+/** Abilities that keep the accuracy stage (Keen Eye and Illuminate; Mind's Eye is not in gen 0): `data/abilities.ts` `onTryBoost` with `accuracy`. */
+export const ACCURACY_KEEPERS = set('Keen Eye', 'Illuminate', "Mind's Eye");
+/**
+ * An accuracy drop of `acc` stages valued as `equiv` times the same drop in Attack and in Special Attack (M7c C6). Clear Body and its
+ * family, and the accuracy keepers, stop it; Contrary flips it; Defiant and Competitive answer it as they answer any drop.
+ */
+export function accuracyStages(ability: string, acc: number, equiv: number): Partial<Record<StageStat, number>> {
+  if (ability === 'Clear Body' || ability === 'White Smoke' || ability === 'Mirror Armor' || ACCURACY_KEEPERS.has(ability)) return {};
+  const v = acc * equiv * (ability === 'Contrary' ? -1 : 1);
+  const out: Partial<Record<StageStat, number>> = {atk: v, spa: v};
+  if (acc < 0 && ability !== 'Contrary') {
+    if (ability === 'Defiant') out.atk = v + 2;
+    if (ability === 'Competitive') out.spa = v + 2;
+  }
+  return out;
 }
 
 /** Net stage changes from drops on the target, for the stats the resolver values (a holder's ability may stop or flip them). */

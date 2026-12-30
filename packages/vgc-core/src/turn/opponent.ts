@@ -8,7 +8,7 @@ import {TURN_CONFIG} from './config';
 import {
   FLINCH_IMMUNE, PRIORITY_BLOCKERS, SPEED_CONTROL, STALL_MOVES, STATUS_VALUE, moveId, targetClass,
 } from './movedata';
-import {hitInterval, isGrounded, oppPositivePriorityProb, orderCtx, protectSuccess, sumUniformTail, type OrderCtx} from './order';
+import {hitInterval, isGrounded, onPsychicTerrain, oppPositivePriorityProb, orderCtx, protectSuccess, sumUniformTail, type OrderCtx} from './order';
 import {speedGain, speedValue} from './speedcontrol';
 import {DamageTable} from './table';
 import type {DamageSummary} from '../infer/query';
@@ -79,7 +79,7 @@ function flinchValue(x: Ctx, mineIdx: number): number {
   let best = 0;
   for (const m of set.moves) {
     if (!lookupMove(m) || moveCategory(m) === 'Status') continue;
-    for (const o of targets) best = Math.max(best, Math.min(x.table.mine(mineIdx, m, o, {targets: targetClass(m) === 'foe' ? 1 : spreadCount(x.state)}).meanPct, x.state.sides.opp.team[o].hpPct));
+    for (const o of targets) best = Math.max(best, Math.min(x.table.mine(mineIdx, m, o, {targets: targetClass(m, onPsychicTerrain(x.state, {side: 'me', idx: mineIdx})) === 'foe' ? 1 : spreadCount(x.state)}).meanPct, x.state.sides.opp.team[o].hpPct));
   }
   return best;
 }
@@ -92,7 +92,7 @@ function threatKO(x: Ctx, i: number): number {
     if (!set) continue;
     for (const m of set.moves) {
       if (!lookupMove(m) || moveCategory(m) === 'Status') continue;
-      const cls = targetClass(m);
+      const cls = targetClass(m, onPsychicTerrain(x.state, {side: 'me', idx: mine.idx}));
       if (cls !== 'foe' && cls !== 'spreadFoes' && cls !== 'spreadAll') continue;
       best = Math.max(best, x.table.mine(mine.idx, m, i, {targets: cls === 'foe' ? 1 : spreadCount(x.state)}).koProb);
     }
@@ -117,8 +117,16 @@ function listActions(x: Ctx, slot: Slot): {infos: OppActionInfo[]; hasProtect: n
     probs[locked] = 1;
   }
   let restricted = false;
+  const myImprisoned = new Set(state.sides.me.actives.flatMap(i => {
+    const t = i === null ? undefined : state.sides.me.team[i];
+    return t?.volatiles?.imprison && !t.fainted ? (t.set?.moves ?? []).map(moveId) : [];
+  }));
   for (const m of Object.keys(probs)) {
     if ((vol?.taunt && moveCategory(m) === 'Status') || (vol?.disable && moveId(m) === moveId(vol.disable.move))) { delete probs[m]; restricted = true; }
+    // M7c C6: Throat Chop blocks sound moves, Torment the move used last, and my Imprison every move my mon has.
+    else if ((vol?.throatChop && (lookupMove(m) as {flags?: {sound?: number}} | undefined)?.flags?.sound)
+      || (vol?.torment && mon.lastMove && moveId(m) === moveId(mon.lastMove))
+      || myImprisoned.has(moveId(m))) { delete probs[m]; restricted = true; }
   }
 
   let hasProtect = 0, protectMove: string | undefined;
@@ -136,7 +144,7 @@ function listActions(x: Ctx, slot: Slot): {infos: OppActionInfo[]; hasProtect: n
   cand.sort((a, b) => b.p - a.p || (a.move < b.move ? -1 : a.move > b.move ? 1 : 0));
   const infos: OppActionInfo[] = [];
   for (const {move, p} of cand.slice(0, cfg.search.maxOppMoves)) {
-    const cls = targetClass(move);
+    const cls = targetClass(move, onPsychicTerrain(state, {side: 'opp', idx}));
     const damaging = moveCategory(move) !== 'Status';
     const push = (target: TargetRef, hits: OppHit[]) => infos.push({action: {kind: 'move', slot, idx, move, target}, weight: p, kind: 'move', hits, score: 0});
     if (cls === 'foe' || cls === 'allyOptional') {

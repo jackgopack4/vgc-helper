@@ -13,17 +13,22 @@ const secondaryEntries = (): Record<string, Entry> => {
   const legal = new Set<string>(MOVE_IDS);
   for (const [id, rows] of Object.entries(SECONDARY)) {
     if (!legal.has(id)) continue;
-    const flinch = rows.some(r => r.flinch), status = rows.some(r => r.status), drops = rows.some(r => r.boosts);
-    const parts = [flinch ? 'flinch' : '', status ? 'status' : '', drops ? 'stat drop' : ''].filter(Boolean).join(' and ');
-    const only = drops && !flinch && !status;
-    // An accuracy or evasion drop is not valued at all, so the entry says so and the gate sees it.
+    const flinch = rows.some(r => r.flinch), status = rows.some(r => r.status), drops = rows.some(r => r.boosts), conf = rows.some(r => r.confusion);
+    const parts = [flinch ? 'flinch' : '', status ? 'status' : '', conf ? 'confusion' : '', drops ? 'stat drop' : ''].filter(Boolean).join(' and ');
+    const only = drops && !flinch && !status && !conf;
+    const accOnly = only && rows.every(r => !r.boosts || Object.keys(r.boosts).every(k => k === 'accuracy'));
+    // An accuracy drop is valued as a share of an Attack and a Special Attack drop (M7c C6, ValueWeights.accDropEquiv).
+    if (accOnly) {
+      out[id] = E('handled', 'damage in the calc; the accuracy drop secondary is valued as accDropEquiv (0.75) of the same Attack and Special Attack drop, through the drop table (Clear Body, Keen Eye, Illuminate answered); Shield Dust and Serene Grace answered', {where: 'turn/secondary#accuracyStages', test: 'cov:accuracy-drop'});
+      continue;
+    }
     if (only && rows.every(r => !r.boosts || Object.keys(r.boosts).every(k => k === 'accuracy' || k === 'evasion'))) {
-      out[id] = E('partial', 'damage in the calc; the accuracy drop secondary is not valued', {milestone: 'C6', where: 'turn/secondary#SECONDARY', test: 'cov:snarl'});
+      out[id] = E('partial', 'damage in the calc; the evasion drop secondary is ignored (no weight)', {where: 'turn/secondary#SECONDARY', test: 'cov:snarl'});
       continue;
     }
     out[id] = E(only ? 'partial' : 'handled',
-      `secondary ${parts} on the target: chance x P(lands) x P(it has not moved)${drops ? '; Attack and Special Attack drops weaken its later hits, other drops are valued as stage points; accuracy and evasion drops are ignored' : ''}; Serene Grace and Shield Dust answered`,
-      {where: 'turn/secondary#SECONDARY', test: flinch ? 'cov:iron-head' : status ? 'cov:flamethrower' : 'cov:snarl'});
+      `secondary ${parts} on the target: chance x P(lands) x P(it has not moved)${drops ? '; Attack and Special Attack drops weaken its later hits, other drops are valued as stage points; evasion drops are ignored' : ''}; Serene Grace and Shield Dust answered`,
+      {where: 'turn/secondary#SECONDARY', test: conf ? 'cov:confusion' : flinch ? 'cov:iron-head' : status ? 'cov:flamethrower' : 'cov:snarl'});
   }
   return out;
 };
@@ -35,7 +40,7 @@ export const MOVE_HAND: Record<string, Entry> = {
   ...secondaryEntries(),
   // Table moves modelled only in part
   endure: E('partial', 'counted in the Protect chain; the 1 HP survival is not modelled', {where: 'turn/movedata#STALL_MOVES', test: 'cov:protect'}),
-  spikyshield: E('partial', 'blocks like Protect; the 1/8 contact damage to the attacker is not applied', {milestone: 'C6', where: 'turn/movedata#STALL_MOVES', test: 'cov:protect'}),
+  spikyshield: E('handled', 'blocks like Protect; a contact attacker it blocks loses 1/8 of its max HP (Magic Guard stops it, Protect-breaking moves go through)', {where: 'turn/selffx#SPIKY_SHIELD_SHARE', test: 'cov:spiky-shield'}),
   banefulbunker: E('partial', 'blocks like Protect; the contact poison is not modelled', {where: 'turn/movedata#STALL_MOVES', test: 'cov:protect'}),
   kingsshield: E('partial', 'blocks like Protect; the Attack drop on contact is not modelled', {where: 'turn/movedata#STALL_MOVES', test: 'cov:protect'}),
   fly: E('partial', 'deals nothing on the charge turn; the user is still hittable on that turn (semi-invulnerable, not modelled)', {where: 'turn/movedata#CHARGE_MOVES', test: 'cov:charge'}),
@@ -49,11 +54,12 @@ export const MOVE_HAND: Record<string, Entry> = {
   protect: E('handled', 'Protect chain 1, 1/3, 1/9, reset on any other action', {where: 'turn/movedata#STALL_MOVES', test: 'cov:protect'}),
   lifedew: E('handled', 'heals the user and the partner by 1/4 of their max HP at the end of the turn, capped at full', {where: 'turn/selffx#LIFE_DEW', test: 'cov:life-dew'}),
   strengthsap: E('handled', 'heals the user by the target\'s Attack stat (stage applied, none at -6) and drops that Attack by 1 through the drop table; the lower Attack does not weaken the target\'s later hits', {where: 'turn/selffx#sapHealPct', test: 'cov:strength-sap'}),
-  trick: E('gap', 'swaps items with the target; not modelled', {milestone: 'C6'}),
+  trick: E('handled', 'swaps items: the target loses its item, the user loses its own, and a Choice lock moves to the target (ValueWeights.choiceLock); fails on Sticky Hold and on a Mega Stone. The Speed change of a Scarf after the swap is not added to this turn\'s order', {where: 'turn/selffx#TRICK_MOVES', test: 'cov:trick'}),
+  switcheroo: E('handled', 'swaps items as Trick does', {where: 'turn/selffx#TRICK_MOVES', test: 'cov:trick'}),
   // Honest limits (M7c C2): each names the C-step that closes it.
-  encore: E('partial', 'valued as a flat status; the lock onto the target\'s last move is not applied within the turn', {milestone: 'C6', where: 'turn/movedata#STATUS_VALUE', test: 'cov:status-value'}),
-  hurricane: E('partial', 'accuracy by weather is applied; the 30% confusion secondary is not valued', {milestone: 'C6', where: 'turn/movedata#WEATHER_ACCURACY', test: 'cov:accuracy-weather'}),
-  expandingforce: E('partial', 'damage in the calc; the Psychic Terrain spread to both foes at 1.5x is not applied', {milestone: 'C6', where: 'turn/resolve#resolvePair', test: 'cov:target-class'}),
+  encore: E('partial', 'valued as a flat status; a slower target whose last move differs from its chosen move loses the chosen action (Mental Herb and moves that fail Encore excepted), and later turns are locked by the tracked state; the locked move\'s own effect that turn is not added', {where: 'turn/resolve#resolvePair', test: 'cov:encore-lock'}),
+  hurricane: E('handled', 'accuracy by weather is applied; the 30% confusion secondary is valued (ValueWeights.confusion; Own Tempo, Misty Terrain, Lum Berry, Shield Dust and Serene Grace answered)', {where: 'turn/secondary#SECONDARY', test: 'cov:confusion'}),
+  expandingforce: E('handled', 'damage in the calc (1.5x on Psychic Terrain); a grounded user on that terrain hits both foes, so the spread cut and Wide Guard apply', {where: 'turn/movedata#targetClass', test: 'cov:expanding-force'}),
   ancientpower: E('partial', 'damage in the calc; the 10% all-stat boost secondary is ignored on purpose (below the 30% line)', {where: 'turn/secondary#SECONDARY', test: 'cov:ancient-power'}),
   // Pivots, forced switches (A9)
   uturn: E('partial', 'user leaves after a landed hit; later hits go to the replacement (mine: the chosen bench mon, theirs: unknown). Order of two mons of one side is a 50/50 split', {where: 'turn/pivot#SELF_SWITCH', test: 'cov:pivot'}),
@@ -80,8 +86,8 @@ export const MOVE_HAND: Record<string, Entry> = {
   destinybond: E('partial', 'targets the user; takes the attacker down with the user; not modelled', {where: 'turn/movedata#SELF_MOVES', test: 'cov:target-class'}),
   // Restrictions, ability changers
   disable: E('partial', 'tracked state removes the disabled move from my actions and the opponent policy; Disable cast earlier this turn is not applied', {where: 'turn/actions#legalActions', test: 'cov:taunt-actions'}),
-  torment: E('gap', 'volatile state does not exist yet', {milestone: 'C6'}),
-  imprison: E('partial', 'targets the user; the block on foes using the user\'s moves is not applied (no volatile state yet)', {milestone: 'C6', where: 'turn/movedata#SELF_MOVES', test: 'cov:target-class'}),
+  torment: E('handled', 'the target cannot use the move it used last; the volatile is tracked and filters my actions and the opponent policy', {where: 'turn/actions#legalActions', test: 'cov:torment'}),
+  imprison: E('handled', 'a foe that has not moved and chose a move the user has loses the action this turn; the volatile filters later turns', {where: 'turn/resolve#resolvePair', test: 'cov:imprison'}),
   gastroacid: E('gap', 'ability suppression is not modelled', {milestone: 'C7'}),
   worryseed: E('gap', 'ability change is not modelled', {milestone: 'C7'}),
   simplebeam: E('gap', 'ability change is not modelled', {milestone: 'C7'}),
@@ -91,15 +97,15 @@ export const MOVE_HAND: Record<string, Entry> = {
   // Moves with a named effect at depth 1
   direclaw: E('handled', '30% poison, paralysis or sleep, one third each; Serene Grace and Shield Dust answered', {where: 'turn/secondary#DIRE_CLAW', test: 'cov:dire-claw'}),
   knockoff: E('partial', 'flat item-loss value and the Leftovers heal removed; the calc applies the 1.5x power; later hits and a held item\'s other effects are not re-evaluated', {where: 'turn/resolve#resolvePair', test: 'cov:knock-off'}),
-  throatchop: E('partial', 'a sound move of a slower target fails this turn; the next-turn sound block is not applied', {milestone: 'C6', where: 'turn/resolve#resolvePair', test: 'cov:throat-chop'}),
+  throatchop: E('handled', 'a sound move of a slower target fails this turn, and sound moves are removed from the target\'s next two turns (my actions and the opponent policy)', {where: 'turn/resolve#resolvePair', test: 'cov:throat-chop'}),
   feint: E('handled', 'goes through Protect, Wide Guard and Quick Guard', {where: 'turn/secondary#BREAKS_PROTECT', test: 'cov:feint'}),
   brickbreak: E('partial', 'removes the target side\'s screens for its own hit; later hits that turn still see them', {where: 'turn/secondary#SCREEN_BREAKERS', test: 'cov:brick-break'}),
   psychicfangs: E('partial', 'removes the target side\'s screens for its own hit; later hits still see them, as for Brick Break', {where: 'turn/secondary#SCREEN_BREAKERS', test: 'cov:brick-break'}),
   ragingbull: E('partial', 'removes the target side\'s screens for its own hit; later hits still see them, as for Brick Break', {where: 'turn/secondary#SCREEN_BREAKERS', test: 'cov:brick-break'}),
-  taunt: E('partial', 'valued as a status (5); a slower status move of the target also fails; Encore is not applied in the turn', {where: 'turn/resolve#resolvePair', test: 'cov:taunt'}),
+  taunt: E('partial', 'valued as a status (5); a slower status move of the target also fails; Encore: see its own entry', {where: 'turn/resolve#resolvePair', test: 'cov:taunt'}),
   yawn: E('partial', 'valued as a delayed sleep (18); the sleep itself and Chesto and Lum Berry answers apply, the turn it lands is not modelled', {where: 'turn/movedata#STATUS_VALUE', test: 'cov:yawn'}),
   allyswitch: E('gap', 'does not swap slots', {milestone: 'C7'}),
-  perishsong: E('gap', 'perish count is not modelled', {milestone: 'C6'}),
+  perishsong: E('handled', 'every mon on the field without Soundproof is worth ValueWeights.perish if it cannot leave in three turns (no bench, or trapped by Shadow Tag) and perishSwitchCost if it can; only Shadow Tag and an empty bench count as trapped (Arena Trap and Magnet Pull are not read)', {where: 'turn/selffx#PERISH_SONG', test: 'cov:perish-song'}),
   wish: E('handled', 'heals half of the user\'s max HP next turn, valued at ValueWeights.delayed', {where: 'turn/selffx#WISH_SHARE', test: 'cov:wish'}),
   substitute: E('partial', 'targets the user; the substitute (blocks status and most damage) is not modelled', {where: 'turn/movedata#SELF_MOVES', test: 'cov:target-class'}),
   haze: E('partial', 'targets the field; the stage reset is not modelled', {where: 'turn/movedata#FIELD_MOVES', test: 'cov:target-class'}),
