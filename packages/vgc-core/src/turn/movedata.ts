@@ -72,6 +72,7 @@ export const STATUS_VALUE: Readonly<Record<string, {kind: StatusKind; value: num
   thunderwave: {kind: 'paralysis', value: 10}, nuzzle: {kind: 'paralysis', value: 10}, glare: {kind: 'paralysis', value: 10}, stunspore: {kind: 'paralysis', value: 10},
   sleeppowder: {kind: 'sleep', value: 25}, hypnosis: {kind: 'sleep', value: 25}, sing: {kind: 'sleep', value: 25}, 
   spore: {kind: 'sleep', value: 25}, lovelykiss: {kind: 'sleep', value: 25},
+  yawn: {kind: 'sleep', value: 18},
   encore: {kind: 'encore', value: 8}, taunt: {kind: 'taunt', value: 5},
 };
 

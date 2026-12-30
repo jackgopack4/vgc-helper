@@ -74,8 +74,8 @@ export const ABILITY_HAND: Record<string, Entry> = {
   illusion: E('deferred', 'disguise not modelled', {milestone: 'M8+', reason: 'weight below the 0.005 gate'}),
   imposter: E('deferred', 'transform not modelled', {milestone: 'M8+', reason: 'weight below the 0.005 gate'}),
   compoundeyes: E('handled', '5325/4096 accuracy on moves below 100%', {where: 'turn/abilityfx#COMPOUND_EYES', test: 'cov:wide-lens'}),
-  thermalexchange: gap('A11', 'burn immunity and +1 Attack when hit by Fire are not modelled'),
-  toxicdebris: gap('A11', 'sets Toxic Spikes when hit by a physical move; hazards are not modelled'),
+  thermalexchange: E('deferred', 'burn immunity and +1 Attack when hit by Fire are not modelled', {milestone: 'M8+', reason: 'weight below the 0.005 gate'}),
+  toxicdebris: E('gap', 'sets Toxic Spikes when hit by a physical move; hazards are not in the state model. At 0.0050 it sits on the gate, so it needs a decision (A13)', {milestone: 'A13'}),
   spicyspray: E('deferred', 'burns the attacker on contact when hit is not modelled', {milestone: 'M8+', reason: 'weight below the 0.005 gate'}),
   stancechange: E('partial', 'Aegislash forme is read from the dex entry as given; the Shield to Blade switch is not modelled', {where: 'state/select#toFieldState'}),
 };

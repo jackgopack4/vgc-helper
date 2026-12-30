@@ -43,8 +43,8 @@ describe('contact punishers (M7b A10)', () => {
     const s = world(K(), ['Volcarona', 'Rillaboom', 'Incineroar', 'Gholdengo'], reveal('Volcarona', 'Flame Body'));
     expect(run(s, mv(0, 'Iron Head', FOE0)).statusValue).toBeCloseTo(-4.5, 9);
     expect(run(s, mv(0, 'Rock Slide', FOE0)).statusValue).toBeCloseTo(0, 9);
-    const fire = world(mk('Incineroar', 'Adamant', [0, 32, 0, 0, 0, 0], {moves: ['Knock Off']}), ['Volcarona', 'Rillaboom', 'Garchomp', 'Gholdengo'], reveal('Volcarona', 'Flame Body'));
-    expect(run(fire, mv(0, 'Knock Off', FOE0)).statusValue).toBeCloseTo(0, 9);
+    const fire = world(mk('Incineroar', 'Adamant', [0, 32, 0, 0, 0, 0], {moves: ['Flare Blitz']}), ['Volcarona', 'Rillaboom', 'Garchomp', 'Gholdengo'], reveal('Volcarona', 'Flame Body'));
+    expect(run(fire, mv(0, 'Flare Blitz', FOE0)).statusValue).toBeCloseTo(0, 9);
   });
 
   it('cov:static 30% paralysis on a contact attacker', () => {

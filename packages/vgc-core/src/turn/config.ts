@@ -28,6 +28,8 @@ export const TURN_CONFIG: TurnConfig = {
     hp: 1, ko: 40, field: 1, tailwind: 12, trickRoom: 15, status: 1,
     stage: {atk: 6, spa: 6, def: 4, spd: 4, spe: 5},
     cure: {brn: 15, par: 10, psn: 8, tox: 12, slp: 25, frz: 25},
+    // M7b A11: M8 fits this.
+    itemLoss: 8,
   },
   search: {
     maxMyJoints: 160, maxPairs: 4000, oppTopK: 8, maxOppMoves: 6, minOppMoveProb: 0.10, candidateMass: 0.95,

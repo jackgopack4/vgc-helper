@@ -81,6 +81,8 @@ export interface ValueWeights {
   stage: Record<StageStat, number>;
   /** What curing a status is worth, in the same points as `STATUS_VALUE` (Natural Cure on switch-out). M8 fits this. */
   cure: Record<CureStatus, number>;
+  /** What knocking off a held item is worth, in HP points (Knock Off). M8 fits this. */
+  itemLoss: number;
 }
 
 export interface SearchCaps {

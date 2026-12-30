@@ -18,7 +18,7 @@ export const SPECIES_HAND: Record<string, Entry> = {
   Zoroark: E('deferred', 'Illusion shows the last team member; not modelled', {milestone: 'M8+', reason: 'weight below the 0.005 gate'}),
   'Zoroark-Hisui': E('deferred', 'Illusion shows the last team member; not modelled', {milestone: 'M8+', reason: 'weight below the 0.005 gate'}),
   Kingambit: E('handled', 'Supreme Overlord: alliesFainted is fed to the calc from the state', {where: 'calc/build#makePokemon'}),
-  Morpeko: gap('A11', 'Hunger Switch alternates forme each turn; not modelled'),
+  Morpeko: E('deferred', 'Hunger Switch alternates forme each turn; not modelled', {milestone: 'M8+', reason: 'weight below the 0.005 gate'}),
   Mimikyu: E('deferred', 'Disguise absorbs the first hit; not modelled', {milestone: 'M8+', reason: 'weight below the 0.005 gate'}),
   Castform: E('deferred', 'Forecast forme follows the weather; not modelled', {milestone: 'M8+', reason: 'weight below the 0.005 gate'}),
   Tatsugiri: E('partial', 'Commander: cannot act or be hit beside Dondozo; the Dondozo +2 is not projected', {where: 'turn/actions#isCommanding', test: 'cov:commander'}),

@@ -21,11 +21,3 @@ export const RED_CARD_ITEM = 'Red Card';
 /** Abilities that stop a forced switch (Roar, Whirlwind, Dragon Tail, Circle Throw). */
 export const FORCE_IMMUNE = set('Suction Cups', 'Guard Dog');
 
-/**
- * Net stage change from one Parting Shot for a holder of the ability (default: -1 Attack, -1 Special Attack).
- * Unlike Intimidate, Defiant and Competitive react to it and Guard Dog does not.
- */
-export const PARTING_RESPONSE: Readonly<Record<string, {atk: number; spa: number}>> = {
-  'Clear Body': {atk: 0, spa: 0}, 'White Smoke': {atk: 0, spa: 0}, 'Mirror Armor': {atk: 0, spa: 0}, 'Hyper Cutter': {atk: 0, spa: -1},
-  Contrary: {atk: 1, spa: 1}, Defiant: {atk: 1, spa: -1}, Competitive: {atk: -1, spa: 1},
-};
