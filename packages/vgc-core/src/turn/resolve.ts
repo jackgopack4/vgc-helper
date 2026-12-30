@@ -11,7 +11,7 @@ import type {SideId} from '../types';
 import {isCommanding, megaFormeOf, trappedByShadowTag} from './actions';
 import {
   BYPASS_PROTECT, CHARGE_MOVES, SEMI_INVULNERABLE, DRAW_ABILITY, GOOD_AS_GOLD, NO_GUARD, PRANKSTER, FIELD_SETTERS, HOSPITALITY, HOSPITALITY_HEAL, INTIMIDATE, INTIMIDATE_RESPONSE, MEGA_SOL, POWDER_IMMUNE, POWDER_MOVES, PIERCE_DAMAGE, PRIORITY_BLOCKERS, REDIRECT, REDIRECT_IMMUNE, SPEED_CONTROL,
-  STALL_MOVES, STATUS_VALUE, FLINCH_IMMUNE, accuracyOf, moveId, targetClass, type SpeedKind,
+  STALL_MOVES, STATUS_VALUE, TARGET_DROP, FLINCH_IMMUNE, accuracyOf, moveId, targetClass, type SpeedKind,
 } from './movedata';
 import type {OppActionInfo} from './opponent';
 import {beforeProb, hitInterval, isGrounded, onPsychicTerrain, oppPositivePriorityProb, protectSuccess, sumUniformTail, thresholdHit, type OrderCtx} from './order';
@@ -118,7 +118,7 @@ const partner = (s: Slot): Slot => (s === 0 ? 1 : 0);
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
 
 const STATUS_IMMUNE: Record<string, string[]> = {
-  burn: ['Fire'], paralysis: ['Electric'], sleep: [],
+  burn: ['Fire'], paralysis: ['Electric'], sleep: [], poison: ['Poison', 'Steel'], leechseed: ['Grass'],
 };
 
 export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [OppActionInfo, OppActionInfo]): PairOutcome {
@@ -172,15 +172,17 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
   const leaversAll: Leaver[] = [...(ctx.leavers ?? [])];
   const leaverAt = (side: SideId, slot: Slot): Leaver | undefined => leaversAll.find(l => l.side === side && l.slot === slot);
   /** A mon that enters this turn has already taken the hazard damage when anything hits it (M7c C8). */
-  const arrive = (side: SideId, slot: Slot, rep: boolean, o: Occ): Occ => {
-    const x = entryAt(side, slot, rep);
+  const arrive = (side: SideId, slot: Slot, rep: boolean, o: Occ, pick?: number): Occ => {
+    const x = entryAt(side, slot, rep, pick);
     return x && x.e.hpPct > 0 ? {...o, hp: Math.max(0.5, o.hp - x.e.hpPct), entry: x.e.hpPct, pre: o.hp} : o;
   };
-  const occ = (side: SideId, slot: Slot, rep = false): Occ | undefined => {
+  /** `pick`: one bench mon of a random replacement (`Leaver.mix`), read on its own instead of the first (M7c C10). */
+  const occ = (side: SideId, slot: Slot, rep = false, pick?: number): Occ | undefined => {
     if (rep) {
       const l = leaverAt(side, slot);
       if (!l) return undefined;
-      return arrive(side, slot, true, l.to === 'unknown' ? {idx: 'unknown', hp: 100} : {idx: l.to, hp: state.sides[side].team[l.to].hpPct});
+      const to = pick ?? l.to;
+      return arrive(side, slot, true, to === 'unknown' ? {idx: 'unknown', hp: 100} : {idx: to, hp: state.sides[side].team[to].hpPct}, pick);
     }
     const a = actors[side][slot];
     if (a.kind === 'switch') {
@@ -357,11 +359,12 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     const u = state.sides.opp.team.map((m, i) => (!m.brought && !m.fainted ? i : -1)).filter(i => i >= 0);
     return u.length ? u : benchOf('opp');
   };
-  const entryAt = (side: SideId, slot: Slot, rep: boolean): {e: EntryEffect; w: number} | undefined => {
+  const entryAt = (side: SideId, slot: Slot, rep: boolean, pick?: number): {e: EntryEffect; w: number} | undefined => {
     if (!hasHazard(sideHz(side))) return undefined;
     if (rep) {
       const l = leaverAt(side, slot);
       if (!l) return undefined;
+      if (pick !== undefined) return {e: entryOne(side, pick), w: l.p ?? 1};
       const ids = l.mix ?? (l.to === 'unknown' ? (side === 'opp' ? unseenOpp() : benchOf(side)) : [l.to]);
       return {e: entryMean(side, ids), w: l.p ?? 1};
     }
@@ -939,6 +942,21 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     if (!b.length) return undefined;
     return side === 'opp' ? 'unknown' : b[0];
   };
+  /**
+   * Eject Button on my side: I pick who comes in, so it is the bench mon with the most HP left after entry hazards (M7c C10).
+   * A cheap stand-in for a full look-ahead; ties go to the first bench mon. The opposing side stays unknown.
+   */
+  const ejectChoiceFor = (side: SideId): number | 'unknown' | undefined => {
+    if (side === 'opp') return replacementFor(side);
+    const b = benchOf(side);
+    if (!b.length) return undefined;
+    let best = b[0], bestHp = -Infinity;
+    for (const i of b) {
+      const hp = state.sides[side].team[i].hpPct - entryOne(side, i).hpPct;
+      if (hp > bestHp + 1e-9) { best = i; bestHp = hp; }
+    }
+    return best;
+  };
   const addLeaver = (l: Leaver): void => { if ((l.p ?? 1) > 1e-9 && !leaverAt(l.side, l.slot)) leaversAll.push(l); };
   for (const A of actors4) {
     if (A.kind === 'switch' || A.kind === 'pass' || A.idx < 0 || !A.id) continue;
@@ -1016,7 +1034,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
       if (h.ally || !o || o.idx === 'unknown') continue;
       const hit = tryEst(A) * h.share * landed(landsCore(A, h.tSide, h.tSlot)) * (1 - dmg(h).koProb);
       const pe = hit * itemIs(h.tSide, o.idx, EJECT_ITEM), pr = hit * itemIs(h.tSide, o.idx, RED_CARD_ITEM);
-      const toV = replacementFor(h.tSide), toA = replacementFor(A.side);
+      const toV = ejectChoiceFor(h.tSide), toA = replacementFor(A.side);
       if (pe > 0 && toV !== undefined) {
         addLeaver({side: h.tSide, slot: h.tSlot, after: me, to: toV, p: clamp01(pe)});
         const V = actors[h.tSide][h.tSlot];
@@ -1243,14 +1261,15 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
         const o = occ(h.tSide, h.tSlot, h.rep);
         if (!o || o.idx === 'unknown') continue;
         const tm = state.sides[h.tSide].team[o.idx];
-        if ((sv.kind === 'encore' && tm.volatiles?.encore) || (sv.kind === 'taunt' && tm.volatiles?.taunt)) continue;
+        if ((sv.kind === 'encore' && tm.volatiles?.encore) || (sv.kind === 'taunt' && tm.volatiles?.taunt) || (sv.kind === 'leechseed' && tm.volatiles?.leechSeed)) continue;
         // Mental Herb cures Taunt and Encore; Lum Berry cures any status, Chesto Berry sleep (M7b A7).
         let keep = 1;
         if (sv.kind === 'taunt' || sv.kind === 'encore') keep -= itemIs(h.tSide, o.idx, 'Mental Herb');
-        if (sv.kind === 'burn' || sv.kind === 'paralysis' || sv.kind === 'sleep') keep -= itemIs(h.tSide, o.idx, 'Lum Berry') + (sv.kind === 'sleep' ? itemIs(h.tSide, o.idx, 'Chesto Berry') : 0);
+        if (sv.kind === 'burn' || sv.kind === 'paralysis' || sv.kind === 'sleep' || sv.kind === 'poison') keep -= itemIs(h.tSide, o.idx, 'Lum Berry') + (sv.kind === 'sleep' ? itemIs(h.tSide, o.idx, 'Chesto Berry') : 0);
         keep = clamp01(keep);
-        if (sv.kind === 'burn' || sv.kind === 'paralysis' || sv.kind === 'sleep') {
+        if (sv.kind === 'burn' || sv.kind === 'paralysis' || sv.kind === 'sleep' || sv.kind === 'poison') {
           if (tm.status) continue;
+          if (sv.kind === 'poison') keep *= 1 - abilityIs(h.tSide, o.idx, POISON_BLOCKERS);
           // Misty Terrain stops every status on a grounded mon; Electric Terrain stops sleep.
           const terrain = fieldNow.terrain ?? '';
           const grounded = isGrounded(state, {side: h.tSide, idx: o.idx});
@@ -1260,7 +1279,32 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
         if (A.id === 'thunderwave' && typesOf(h.tSide, o.idx).includes('Ground')) continue;
         // Magic Bounce sends a reflectable status move back at its user (A10).
         const mb = REFLECTABLE.has(A.id) ? abilityVs(A, h.tSide, o.idx, MAGIC_BOUNCE) : 0;
-        statusValue += sign * a * h.share * coreOf(h) * sv.value * (keep * (1 - mb) - mb);
+        const weight = sv.kind === 'poison' ? ctx.cfg.value.cure.tox : sv.kind === 'leechseed' ? ctx.cfg.value.leechSeed : sv.value;
+        statusValue += sign * a * h.share * coreOf(h) * weight * (keep * (1 - mb) - mb);
+      }
+    }
+    // A status move that drops a stat of the target (Charm, Fake Tears, Scary Face): stage points on the target, through its ability
+    // answers; Magic Bounce sends the drop back to the user (M7c C10).
+    const td = TARGET_DROP[A.id];
+    if (td && hits && A.kind === 'status') {
+      for (const h of hits) {
+        const o = occ(h.tSide, h.tSlot, h.rep);
+        if (!o || o.idx === 'unknown' || h.ally) continue;
+        const mb = abilityVs(A, h.tSide, o.idx, MAGIC_BOUNCE);
+        const w = a * h.share * coreOf(h);
+        const abilityMix = (side: SideId, idx: number): [string, number][] => {
+          const abs: [string, number][] = side === 'me' ? [[toMyCalcMon(state.sides.me.team[idx]).ability ?? '', 1]] : Object.entries(abilityProbs(state, idx));
+          const tot = abs.reduce((t, [, x]) => t + x, 0) || 1;
+          return abs.map(([ab, x]) => [ab, x / tot]);
+        };
+        for (const [ab, p] of abilityMix(h.tSide, o.idx)) {
+          for (const [k, v] of Object.entries(dropStages(ab, td)) as [StageStat, number][]) addStage(h.tSide, h.tSlot, k, v * w * (1 - mb) * p);
+        }
+        if (mb > 0) {
+          for (const [ab, p] of abilityMix(A.side, A.idx)) {
+            for (const [k, v] of Object.entries(dropStages(ab, td)) as [StageStat, number][]) addStage(A.side, A.slot, k, v * w * mb * p);
+          }
+        }
       }
     }
   }
@@ -1521,10 +1565,13 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
    for (const s of SLOTS) {
     const lv = leaverAt(side, s);
     // A leaver that may not go (p below 1): the mon that started and its replacement both count, weighted.
-    for (const rep of lv ? [false, true] : [false]) {
-      const wRep = !lv ? 1 : rep ? lv.p ?? 1 : 1 - (lv.p ?? 1);
+    // A random replacement (`mix`) is read bench mon by bench mon, each with its own HP, item, ability and status (M7c C10).
+    const variants: {rep: boolean; pick?: number; share: number}[] = !lv ? [{rep: false, share: 1}]
+      : [{rep: false, share: 1}, ...(lv.mix && lv.mix.length > 1 ? lv.mix.map(pick => ({rep: true, pick, share: 1 / lv.mix!.length})) : [{rep: true, share: 1}])];
+    for (const {rep, pick, share} of variants) {
+      const wRep = (!lv ? 1 : rep ? lv.p ?? 1 : 1 - (lv.p ?? 1)) * share;
       if (wRep <= 1e-9) continue;
-      const o = occ(side, s, rep);
+      const o = occ(side, s, rep, pick);
       if (!o || o.idx === 'unknown') continue;
       const idx = o.idx;
       const m = state.sides[side].team[idx];
@@ -1565,7 +1612,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
         chip += (m.status === 'tox' ? RESIDUAL.toxicStep * 100 * steps : RESIDUAL.poison * 100) * (1 - pHeal) * (1 - guard);
       }
       // A mon poisoned by Toxic Spikes on arrival takes the first chip at the end of this turn (M7c C8).
-      const arr = rep || A.kind === 'switch' ? entryAt(side, s, rep)?.e : undefined;
+      const arr = rep || A.kind === 'switch' ? entryAt(side, s, rep, pick)?.e : undefined;
       if (arr && (arr.psn > 0 || arr.tox > 0)) {
         const pHeal = abilityIs(side, idx, POISON_HEAL);
         heal += RESIDUAL.poison * 100 * pHeal * (arr.psn + arr.tox);

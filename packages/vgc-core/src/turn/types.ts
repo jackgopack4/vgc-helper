@@ -103,6 +103,8 @@ export interface ValueWeights {
   confusion: number;
   /** An accuracy stage drop on the target counts as this share of an Attack and of a Special Attack drop (M7c C6). M8 fits this. */
   accDropEquiv: number;
+  /** HP points of value when Leech Seed lands on a target with no seed (M7c C10). */
+  leechSeed: number;
   /** Weight of a heal that comes next turn (Wish) against one that comes now (M7c C5). M8 fits this. */
   delayed: number;
 }

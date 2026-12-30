@@ -41,6 +41,9 @@ export const TURN_CONFIG: TurnConfig = {
     // third of its HP. 10: a forced switch costs a tempo, the same as a lock. 8: confusion hits itself a third of its turns for a few turns.
     // 0.75: (1 - 3/4) / (1 - 2/3), the damage lost at accuracy -1 over the damage lost at Attack -1.
     choiceLock: 10, perish: 60, perishSwitchCost: 10, confusion: 8, accDropEquiv: 0.75,
+    // M7c C10: M8 fits this. 14: a seed drains an eighth a turn and heals the seeder the same, for about two turns of the
+    // battle before the target switches out, so about 2 x 12.5 x 0.55 of HP points.
+    leechSeed: 14,
   },
   search: {
     maxMyJoints: 160, maxPairs: 4000, oppTopK: 8, maxOppMoves: 5, minOppMoveProb: 0.10, candidateMass: 0.95,

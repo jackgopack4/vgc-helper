@@ -63,7 +63,7 @@ export const CHARGE_MOVES: Readonly<Record<string, 'always' | 'unlessSun' | 'unl
   fly: 'always', dig: 'always', dive: 'always', bounce: 'always', phantomforce: 'always', 
 };
 
-export type StatusKind = 'burn' | 'paralysis' | 'sleep' | 'encore' | 'taunt';
+export type StatusKind = 'burn' | 'paralysis' | 'sleep' | 'encore' | 'taunt' | 'poison' | 'leechseed';
 /** HP% points of value when the move works on a target with no status. */
 export const STATUS_VALUE: Readonly<Record<string, {kind: StatusKind; value: number}>> = {
   willowisp: {kind: 'burn', value: 15},
@@ -72,6 +72,17 @@ export const STATUS_VALUE: Readonly<Record<string, {kind: StatusKind; value: num
   spore: {kind: 'sleep', value: 25}, lovelykiss: {kind: 'sleep', value: 25},
   yawn: {kind: 'sleep', value: 18},
   encore: {kind: 'encore', value: 8}, taunt: {kind: 'taunt', value: 5},
+  // Toxic and Leech Seed take their weight from `value.cure.tox` and `value.leechSeed`, so `value` here is not read (M7c C10).
+  toxic: {kind: 'poison', value: 0}, leechseed: {kind: 'leechseed', value: 0},
+};
+
+/**
+ * Status moves that drop a stat of the target. Source: `boosts` in Showdown `data/moves.ts`: Charm 2342 (atk -2), Fake Tears 5116
+ * (spd -2), Scary Face 15804 (spe -2). Toxic (19740, status tox) and Leech Seed (10209, `onTryImmunity` no Grass) sit in `STATUS_VALUE`.
+ * Clear Body, Contrary, Defiant and the rest answer through `dropStages`; Magic Bounce sends the drop back (M7c C10).
+ */
+export const TARGET_DROP: Readonly<Record<string, Readonly<{atk?: number; def?: number; spa?: number; spd?: number; spe?: number}>>> = {
+  charm: {atk: -2}, faketears: {spd: -2}, scaryface: {spe: -2},
 };
 
 /** What an ability sets on entry or on Mega Evolution. Values are the names the calc field uses. */
