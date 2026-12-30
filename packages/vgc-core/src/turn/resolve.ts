@@ -1,6 +1,6 @@
 import type {FieldState, Hazards} from '../calc/types';
 import {lookupItem, lookupMove, lookupSpecies} from '../dex';
-import {abilityProbs, itemProbs, moveProbs, type DamageSummary} from '../infer/query';
+import {abilityProbs, itemProbs, moveProbs, type Boost, type DamageSummary} from '../infer/query';
 import {isChoiceItem, moveCategory, typeEffectiveness} from '../infer/rules';
 import {movePriority} from '../calc/speed';
 import {candidatesOf} from '../infer/query';
@@ -311,13 +311,18 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
   }
   const typesOf = (side: SideId, idx: number): string[] => (lookupSpecies(currentForme(state.sides[side].team[idx])) as {types?: string[]} | undefined)?.types ?? [];
   /** P(the mon survives one hit from full HP): Sturdy always, Focus Sash only while the item is not used up. */
-  const sashP = (side: SideId, idx: number, by?: Actor): number => {
+  const sashP = (side: SideId, idx: number, by?: Actor, chip: {item: number; any: number} = {item: 0, any: 0}): number => {
     const m = state.sides[side].team[idx];
     const used = m.revealed.itemConsumed;
     const ignored = by ? abilityIs(by.side, by.idx, MOLD_BREAKER, by.mega) : 0;
-    if (side === 'me') return (!used && heldItem(m) === 'Focus Sash') || (m.set?.ability === 'Sturdy' && ignored < 1) ? 1 : 0;
-    const sash = used ? 0 : itemProbs(state, idx)['Focus Sash'] ?? 0;
-    return clamp01(1 - (1 - sash) * (1 - (abilityProbs(state, idx)['Sturdy'] ?? 0) * (1 - ignored)));
+    // Both only hold from full HP (M7c C10): `chip.item` is P(already chipped) given the Sash, `chip.any` given Sturdy (a Life Orb holder is not a Sash holder).
+    if (side === 'me') {
+      const sashHolds = !used && heldItem(m) === 'Focus Sash' ? 1 - chip.item : 0;
+      const sturdyHolds = m.set?.ability === 'Sturdy' && ignored < 1 ? 1 - chip.any : 0;
+      return Math.max(sashHolds, sturdyHolds);
+    }
+    const sash = (used ? 0 : itemProbs(state, idx)['Focus Sash'] ?? 0) * (1 - chip.item);
+    return clamp01(1 - (1 - sash) * (1 - (abilityProbs(state, idx)['Sturdy'] ?? 0) * (1 - ignored) * (1 - chip.any)));
   };
   // ---- entry hazards (M7c C8) ----
   const sideHz = (side: SideId): Hazards | undefined => state.field.sides[side].hazards;
@@ -571,15 +576,16 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
         const o = occ(tSide, s);
         if (s !== ts && o && o.idx !== 'unknown') cands.push({side: tSide, slot: s, p: abilityVs(X, tSide, o.idx, drawers)});
       }
-      if (X.side === 'me') {
-        const p = partner(X.slot), o = occ('me', p);
-        if (o && o.idx !== 'unknown' && actors.me[p].idx >= 0 && !state.sides.me.team[actors.me[p].idx].fainted) cands.push({side: 'me', slot: p, p: abilityIs('me', o.idx, drawers)});
+      {
+        // The user's own partner draws too, from either side (M7c C10): the opponent's ally is read from the ability posterior.
+        const p = partner(X.slot), o = occ(X.side, p);
+        if (o && o.idx !== 'unknown' && actors[X.side][p].idx >= 0 && !state.sides[X.side].team[actors[X.side][p].idx].fainted) cands.push({side: X.side, slot: p, p: abilityIs(X.side, o.idx, drawers)});
       }
       const drawn: Hit[] = [];
       for (const c of cands) {
         const share = left * c.p * free;
         if (share <= 0) continue;
-        drawn.push(c.side === tSide ? {X, tSide, tSlot: c.slot, share} : {X, tSide: 'me', tSlot: c.slot, share, ally: true});
+        drawn.push(c.side === tSide ? {X, tSide, tSlot: c.slot, share} : {X, tSide: X.side, tSlot: c.slot, share, ally: true});
         left -= share;
       }
       if (drawn.length) {
@@ -651,7 +657,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
   for (const g of actors.me) if (g.idx >= 0 && (g.kind === 'protect' || g.kind === 'wide' || g.kind === 'quick') && lastMover(g)) flags.protectFailsLast[g.slot] = true;
   const allHits = new Map<Actor, Hit[]>();
 
-  const dmgWith = (h: Hit, boost: {atk?: number; spa?: number} | undefined, friendGuard: boolean, idxOverride?: number, screen?: 'reflect' | 'lightScreen'): DamageSummary => {
+  const dmgWith = (h: Hit, boost: Boost | undefined, friendGuard: boolean, idxOverride?: number, screen?: 'reflect' | 'lightScreen'): DamageSummary => {
     const X = h.X;
     if (idxOverride === undefined && h.rep && !h.ally) {
       const mix = leaverAt(h.tSide, h.tSlot)?.mix;
@@ -711,7 +717,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     };
   };
   /** Friend Guard on the target's partner cuts the damage to 0.75x; for an unknown partner the two results are mixed by P(Friend Guard). A screen set earlier this turn is mixed the same way. */
-  const dmg = (h: Hit, boost?: {atk?: number; spa?: number}): DamageSummary => {
+  const dmg = (h: Hit, boost?: Boost): DamageSummary => {
     const P = actors[h.tSide][partner(h.tSlot)];
     const pf = h.ally || P.idx < 0 || state.sides[h.tSide].team[P.idx].fainted || P.kind === 'switch' ? 0 : abilityVs(h.X, h.tSide, P.idx, FRIEND_GUARD, P.mega);
     const ps = screenP(h);
@@ -799,6 +805,22 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     dropMemo.set(X, kept);
     return kept;
   };
+  /**
+   * A Tatsugiri with Commander that switches in beside a Dondozo staying in gives it +2 in every stat before any move
+   * (`commanded` at `data/conditions.ts:813`, set from the Commander ability at `data/abilities.ts:604`). One that is already
+   * inside has given the boost in the past: it is in the state's stages (M7c C10). An unknown opponent switch-in is not counted.
+   */
+  const commandedNow = (side: SideId, slot: Slot): boolean => {
+    const D = actors[side][slot], T = actors[side][partner(slot)];
+    if (D.kind === 'switch' || D.idx < 0 || T.kind !== 'switch' || typeof T.switchTo !== 'number') return false;
+    const dm = state.sides[side].team[D.idx], tm = state.sides[side].team[T.switchTo];
+    if (dm.fainted || tm.fainted || currentForme(dm) !== 'Dondozo' || !currentForme(tm).startsWith('Tatsugiri') || isMegaForme(currentForme(tm))) return false;
+    if (isCommanding(state, side, partner(slot))) return false;
+    return side === 'me' ? !!tm.set && toMyCalcMon(tm).ability === 'Commander' : tm.revealed.ability === 'Commander' || (abilityProbs(state, T.switchTo).Commander ?? 0) >= 0.5;
+  };
+  for (const side of ['me', 'opp'] as const) for (const slot of SLOTS) {
+    if (commandedNow(side, slot)) for (const k of ['atk', 'def', 'spa', 'spd', 'spe'] as const) addStage(side, slot, k, 2);
+  }
   const intimidated = (h: Hit): DamageSummary => {
     const pHerb = h.X.idx >= 0 && !h.ally ? itemIs(h.X.side, h.X.idx, 'White Herb') : 0;
     if (pHerb <= 0) return intimidatedAll(h, 0);
@@ -842,7 +864,9 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
   const intimidatedWith = (h: Hit, n: number, ds: readonly Drop[]): DamageSummary => {
     const X = h.X;
     const cat = moveCategory(X.move!);
-    if ((!n && !ds.length) || h.ally || (cat !== 'Physical' && cat !== 'Special')) return dmg(h);
+    const cmdOff = commandedNow(X.side, X.slot) ? 2 : 0;
+    const cmdDef = !h.ally && !h.rep && commandedNow(h.tSide, h.tSlot) ? 2 : 0;
+    if ((!n && !ds.length && !cmdOff && !cmdDef) || h.ally || (cat !== 'Physical' && cat !== 'Special')) return dmg(h);
     const mix = new Map<string, number>();
     const add = (ab: string, w: number) => {
       const r = INTIMIDATE_RESPONSE[ab] ?? {atk: -1};
@@ -854,8 +878,11 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     else for (const [ab, w] of Object.entries(abilityProbs(state, X.idx))) add(ab, w);
     const parts: {w: number; d: DamageSummary}[] = [];
     for (const [k, w] of mix) {
-      const stage = Number(k);
-      parts.push({w, d: dmg(h, stage ? (cat === 'Physical' ? {atk: stage} : {spa: stage}) : undefined)});
+      const stage = Number(k) + cmdOff;
+      const b: Boost = {};
+      if (stage) b[cat === 'Physical' ? 'atk' : 'spa'] = stage;
+      if (cmdDef) b[cat === 'Physical' ? 'def' : 'spd'] = cmdDef;
+      parts.push({w, d: dmg(h, stage || cmdDef ? b : undefined)});
     }
     if (parts.length === 1) return parts[0].d;
     const tot = parts.reduce((s, p) => s + p.w, 0) || 1;
@@ -981,6 +1008,31 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     tries.set(a, t);
     acts.set(a, actsGiven(a, t));
   }
+  /**
+   * P(the mon at (side, slot) already lost HP to its own move when `by` hits it) (M7c C10): Life Orb, recoil, a move that costs HP,
+   * Rocky Helmet and Rough Skin on its target. Needs its move to go first. `item` leaves out Life Orb, which a Focus Sash holder cannot hold.
+   */
+  const selfChip = (side: SideId, slot: Slot, by: Actor): {item: number; any: number} => {
+    const X = actors[side][slot];
+    if (X === by || X.kind !== 'attack' || X.idx < 0 || !X.id) return {item: 0, any: 0};
+    const first = (acts.get(X) ?? 0) * before(X, by);
+    if (first <= 0) return {item: 0, any: 0};
+    const hs = (allHits.get(X) ?? []).filter(h => !h.ally);
+    const lands = clamp01(hs.reduce((t, h) => t + h.share * coreOf(h), 0));
+    const guard = abilityIs(side, X.idx, MAGIC_GUARD, X.mega);
+    let punish = 0;
+    if (contact(X)) {
+      for (const h of hs) {
+        const o = occ(h.tSide, h.tSlot, h.rep);
+        if (o && o.idx !== 'unknown') punish = Math.max(punish, h.share * coreOf(h) * Math.max(itemIs(h.tSide, o.idx, 'Rocky Helmet'), abilityIs(h.tSide, o.idx, ROUGH_SKIN)));
+      }
+    }
+    const recoil = RECOIL[X.id] ? lands * (1 - abilityIs(side, X.idx, RECOIL_IMMUNE, X.mega)) : 0;
+    const cost = USER_HP_COST[X.id] ? 1 : 0;
+    const noLO = 1 - (1 - punish * (1 - guard)) * (1 - recoil) * (1 - cost);
+    const lo = lands * itemIs(side, X.idx, 'Life Orb') * (1 - guard);
+    return {item: clamp01(first * noLO), any: clamp01(first * (1 - (1 - noLO) * (1 - lo)))};
+  };
   const koBeforeOf = (A: Actor): number => {
     const thr: {pb: number; k: number; iv: [number, number]; hp: number; multi: boolean; by: Actor; idx: number | 'unknown'}[] = [];
     for (const X of attackers) {
@@ -1070,7 +1122,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
         for (const c of hits.slice(2)) ko = 1 - (1 - ko) * (1 - c.p * kp(c));
       }
       // A Sash or Sturdy holds one hit only: a multi-hit move breaks it on its first hit.
-      if (hits.length === 1 && !hits[0].multi && hp >= 100 && o.idx !== 'unknown') ko *= 1 - sashP(tSide, o.idx, hits[0].by);
+      if (hits.length === 1 && !hits[0].multi && hp >= 100 && o.idx !== 'unknown') ko *= 1 - sashP(tSide, o.idx, hits[0].by, rep ? undefined : selfChip(tSide, ts, hits[0].by));
       // Sitrus Berry: eaten when the hits take the holder to 50% or lower without a KO (M7b A7).
       if (o.idx !== 'unknown') {
         const pS = itemIs(tSide, o.idx, 'Sitrus Berry');

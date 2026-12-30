@@ -1,7 +1,7 @@
 import {calcDamage, fieldKey} from '../calc';
 import type {FieldState} from '../calc/types';
 import {lookupMove} from '../dex';
-import {expectedDamage, expectedOppAllyDamage, type DamageSummary} from '../infer/query';
+import {expectedDamage, expectedOppAllyDamage, type Boost, type DamageSummary} from '../infer/query';
 import {megaFormeOf} from './actions';
 import {moveId} from './movedata';
 import {faintedCount, toFieldState, toMyCalcMon} from '../state/select';
@@ -16,15 +16,15 @@ export interface TableOpts {
   field?: FieldState;
   /** Calculate my defending mon in this forme (it Mega Evolves this turn). */
   myForm?: string;
-  /** Attack and Special Attack stage changes on the attacker (Intimidate this turn). */
-  boost?: {atk?: number; spa?: number};
+  /** Stage changes this turn: Attack and Special Attack on the attacker (Intimidate), Defense and Special Defense on the defender (Commander). */
+  boost?: Boost;
 }
 export interface MineOpts extends Omit<TableOpts, 'myForm'> {
   /** My attacker Mega Evolves this turn. */
   mega?: boolean;
 }
 
-const boostKey = (b: {atk?: number; spa?: number} | undefined): string => (b && (b.atk || b.spa) ? `|b${b.atk ?? 0},${b.spa ?? 0}` : '');
+const boostKey = (b: Boost | undefined): string => (b && (b.atk || b.spa || b.def || b.spd) ? `|b${b.atk ?? 0},${b.spa ?? 0},${b.def ?? 0},${b.spd ?? 0}` : '');
 
 const sideWith = (f: FieldState, side: 'me' | 'opp', hh: boolean | undefined): FieldState => {
   if (!hh) return f;

@@ -21,7 +21,7 @@ function derived(): Record<string, Entry> {
 
 /** Hand-reviewed items (M7b A2). See abilities.ts for how the layers combine. */
 export const ITEM_HAND: Record<string, Entry> = {
-  focussash: E('handled', 'survives one hit at full HP; a multi-hit move breaks it on the first hit; Sturdy follows the same rule', {where: 'turn/resolve#resolvePair', test: 'cov:sash'}),
+  focussash: E('handled', 'survives one hit at full HP; a multi-hit move breaks it on the first hit; chip taken earlier this turn (recoil, Rocky Helmet, Rough Skin) breaks it; Sturdy follows the same rule', {where: 'turn/resolve#resolvePair', test: 'cov:sash'}),
   lifeorb: E('handled', 'the calc applies the 1.3x boost; 10% recoil when the move lands, none with Magic Guard', {where: 'turn/residual#RESIDUAL', test: 'cov:life-orb'}),
   choicescarf: E('handled', '1.5x Speed, and the move lock', {where: 'calc/speed#effectiveSpeed', test: 'cov:speed-items'}),
   choiceband: E('handled', 'the calc applies 1.5x; the move lock is in legalActions', {where: 'turn/actions#legalActions', test: 'cov:choice-lock'}),

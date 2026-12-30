@@ -7,7 +7,7 @@ Gap gate: no `gap`, no `deferred` without `agreed`, and no `partial` that values
 
 | kind | calc | handled | partial | gap | inert | deferred | auto | total |
 |---|---|---|---|---|---|---|---|---|
-| ability | 46 | 66 | 9 | 96 | 11 | 0 | 132 | 228 |
+| ability | 46 | 67 | 8 | 96 | 11 | 0 | 132 | 228 |
 | item | 43 | 112 | 3 | 19 | 1 | 0 | 44 | 178 |
 | move | 118 | 164 | 114 | 139 | 0 | 0 | 250 | 535 |
 | condition | 0 | 26 | 10 | 2 | 0 | 0 | 1 | 38 |
@@ -296,7 +296,7 @@ Entries at or above the gate that are a gap, a deferred without `agreed`, or a p
 | species | Zoroark | unmeasured | gap | M8+ | Illusion shows the last team member; not modelled |
 | species | Zoroark-Hisui | unmeasured | gap | M8+ | Illusion shows the last team member; not modelled |
 
-## Partial and deferred (143)
+## Partial and deferred (142)
 
 | kind | id | weight | cover | closes in | note |
 |---|---|---|---|---|---|
@@ -346,7 +346,6 @@ Entries at or above the gate that are a gap, a deferred without `agreed`, or a p
 | move | substitute | 0.0022 | partial |  | targets the user; the substitute (blocks status and most damage) is not modelled |
 | move | crunch | 0.0020 | partial |  | secondary stat drop on the target: chance x P(lands) x P(it has not moved); Attack and Special Attack drops weaken its later hits, other drops are valued as stage points; evasion drops are ignored; Serene Grace and Shield Dust answered |
 | move | finalgambit | 0.0016 | partial |  | the user faints and deals its HP% to the target; both max HPs are taken as equal |
-| ability | sturdy | 0.0013 | partial |  | survives a single hit at full HP (sashP); multi-hit moves break it, Mold Breaker is skipped, and it still works after the item is used |
 | move | bellydrum | 0.0013 | partial | C5 | targets the user; the effect is not valued |
 | move | instruct | 0.0011 | partial | C5 | may target the partner; the effect is not valued |
 | move | rocktomb | 0.0011 | partial |  | secondary stat drop on the target: chance x P(lands) x P(it has not moved); Attack and Special Attack drops weaken its later hits, other drops are valued as stage points; evasion drops are ignored; Serene Grace and Shield Dust answered |
@@ -382,7 +381,7 @@ Entries at or above the gate that are a gap, a deferred without `agreed`, or a p
 | move | irontail | 0.0000 | partial |  | secondary stat drop on the target: chance x P(lands) x P(it has not moved); Attack and Special Attack drops weaken its later hits, other drops are valued as stage points; evasion drops are ignored; Serene Grace and Shield Dust answered |
 | move | sandstorm | 0.0000 | partial | C5 | targets the field; the effect is not valued |
 | move | acidspray | 0.0000 | partial |  | secondary stat drop on the target: chance x P(lands) x P(it has not moved); Attack and Special Attack drops weaken its later hits, other drops are valued as stage points; evasion drops are ignored; Serene Grace and Shield Dust answered |
-| ability | commander | unmeasured | partial |  | Tatsugiri cannot act or be hit; the +2 on Dondozo is not projected for a switch-in this turn |
+| ability | commander | unmeasured | partial |  | Tatsugiri cannot act or be hit; a Tatsugiri that switches in beside Dondozo gives it +2 in every stat (commandedNow), but an unknown opponent switch-in is not counted |
 | condition | auroraVeil | unmeasured | partial |  | passed to the calc when up; setting it is valued at 0 |
 | condition | brn | unmeasured | partial |  | the calc halves physical damage; 1/16 chip (Heatproof halves) is valued; Guts and Flare Boost are not modelled |
 | condition | disable | unmeasured | partial |  | tracked state removes the disabled move from my actions and the opponent policy; Disable cast earlier this turn is not applied |
@@ -438,8 +437,8 @@ Entries at or above the gate that are a gap, a deferred without `agreed`, or a p
 | move | worryseed | unmeasured | partial |  | the target gets Insomnia for later reads this turn; the calc damage and the long-term value are left out |
 | species | Aegislash-Blade | unmeasured | partial |  | forme is read as given; the Shield to Blade switch on attacking is not modelled |
 | species | Aegislash-Shield | unmeasured | partial |  | forme is read as given; the Shield to Blade switch on attacking is not modelled |
-| species | Dondozo | unmeasured | partial |  | receives Commander +2 only from StatChanged events |
+| species | Dondozo | unmeasured | partial |  | receives Commander +2 from StatChanged events and from a known Tatsugiri switch-in this turn (commandedNow) |
 | species | Greninja | unmeasured | partial |  | Battle Bond forme change is not modelled |
-| species | Tatsugiri | unmeasured | partial |  | Commander: cannot act or be hit beside Dondozo; the Dondozo +2 is not projected |
-| species | Tatsugiri-Droopy | unmeasured | partial |  | Commander: cannot act or be hit beside Dondozo; the Dondozo +2 is not projected |
-| species | Tatsugiri-Stretchy | unmeasured | partial |  | Commander: cannot act or be hit beside Dondozo; the Dondozo +2 is not projected |
+| species | Tatsugiri | unmeasured | partial |  | Commander: cannot act or be hit beside Dondozo; the Dondozo +2 is projected for a known switch-in |
+| species | Tatsugiri-Droopy | unmeasured | partial |  | Commander: cannot act or be hit beside Dondozo; the Dondozo +2 is projected for a known switch-in |
+| species | Tatsugiri-Stretchy | unmeasured | partial |  | Commander: cannot act or be hit beside Dondozo; the Dondozo +2 is projected for a known switch-in |

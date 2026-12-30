@@ -184,6 +184,16 @@ describe('resolvePair (M7 step 7)', () => {
       expect(drawn.dealt[1]).toBeLessThan(2);
     });
 
+    it('cov:draw-ability the opponent\'s own Lightning Rod partner draws its Electric move away from me (M7c C10)', () => {
+      const hit = (partnerSpecies: string) => {
+        const s = scn(['Garchomp', partnerSpecies, 'Incineroar', 'Sneasler']);
+        return run(s, joint(pass(0), pass(1)), oppMove(s, 0, 'Thunderbolt', FOE0), oppPass(1)).taken[0];
+      };
+      const plain = hit('Rillaboom'), rod = hit('Pikachu');
+      expect(plain).toBeGreaterThan(0);
+      expect(rod).toBeLessThan(plain * 0.9);
+    });
+
     it('my own Lightning Rod partner draws my Electric move', () => {
       const rodK = mine('Kingambit', 'Lightning Rod', ['Protect']);
       const s = scn(['Incineroar', 'Rillaboom', 'Garchomp', 'Sneasler'], [T0, rodK, S, B]);
