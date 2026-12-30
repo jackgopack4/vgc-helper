@@ -268,6 +268,25 @@ describe('resolvePair (M7 step 7)', () => {
     });
   });
 
+  describe('Commander (step 10i)', () => {
+    const cmd = [{type: 'AbilityRevealed', side: 'opp', species: 'Tatsugiri', ability: 'Commander'}];
+    const s = scenario({me: ME, opp: ['Tatsugiri', 'Dondozo', 'Incineroar', 'Sneasler'], events: cmd});
+    it('a single-target move at a commanding Tatsugiri fails, and one at Dondozo lands', () => {
+      const into = (f: typeof FOE0) => run(s, joint(mv(0, 'Moonblast', f), pass(1)), oppPass(0), oppPass(1)).dealt;
+      expect(into(FOE0)).toEqual([0, 0]);
+      expect(into(FOE1)[1]).toBeGreaterThan(0);
+    });
+    it('a spread move skips the commanding Tatsugiri', () => {
+      const r = run(s, joint(mv(0, 'Heat Wave', {kind: 'spreadFoes'}), pass(1)), oppPass(0), oppPass(1)).dealt;
+      expect(r[0]).toBe(0);
+      expect(r[1]).toBeGreaterThan(0);
+    });
+    it('without a Commander ability the Tatsugiri is hit', () => {
+      const free = scenario({me: ME, opp: ['Tatsugiri', 'Dondozo', 'Incineroar', 'Sneasler'], events: [{type: 'AbilityRevealed', side: 'opp', species: 'Tatsugiri', ability: 'Storm Drain'}]});
+      expect(run(free, joint(mv(0, 'Moonblast', FOE0), pass(1)), oppPass(0), oppPass(1)).dealt[0]).toBeGreaterThan(0);
+    });
+  });
+
   it('a Mega twin of my move deals more and an invalid slot gives zeros', () => {
     const C = mkSet('Charizard', 'Timid', [0, 0, 0, 32, 0, 32], {item: 'Charizardite Y', moves: ['Heat Wave', 'Protect']});
     const s = scenario({me: [C, K, S, B], opp: OPP});

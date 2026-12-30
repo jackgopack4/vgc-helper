@@ -66,6 +66,20 @@ describe('legal actions (M7 step 4)', () => {
     });
   });
 
+  describe('Commander (step 10i)', () => {
+    const T = mkSet('Tatsugiri', 'Timid', [0, 0, 0, 32, 0, 32], {ability: 'Commander', moves: ['Muddy Water', 'Protect']});
+    const D = mkSet('Dondozo', 'Adamant', [32, 32, 0, 0, 0, 0], {ability: 'Unaware', moves: ['Wave Crash', 'Protect']});
+    it('a Tatsugiri beside Dondozo can only pass, and Dondozo still acts', () => {
+      const s = scenario({me: [T, D, mySets[2], mySets[3]], opp: OPP});
+      expect(legalActions(s, 0, cfg)).toEqual([{kind: 'pass', slot: 0}]);
+      expect(legalActions(s, 1, cfg).some(a => a.kind === 'move')).toBe(true);
+    });
+    it('Tatsugiri without Dondozo acts as usual', () => {
+      const s = scenario({me: [T, B, mySets[2], mySets[3]], opp: OPP});
+      expect(legalActions(s, 0, cfg).some(a => a.kind === 'move')).toBe(true);
+    });
+  });
+
   it('no joint has two Megas or two switches to one index', () => {
     const C1 = mkSet('Charizard', 'Timid', [0, 0, 0, 32, 0, 32], {item: 'Charizardite Y', moves: ['Heat Wave', 'Protect']});
     const C2 = mkSet('Garchomp', 'Jolly', [0, 32, 0, 0, 0, 32], {item: 'Garchompite', moves: ['Earthquake', 'Protect']});

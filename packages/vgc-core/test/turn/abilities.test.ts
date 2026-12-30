@@ -47,7 +47,7 @@ export const TURN_FLOW: Record<string, {status: Status; note: string}> = {
   'Guard Dog': {status: 'handled', note: 'Intimidate gives +1 Attack (INTIMIDATE_RESPONSE)'},
   'Friend Guard': {status: 'gap', note: 'the calc flag is never set from state'},
   'No Guard': {status: 'handled', note: 'accuracy is 1 for moves of or at the holder'},
-  'Commander': {status: 'gap', note: 'Tatsugiri and Dondozo are not modelled'},
+  'Commander': {status: 'partial', note: 'Tatsugiri cannot act or be hit; the +2 on Dondozo comes from StatChanged events, not projected for a switch-in this turn'},
   'Hospitality': {status: 'gap', note: 'no ally heal on switch-in'},
   'Mega Sol': {status: 'handled', note: 'the holder attacks as if sunny'},
 };

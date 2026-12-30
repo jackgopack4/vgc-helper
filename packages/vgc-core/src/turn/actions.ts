@@ -69,10 +69,25 @@ export function trappedByShadowTag(state: BattleState, side: SideId, mon: MonSta
   return true;
 }
 
+/**
+ * Is the Pokémon in `slot` of `side` inside its Dondozo's mouth? Tatsugiri with Commander enters when Dondozo is its live
+ * active partner. It then cannot act or switch, and moves cannot hit it. Mega Tatsugiri has Special Order, so it never commands.
+ */
+export function isCommanding(state: BattleState, side: SideId, slot: Slot): boolean {
+  const s = state.sides[side];
+  const i = s.actives[slot];
+  const j = s.actives[slot === 0 ? 1 : 0];
+  const m = i === null || i === undefined ? undefined : s.team[i];
+  const p = j === null || j === undefined ? undefined : s.team[j];
+  if (!m || !p || m.fainted || p.fainted || !currentForme(m).startsWith('Tatsugiri') || isMegaForme(currentForme(m)) || currentForme(p) !== 'Dondozo') return false;
+  if (side === 'me') return !!m.set && toMyCalcMon(m).ability === 'Commander';
+  return m.revealed.ability === 'Commander' || (i !== null && i !== undefined && (abilityProbs(state, i).Commander ?? 0) >= 0.5);
+}
+
 /** Legal actions of my active in `slot`. Unknown moves are skipped with an UnknownEntity warning. */
 export function legalActions(state: BattleState, slot: Slot, cfg: TurnConfig = TURN_CONFIG, warnings?: Warning[]): Action[] {
   const mon = myMonAt(state, slot);
-  if (!mon?.set) return [{kind: 'pass', slot}];
+  if (!mon?.set || isCommanding(state, 'me', slot)) return [{kind: 'pass', slot}];
   const set = mon.set;
   const foes = occupiedFoeSlots(state);
   const partner = partnerOf(state, slot);

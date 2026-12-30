@@ -7,7 +7,7 @@ import {candidatesOf} from '../infer/query';
 import {currentForme, isMegaForme, toMyCalcMon} from '../state/select';
 import type {BattleState, Slot} from '../state/types';
 import type {SideId} from '../types';
-import {megaFormeOf} from './actions';
+import {isCommanding, megaFormeOf} from './actions';
 import {
   BYPASS_PROTECT, CHARGE_MOVES, DRAW_ABILITY, GOOD_AS_GOLD, NO_GUARD, PRANKSTER, FIELD_SETTERS, INTIMIDATE, INTIMIDATE_RESPONSE, MEGA_SOL, POWDER_IMMUNE, PIERCE_DAMAGE, PRIORITY_BLOCKERS, REDIRECT, REDIRECT_IMMUNE, SPEED_CONTROL,
   STALL_MOVES, STATUS_VALUE, FLINCH_IMMUNE, accuracyOf, moveId, targetClass, type SpeedKind,
@@ -87,7 +87,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     const a = mk('me', slot, idx ?? -1);
     const mon = idx === null || idx === undefined ? undefined : state.sides.me.team[idx];
     const act = my.actions[slot];
-    if (!mon || mon.fainted || act.kind === 'pass') return a;
+    if (!mon || mon.fainted || act.kind === 'pass' || isCommanding(state, 'me', slot)) return a;
     if (act.kind === 'switch') return {...a, kind: 'switch', switchTo: act.to};
     return classify({...a, move: act.move, mega: !!act.mega, target: act.target}, mon.species);
   };
@@ -96,7 +96,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     const act = info.action;
     const idx = state.sides.opp.actives[slot];
     const a = mk('opp', slot, idx ?? -1);
-    if (act.kind === 'pass' || idx === null || idx === undefined) return a;
+    if (act.kind === 'pass' || idx === null || idx === undefined || isCommanding(state, 'opp', slot)) return a;
     if (act.kind === 'switch') return {...a, kind: 'switch', switchTo: act.to};
     return classify({...a, move: act.move, target: act.target}, state.sides.opp.team[idx].species);
   };
@@ -280,7 +280,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     const tSide = other(X.side);
     const out: Hit[] = [];
     if (t.kind === 'spreadFoes' || t.kind === 'spreadAll') {
-      for (const s of SLOTS) if (occ(tSide, s)) out.push({X, tSide, tSlot: s, share: 1});
+      for (const s of SLOTS) if (occ(tSide, s) && !isCommanding(state, tSide, s)) out.push({X, tSide, tSlot: s, share: 1});
       if (t.kind === 'spreadAll' && X.side === 'me') {
         const p = partner(X.slot);
         if (live('me').includes(p)) out.push({X, tSide: 'me', tSlot: p, share: 1, ally: true});
@@ -293,6 +293,8 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
       const alt = partner(ts);
       if (occ(tSide, alt)) ts = alt; else return out;
     }
+    // A Tatsugiri inside Dondozo cannot be hit: the move fails.
+    if (isCommanding(state, tSide, ts)) return out;
     // Follow Me / Rage Powder on the partner of the target.
     const R = actors[tSide][partner(ts)];
     if (R.kind === 'redirect' && R.idx >= 0 && occ(tSide, partner(ts)) && X.id !== 'snipeshot') {

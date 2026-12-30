@@ -3,7 +3,7 @@ import {moveProbs} from '../infer/query';
 import {moveCategory, typeEffectiveness} from '../infer/rules';
 import {currentForme, toMyCalcMon} from '../state/select';
 import type {BattleState, MonState, Slot} from '../state/types';
-import {canMega, megaFormeOf, trappedByShadowTag} from './actions';
+import {canMega, isCommanding, megaFormeOf, trappedByShadowTag} from './actions';
 import {TURN_CONFIG} from './config';
 import {
   FLINCH_IMMUNE, PRIORITY_BLOCKERS, SPEED_CONTROL, STALL_MOVES, STATUS_VALUE, moveId, targetClass,
@@ -104,7 +104,7 @@ function listActions(x: Ctx, slot: Slot): {infos: OppActionInfo[]; hasProtect: n
   const {state, cfg} = x;
   const idx = state.sides.opp.actives[slot];
   const mon = idx === null || idx === undefined ? undefined : state.sides.opp.team[idx];
-  if (idx === null || idx === undefined || !mon || mon.fainted) return {infos: [{action: {kind: 'pass', slot}, weight: 1, kind: 'pass', hits: [], score: 0}], hasProtect: 0};
+  if (idx === null || idx === undefined || !mon || mon.fainted || isCommanding(state, 'opp', slot)) return {infos: [{action: {kind: 'pass', slot}, weight: 1, kind: 'pass', hits: [], score: 0}], hasProtect: 0};
   const mine = myOccupied(state);
   const partnerAlive = (() => { const o = state.sides.opp.actives[slot === 0 ? 1 : 0]; return o !== null && o !== undefined && !state.sides.opp.team[o].fainted; })();
   const probs = moveProbs(state, idx);
