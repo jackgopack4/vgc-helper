@@ -110,3 +110,65 @@ describe('tier-1 items (M7b A7)', () => {
     expect(surge.stages!.me[0].def).toBeGreaterThan(0);
   });
 });
+
+describe('speed changes (M7b A8)', () => {
+  const sp = (species: string, ability: string, item?: string, moves = ['Protect']) => mkSet(species, 'Brave', [0, 32, 0, 0, 0, 0], {item, ability, moves});
+  const solo = (m: ReturnType<typeof sp>, my = joint(pass(0), pass(1)), o0?: ReturnType<typeof oppPass>, oppNames = OPP) => {
+    const s = world(m, [], oppNames);
+    return resolvePair(ctxOf(s), my, [o0 ?? oppPass(0), oppPass(1)]);
+  };
+
+  it('cov:unburden-order a terrain seed eaten before the moves doubles the Unburden holder\'s Speed for this turn\'s order', () => {
+    const I = mkSet('Indeedee-F', 'Modest', [0, 0, 0, 32, 0, 0], {ability: 'Psychic Surge', moves: ['Protect']});
+    const run = (item?: string) => {
+      const s = scenario({me: [sp('Sneasler', 'Unburden', item, ['Close Combat']), POOL[3], I, POOL[4]], opp: OPP});
+      return resolvePair(ctxOf(s), joint(mv(0, 'Close Combat', FOE0), sw(1, 2)), [oppMove(s, 0, 'Earthquake', {kind: 'foe', slot: 0}), oppPass(1)]);
+    };
+    const seeded = run('Psychic Seed'), plain = run(undefined);
+    expect(seeded.koBefore.me[0]).toBeLessThan(plain.koBefore.me[0] - 0.3);
+  });
+
+  it('cov:unburden-next an item used up this turn is worth Speed stages next turn to an Unburden holder, and nothing to another', () => {
+    const hit = (ability: string) => solo(sp('Kingambit', ability, 'Sitrus Berry'), undefined, oppMove(world(K()), 0, 'Earthquake', FOE0));
+    const un = hit('Unburden'), other = hit('Defiant');
+    expect(un.eot!.me[0]).toBeGreaterThan(0);
+    expect(un.stages!.me[0].spe).toBeCloseTo(2 * un.eot!.me[0] / 25, 9);
+    expect(other.stages!.me[0].spe ?? 0).toBe(0);
+  });
+
+  it('cov:speed-boost Speed Boost gives +1 Speed at the end of a turn the holder stayed in, and not on the turn it came in', () => {
+    const o = solo(sp('Kingambit', 'Speed Boost'));
+    expect(o.stages!.me[0].spe).toBeCloseTo(1, 9);
+    const s = world(sp('Kingambit', 'Speed Boost'));
+    const swapped = resolvePair(ctxOf(s), joint(sw(0, 2), pass(1)), [oppPass(0), oppPass(1)]);
+    expect(swapped.stages!.me[0].spe ?? 0).toBe(0);
+  });
+
+  it('cov:rattled Rattled gives +1 Speed when hit by a Bug, Dark or Ghost move, or Intimidated', () => {
+    const s = world(sp('Kingambit', 'Rattled'));
+    const knock = resolvePair(ctxOf(s), joint(pass(0), pass(1)), [oppPass(0), oppMove(s, 1, 'Knock Off', FOE0)]);
+    expect(knock.stages!.me[0].spe).toBeCloseTo(1 * (1 - knock.koMe[0]), 6);
+    const fake = resolvePair(ctxOf(s), joint(pass(0), pass(1)), [oppPass(0), oppMove(s, 1, 'Fake Out', FOE0)]);
+    expect(fake.stages!.me[0].spe ?? 0).toBe(0);
+    const t = world(sp('Kingambit', 'Rattled'), [], ['Garchomp', 'Rillaboom', 'Incineroar', 'Sneasler']);
+    const intim = resolvePair(ctxOf(t), joint(pass(0), pass(1)), [oppPass(0), oppSwitch(t, 1, 2)]);
+    expect(intim.stages!.me[0].spe).toBeCloseTo(1, 9);
+  });
+
+  it('cov:weak-armor Weak Armor: a physical hit costs 1 Defense and gives 2 Speed; a special hit does neither', () => {
+    const s = world(sp('Kingambit', 'Weak Armor'));
+    const phys = resolvePair(ctxOf(s), joint(pass(0), pass(1)), [oppMove(s, 0, 'Fake Out', FOE0), oppPass(1)]);
+    const keep = 1 - phys.koMe[0];
+    expect(phys.stages!.me[0].def).toBeCloseTo(-1 * keep, 6);
+    expect(phys.stages!.me[0].spe).toBeCloseTo(2 * keep, 6);
+    const spec = resolvePair(ctxOf(s), joint(pass(0), pass(1)), [oppPass(0), oppMove(s, 1, 'Flamethrower', FOE0)]);
+    expect(spec.stages!.me[0].spe ?? 0).toBe(0);
+  });
+
+  it('cov:stamina Stamina gives +1 Defense for each damaging hit it survives', () => {
+    const s = world(sp('Kingambit', 'Stamina'));
+    const o = resolvePair(ctxOf(s), joint(pass(0), pass(1)), [oppMove(s, 0, 'Fake Out', FOE0), oppPass(1)]);
+    expect(o.stages!.me[0].def).toBeCloseTo(1 - o.koMe[0], 6);
+    expect(hitMe(world(K()), 'Fake Out').stages!.me[0].def ?? 0).toBe(0);
+  });
+});

@@ -23,3 +23,20 @@ export const TERRAIN_SEEDS: Readonly<Record<string, {item: string; stage: StageD
   psychic: {item: 'Psychic Seed', stage: {spd: 1}},
   misty: {item: 'Misty Seed', stage: {spd: 1}},
 };
+
+/** Unburden: using up an item doubles Speed from the next turn on, valued as this many Speed stages. */
+export const UNBURDEN_STAGES = 2;
+export const UNBURDEN: ReadonlySet<string> = new Set(['Unburden']);
+export const SPEED_BOOST: ReadonlySet<string> = new Set(['Speed Boost']);
+export const RATTLED: ReadonlySet<string> = new Set(['Rattled']);
+
+/**
+ * Abilities that change the holder's stages when it is hit (M7b A8). `when` limits them by the move's category and type.
+ * Values from `sim-mechanics.json`: Weak Armor -1 Defense and +2 Speed on a physical hit, Stamina +1 Defense on any damaging
+ * hit, Rattled +1 Speed on a Bug, Dark or Ghost hit.
+ */
+export const ON_HIT_STAGE: readonly {ability: string; physicalOnly?: true; types?: readonly string[]; stage: StageDelta}[] = [
+  {ability: 'Weak Armor', physicalOnly: true, stage: {def: -1, spe: 2}},
+  {ability: 'Stamina', stage: {def: 1}},
+  {ability: 'Rattled', types: ['Bug', 'Dark', 'Ghost'], stage: {spe: 1}},
+];

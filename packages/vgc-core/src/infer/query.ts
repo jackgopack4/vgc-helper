@@ -172,6 +172,8 @@ export interface OutspeedOpts {
   forms?: 'worst' | 'actual';
   /** Calculate my Pokémon in this forme (a Mega Evolution this turn): its speed changes with the forme. */
   myForm?: string;
+  /** An item eaten before any move this turn (a terrain seed, M7b A8): holders count as having used it, which Unburden reads. */
+  consumes?: string;
 }
 export interface OutspeedProb {oppFirst: number; tie: number; oppSecond: number}
 
@@ -184,13 +186,15 @@ export function outspeedProb(state: BattleState, oppIdx: number, versus: MonRef,
   const tr = !!field.trickRoom;
   let out = {oppFirst: 0, tie: 0, oppSecond: 0};
   try {
-    const me = toMyCalcMon(mine, {myForm: opts.myForm});
+    const me0 = toMyCalcMon(mine, {myForm: opts.myForm});
+    const me = opts.consumes && me0.item === opts.consumes ? {...me0, item: undefined, itemConsumed: true} : me0;
     const myM = {priority: opts.myMove ? movePriority(me, opts.myMove, field) : 0, speed: speedOf(me, field, 'me')};
     for (const c of mon.candidates) {
       const forms = opts.forms === 'actual' ? [undefined] : formChoices(state, oppIdx, c, 'attack', opts.oppMove);
       let o: 'a' | 'b' | 'tie' = 'b';
       for (const f of forms) {
-        const oc = oppAttacker(state, oppIdx, c, f);
+        const oc0 = oppAttacker(state, oppIdx, c, f);
+        const oc = opts.consumes && oc0.item === opts.consumes ? {...oc0, item: undefined, itemConsumed: true} : oc0;
         const r = compareOrder({priority: opts.oppMove ? movePriority(oc, opts.oppMove, field) : 0, speed: speedOf(oc, field, 'opp')}, myM, tr);
         // Worst for me: the opponent first, then a tie, then second.
         if (r === 'a' || (r === 'tie' && o === 'b')) o = r;

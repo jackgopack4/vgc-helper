@@ -17,7 +17,7 @@ import {beforeProb, hitInterval, isGrounded, oppPositivePriorityProb, protectSuc
 import {speedGain} from './speedcontrol';
 import {statusActs, confusionHit, type StatusActs} from './status';
 import type {DamageTable} from './table';
-import {ITEM_FX, TERRAIN_SEEDS, WEAKNESS_POLICY} from './itemfx';
+import {ITEM_FX, ON_HIT_STAGE, RATTLED, SPEED_BOOST, TERRAIN_SEEDS, UNBURDEN, UNBURDEN_STAGES, WEAKNESS_POLICY} from './itemfx';
 import {CONTRARY, DRAIN, HEATPROOF, MAGIC_GUARD, NATURAL_CURE, POISON_HEAL, RECOIL, RECOIL_IMMUNE, REGENERATOR, RESIDUAL, SAND_IMMUNE_ABILITIES, SAND_IMMUNE_TYPES, SELF_STAGE, USER_HP_COST} from './residual';
 import type {JointAction, StageDelta, StageStat, TurnConfig} from './types';
 
@@ -183,6 +183,13 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
   /** HP% change at the end of the turn per slot (positive heals) and stage changes this turn per slot (M7b A5). */
   const eot: Record<SideId, [number, number]> = {me: [0, 0], opp: [0, 0]};
   const stages: Record<SideId, [StageDelta, StageDelta]> = {me: [{}, {}], opp: [{}, {}]};
+  /** P(a stat drop lands on the mon in this slot this turn): self drops and Intimidate. White Herb and Unburden read it. */
+  const dropP: Record<SideId, [number, number]> = {me: [0, 0], opp: [0, 0]};
+  const addStage = (side: SideId, slot: Slot, stat: StageStat, v: number) => { stages[side][slot][stat] = (stages[side][slot][stat] ?? 0) + v; };
+  /** Unburden: an item used up this turn doubles the holder's Speed from the next turn on (M7b A8), valued as Speed stages. */
+  const unburdenGain = (side: SideId, slot: Slot, idx: number, p: number): void => {
+    if (p > 0) addStage(side, slot, 'spe', UNBURDEN_STAGES * p * abilityIs(side, idx, UNBURDEN));
+  };
   // ---- field after switch-ins and Mega Evolutions ----
   // Later setters win: opposing Megas, opposing switch-ins, my switch-ins, my Mega.
   let field: FieldState | undefined;
@@ -214,6 +221,12 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
   const fieldFor = (X: Actor): FieldState | undefined =>
     abilityIs(X.side, X.idx, MEGA_SOL, X.mega) >= 0.5 ? {...(field ?? order.field), weather: 'Sun'} : field;
   const fieldNow = field ?? order.field;
+  /** The seed item eaten before any move because a terrain started this turn (Unburden then doubles the holder's Speed). */
+  function seedNow(): string | undefined {
+    const t = fieldNow.terrain ?? '';
+    if (t === (order.field.terrain ?? '')) return undefined;
+    return TERRAIN_SEEDS[(/(electric|grassy|psychic|misty)/i.exec(t)?.[1] ?? '').toLowerCase()]?.item;
+  }
   const typesOf = (side: SideId, idx: number): string[] => (lookupSpecies(currentForme(state.sides[side].team[idx])) as {types?: string[]} | undefined)?.types ?? [];
   /** P(the mon survives one hit from full HP): Sturdy always, Focus Sash only while the item is not used up. */
   const sashP = (side: SideId, idx: number): number => {
@@ -225,7 +238,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
   };
   /** P(opponent actor `o` acts before my actor `m`), moves included. */
   const oppBeforeMe = (o: Actor, m: Actor): number =>
-    beforeProb(order, o.idx, m.idx, o.move, m.move, myFormOf(m.slot), field);
+    beforeProb(order, o.idx, m.idx, o.move, m.move, myFormOf(m.slot), field, seedNow());
   /** P(X acts before A) for X, A on opposite sides. */
   const before = (X: Actor, A: Actor): number => (X.side === 'opp' ? oppBeforeMe(X, A) : 1 - oppBeforeMe(A, X));
 
@@ -589,7 +602,11 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
       // Sitrus Berry: eaten when the hits take the holder to 50% or lower without a KO (M7b A7).
       if (o.idx !== 'unknown') {
         const pS = itemIs(tSide, o.idx, 'Sitrus Berry');
-        if (pS > 0) eot[tSide][ts] += pS * ITEM_FX.sitrus.heal * 100 * thresholdHit(hp, hits.map(x => ({p: x.p, iv: hitInterval(x.d)})), ITEM_FX.sitrus.at);
+        if (pS > 0) {
+          const pT = thresholdHit(hp, hits.map(x => ({p: x.p, iv: hitInterval(x.d)})), ITEM_FX.sitrus.at);
+          eot[tSide][ts] += pS * ITEM_FX.sitrus.heal * 100 * pT;
+          unburdenGain(tSide, ts, o.idx, pS * pT);
+        }
       }
       ko = clamp01(ko);
       dm = Math.max(dm, 0);
@@ -708,7 +725,18 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
       const mt = (lookupMove(X.move!) as {type?: string} | undefined)?.type;
       if (mt && typeEffectiveness(mt, typesOf(h.tSide, o.idx)) > 1) {
         const pw = p * itemIs(h.tSide, o.idx, 'Weakness Policy') * (1 - d.koProb);
-        if (pw > 0) for (const [k, v] of Object.entries(WEAKNESS_POLICY) as [StageStat, number][]) stages[h.tSide][h.tSlot][k] = (stages[h.tSide][h.tSlot][k] ?? 0) + v * pw;
+        if (pw > 0) {
+          for (const [k, v] of Object.entries(WEAKNESS_POLICY) as [StageStat, number][]) addStage(h.tSide, h.tSlot, k, v * pw);
+          unburdenGain(h.tSide, h.tSlot, o.idx, pw);
+        }
+      }
+      // Weak Armor, Stamina and Rattled react to being hit (M7b A8).
+      const mcat = moveCategory(X.move!);
+      for (const r of ON_HIT_STAGE) {
+        if (r.physicalOnly && mcat !== 'Physical') continue;
+        if (r.types && !(mt && r.types.includes(mt))) continue;
+        const pr = p * (1 - d.koProb) * abilityIs(h.tSide, o.idx, new Set([r.ability]));
+        if (pr > 0) for (const [k, v] of Object.entries(r.stage) as [StageStat, number][]) addStage(h.tSide, h.tSlot, k, v * pr);
       }
     }
     const lands = 1 - none;
@@ -725,6 +753,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     eot[X.side][X.slot] += ITEM_FX.shellBell * points * itemIs(X.side, X.idx, 'Shell Bell');
     const ss = SELF_STAGE[id];
     if (ss) {
+      dropP[X.side][X.slot] = Math.max(dropP[X.side][X.slot], lands);
       const flip = 1 - 2 * abilityIs(X.side, X.idx, CONTRARY, X.mega);
       for (const [stat, delta] of Object.entries(ss) as [StageStat, number][]) {
         stages[X.side][X.slot][stat] = (stages[X.side][X.slot][stat] ?? 0) + delta * flip * lands;
@@ -740,6 +769,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
       const pH = itemIs(side, A.idx, 'White Herb');
       if (pH <= 0) continue;
       for (const [k, v] of Object.entries(stages[side][s]) as [StageStat, number][]) if (v < 0) stages[side][s][k] = v * (1 - pH);
+      unburdenGain(side, s, A.idx, pH * Math.max(dropP[side][s], intimidates[side] > 0 ? 1 : 0));
     }
   }
 
@@ -774,8 +804,12 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
       const seed = TERRAIN_SEEDS[(/(electric|grassy|psychic|misty)/i.exec(terrainNow)?.[1] ?? '').toLowerCase()];
       if (seed && (terrainNow !== (order.field.terrain ?? '') || A.kind === 'switch' || lv)) {
         const pSeed = alive * itemIs(side, idx, seed.item);
-        for (const [k, v] of Object.entries(seed.stage) as [StageStat, number][]) stages[side][s][k] = (stages[side][s][k] ?? 0) + v * pSeed;
+        for (const [k, v] of Object.entries(seed.stage) as [StageStat, number][]) addStage(side, s, k, v * pSeed);
+        unburdenGain(side, s, idx, pSeed);
       }
+      // Speed Boost: +1 Speed at the end of each turn after the one it came in. Rattled: +1 Speed per Intimidate against it.
+      if (A.kind !== 'switch' && !lv) addStage(side, s, 'spe', alive * abilityIs(side, idx, SPEED_BOOST, mega));
+      if (intimidates[side] > 0) addStage(side, s, 'spe', alive * intimidates[side] * abilityIs(side, idx, RATTLED, mega));
       if (m.volatiles?.perish === 1 && A.kind !== 'switch') {
         eot[side][s] -= alive * hpLeft;
         koNow[s] = 1;

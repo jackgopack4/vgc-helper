@@ -18,7 +18,7 @@ export const ABILITY_HAND: Record<string, Entry> = {
   slushrush: E('handled', 'doubles Speed in snow; same weather rule as Swift Swim', {where: 'calc/speed#effectiveSpeed', test: 'cov:speed-abilities'}),
   surgesurfer: E('handled', 'doubles Speed on Electric Terrain', {where: 'calc/speed#effectiveSpeed', test: 'cov:speed-abilities'}),
   quickfeet: E('handled', '1.5x Speed with a status, and no paralysis drop', {where: 'calc/speed#effectiveSpeed', test: 'cov:speed-abilities'}),
-  unburden: E('partial', 'Speed doubles once the item is marked consumed; a terrain seed used on entry and an opponent\'s unknown item are not (A8)', {where: 'calc/speed#effectiveSpeed'}),
+  unburden: E('handled', 'Speed doubles once the item is used: a seed eaten before the moves changes this turn\'s order, other items count as Speed stages next turn', {where: 'turn/itemfx#UNBURDEN', test: 'cov:unburden-order'}),
   // Abilities that change who is hit or whether a move works
   sturdy: E('partial', 'survives a single hit at full HP (sashP); multi-hit moves break it and Mold Breaker is not read (A10); it still works after the item is used', {where: 'turn/resolve#resolvePair', test: 'cov:sash'}),
   commander: E('partial', 'Tatsugiri cannot act or be hit; the +2 on Dondozo is not projected for a switch-in this turn (A10)', {where: 'turn/actions#isCommanding', test: 'cov:commander'}),
@@ -31,10 +31,10 @@ export const ABILITY_HAND: Record<string, Entry> = {
   wanderingspirit: gap('A10', 'ability swap on contact not modelled'),
   soundproof: gap('A10', 'sound moves are not stopped'),
   // Stage changes and end-of-turn effects
-  speedboost: gap('A8', '+1 Speed at end of turn is not modelled'),
-  stamina: gap('A8', '+1 Defense when hit is not modelled'),
-  weakarmor: gap('A8', 'Defense and Speed change when hit is not modelled'),
-  rattled: gap('A8', '+1 Speed when hit by Bug, Dark or Ghost, or Intimidated, is not modelled'),
+  speedboost: E('handled', '+1 Speed at the end of each turn after the holder came in, valued as a Speed stage', {where: 'turn/itemfx#SPEED_BOOST', test: 'cov:speed-boost'}),
+  stamina: E('handled', '+1 Defense on each damaging hit it survives', {where: 'turn/itemfx#ON_HIT_STAGE', test: 'cov:stamina'}),
+  weakarmor: E('handled', '-1 Defense and +2 Speed on a physical hit it survives', {where: 'turn/itemfx#ON_HIT_STAGE', test: 'cov:weak-armor'}),
+  rattled: E('handled', '+1 Speed when hit by Bug, Dark or Ghost, or Intimidated', {where: 'turn/itemfx#ON_HIT_STAGE', test: 'cov:rattled'}),
   moxie: gap('A10', '+1 Attack after a KO is not modelled'),
   roughskin: gap('A10', '1/8 damage to a contact attacker is not modelled'),
   flamebody: gap('A10', '30% burn on contact is not modelled'),

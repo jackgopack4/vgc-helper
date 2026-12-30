@@ -89,12 +89,12 @@ export const orderCtx = (state: BattleState, cfg: TurnConfig, field: FieldState)
  * P(opponent `oppIdx` acts before my `myIdx`): `oppFirst + tie / 2`. Priority, Trick Room, Tailwind, Scarf
  * candidates and my Mega forme are in `outspeedProb`. Cached per call.
  */
-export function beforeProb(ctx: OrderCtx, oppIdx: number, myIdx: number, oppMove?: string, myMove?: string, myForm?: string, field?: FieldState): number {
+export function beforeProb(ctx: OrderCtx, oppIdx: number, myIdx: number, oppMove?: string, myMove?: string, myForm?: string, field?: FieldState, consumes?: string): number {
   const f = field ?? ctx.field;
-  const key = `${oppIdx}|${myIdx}|${oppMove ?? ''}|${myMove ?? ''}|${myForm ?? ''}|${orderFieldKey(f)}`;
+  const key = `${oppIdx}|${myIdx}|${oppMove ?? ''}|${myMove ?? ''}|${myForm ?? ''}|${orderFieldKey(f)}|${consumes ?? ''}`;
   const hit = ctx.cache.get(key);
   if (hit !== undefined) return hit;
-  const o = outspeedProb(ctx.state, oppIdx, {side: 'me', idx: myIdx}, {oppMove, myMove, field: f, forms: ctx.cfg.view, myForm});
+  const o = outspeedProb(ctx.state, oppIdx, {side: 'me', idx: myIdx}, {oppMove, myMove, field: f, forms: ctx.cfg.view, myForm, consumes});
   const v = o.oppFirst + 0.5 * o.tie;
   ctx.cache.set(key, v);
   return v;
