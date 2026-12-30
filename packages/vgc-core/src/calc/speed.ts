@@ -15,7 +15,8 @@ export function effectiveSpeed(mon: CalcMon, field: FieldState | undefined, side
   const raw = makePokemon({...mon, boosts: undefined}).rawStats.spe;
   const s = Math.floor(raw * stageMult(mon.boosts?.spe ?? 0));
   const ability = toId(mon.ability ?? '');
-  const item = toId(mon.item ?? '');
+  // Magic Room turns every item off, a Choice Scarf included (M7c C4).
+  const item = field?.magicRoom ? '' : toId(mon.item ?? '');
   const weather = normalizeWeather(field?.weather);
   const terrain = normalizeTerrain(field?.terrain);
   let mult = 1;

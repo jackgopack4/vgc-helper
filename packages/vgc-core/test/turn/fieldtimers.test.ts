@@ -3,7 +3,7 @@ import {calcDamage, clearCalcCache, type CalcMon} from '../../src';
 import {toFieldState} from '../../src/state/select';
 import {isGrounded} from '../../src/turn/order';
 import {resolvePair} from '../../src/turn/resolve';
-import {FOE0, ctxOf, joint, mkSet, mv, oppPass, pass, run, scenario} from './helpers';
+import {FOE0, ctxOf, joint, mkSet, mv, oppPass, pass, scenario} from './helpers';
 
 /**
  * Field timers, Gravity, Magic Room and Wonder Room (M7b A12). Titles carry `cov:` tags the registry points to.
@@ -16,6 +16,7 @@ const world = (events: Record<string, unknown>[] = [], opp = ['Rillaboom', 'Inci
   scenario({me: [K, mk('Conkeldurr', 'Adamant', [0, 32, 0, 0, 0, 0]), mk('Sneasler', 'Jolly', [0, 32, 0, 0, 0, 32]), mk('Basculegion', 'Adamant', [0, 32, 0, 0, 0, 0])], opp, events});
 const item = (species: string, name: string) => ({type: 'ItemRevealed', side: 'opp', species, item: name});
 const field = (kind: string, value: string | boolean, extra: Record<string, unknown> = {}) => ({type: 'FieldChanged', kind, value, ...extra});
+const RILL = {by: {side: 'opp', species: 'Rillaboom'}, side: 'opp'};
 const turns = (n: number) => Array.from({length: n}, () => ({type: 'TurnEnded'}));
 
 describe('extending items (M7b A12)', () => {
@@ -28,14 +29,16 @@ describe('extending items (M7b A12)', () => {
   });
   it('cov:rocks each Rock goes with its own weather', () => {
     for (const [rock, w] of [['Heat Rock', 'sun'], ['Damp Rock', 'rain'], ['Smooth Rock', 'sand'], ['Icy Rock', 'snow']] as const) {
-      expect(world([item('Rillaboom', rock), field('weather', w)]).field.weather?.turnsLeft, rock).toBe(8);
+      expect(world([item('Rillaboom', rock), field('weather', w, {by: {side: 'opp', species: 'Rillaboom'}, side: 'opp'})]).field.weather?.turnsLeft, rock).toBe(8);
     }
   });
-  it('without a named setter any active holder of the Rock counts', () => {
-    expect(world([item('Incineroar', 'Smooth Rock'), field('weather', 'sand')]).field.weather?.turnsLeft).toBe(8);
+  it('without a named setter only an active holder on the event\'s side counts (M7c C4)', () => {
+    expect(world([item('Incineroar', 'Smooth Rock'), field('weather', 'sand', {side: 'opp'})]).field.weather?.turnsLeft).toBe(8);
+    expect(world([item('Incineroar', 'Smooth Rock'), field('weather', 'sand', {side: 'me'})]).field.weather?.turnsLeft).toBe(5);
+    expect(world([item('Incineroar', 'Smooth Rock'), field('weather', 'sand')]).field.weather?.turnsLeft).toBe(5);
   });
   it('cov:terrain-extender terrain lasts 8 turns with it', () => {
-    expect(world([item('Rillaboom', 'Terrain Extender'), field('terrain', 'grassy')]).field.terrain?.turnsLeft).toBe(8);
+    expect(world([item('Rillaboom', 'Terrain Extender'), field('terrain', 'grassy', {by: {side: 'opp', species: 'Rillaboom'}, side: 'opp'})]).field.terrain?.turnsLeft).toBe(8);
     expect(world([field('terrain', 'grassy')]).field.terrain?.turnsLeft).toBe(5);
   });
   it('cov:light-clay screens last 8 turns on the side whose mon holds it, 5 on the other', () => {
@@ -46,17 +49,17 @@ describe('extending items (M7b A12)', () => {
     expect(s.field.sides.me.reflect?.turnsLeft).toBe(5);
   });
   it('an item shown right after the field starts lengthens it; a field already one turn old keeps its length', () => {
-    const a = world([field('weather', 'rain'), item('Rillaboom', 'Damp Rock')]);
+    const a = world([field('weather', 'rain', RILL), item('Rillaboom', 'Damp Rock')]);
     expect(a.field.weather?.turnsLeft).toBe(8);
-    const b = world([field('weather', 'rain'), ...turns(1), item('Rillaboom', 'Damp Rock')]);
+    const b = world([field('weather', 'rain', RILL), ...turns(1), item('Rillaboom', 'Damp Rock')]);
     expect(b.field.weather?.turnsLeft).toBe(4);
-    const c = world([field('reflect', true, {side: 'opp'}), item('Rillaboom', 'Light Clay')]);
+    const c = world([field('reflect', true, {side: 'opp', by: {side: 'opp', species: 'Rillaboom'}}), item('Rillaboom', 'Light Clay')]);
     expect(c.field.sides.opp.reflect?.turnsLeft).toBe(8);
   });
   it('the longer weather runs down turn by turn and ends after 8 turn ends', () => {
-    const s = world([item('Rillaboom', 'Heat Rock'), field('weather', 'sun'), ...turns(7)]);
+    const s = world([item('Rillaboom', 'Heat Rock'), field('weather', 'sun', RILL), ...turns(7)]);
     expect(s.field.weather?.turnsLeft).toBe(1);
-    expect(world([item('Rillaboom', 'Heat Rock'), field('weather', 'sun'), ...turns(8)]).field.weather).toBeUndefined();
+    expect(world([item('Rillaboom', 'Heat Rock'), field('weather', 'sun', RILL), ...turns(8)]).field.weather).toBeUndefined();
   });
 });
 
@@ -120,4 +123,3 @@ describe('field value uses the turns left (M7b A12)', () => {
     expect(four).toBeGreaterThan(0.1);
   });
 });
-void run;

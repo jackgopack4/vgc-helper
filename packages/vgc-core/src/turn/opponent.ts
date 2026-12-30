@@ -116,8 +116,9 @@ function listActions(x: Ctx, slot: Slot): {infos: OppActionInfo[]; hasProtect: n
     for (const m of Object.keys(probs)) delete probs[m];
     probs[locked] = 1;
   }
+  let restricted = false;
   for (const m of Object.keys(probs)) {
-    if ((vol?.taunt && moveCategory(m) === 'Status') || (vol?.disable && moveId(m) === moveId(vol.disable.move))) delete probs[m];
+    if ((vol?.taunt && moveCategory(m) === 'Status') || (vol?.disable && moveId(m) === moveId(vol.disable.move))) { delete probs[m]; restricted = true; }
   }
 
   let hasProtect = 0, protectMove: string | undefined;
@@ -130,6 +131,8 @@ function listActions(x: Ctx, slot: Slot): {infos: OppActionInfo[]; hasProtect: n
     if ((id === 'fakeout' || id === 'firstimpression') && mon.turnsActive > 0) continue;
     cand.push({move, p});
   }
+  // Every move removed by Taunt, Disable or Encore and no Protect left: the mon uses Struggle (a 50 power typeless physical move; zero damage if the calc lacks it) (M7c C4).
+  if (restricted && !cand.length && !protectMove && !Object.keys(probs).length) cand.push({move: 'Struggle', p: 1});
   cand.sort((a, b) => b.p - a.p || (a.move < b.move ? -1 : a.move > b.move ? 1 : 0));
   const infos: OppActionInfo[] = [];
   for (const {move, p} of cand.slice(0, cfg.search.maxOppMoves)) {
@@ -152,6 +155,8 @@ function listActions(x: Ctx, slot: Slot): {infos: OppActionInfo[]; hasProtect: n
   const broughtN = state.sides.opp.team.filter(m => m.brought).length;
   const unseen = state.sides.opp.team.filter(m => !m.brought && !m.fainted).length;
   if (!trapped && broughtN < 4 && unseen > 0) infos.push({action: {kind: 'switch', slot, idx, to: 'unknown'}, weight: Math.min(2, unseen), kind: 'switch', hits: [], score: 0});
+  // The search never sees an empty list: a mon that can neither move nor switch passes.
+  if (!infos.length) infos.push({action: {kind: 'pass', slot}, weight: 1, kind: 'pass', hits: [], score: 0});
   return {infos, hasProtect, protectMove};
 }
 

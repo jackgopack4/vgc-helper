@@ -60,6 +60,8 @@ export interface MonState {
   /** Consecutive turns a Protect-family move worked. A Protect that follows succeeds with chance 1/3^n. A failure resets it to 0. */
   protectStreak: number;
   usedProtectThisTurn: boolean;
+  /** The mon has used a move this turn. Taunt lasts one turn longer on a mon that already moved (M7c C4). Cleared at the turn end. */
+  movedThisTurn?: boolean;
   /** This turn's Protect-family move failed (the event said so). A Protect that was the turn's last move also fails; `TurnEnded` checks that. */
   protectFailed?: boolean;
   lastMove?: string;
@@ -74,6 +76,8 @@ export interface SideState {
 export interface Timer {
   /** Turn ends left, including the current turn. The effect is removed when it reaches 0. */
   turnsLeft: number;
+  /** The mon that set the field, when the event named it. Only this mon's item extends the field, and only in the turn it was set (M7c C4). */
+  setBy?: {side: SideId; species: string};
 }
 export interface SideFieldState {
   tailwind?: Timer;

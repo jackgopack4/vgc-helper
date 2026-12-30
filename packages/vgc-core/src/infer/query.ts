@@ -1,4 +1,5 @@
 import {calcDamage} from '../calc/damage';
+import {toId} from '../format';
 import {movePriority, compareOrder} from '../calc/speed';
 import type {Boosts, CalcMon, FieldState} from '../calc/types';
 import {isDisguiseIntact} from '../state/reducer';
@@ -219,14 +220,14 @@ export function outspeedProb(state: BattleState, oppIdx: number, versus: MonRef,
   let out = {oppFirst: 0, tie: 0, oppSecond: 0};
   try {
     const me0 = toMyCalcMon(mine, {myForm: opts.myForm});
-    const me = opts.consumes && me0.item === opts.consumes ? {...me0, item: undefined, itemConsumed: true} : me0;
+    const me = opts.consumes && toId(me0.item ?? '') === toId(opts.consumes) ? {...me0, item: undefined, itemConsumed: true} : me0;
     const myM = {priority: opts.myMove ? movePriority(me, opts.myMove, field) : 0, speed: speedOf(me, field, 'me')};
     for (const c of mon.candidates) {
       const forms = opts.forms === 'actual' ? [undefined] : formChoices(state, oppIdx, c, 'attack', opts.oppMove);
       let o: 'a' | 'b' | 'tie' = 'b';
       for (const f of forms) {
         const oc0 = oppAttacker(state, oppIdx, c, f);
-        const oc = opts.consumes && oc0.item === opts.consumes ? {...oc0, item: undefined, itemConsumed: true} : oc0;
+        const oc = opts.consumes && toId(oc0.item ?? '') === toId(opts.consumes) ? {...oc0, item: undefined, itemConsumed: true} : oc0;
         const r = compareOrder({priority: opts.oppMove ? movePriority(oc, opts.oppMove, field) : 0, speed: speedOf(oc, field, 'opp')}, myM, tr);
         // Worst for me: the opponent first, then a tie, then second.
         if (r === 'a' || (r === 'tie' && o === 'b')) o = r;

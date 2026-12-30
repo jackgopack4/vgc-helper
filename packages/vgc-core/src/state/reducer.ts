@@ -12,10 +12,10 @@ const DURATION = {weather: 5, terrain: 5, trickRoom: 5, tailwind: 4, screen: 5, 
 /** Turns a field lasts with the extending item (Heat Rock, Damp Rock, Smooth Rock, Icy Rock, Terrain Extender, Light Clay). */
 const EXTENDED = 8;
 const WEATHER_ROCK: Record<string, string> = {Sun: 'Heat Rock', Rain: 'Damp Rock', Sand: 'Smooth Rock', Snow: 'Icy Rock', Hail: 'Icy Rock'};
-/** The item a mon is known to hold: my set (unless used up) or what the opponent revealed. */
+/** The item a mon is known to hold: my set (unless used up), or what the opponent revealed or its open team sheet lists (M7c C4). */
 const knownItem = (state: BattleState, side: SideId, idx: number | null): string | undefined => {
   const m = idx === null ? undefined : state.sides[side].team[idx];
-  return !m || m.revealed.itemConsumed ? undefined : side === 'me' ? m.set?.item : m.revealed.item;
+  return !m || m.revealed.itemConsumed ? undefined : side === 'me' ? m.set?.item : m.revealed.item ?? m.sheet?.item;
 };
 /** Does a mon that could have set the field hold `item`? `by` names the setter; without it any active mon on `sides` counts. */
 const holds = (state: BattleState, item: string, sides: SideId[], by?: {side: SideId; species: string}): boolean => {
@@ -33,10 +33,13 @@ const PROTECT_MOVES = new Set([...STALL_MOVES, ...GUARD_MOVES]);
 
 /** Volatiles with no keys are dropped, so equal states compare equal. */
 const tidy = (v: Volatiles): Volatiles | undefined => (Object.values(v).some(x => x !== undefined) ? v : undefined);
-/** What a mon keeps when it leaves the field: only the sleep and freeze counters. */
+/**
+ * What a mon keeps when it leaves the field: the sleep and freeze counters (they live in the status state, which a switch does not
+ * clear: Showdown `sim/pokemon.ts:1530`). The Toxic stage goes back to 0 on switch-in while the status stays (`data/conditions.ts:151-153`).
+ */
 const afterLeaving = (m: MonState): Volatiles | undefined => {
-  const {sleepTurns, freezeTurns, toxicTurns} = m.volatiles ?? {};
-  return tidy({sleepTurns, freezeTurns, toxicTurns});
+  const {sleepTurns, freezeTurns} = m.volatiles ?? {};
+  return tidy({sleepTurns, freezeTurns, toxicTurns: m.status === 'tox' ? 0 : undefined});
 };
 const tickTurns = (t: number | undefined): number | undefined => (t !== undefined && t > 1 ? t - 1 : undefined);
 const tickMove = (t: {move: string; turns: number} | undefined): {move: string; turns: number} | undefined =>
@@ -271,6 +274,7 @@ export function apply(state: BattleState, ev: BattleEvent): ApplyResult {
       const moved = patchMon(state, ev.side, a.idx, {
         revealed: {...a.mon.revealed, moves}, lastMove: move,
         usedProtectThisTurn: isProtect || a.mon.usedProtectThisTurn,
+        movedThisTurn: true,
         protectFailed: isProtect && ev.failed === true ? true : a.mon.protectFailed,
         ...withForm(a.mon, ev.species),
         ...formAfterMove(a.mon, ev.species, move),
@@ -309,7 +313,8 @@ export function apply(state: BattleState, ev: BattleEvent): ApplyResult {
       const off = ev.value === false;
       const num = (dflt: number): number => (typeof ev.value === 'number' ? ev.value : dflt);
       switch (ev.volatile) {
-        case 'taunt': { const n = off ? 0 : num(3); if (n > 0) v.taunt = n; else delete v.taunt; break; }
+        // Taunt lasts 3 turns, 4 when the target has been active before and already moved this turn (data/moves.ts:18981-18995, no Champions override).
+        case 'taunt': { const n = off ? 0 : num(a.mon.movedThisTurn && a.mon.turnsActive > 0 ? 4 : 3); if (n > 0) v.taunt = n; else delete v.taunt; break; }
         case 'yawn': { const n = off ? 0 : num(2); if (n > 0) v.yawn = n; else delete v.yawn; break; }
         case 'substitute': { const n = off ? 0 : num(25); if (n > 0) v.substitute = n; else delete v.substitute; break; }
         case 'perish': if (off) { delete v.perish; delete v.perishFresh; } else { v.perish = num(3); v.perishFresh = true; } break;
@@ -346,7 +351,9 @@ export function apply(state: BattleState, ev: BattleEvent): ApplyResult {
       let next = patchMon(a.state, ev.side, a.idx, {revealed: {...a.mon.revealed, item, itemConsumed: ev.consumed ?? a.mon.revealed.itemConsumed}});
       // An extending item is shown when the field starts: a field still at its first-turn length becomes 8 turns long (M7b A12).
       const f = next.field;
-      const long = (t: {turnsLeft: number} | undefined, base: number, on: boolean) => (on && t && t.turnsLeft === base ? {...t, turnsLeft: EXTENDED} : t);
+      // Only the mon that set the field extends it, in the turn it was set; a field with no named setter never extends on a reveal (M7c C4).
+      const bySelf = (t: {setBy?: {side: SideId; species: string}} | undefined): boolean => !!t?.setBy && t.setBy.side === ev.side && findMon(next, t.setBy.side, t.setBy.species) === a.idx;
+      const long = <T extends {turnsLeft: number; setBy?: {side: SideId; species: string}}>(t: T | undefined, base: number, on: boolean): T | undefined => (on && t && t.turnsLeft === base && bySelf(t) ? {...t, turnsLeft: EXTENDED} : t);
       if (!ev.consumed && a.mon.revealed.item !== item) {
         const side = f.sides[ev.side];
         next = {...next, field: {
@@ -374,10 +381,12 @@ export function apply(state: BattleState, ev: BattleEvent): ApplyResult {
     case 'FieldChanged': {
       const f = state.field;
       let field = f;
+      const stamp = ev.by ? {setBy: ev.by} : {};
+      if (ev.by && findMon(state, ev.by.side, ev.by.species) < 0) warn('UnknownSetter', `${ev.by.species} is not on ${ev.by.side}'s team; the field is not extended by its item`);
       const setSide = (id: SideId, key: keyof SideFieldState, on: boolean, turns: number) => {
         const cur = field.sides[id];
         const next: SideFieldState = {...cur};
-        if (on) next[key] = {turnsLeft: turns}; else delete next[key];
+        if (on) next[key] = {turnsLeft: turns, ...stamp}; else delete next[key];
         field = {...field, sides: {...field.sides, [id]: next}};
       };
       // Light Clay on a mon of the side that sets a screen lengthens it to 8 turns.
@@ -385,18 +394,20 @@ export function apply(state: BattleState, ev: BattleEvent): ApplyResult {
       switch (ev.kind) {
         case 'weather': {
           const w = normalizeWeather(String(ev.value));
-          const long = !!w && !!WEATHER_ROCK[w] && holds(state, WEATHER_ROCK[w], ['me', 'opp'], ev.by);
-          field = {...field, weather: w ? {name: w, turnsLeft: long ? EXTENDED : DURATION.weather} : undefined};
+          // Without a named setter only the acting side's active holders count; with neither, nothing extends (M7c C4).
+          const long = !!w && !!WEATHER_ROCK[w] && holds(state, WEATHER_ROCK[w], ev.side ? [ev.side] : [], ev.by);
+          field = {...field, weather: w ? {name: w, turnsLeft: long ? EXTENDED : DURATION.weather, ...stamp} : undefined};
           break;
         }
         case 'terrain': {
           const t = normalizeTerrain(String(ev.value));
-          const long = !!t && holds(state, 'Terrain Extender', ['me', 'opp'], ev.by);
-          field = {...field, terrain: t ? {name: t, turnsLeft: long ? EXTENDED : DURATION.terrain} : undefined};
+          const long = !!t && holds(state, 'Terrain Extender', ev.side ? [ev.side] : [], ev.by);
+          field = {...field, terrain: t ? {name: t, turnsLeft: long ? EXTENDED : DURATION.terrain, ...stamp} : undefined};
           break;
         }
+        // A room used while it is up ends it (Trick Room, Magic Room, Wonder Room); Gravity used while up fails (M7c C4).
         case 'trickroom':
-          field = {...field, trickRoom: ev.value === true ? {turnsLeft: DURATION.trickRoom} : undefined};
+          field = {...field, trickRoom: ev.value === true && !f.trickRoom ? {turnsLeft: DURATION.trickRoom} : undefined};
           break;
         case 'tailwind':
           setSide(ev.side!, 'tailwind', ev.value === true, DURATION.tailwind);
@@ -411,13 +422,14 @@ export function apply(state: BattleState, ev: BattleEvent): ApplyResult {
           setSide(ev.side!, 'auroraVeil', ev.value === true, screenTurns());
           break;
         case 'gravity':
-          field = {...field, gravity: ev.value === true ? {turnsLeft: DURATION.gravity} : undefined};
+          if (ev.value === true && f.gravity) warn('FieldAlreadyUp', 'Gravity is already up; the move fails and the timer is unchanged');
+          else field = {...field, gravity: ev.value === true ? {turnsLeft: DURATION.gravity} : undefined};
           break;
         case 'magicroom':
-          field = {...field, magicRoom: ev.value === true ? {turnsLeft: DURATION.room} : undefined};
+          field = {...field, magicRoom: ev.value === true && !f.magicRoom ? {turnsLeft: DURATION.room} : undefined};
           break;
         case 'wonderroom':
-          field = {...field, wonderRoom: ev.value === true ? {turnsLeft: DURATION.room} : undefined};
+          field = {...field, wonderRoom: ev.value === true && !f.wonderRoom ? {turnsLeft: DURATION.room} : undefined};
           break;
       }
       return done(syncCastform({...state, field}));
@@ -454,6 +466,7 @@ export function apply(state: BattleState, ev: BattleEvent): ApplyResult {
           turnsActive: m.active ? m.turnsActive + 1 : m.turnsActive,
           protectStreak: m.usedProtectThisTurn && !m.protectFailed && !(last?.side === side && last.idx === i) ? m.protectStreak + 1 : 0,
           usedProtectThisTurn: false,
+          movedThisTurn: undefined,
           protectFailed: undefined,
           ...(m.active && !m.fainted && m.volatiles ? {volatiles: tickVolatiles(m)} : {}),
           ...(m.active && !m.fainted && formeFamily(m.species)?.preview === 'Morpeko' ? hungerForm(m) : {}),

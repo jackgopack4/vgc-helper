@@ -6,7 +6,7 @@ const FIELD = {where: 'state/select#toFieldState', test: 'cov:field-setter'};
 
 /**
  * Statuses, volatiles, weather, terrain, field and side conditions. Champions values are in `sim-mechanics.json`
- * (`conditions`): full paralysis 1/8, sleep 1 to 2 turns (sample [2,3,3]), freeze thaw 1/4 with a forced thaw on the
+ * (`conditions`): full paralysis 1/8, sleep 2 to 3 turns (Champions sample [2,3,3], champions/conditions.ts:11-30), freeze thaw 1/4 with a forced thaw on the
  * 3rd turn, confusion self-hit 33/100, burn 1/16, poison 1/8, toxic stage/16, sand 1/16, no snow chip.
  */
 export const CONDITION_HAND: Record<string, Entry> = {

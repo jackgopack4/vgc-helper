@@ -38,7 +38,10 @@ describe('pivot moves (M7b A9)', () => {
     const stay = resolvePair(ctxOf(s), joint(then(0, 'U-turn', FOE0), pass(1)), hit);
     expect(blocked.taken[0]).toBeCloseTo(stay.taken[0], 9);
     const open = resolvePair(ctxOf(s), joint(then(0, 'U-turn', FOE1, 2), pass(1)), hit);
-    expect(open.taken[0]).not.toBeCloseTo(stay.taken[0], 3);
+    const swap = resolvePair(ctxOf(s), joint({kind: 'switch', slot: 0, to: 2}, pass(1)), hit);
+    // The U-turn lands first, so the replacement takes the Knock Off and the U-turn hit trims the foe's output: strictly below both the stay and the plain-switch value.
+    expect(open.taken[0]).toBeLessThan(stay.taken[0] - 0.1);
+    expect(open.taken[0]).toBeLessThan(swap.taken[0] - 0.1);
   });
 
   it('cov:pivot an opponent pivot that goes first sends my later attack at an unknown replacement', () => {
