@@ -32,8 +32,8 @@ export const TURN_CONFIG: TurnConfig = {
     itemLoss: 8,
   },
   search: {
-    maxMyJoints: 160, maxPairs: 4000, oppTopK: 8, maxOppMoves: 6, minOppMoveProb: 0.10, candidateMass: 0.95,
-    maxCandidates: 12, maxUnknownBench: 3, pruneFailing: true, allowAllyAttacks: false,
+    maxMyJoints: 160, maxPairs: 4000, oppTopK: 8, maxOppMoves: 5, minOppMoveProb: 0.10, candidateMass: 0.95,
+    maxCandidates: 8, maxUnknownBench: 3, pruneFailing: true, allowAllyAttacks: false,
   },
   view: 'worst',
 };
@@ -41,7 +41,7 @@ export const TURN_CONFIG: TurnConfig = {
 type ProfileCaps = Pick<SearchCaps, 'maxCandidates' | 'maxOppMoves' | 'oppTopK' | 'maxMyJoints' | 'maxPairs' | 'maxUnknownBench'>;
 /** Presets for `TurnOptions.profile`. The `device` numbers are a guess; M9 measures and sets them. */
 export const TURN_PROFILES: Record<TurnProfile, ProfileCaps> = {
-  cli: {maxCandidates: 12, maxOppMoves: 6, oppTopK: 8, maxMyJoints: 160, maxPairs: 4000, maxUnknownBench: 3},
+  cli: {maxCandidates: 8, maxOppMoves: 5, oppTopK: 8, maxMyJoints: 160, maxPairs: 4000, maxUnknownBench: 3},
   device: {maxCandidates: 6, maxOppMoves: 4, oppTopK: 6, maxMyJoints: 100, maxPairs: 1500, maxUnknownBench: 2},
 };
 
