@@ -12,7 +12,7 @@ const moveTables: Record<string, string[]> = {
 const abilityTables: Record<string, string[]> = {
   FLINCH_IMMUNE: ids(T.FLINCH_IMMUNE), PRIORITY_BLOCKERS: ids(T.PRIORITY_BLOCKERS), REDIRECT_IMMUNE: ids(T.REDIRECT_IMMUNE),
   POWDER_IMMUNE: ids(T.POWDER_IMMUNE), BYPASS_PROTECT: ids(T.BYPASS_PROTECT),
-  MEGA_WEATHER: ids(T.MEGA_WEATHER),
+  FIELD_SETTERS: ids(T.FIELD_SETTERS), MEGA_SOL: ids(T.MEGA_SOL),
 };
 
 describe('move tables (M7 step 3)', () => {

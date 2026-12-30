@@ -217,6 +217,37 @@ describe('resolvePair (M7 step 7)', () => {
     });
   });
 
+  describe('weather, terrain and Mega Sol (step 10f)', () => {
+    const wet = mkSet('Gardevoir', 'Modest', [0, 0, 0, 32, 0, 32], {ability: 'Synchronize', moves: ['Hydro Pump', 'Fake Out', 'Protect']});
+    const scn = (opp: string[]) => scenario({me: [wet, K, S, B], opp});
+    const hit = (s: ReturnType<typeof scn>, move: string, tgt: typeof FOE0, o0: ReturnType<typeof oppPass>) =>
+      run(s, joint(mv(0, move, tgt), pass(1)), o0, oppPass(1));
+
+    it('an opposing switch-in with Drought halves my Water move', () => {
+      const s = scn(['Incineroar', 'Garchomp', 'Torkoal', 'Sneasler']);
+      const calm = hit(s, 'Hydro Pump', FOE1, oppPass(0)).dealt[1];
+      const sun = hit(s, 'Hydro Pump', FOE1, oppSwitch(s, 0, 2)).dealt[1];
+      expect(calm).toBeGreaterThan(0);
+      expect(sun).toBeLessThan(calm * 0.6);
+    });
+
+    it('a Psychic Surge switch-in blocks my priority move against a grounded foe', () => {
+      const s = scn(['Incineroar', 'Rillaboom', 'Indeedee', 'Sneasler']);
+      const calm = hit(s, 'Fake Out', FOE1, oppPass(0)).dealt[1];
+      const terrain = hit(s, 'Fake Out', FOE1, oppSwitch(s, 0, 2)).dealt[1];
+      expect(calm).toBeGreaterThan(0);
+      expect(terrain).toBeLessThan(calm * 0.1);
+    });
+
+    it('Mega Sol lets Solar Beam skip its charge turn, only once Meganium Mega Evolves', () => {
+      const Mg = mkSet('Meganium', 'Modest', [0, 0, 0, 32, 0, 32], {item: 'Meganiumite', ability: 'Overgrow', moves: ['Solar Beam', 'Protect']});
+      const s = scenario({me: [Mg, K, S, B], opp: ['Garchomp', 'Incineroar', 'Rillaboom', 'Sneasler'], events: BENCH});
+      const sb = (mega?: true) => run(s, joint(mv(0, 'Solar Beam', FOE0, mega), pass(1)), oppPass(0), oppPass(1)).dealt[0];
+      expect(sb()).toBe(0);
+      expect(sb(true)).toBeGreaterThan(0);
+    });
+  });
+
   it('a Mega twin of my move deals more and an invalid slot gives zeros', () => {
     const C = mkSet('Charizard', 'Timid', [0, 0, 0, 32, 0, 32], {item: 'Charizardite Y', moves: ['Heat Wave', 'Protect']});
     const s = scenario({me: [C, K, S, B], opp: OPP});

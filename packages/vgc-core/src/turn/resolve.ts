@@ -3,12 +3,13 @@ import {lookupMove, lookupSpecies} from '../dex';
 import {abilityProbs, itemProbs, type DamageSummary} from '../infer/query';
 import {moveCategory} from '../infer/rules';
 import {movePriority} from '../calc/speed';
-import {currentForme, toMyCalcMon} from '../state/select';
+import {candidatesOf} from '../infer/query';
+import {currentForme, isMegaForme, toMyCalcMon} from '../state/select';
 import type {BattleState, Slot} from '../state/types';
 import type {SideId} from '../types';
 import {megaFormeOf} from './actions';
 import {
-  BYPASS_PROTECT, CHARGE_MOVES, DRAW_ABILITY, GOOD_AS_GOLD, NO_GUARD, PRANKSTER, MEGA_WEATHER, POWDER_IMMUNE, PIERCE_DAMAGE, PRIORITY_BLOCKERS, REDIRECT, REDIRECT_IMMUNE, SPEED_CONTROL,
+  BYPASS_PROTECT, CHARGE_MOVES, DRAW_ABILITY, GOOD_AS_GOLD, NO_GUARD, PRANKSTER, FIELD_SETTERS, MEGA_SOL, POWDER_IMMUNE, PIERCE_DAMAGE, PRIORITY_BLOCKERS, REDIRECT, REDIRECT_IMMUNE, SPEED_CONTROL,
   STALL_MOVES, STATUS_VALUE, FLINCH_IMMUNE, accuracyOf, moveId, targetClass, type SpeedKind,
 } from './movedata';
 import type {OppActionInfo} from './opponent';
@@ -67,6 +68,7 @@ interface Occ {idx: number | 'unknown'; hp: number}
 interface Hit {X: Actor; tSlot: Slot; tSide: SideId; share: number; ally?: boolean}
 
 const SLOTS: readonly Slot[] = [0, 1];
+const SETTERS: [ReadonlySet<string>, {weather?: string; terrain?: string}][] = Object.entries(FIELD_SETTERS).map(([n, e]) => [new Set([n]), e]);
 const other = (s: SideId): SideId => (s === 'me' ? 'opp' : 'me');
 const partner = (s: Slot): Slot => (s === 0 ? 1 : 0);
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
@@ -116,16 +118,6 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
   }
   const actors: Record<SideId, [Actor, Actor]> = {me: [myAct(0), myAct(1)], opp: [oppAct(0), oppAct(1)]};
 
-  // ---- field with my Mega's weather ----
-  const megaActor = actors.me.find(a => a.mega && a.kind !== 'switch');
-  let field: FieldState | undefined;
-  if (megaActor) {
-    const form = megaFormeOf(state.sides.me.team[megaActor.idx]);
-    const ab = form ? (lookupSpecies(form) as {abilities?: Record<string, string>} | undefined)?.abilities?.[0] : undefined;
-    const w = ab ? MEGA_WEATHER[ab] : undefined;
-    if (w) field = {...order.field, weather: w};
-  }
-  const fieldNow = field ?? order.field;
   const myFormOf = (slot: Slot): string | undefined => {
     const a = actors.me[slot];
     return a.mega && a.kind !== 'switch' ? megaFormeOf(state.sides.me.team[a.idx]) : undefined;
@@ -156,6 +148,37 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     for (const n of names) t += p[n] ?? 0;
     return clamp01(t);
   };
+  // ---- field after switch-ins and Mega Evolutions ----
+  // Later setters win: opposing Megas, opposing switch-ins, my switch-ins, my Mega.
+  let field: FieldState | undefined;
+  const setField = (e: {weather?: string; terrain?: string} | undefined) => {
+    if (e) field = {...(field ?? order.field), ...(e.weather ? {weather: e.weather} : {}), ...(e.terrain ? {terrain: e.terrain} : {})};
+  };
+  const setterOf = (side: SideId, idx: number, mega = false) => {
+    for (const [names, e] of SETTERS) if (abilityIs(side, idx, names, mega) >= 0.5) return e;
+    return undefined;
+  };
+  for (const s of SLOTS) {
+    const a = actors.opp[s];
+    if (a.idx < 0 || a.kind === 'pass' || a.kind === 'switch') continue;
+    const mon = state.sides.opp.team[a.idx];
+    if (mon.fainted || isMegaForme(currentForme(mon))) continue;
+    // An unrevealed Mega set Mega Evolves before moves: only the Mega candidates count.
+    const cands = candidatesOf(state, a.idx).filter(c => c.forme !== c.baseForme);
+    for (const [names, e] of SETTERS) if (cands.filter(c => names.has(c.ability ?? '')).reduce((x, c) => x + c.w, 0) >= 0.5) setField(e);
+  }
+  for (const side of ['opp', 'me'] as SideId[]) {
+    for (const s of SLOTS) {
+      const a = actors[side][s];
+      if (a.kind === 'switch' && typeof a.switchTo === 'number') setField(setterOf(side, a.switchTo));
+    }
+  }
+  const megaActor = actors.me.find(a => a.mega && a.kind !== 'switch');
+  if (megaActor) setField(setterOf('me', megaActor.idx, true));
+  /** The holder of Mega Sol attacks as if it were sunny. */
+  const fieldFor = (X: Actor): FieldState | undefined =>
+    abilityIs(X.side, X.idx, MEGA_SOL, X.mega) >= 0.5 ? {...(field ?? order.field), weather: 'Sun'} : field;
+  const fieldNow = field ?? order.field;
   const typesOf = (side: SideId, idx: number): string[] => (lookupSpecies(currentForme(state.sides[side].team[idx])) as {types?: string[]} | undefined)?.types ?? [];
   const sashP = (side: SideId, idx: number): number => {
     const m = state.sides[side].team[idx];
@@ -204,7 +227,8 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
       if (typesOf(tSide, o.idx).includes('Dark')) l *= 1 - abilityIs(X.side, X.idx, PRANKSTER, X.mega);
     }
     const ch = CHARGE_MOVES[id];
-    const sunny = /sun/i.test(fieldNow.weather ?? ''), rainy = /rain/i.test(fieldNow.weather ?? '');
+    const wx = (fieldFor(X) ?? fieldNow).weather ?? '';
+    const sunny = /sun/i.test(wx), rainy = /rain/i.test(wx);
     if (ch && !(ch === 'unlessSun' && sunny) && !(ch === 'unlessRain' && rainy)) return NO_LAND;
     if (!ally && X.pPos > 0 && /psychic/i.test(fieldNow.terrain ?? '') && o.idx !== 'unknown') l *= 1 - X.pPos * isGrounded(state, {side: tSide, idx: o.idx});
     const bypass = contact(X) ? abilityIs(X.side, X.idx, BYPASS_PROTECT, X.mega) : 0;
@@ -325,8 +349,9 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
       const j = o.idx as number;
       return table.ally(X.idx, X.move!, j);
     }
-    if (X.side === 'me') return table.mine(X.idx, X.move!, o.idx, {targets: n, hh: helped(X), field, mega: X.mega});
-    return table.opp(X.idx, X.move!, o.idx as number, {targets: n, hh: helped(X), field, myForm: o.idx === actors.me[h.tSlot].idx ? myFormOf(h.tSlot) : undefined});
+    const fx = fieldFor(X);
+    if (X.side === 'me') return table.mine(X.idx, X.move!, o.idx, {targets: n, hh: helped(X), field: fx, mega: X.mega});
+    return table.opp(X.idx, X.move!, o.idx as number, {targets: n, hh: helped(X), field: fx, myForm: o.idx === actors.me[h.tSlot].idx ? myFormOf(h.tSlot) : undefined});
   };
   const coreMemo = new Map<Hit, {full: number; pierce: number}>();
   const coreAll = (h: Hit) => { let c = coreMemo.get(h); if (!c) { c = landsCore(h.X, h.tSide, h.tSlot, h.ally); coreMemo.set(h, c); } return c; };

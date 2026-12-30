@@ -75,10 +75,13 @@ export const STATUS_VALUE: Readonly<Record<string, {kind: StatusKind; value: num
   encore: {kind: 'encore', value: 8}, taunt: {kind: 'taunt', value: 5},
 };
 
-/** Weather a Mega's ability sets on entry. */
-export const MEGA_WEATHER: Readonly<Record<string, string>> = {
-  Drought: 'Sun', Drizzle: 'Rain', 'Sand Stream': 'Sand', 'Snow Warning': 'Snow',
+/** What an ability sets on entry or on Mega Evolution. Values are the names the calc field uses. */
+export const FIELD_SETTERS: Readonly<Record<string, {weather?: string; terrain?: string}>> = {
+  Drought: {weather: 'Sun'}, Drizzle: {weather: 'Rain'}, 'Sand Stream': {weather: 'Sand'}, 'Snow Warning': {weather: 'Snow'},
+  'Grassy Surge': {terrain: 'Grassy'}, 'Psychic Surge': {terrain: 'Psychic'}, 'Electric Surge': {terrain: 'Electric'},
 };
+/** The holder's own moves act as if the sun were up (Showdown Pokemon#effectiveWeather). */
+export const MEGA_SOL = set('Mega Sol');
 
 /** Abilities, by name. */
 export const FLINCH_IMMUNE = set('Inner Focus', 'Shield Dust');

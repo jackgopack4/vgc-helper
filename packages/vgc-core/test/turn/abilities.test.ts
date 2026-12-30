@@ -21,16 +21,16 @@ export const TURN_FLOW: Record<string, {status: Status; note: string}> = {
   'Sturdy': {status: 'partial', note: 'survival at full HP only'},
   'Gale Wings': {status: 'handled', note: 'in movePriority (full HP)'},
   'Prankster': {status: 'handled', note: 'priority counts for both sides; fails against Dark-type foes'},
-  'Drought': {status: 'partial', note: 'weather is set only when my own Mega evolves'},
-  'Drizzle': {status: 'partial', note: 'same as Drought'},
-  'Sand Stream': {status: 'partial', note: 'same as Drought'},
-  'Snow Warning': {status: 'partial', note: 'same as Drought'},
+  'Drought': {status: 'handled', note: 'weather on switch-in and Mega Evolution, both sides'},
+  'Drizzle': {status: 'handled', note: 'weather on switch-in and Mega Evolution, both sides'},
+  'Sand Stream': {status: 'handled', note: 'weather on switch-in and Mega Evolution, both sides'},
+  'Snow Warning': {status: 'handled', note: 'weather on switch-in and Mega Evolution, both sides'},
   'Intimidate': {status: 'gap', note: 'no Attack drop on switch-in'},
   'Lightning Rod': {status: 'handled', note: 'draws single-target Electric moves from either side'},
   'Storm Drain': {status: 'handled', note: 'draws single-target Water moves from either side'},
-  'Grassy Surge': {status: 'gap', note: 'no terrain on switch-in'},
-  'Psychic Surge': {status: 'gap', note: 'no terrain on switch-in, so no priority block'},
-  'Electric Surge': {status: 'gap', note: 'no terrain on switch-in'},
+  'Grassy Surge': {status: 'handled', note: 'terrain on switch-in and Mega Evolution, both sides'},
+  'Psychic Surge': {status: 'handled', note: 'terrain on switch-in and Mega Evolution, both sides'},
+  'Electric Surge': {status: 'handled', note: 'terrain on switch-in and Mega Evolution, both sides'},
   'Shadow Tag': {status: 'gap', note: 'no trapping in legal actions'},
   'Magic Bounce': {status: 'gap', note: 'status moves are not reflected'},
   'Good as Gold': {status: 'handled', note: 'status moves aimed at the holder fail'},
@@ -39,12 +39,12 @@ export const TURN_FLOW: Record<string, {status: Status; note: string}> = {
   'No Guard': {status: 'handled', note: 'accuracy is 1 for moves of or at the holder'},
   'Commander': {status: 'gap', note: 'Tatsugiri and Dondozo are not modelled'},
   'Hospitality': {status: 'gap', note: 'no ally heal on switch-in'},
-  'Mega Sol': {status: 'gap', note: 'acts as sun for its own moves'},
+  'Mega Sol': {status: 'handled', note: 'the holder attacks as if sunny'},
 };
 
 const abilityTables = (): ReadonlySet<string>[] => [
   T.FLINCH_IMMUNE, T.PRIORITY_BLOCKERS, T.REDIRECT_IMMUNE, T.POWDER_IMMUNE, T.BYPASS_PROTECT,
-  T.PRANKSTER, T.GOOD_AS_GOLD, T.NO_GUARD, ...Object.values(T.DRAW_ABILITY),
+  T.PRANKSTER, T.GOOD_AS_GOLD, T.NO_GUARD, T.MEGA_SOL, ...Object.values(T.DRAW_ABILITY), ...Object.keys(T.FIELD_SETTERS).map(n => new Set([n])),
 ];
 
 const holders = (ability: string): string[] =>
