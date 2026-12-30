@@ -10,7 +10,7 @@ const FIELD = {where: 'state/select#toFieldState', test: 'cov:field-setter'};
  * 3rd turn, confusion self-hit 33/100, burn 1/16, poison 1/8, toxic stage/16, sand 1/16, no snow chip.
  */
 export const CONDITION_HAND: Record<string, Entry> = {
-  brn: E('partial', 'the calc halves physical damage; 1/16 chip (Heatproof halves) is valued; Guts and Flare Boost are not modelled (A10)', {where: 'turn/residual#RESIDUAL', test: 'cov:chip'}),
+  brn: E('partial', 'the calc halves physical damage; 1/16 chip (Heatproof halves) is valued; Guts and Flare Boost are not modelled', {where: 'turn/residual#RESIDUAL', test: 'cov:chip'}),
   par: E('handled', 'Speed is halved (effectiveSpeed) and P(acts) loses the Champions 1/8 full-paralysis chance', {where: 'turn/status#statusActs', test: 'cov:par-acts'}),
   psn: E('handled', 'chip 1/8 each turn; Poison Heal heals instead; Magic Guard blocks', {where: 'turn/residual#RESIDUAL', test: 'cov:chip'}),
   tox: E('handled', 'chip stage/16, the stage counted by toxicTurns', {where: 'turn/residual#RESIDUAL', test: 'cov:chip'}),

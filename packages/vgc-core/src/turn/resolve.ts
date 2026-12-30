@@ -15,6 +15,10 @@ import {
 import type {OppActionInfo} from './opponent';
 import {beforeProb, hitInterval, isGrounded, oppPositivePriorityProb, protectSuccess, sumUniformTail, thresholdHit, type OrderCtx} from './order';
 import {speedGain} from './speedcontrol';
+import {
+  BREAKABLE_READ, COMPOUND_EYES, COMPOUND_EYES_ACC, CONTACT_STATUS, DARK_AURA, FAIRY_AURA, FRIEND_GUARD, LONG_REACH, MAGIC_BOUNCE, MOLD_BREAKER, MOXIE,
+  POISON_TOUCH, POISON_TOUCH_CHANCE, REFLECTABLE, ROUGH_SKIN, ROUGH_SKIN_SHARE, SOUNDPROOF, WIDE_LENS_ACC,
+} from './abilityfx';
 import {EJECT_ITEM, FORCE_IMMUNE, FORCE_SWITCH, PARTING_RESPONSE, RED_CARD_ITEM, SELF_SWITCH} from './pivot';
 import {statusActs, confusionHit, type StatusActs} from './status';
 import type {DamageTable} from './table';
@@ -91,6 +95,7 @@ interface Occ {idx: number | 'unknown'; hp: number}
 interface Hit {X: Actor; tSlot: Slot; tSide: SideId; share: number; ally?: boolean; rep?: true}
 
 const SLOTS: readonly Slot[] = [0, 1];
+const CONTACT_SETS: [ReadonlySet<string>, (typeof CONTACT_STATUS)[string]][] = Object.entries(CONTACT_STATUS).map(([ab, e]) => [new Set([ab]), e]);
 const SETTERS: [ReadonlySet<string>, {weather?: string; terrain?: string}][] = Object.entries(FIELD_SETTERS).map(([n, e]) => [new Set([n]), e]);
 const other = (s: SideId): SideId => (s === 'me' ? 'opp' : 'me');
 const partner = (s: Slot): Slot => (s === 0 ? 1 : 0);
@@ -182,6 +187,14 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     for (const n of names) t += p[n] ?? 0;
     return clamp01(t);
   };
+  /** P(the attacker's move meets the ability): Mold Breaker and its kin skip abilities flagged `breakable` (M7b A10). */
+  const abilityVs = (X: Actor, side: SideId, idx: number, names: ReadonlySet<string>, mega = false): number => {
+    const p = abilityIs(side, idx, names, mega);
+    if (p <= 0 || X.idx < 0) return p;
+    let breakable = 0;
+    for (const n of names) if (BREAKABLE_READ.has(n)) breakable = 1;
+    return breakable ? p * (1 - abilityIs(X.side, X.idx, MOLD_BREAKER, X.mega)) : p;
+  };
   /** P(a bench mon of the side has one of these abilities), averaged over the bench (the replacement is not known). */
   const benchRate = (side: SideId, names: ReadonlySet<string>): number => {
     const b = benchOf(side);
@@ -230,6 +243,18 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
   }
   const megaActor = actors.me.find(a => a.mega && a.kind !== 'switch');
   if (megaActor) setField(setterOf('me', megaActor.idx, true));
+  // Fairy Aura and Dark Aura raise the moves of that type for everyone while a holder is on the field (A10).
+  const holds = (a: Actor, names: ReadonlySet<string>): boolean => {
+    if (a.kind === 'pass') return false;
+    if (a.kind === 'switch') return typeof a.switchTo === 'number' && abilityIs(a.side, a.switchTo, names) >= 0.5;
+    if (a.idx < 0 || state.sides[a.side].team[a.idx].fainted) return false;
+    if (abilityIs(a.side, a.idx, names, a.mega) >= 0.5) return true;
+    if (a.side === 'me' || isMegaForme(currentForme(state.sides.opp.team[a.idx]))) return false;
+    return candidatesOf(state, a.idx).filter(c => c.forme !== c.baseForme && names.has(c.ability ?? '')).reduce((x, c) => x + c.w, 0) >= 0.5;
+  };
+  const onField = [...actors.me, ...actors.opp];
+  const fairyAura = onField.some(a => holds(a, FAIRY_AURA)), darkAura = onField.some(a => holds(a, DARK_AURA));
+  if (fairyAura || darkAura) field = {...(field ?? order.field), ...(fairyAura ? {fairyAura: true} : {}), ...(darkAura ? {darkAura: true} : {})};
   /** The holder of Mega Sol attacks as if it were sunny. */
   const fieldFor = (X: Actor): FieldState | undefined =>
     abilityIs(X.side, X.idx, MEGA_SOL, X.mega) >= 0.5 ? {...(field ?? order.field), weather: 'Sun'} : field;
@@ -242,12 +267,13 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
   }
   const typesOf = (side: SideId, idx: number): string[] => (lookupSpecies(currentForme(state.sides[side].team[idx])) as {types?: string[]} | undefined)?.types ?? [];
   /** P(the mon survives one hit from full HP): Sturdy always, Focus Sash only while the item is not used up. */
-  const sashP = (side: SideId, idx: number): number => {
+  const sashP = (side: SideId, idx: number, by?: Actor): number => {
     const m = state.sides[side].team[idx];
     const used = m.revealed.itemConsumed;
-    if (side === 'me') return (!used && m.set?.item === 'Focus Sash') || m.set?.ability === 'Sturdy' ? 1 : 0;
+    const ignored = by ? abilityIs(by.side, by.idx, MOLD_BREAKER, by.mega) : 0;
+    if (side === 'me') return (!used && m.set?.item === 'Focus Sash') || (m.set?.ability === 'Sturdy' && ignored < 1) ? 1 : 0;
     const sash = used ? 0 : itemProbs(state, idx)['Focus Sash'] ?? 0;
-    return clamp01(1 - (1 - sash) * (1 - (abilityProbs(state, idx)['Sturdy'] ?? 0)));
+    return clamp01(1 - (1 - sash) * (1 - (abilityProbs(state, idx)['Sturdy'] ?? 0) * (1 - ignored)));
   };
   /** P(opponent actor `o` acts before my actor `m`), moves included. */
   const oppBeforeMe = (o: Actor, m: Actor): number =>
@@ -265,7 +291,8 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     const c = targetClass(X.move!);
     return c === 'spreadFoes' || c === 'spreadAll';
   };
-  const contact = (X: Actor): boolean => !!(lookupMove(X.move!) as {flags?: {contact?: number}} | undefined)?.flags?.contact;
+  const contact = (X: Actor): boolean => !!(lookupMove(X.move!) as {flags?: {contact?: number}} | undefined)?.flags?.contact && abilityIs(X.side, X.idx, LONG_REACH, X.mega) < 0.5;
+  const SOUND_MOVE = (name: string): boolean => !!(lookupMove(name) as {flags?: {sound?: number}} | undefined)?.flags?.sound;
   const helped = (X: Actor): boolean => actors[X.side][partner(X.slot)].kind === 'helping';
 
   // ---- the lands-core: everything that stops a hit except redirection and being KO'd ----
@@ -281,13 +308,22 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     if (!o) return NO_LAND;
     const id = X.id!;
     let l = accuracyOf(X.move!);
+    if (l < 1 && X.idx >= 0) {
+      l = Math.min(1, l * (1 + (COMPOUND_EYES_ACC - 1) * abilityIs(X.side, X.idx, COMPOUND_EYES, X.mega)) * (1 + (WIDE_LENS_ACC - 1) * itemIs(X.side, X.idx, 'Wide Lens')));
+    }
     if (l < 1 && o.idx !== 'unknown') {
       const ng = 1 - (1 - abilityIs(X.side, X.idx, NO_GUARD, X.mega)) * (1 - abilityIs(tSide, o.idx, NO_GUARD));
       l += (1 - l) * ng;
     }
     if (X.kind === 'status' && !ally && o.idx !== 'unknown') {
-      l *= 1 - abilityIs(tSide, o.idx, GOOD_AS_GOLD);
+      l *= 1 - abilityVs(X, tSide, o.idx, GOOD_AS_GOLD);
       if (typesOf(tSide, o.idx).includes('Dark')) l *= 1 - abilityIs(X.side, X.idx, PRANKSTER, X.mega);
+    }
+    if (SOUND_MOVE(X.move!) && o.idx !== 'unknown') l *= 1 - abilityVs(X, tSide, o.idx, SOUNDPROOF);
+    // Armor Tail and Queenly Majesty stop a priority move aimed at either mon of their side.
+    if (!ally && X.pPos > 0) {
+      const blk = Math.max(0, ...actors[tSide].filter(a => a.idx >= 0).map(a => abilityVs(X, tSide, a.idx, PRIORITY_BLOCKERS, a.mega)));
+      l *= 1 - X.pPos * blk;
     }
     const ch = CHARGE_MOVES[id];
     const wx = (fieldFor(X) ?? fieldNow).weather ?? '';
@@ -327,9 +363,9 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
         const T = actors[tSide][ts];
         const o = occ(tSide, ts);
         if (!o || T.kind === 'switch' || T.kind === 'pass' || o.idx === 'unknown') continue;
-        const imm = abilityIs(tSide, o.idx, FLINCH_IMMUNE, T.mega);
-        const sideBlock = Math.max(0, ...actors[tSide].filter(a => a.idx >= 0).map(a => abilityIs(tSide, a.idx, PRIORITY_BLOCKERS, a.mega)));
-        const f = landed(landsCore(F, tSide, ts)) * before(F, T) * (1 - imm) * (1 - sideBlock);
+        const imm = abilityVs(F, tSide, o.idx, FLINCH_IMMUNE, T.mega);
+        // Armor Tail and Queenly Majesty stop the move itself, so the lands-core already counts them.
+        const f = landed(landsCore(F, tSide, ts)) * before(F, T) * (1 - imm);
         flinch[tSide][ts] = 1 - (1 - flinch[tSide][ts]) * (1 - f);
       }
     }
@@ -381,7 +417,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
       const cands: {side: SideId; slot: Slot; p: number}[] = [];
       for (const s of SLOTS) {
         const o = occ(tSide, s);
-        if (s !== ts && o && o.idx !== 'unknown') cands.push({side: tSide, slot: s, p: abilityIs(tSide, o.idx, drawers)});
+        if (s !== ts && o && o.idx !== 'unknown') cands.push({side: tSide, slot: s, p: abilityVs(X, tSide, o.idx, drawers)});
       }
       if (X.side === 'me') {
         const p = partner(X.slot), o = occ('me', p);
@@ -442,7 +478,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
   const tryEst = (A: Actor): number => actsGiven(A, tryOf(A, 0));
   const allHits = new Map<Actor, Hit[]>();
 
-  const dmg = (h: Hit, boost?: {atk?: number; spa?: number}): DamageSummary => {
+  const dmgWith = (h: Hit, boost: {atk?: number; spa?: number} | undefined, friendGuard: boolean): DamageSummary => {
     const X = h.X;
     const o = occ(h.tSide, h.tSlot, h.rep)!;
     const n = nTargets(X);
@@ -450,9 +486,26 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
       const j = o.idx as number;
       return table.ally(X.idx, X.move!, j);
     }
-    const fx = fieldFor(X);
+    let fx = fieldFor(X);
+    if (friendGuard) {
+      const base = fx ?? order.field;
+      fx = {...base, sides: {...base.sides, [h.tSide]: {...base.sides?.[h.tSide], friendGuard: true}}};
+    }
     if (X.side === 'me') return table.mine(X.idx, X.move!, o.idx, {targets: n, hh: helped(X), field: fx, mega: X.mega, boost});
     return table.opp(X.idx, X.move!, o.idx as number, {targets: n, hh: helped(X), field: fx, boost, myForm: o.idx === actors.me[h.tSlot].idx ? myFormOf(h.tSlot) : undefined});
+  };
+  /** Friend Guard on the target's partner cuts the damage to 0.75x; for an unknown partner the two results are mixed by P(Friend Guard). */
+  const dmg = (h: Hit, boost?: {atk?: number; spa?: number}): DamageSummary => {
+    const P = actors[h.tSide][partner(h.tSlot)];
+    const pf = h.ally || P.idx < 0 || state.sides[h.tSide].team[P.idx].fainted || P.kind === 'switch' ? 0 : abilityVs(h.X, h.tSide, P.idx, FRIEND_GUARD, P.mega);
+    if (pf <= 0) return dmgWith(h, boost, false);
+    const on = dmgWith(h, boost, true);
+    if (pf >= 1) return on;
+    const off = dmgWith(h, boost, false);
+    return {
+      meanPct: pf * on.meanPct + (1 - pf) * off.meanPct, minPct: Math.min(on.minPct, off.minPct), maxPct: Math.max(on.maxPct, off.maxPct),
+      koProb: pf * on.koProb + (1 - pf) * off.koProb, hpRatio: off.hpRatio, warnings: off.warnings,
+    };
   };
   const coreMemo = new Map<Hit, {full: number; pierce: number}>();
   const coreAll = (h: Hit) => { let c = coreMemo.get(h); if (!c) { c = landsCore(h.X, h.tSide, h.tSlot, h.ally); coreMemo.set(h, c); } return c; };
@@ -668,13 +721,13 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     for (const ts of SLOTS) for (const rep of leaverAt(tSide, ts) ? [false, true] : [false]) {
       const o = occ(tSide, ts, rep);
       if (!o) continue;
-      const hits: {p: number; d: DamageSummary; multi: boolean}[] = [];
+      const hits: {p: number; d: DamageSummary; multi: boolean; by: Actor}[] = [];
       for (const X of attackers) {
         if (X.kind !== 'attack') continue;
         for (const h of allHits.get(X)!) {
           if (h.tSide !== tSide || h.tSlot !== ts || !!h.rep !== rep) continue;
           const p = (acts.get(X) ?? 0) * h.share * coreOf(h);
-          if (p > 0) hits.push({p, d: dmgOf(h), multi: !!(lookupMove(X.move!) as {multihit?: unknown} | undefined)?.multihit});
+          if (p > 0) hits.push({p, d: dmgOf(h), by: X, multi: !!(lookupMove(X.move!) as {multihit?: unknown} | undefined)?.multihit});
         }
       }
       if (!hits.length) continue;
@@ -689,7 +742,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
         for (const c of hits.slice(2)) ko = 1 - (1 - ko) * (1 - c.p * c.d.koProb);
       }
       // A Sash or Sturdy holds one hit only: a multi-hit move breaks it on its first hit.
-      if (hits.length === 1 && !hits[0].multi && hp >= 100 && o.idx !== 'unknown') ko *= 1 - sashP(tSide, o.idx);
+      if (hits.length === 1 && !hits[0].multi && hp >= 100 && o.idx !== 'unknown') ko *= 1 - sashP(tSide, o.idx, hits[0].by);
       // Sitrus Berry: eaten when the hits take the holder to 50% or lower without a KO (M7b A7).
       if (o.idx !== 'unknown') {
         const pS = itemIs(tSide, o.idx, 'Sitrus Berry');
@@ -777,7 +830,9 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
         }
         if (typesOf(h.tSide, o.idx).some(t => (STATUS_IMMUNE[sv.kind] ?? []).includes(t))) continue;
         if (A.id === 'thunderwave' && typesOf(h.tSide, o.idx).includes('Ground')) continue;
-        statusValue += sign * a * h.share * coreOf(h) * sv.value * keep;
+        // Magic Bounce sends a reflectable status move back at its user (A10).
+        const mb = REFLECTABLE.has(A.id) ? abilityVs(A, h.tSide, o.idx, MAGIC_BOUNCE) : 0;
+        statusValue += sign * a * h.share * coreOf(h) * sv.value * (keep * (1 - mb) - mb);
       }
     }
   }
@@ -795,13 +850,30 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     }
   }
 
+  /** A contact attacker may get burned, paralysed, poisoned or put to sleep by the target's ability (M7b A10). Costs the attacker's side. */
+  const contactStatus = (X: Actor, tSide: SideId, tIdx: number, p: number): void => {
+    const am = state.sides[X.side].team[X.idx];
+    if (am.status) return;
+    for (const [names, effects] of CONTACT_SETS) {
+      const pa = abilityIs(tSide, tIdx, names);
+      if (pa <= 0) continue;
+      const types = typesOf(X.side, X.idx);
+      for (const e of effects) {
+        if (types.some(t => e.immune.includes(t))) continue;
+        if (/misty/i.test(fieldNow.terrain ?? '') && isGrounded(state, {side: X.side, idx: X.idx}) > 0) continue;
+        const cured = itemIs(X.side, X.idx, 'Lum Berry') + (e.status === 'slp' ? itemIs(X.side, X.idx, 'Chesto Berry') : 0);
+        statusValue += (X.side === 'me' ? -1 : 1) * p * pa * e.chance * ctx.cfg.value.cure[e.status] * (1 - clamp01(cured));
+      }
+    }
+  };
+
   // ---- effects of an attack on its own user: recoil, drain, Life Orb, self stage changes (M7b A5) ----
   for (const X of attackers) {
     if (X.kind !== 'attack' || X.idx < 0) continue;
     const a = acts.get(X) ?? 0;
     if (a <= 0) continue;
     const id = X.id!;
-    let none = 1, points = 0, helmet = 0;
+    let none = 1, points = 0, helmet = 0, skin = 0, ko = 0;
     for (const h of allHits.get(X)!) {
       const o = occ(h.tSide, h.tSlot, h.rep);
       if (!o) continue;
@@ -810,8 +882,21 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
       none *= 1 - p;
       points += p * Math.min(d.meanPct, o.hp) * (d.hpRatio ?? 1);
       if (o.idx === 'unknown' || h.ally) continue;
-      // Rocky Helmet: a contact attacker loses 1/6 of its own max HP (M7b A7).
-      if (contact(X)) helmet += p * itemIs(h.tSide, o.idx, 'Rocky Helmet');
+      ko += p * d.koProb;
+      if (contact(X)) {
+        // Rocky Helmet: a contact attacker loses 1/6 of its own max HP (M7b A7). Rough Skin: 1/8 (A10).
+        helmet += p * itemIs(h.tSide, o.idx, 'Rocky Helmet');
+        skin += p * abilityIs(h.tSide, o.idx, ROUGH_SKIN);
+        contactStatus(X, h.tSide, o.idx, p);
+      }
+      // Poison Touch: the holder's contact move poisons the target 30% of the time (A10).
+      if (contact(X) && !h.ally) {
+        const pt = p * POISON_TOUCH_CHANCE * abilityIs(X.side, X.idx, POISON_TOUCH, X.mega);
+        const tm = state.sides[h.tSide].team[o.idx];
+        if (pt > 0 && !tm.status && !typesOf(h.tSide, o.idx).some(t => t === 'Poison' || t === 'Steel')) {
+          statusValue += (X.side === 'me' ? 1 : -1) * pt * (1 - d.koProb) * ctx.cfg.value.cure.psn * (1 - itemIs(h.tSide, o.idx, 'Lum Berry'));
+        }
+      }
       // Weakness Policy: +2 Attack and Special Attack for a holder that survives a super effective hit.
       const mt = (lookupMove(X.move!) as {type?: string} | undefined)?.type;
       if (mt && typeEffectiveness(mt, typesOf(h.tSide, o.idx)) > 1) {
@@ -831,8 +916,10 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
       }
     }
     const lands = 1 - none;
+    // Moxie: +1 Attack after a KO (A10).
+    if (ko > 0) addStage(X.side, X.slot, 'atk', ko * abilityIs(X.side, X.idx, MOXIE, X.mega));
     const guard = abilityIs(X.side, X.idx, MAGIC_GUARD, X.mega);
-    let loss = helmet * 100 * ITEM_FX.rockyHelmet * (1 - guard);
+    let loss = (helmet * 100 * ITEM_FX.rockyHelmet + skin * 100 * ROUGH_SKIN_SHARE) * (1 - guard);
     if (RECOIL[id]) loss += RECOIL[id] * points * (1 - abilityIs(X.side, X.idx, RECOIL_IMMUNE, X.mega));
     if (USER_HP_COST[id]) loss += USER_HP_COST[id] * 100 * a;
     loss += RESIDUAL.lifeOrb * 100 * lands * itemIs(X.side, X.idx, 'Life Orb') * (1 - guard);

@@ -46,16 +46,17 @@ describe('registry behaviour tests (M7b A2)', () => {
     expect(fo(inner)).toBe(0);
   });
 
-  it('cov:priority-blockers an Armor Tail partner stops the Fake Out flinch (the move\'s damage is still counted: see the registry note)', () => {
+  it('cov:priority-blockers an Armor Tail partner stops the Fake Out, flinch and damage', () => {
     const AT = mkSet('Farigiraf', 'Modest', [32, 0, 0, 32, 0, 0], {ability: 'Armor Tail', moves: ['Hyper Voice', 'Protect']});
     const open = scn();
     const guarded = scn([G, AT, S, B]);
     const flinch = (s: typeof open) => run(s, alone('Moonblast'), oppMove(s, 0, 'Fake Out', FOE0), oppPass(1)).flags.flinchMe[0];
     expect(flinch(open)).toBeGreaterThan(0.99);
     expect(flinch(guarded)).toBe(0);
-    // Known gap: Showdown blocks the whole move, but the resolver still deals the Fake Out damage.
+    // Showdown blocks the whole move (M7b A10): no damage lands either.
     const dmg = (s: typeof open) => run(s, joint(pass(0), pass(1)), oppMove(s, 0, 'Fake Out', FOE0), oppPass(1)).taken[0];
-    expect(dmg(guarded)).toBeGreaterThan(0);
+    expect(dmg(open)).toBeGreaterThan(0);
+    expect(dmg(guarded)).toBe(0);
   });
 
   it('cov:powder-immune an Overcoat attacker is not drawn by Rage Powder', () => {

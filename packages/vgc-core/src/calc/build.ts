@@ -81,6 +81,8 @@ export function makeField(f: FieldState | undefined, attackerSide: SideId): Fiel
     gameType: 'Doubles',
     weather: normalizeWeather(f?.weather) as any,
     terrain: normalizeTerrain(f?.terrain) as any,
+    isFairyAura: !!f?.fairyAura,
+    isDarkAura: !!f?.darkAura,
     attackerSide: toSide(f?.sides?.[attackerSide]),
     defenderSide: toSide(f?.sides?.[defenderSide]),
   });

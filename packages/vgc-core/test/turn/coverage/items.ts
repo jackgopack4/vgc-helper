@@ -49,7 +49,7 @@ export const ITEM_HAND: Record<string, Entry> = {
   smoothrock: gap('A12', 'weather lasts 5 turns here, not 8'),
   icyrock: gap('A12', 'weather lasts 5 turns here, not 8'),
   terrainextender: gap('A12', 'terrain lasts 5 turns here, not 8'),
-  widelens: gap('A10', '1.1x accuracy: the resolver reads only the ACCURACY table'),
+  widelens: E('handled', '4505/4096 accuracy on moves below 100%', {where: 'turn/abilityfx#WIDE_LENS_ACC', test: 'cov:wide-lens'}),
   expertbelt: E('calc', '1.2x on super-effective hits'),
 };
 export const ITEMS = compose('item', ITEM_IDS, derived(), ITEM_HAND);

@@ -40,6 +40,9 @@ export interface FieldState {
   /** 'electric' | 'grassy' | 'misty' | 'psychic' | calc names; null or 'none' clears. */
   terrain?: string | null;
   trickRoom?: boolean;
+  /** A Fairy Aura or Dark Aura holder is on the field: all Fairy or Dark moves are 1.33x (M7b A10). */
+  fairyAura?: boolean;
+  darkAura?: boolean;
   sides?: Partial<Record<SideId, SideEffects>>;
 }
 

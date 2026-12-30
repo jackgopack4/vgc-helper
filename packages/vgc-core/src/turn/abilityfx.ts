@@ -1,0 +1,64 @@
+import type {CureStatus} from './types';
+
+const set = (...ids: string[]): ReadonlySet<string> => new Set(ids);
+
+/** Rough Skin hurts a contact attacker by this share of the attacker's max HP (Showdown abilities.ts). */
+export const ROUGH_SKIN = set('Rough Skin');
+export const ROUGH_SKIN_SHARE = 1 / 8;
+
+/**
+ * Abilities that may inflict a status on a contact attacker (M7b A10). Each chance is a share of all contacts. Effect Spore
+ * rolls 30%: 11% sleep, 10% poison, 9% paralysis (Showdown abilities.ts). `immune` lists the types that cannot get it.
+ */
+export const CONTACT_STATUS: Readonly<Record<string, readonly {status: CureStatus; chance: number; immune: readonly string[]}[]>> = {
+  'Flame Body': [{status: 'brn', chance: 0.3, immune: ['Fire']}],
+  Static: [{status: 'par', chance: 0.3, immune: ['Electric']}],
+  'Poison Point': [{status: 'psn', chance: 0.3, immune: ['Poison', 'Steel']}],
+  'Effect Spore': [
+    {status: 'slp', chance: 0.11, immune: ['Grass']}, {status: 'psn', chance: 0.1, immune: ['Grass', 'Poison', 'Steel']},
+    {status: 'par', chance: 0.09, immune: ['Grass', 'Electric']},
+  ],
+};
+/** The holder's own contact moves poison the target 30% of the time. */
+export const POISON_TOUCH = set('Poison Touch');
+export const POISON_TOUCH_CHANCE = 0.3;
+/** Contact with the holder's moves is dropped. */
+export const LONG_REACH = set('Long Reach');
+
+/** +1 Attack after the holder KOs a target. */
+export const MOXIE = set('Moxie');
+/** Sound moves fail against the holder. */
+export const SOUNDPROOF = set('Soundproof');
+export const MAGIC_BOUNCE = set('Magic Bounce');
+export const FRIEND_GUARD = set('Friend Guard');
+/** The partner of a Friend Guard holder takes 0.75x damage. */
+export const MOLD_BREAKER = set('Mold Breaker');
+export const COMPOUND_EYES = set('Compound Eyes');
+/** Accuracy multipliers: Compound Eyes 5325/4096, Wide Lens 4505/4096 (Showdown). */
+export const COMPOUND_EYES_ACC = 5325 / 4096;
+export const WIDE_LENS_ACC = 4505 / 4096;
+export const FAIRY_AURA = set('Fairy Aura');
+export const DARK_AURA = set('Dark Aura');
+
+/**
+ * Status moves Magic Bounce sends back (the `reflectable` flag in `sim-mechanics.json`; the test compares this list with
+ * the data).
+ */
+export const REFLECTABLE: ReadonlySet<string> = set(
+  'attract', 'babydolleyes', 'block', 'captivate', 'charm', 'confuseray', 'cottonspore', 'defog', 'eerieimpulse', 'embargo',
+  'entrainment', 'faketears', 'featherdance', 'flash', 'flatter', 'foresight', 'forestscurse', 'gastroacid', 'glare', 'grasswhistle',
+  'healblock', 'healpulse', 'hypnosis', 'kinesis', 'leechseed', 'lovelykiss', 'magicpowder', 'meanlook', 'miracleeye', 'nobleroar',
+  'odorsleuth', 'partingshot', 'poisonpowder', 'powder', 'roar', 'sappyseed', 'scaryface', 'simplebeam', 'sing', 'sleeppowder',
+  'soak', 'spicyextract', 'spiderweb', 'spikes', 'spite', 'spore', 'spotlight', 'stealthrock', 'stickyweb', 'stringshot',
+  'stunspore', 'swagger', 'sweetkiss', 'sweetscent', 'taunt', 'tearfullook', 'telekinesis', 'thunderwave', 'tickle', 'topsyturvy',
+  'torment', 'toxic', 'toxicspikes', 'venomdrench', 'whirlwind', 'willowisp', 'worryseed', 'yawn',
+);
+
+/**
+ * Abilities Mold Breaker, Teravolt and Turboblaze ignore (the `breakable` flag in `sim-mechanics.json`), limited to the
+ * ones the resolver reads. The test checks every name is flagged in the data.
+ */
+export const BREAKABLE_READ = set(
+  'Good as Gold', 'Lightning Rod', 'Storm Drain', 'Armor Tail', 'Queenly Majesty', 'Sturdy', 'Inner Focus', 'Shield Dust',
+  'Magic Bounce', 'Friend Guard', 'Soundproof', 'Suction Cups', 'Guard Dog', 'Clear Body', 'White Smoke', 'Hyper Cutter', 'Mirror Armor',
+);

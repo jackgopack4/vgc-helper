@@ -12,7 +12,7 @@ import {FOE0, FOE1, SELF, ctxOf, joint, mkSet, mv, oppPass, pass, run, scenario,
 const mk = (species: string, nature: string, sp: [number, number, number, number, number, number], opts: {item?: string; ability?: string; moves?: string[]} = {}) => mkSet(species, nature, sp, opts);
 const K = mk('Kingambit', 'Adamant', [0, 32, 0, 0, 0, 0], {moves: ['Protect']});
 const G = mk('Gardevoir', 'Modest', [0, 0, 0, 32, 0, 32], {moves: ['Protect']});
-const OPP = ['Garchomp', 'Rillaboom', 'Incineroar', 'Sneasler'];
+const OPP = ['Rillaboom', 'Incineroar', 'Garchomp', 'Sneasler'];
 const GARCHOMP = {side: 'opp', species: 'Garchomp'};
 const POOL = [mk('Sneasler', 'Jolly', [0, 32, 0, 0, 0, 32], {moves: ['Protect']}), mk('Basculegion', 'Adamant', [0, 32, 0, 0, 0, 0], {moves: ['Protect']}), mk('Conkeldurr', 'Adamant', [0, 32, 0, 0, 0, 0], {moves: ['Protect']}), G, K];
 const mine = (lead: ReturnType<typeof mk>, events: Record<string, unknown>[] = []) =>
@@ -39,7 +39,7 @@ describe('recoil, drain, Life Orb (M7b A5)', () => {
   });
 
   it('cov:recoil recoil counts only the HP the target had left', () => {
-    const s = mine(mk('Basculegion', 'Adamant', [0, 32, 0, 0, 0, 0], {moves: ['Wave Crash']}), [{type: 'HpChanged', ...GARCHOMP, hpPct: 5}]);
+    const s = mine(mk('Basculegion', 'Adamant', [0, 32, 0, 0, 0, 0], {moves: ['Wave Crash']}), [{type: 'HpChanged', side: 'opp', species: 'Rillaboom', hpPct: 5}]);
     const o = stay(s, 'Wave Crash');
     expect(o.taken[0]).toBeLessThanOrEqual(RECOIL.wavecrash * 5 * 1.3);
   });

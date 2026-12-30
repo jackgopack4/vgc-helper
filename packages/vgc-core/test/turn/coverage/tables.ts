@@ -48,7 +48,7 @@ export const ABILITY_RULES: Rule[] = [
   rule('SHADOW_TAG', T.SHADOW_TAG, 'handled', 'removes switches (Ghost, Shed Shell and Shadow Tag exempt)', 'cov:shadow-tag'),
   rule('HOSPITALITY', T.HOSPITALITY, 'handled', 'ally heal of up to 25% on switch-in', 'cov:hospitality'),
   rule('FLINCH_IMMUNE', T.FLINCH_IMMUNE, 'handled', 'not flinched by Fake Out', 'cov:flinch-immune'),
-  rule('PRIORITY_BLOCKERS', T.PRIORITY_BLOCKERS, 'partial', 'stops the Fake Out flinch for the side; the blocked move\'s damage is still counted in the resolver (Showdown blocks the whole move)', 'cov:priority-blockers'),
+  rule('PRIORITY_BLOCKERS', T.PRIORITY_BLOCKERS, 'handled', 'stops a priority move aimed at either mon of the side, with its flinch and damage; Mold Breaker skips it', 'cov:priority-blockers'),
   rule('REDIRECT_IMMUNE', T.REDIRECT_IMMUNE, 'handled', 'ignores redirection', 'cov:stalwart'),
   rule('POWDER_IMMUNE', T.POWDER_IMMUNE, 'handled', 'Rage Powder does not redirect the holder', 'cov:powder-immune'),
   rule('BYPASS_PROTECT', T.BYPASS_PROTECT, 'handled', 'contact moves go through protection at 1/4 damage', id => (id === 'unseenfist' ? 'cov:unseen-fist' : 'cov:piercing-drill')),
