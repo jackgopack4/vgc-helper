@@ -1,8 +1,9 @@
-import {lookupItem, lookupMove} from '../dex';
+import {lookupItem, lookupMove, lookupSpecies} from '../dex';
+import {abilityProbs} from '../infer/query';
 import {isChoiceItem, moveCategory} from '../infer/rules';
-import {currentForme, isMegaForme, megaUsed} from '../state/select';
+import {currentForme, isMegaForme, megaUsed, toMyCalcMon} from '../state/select';
 import type {BattleState, MonState, Slot} from '../state/types';
-import type {Warning} from '../types';
+import type {SideId, Warning} from '../types';
 import {TURN_CONFIG} from './config';
 import {moveId, targetClass} from './movedata';
 import type {Action, JointAction, TargetRef, TurnConfig} from './types';
@@ -43,6 +44,29 @@ export function canMega(state: BattleState, mon: MonState): boolean {
 export function megaFormeOf(mon: MonState): string | undefined {
   const stones = mon.set?.item ? (lookupItem(mon.set.item) as {megaStone?: Record<string, string>} | undefined)?.megaStone : undefined;
   return stones?.[currentForme(mon)];
+}
+
+/** Does a live active of `holder` hold Shadow Tag now? Only a Pokémon that is already in its Mega forme counts: a Mega Evolution later in the turn cannot trap a switch chosen earlier. */
+function hasShadowTag(state: BattleState, holder: SideId): boolean {
+  const side = state.sides[holder];
+  return SLOTS.some(s => {
+    const i = side.actives[s];
+    const m = i === null || i === undefined ? undefined : side.team[i];
+    if (!m || m.fainted || !isMegaForme(currentForme(m))) return false;
+    if (holder === 'me') return !!m.set && toMyCalcMon(m).ability === 'Shadow Tag';
+    return m.revealed.ability === 'Shadow Tag' || (i !== null && i !== undefined && SHADOW_TAG_SPECIES.has(currentForme(m)) && (abilityProbs(state, i)['Shadow Tag'] ?? 0) >= 0.5);
+  });
+}
+const SHADOW_TAG_SPECIES = new Set(['Gengar-Mega']);
+
+/** Can this Pokémon not switch out because an opposing Shadow Tag holds it? Ghost types, other Shadow Tag holders and Shed Shell carriers are free. */
+export function trappedByShadowTag(state: BattleState, side: SideId, mon: MonState): boolean {
+  if (!hasShadowTag(state, side === 'me' ? 'opp' : 'me')) return false;
+  const form = currentForme(mon);
+  if (lookupSpecies(form)?.types.includes('Ghost')) return false;
+  if (!mon.revealed.itemConsumed && (mon.set?.item ?? mon.revealed.item) === 'Shed Shell') return false;
+  if (side === 'me' ? !!mon.set && toMyCalcMon(mon).ability === 'Shadow Tag' : mon.revealed.ability === 'Shadow Tag') return false;
+  return true;
 }
 
 /** Legal actions of my active in `slot`. Unknown moves are skipped with an UnknownEntity warning. */
@@ -86,7 +110,8 @@ export function legalActions(state: BattleState, slot: Slot, cfg: TurnConfig = T
       if (mega) out.push({kind: 'move', slot, move: m, target, mega: true});
     }
   }
-  for (let i = 0; i < state.sides.me.team.length; i++) {
+  const trapped = trappedByShadowTag(state, 'me', mon);
+  for (let i = 0; !trapped && i < state.sides.me.team.length; i++) {
     const t = state.sides.me.team[i];
     if (t.brought && !t.fainted && !t.active) out.push({kind: 'switch', slot, to: i});
   }

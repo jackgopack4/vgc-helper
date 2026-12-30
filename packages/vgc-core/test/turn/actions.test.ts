@@ -43,6 +43,29 @@ describe('legal actions (M7 step 4)', () => {
     expect(actionLabel(s, {kind: 'switch', slot: 0, to: 2})).toBe('Switch to Kingambit');
   });
 
+  describe('Shadow Tag (step 10h)', () => {
+    const GEN = ['Gengar', 'Rillaboom', 'Incineroar', 'Sneasler'];
+    const megaGengar = {type: 'MoveUsed', side: 'opp', species: 'Gengar-Mega', move: 'Shadow Ball'};
+    const switches = (s: ReturnType<typeof scenario>, slot: 0 | 1) => legalActions(s, slot, cfg).filter(a => a.kind === 'switch');
+
+    it('a Mega Gengar removes my switches', () => {
+      const s = scenario({me: [A, B, mySets[2], mySets[3]], opp: GEN, events: [megaGengar]});
+      expect(switches(s, 0)).toEqual([]);
+      expect(legalActions(s, 0, cfg).some(a => a.kind === 'move')).toBe(true);
+    });
+    it('a Gengar that has not Mega Evolved does not trap', () => {
+      const s = scenario({me: [A, B, mySets[2], mySets[3]], opp: GEN});
+      expect(switches(s, 0).length).toBe(2);
+    });
+    it('a Ghost type, or a Shed Shell carrier, can still switch', () => {
+      const ghost = mkSet('Basculegion', 'Adamant', [0, 32, 0, 0, 0, 0], {moves: ['Wave Crash', 'Protect']});
+      const shell = mkSet('Gardevoir', 'Modest', [0, 0, 0, 32, 0, 32], {item: 'Shed Shell', moves: ['Moonblast', 'Protect']});
+      const s = scenario({me: [ghost, shell, mySets[2], mySets[3]], opp: GEN, events: [megaGengar]});
+      expect(switches(s, 0).length).toBe(2);
+      expect(switches(s, 1).length).toBe(2);
+    });
+  });
+
   it('no joint has two Megas or two switches to one index', () => {
     const C1 = mkSet('Charizard', 'Timid', [0, 0, 0, 32, 0, 32], {item: 'Charizardite Y', moves: ['Heat Wave', 'Protect']});
     const C2 = mkSet('Garchomp', 'Jolly', [0, 32, 0, 0, 0, 32], {item: 'Garchompite', moves: ['Earthquake', 'Protect']});

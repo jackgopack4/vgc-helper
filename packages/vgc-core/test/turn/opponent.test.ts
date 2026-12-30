@@ -2,7 +2,7 @@ import {describe, expect, it} from 'vitest';
 import {oppPolicy} from '../../src/turn/opponent';
 import {TURN_CONFIG, withTurnConfig} from '../../src/turn/config';
 import type {BattleState} from '../../src';
-import {scenario} from './helpers';
+import {mkSet, mySets, scenario} from './helpers';
 
 const OPP = ['Garchomp', 'Rillaboom', 'Incineroar', 'Sneasler'];
 const sum = (xs: {p: number}[]) => xs.reduce((a, b) => a + b.p, 0);
@@ -28,6 +28,14 @@ describe('opponent policy (M7 step 6)', () => {
     const s = scenario({opp: OPP});
     expect(oppPolicy(s, 'beginner').full.some(e => e.joint.key.includes('s:'))).toBe(false);
     expect(oppPolicy(s, 'intermediate').full.some(e => e.joint.key.includes('s:'))).toBe(true);
+  });
+
+  it('my Mega Gengar stops every opposing switch (Shadow Tag, step 10h)', () => {
+    const G = mkSet('Gengar', 'Timid', [0, 0, 0, 32, 0, 32], {item: 'Gengarite', ability: 'Shadow Tag', moves: ['Shadow Ball', 'Protect']});
+    const open = scenario({me: [G, ...mySets.slice(1)], opp: OPP});
+    const trapped = scenario({me: [G, ...mySets.slice(1)], opp: OPP, events: [{type: 'MoveUsed', side: 'me', species: 'Gengar-Mega', move: 'Shadow Ball'}]});
+    expect(oppPolicy(open, 'intermediate').full.some(e => e.joint.key.includes('s:'))).toBe(true);
+    expect(oppPolicy(trapped, 'intermediate').full.some(e => e.joint.key.includes('s:'))).toBe(false);
   });
 
   it('no joint switches both slots to one team index', () => {

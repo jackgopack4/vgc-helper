@@ -41,7 +41,7 @@ export const TURN_FLOW: Record<string, {status: Status; note: string}> = {
   'Grassy Surge': {status: 'handled', note: 'terrain on switch-in and Mega Evolution, both sides'},
   'Psychic Surge': {status: 'handled', note: 'terrain on switch-in and Mega Evolution, both sides'},
   'Electric Surge': {status: 'handled', note: 'terrain on switch-in and Mega Evolution, both sides'},
-  'Shadow Tag': {status: 'gap', note: 'no trapping in legal actions'},
+  'Shadow Tag': {status: 'handled', note: 'removes switches for the trapped side (Ghost, Shed Shell and Shadow Tag exempt)'},
   'Magic Bounce': {status: 'gap', note: 'status moves are not reflected'},
   'Good as Gold': {status: 'handled', note: 'status moves aimed at the holder fail'},
   'Guard Dog': {status: 'handled', note: 'Intimidate gives +1 Attack (INTIMIDATE_RESPONSE)'},
@@ -54,7 +54,7 @@ export const TURN_FLOW: Record<string, {status: Status; note: string}> = {
 
 const abilityTables = (): ReadonlySet<string>[] => [
   T.FLINCH_IMMUNE, T.PRIORITY_BLOCKERS, T.REDIRECT_IMMUNE, T.POWDER_IMMUNE, T.BYPASS_PROTECT,
-  T.PRANKSTER, T.GOOD_AS_GOLD, T.NO_GUARD, T.MEGA_SOL, T.INTIMIDATE, new Set(Object.keys(T.INTIMIDATE_RESPONSE)), ...Object.values(T.DRAW_ABILITY), ...Object.keys(T.FIELD_SETTERS).map(n => new Set([n])),
+  T.PRANKSTER, T.GOOD_AS_GOLD, T.NO_GUARD, T.MEGA_SOL, T.INTIMIDATE, T.SHADOW_TAG, new Set(Object.keys(T.INTIMIDATE_RESPONSE)), ...Object.values(T.DRAW_ABILITY), ...Object.keys(T.FIELD_SETTERS).map(n => new Set([n])),
 ];
 
 const holders = (ability: string): string[] =>

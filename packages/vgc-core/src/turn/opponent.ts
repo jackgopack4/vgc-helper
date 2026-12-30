@@ -3,7 +3,7 @@ import {moveProbs} from '../infer/query';
 import {moveCategory, typeEffectiveness} from '../infer/rules';
 import {currentForme, toMyCalcMon} from '../state/select';
 import type {BattleState, MonState, Slot} from '../state/types';
-import {canMega, megaFormeOf} from './actions';
+import {canMega, megaFormeOf, trappedByShadowTag} from './actions';
 import {TURN_CONFIG} from './config';
 import {
   FLINCH_IMMUNE, PRIORITY_BLOCKERS, SPEED_CONTROL, STALL_MOVES, STATUS_VALUE, moveId, targetClass,
@@ -137,10 +137,11 @@ function listActions(x: Ctx, slot: Slot): {infos: OppActionInfo[]; hasProtect: n
   if (protectMove) infos.push({action: {kind: 'move', slot, idx, move: protectMove, target: {kind: 'self'}}, weight: hasProtect, kind: 'protect', hits: [], score: 0});
 
   const bench = state.sides.opp.team.map((m, i) => ({m, i})).filter(({m}) => m.brought && !m.fainted && !m.active);
-  for (const {i} of bench) infos.push({action: {kind: 'switch', slot, idx, to: i}, weight: 1, kind: 'switch', hits: [], score: 0});
+  const trapped = trappedByShadowTag(state, 'opp', mon);
+  if (!trapped) for (const {i} of bench) infos.push({action: {kind: 'switch', slot, idx, to: i}, weight: 1, kind: 'switch', hits: [], score: 0});
   const broughtN = state.sides.opp.team.filter(m => m.brought).length;
   const unseen = state.sides.opp.team.filter(m => !m.brought && !m.fainted).length;
-  if (broughtN < 4 && unseen > 0) infos.push({action: {kind: 'switch', slot, idx, to: 'unknown'}, weight: Math.min(2, unseen), kind: 'switch', hits: [], score: 0});
+  if (!trapped && broughtN < 4 && unseen > 0) infos.push({action: {kind: 'switch', slot, idx, to: 'unknown'}, weight: Math.min(2, unseen), kind: 'switch', hits: [], score: 0});
   return {infos, hasProtect, protectMove};
 }
 
