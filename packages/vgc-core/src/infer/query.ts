@@ -1,6 +1,6 @@
 import {calcDamage} from '../calc/damage';
 import {movePriority, compareOrder} from '../calc/speed';
-import type {CalcMon, FieldState} from '../calc/types';
+import type {Boosts, CalcMon, FieldState} from '../calc/types';
 import {isDisguiseIntact} from '../state/reducer';
 import {faintedCount, toFieldState, toMyCalcMon} from '../state/select';
 import type {BattleState} from '../state/types';
@@ -62,6 +62,8 @@ export interface QueryOpts {
   forms?: 'worst' | 'actual';
   /** Calculate my attacking or defending Pokémon in this forme (a Mega Evolution this turn) instead of its current one. */
   myForm?: string;
+  /** Stage changes to add to the attacker's Attack and Special Attack (an Intimidate this turn). */
+  boost?: {atk?: number; spa?: number};
 }
 export interface DamageSummary {
   /** Mean damage as % of the defender's max HP, over the candidate mixture and the 16 rolls. */
@@ -102,7 +104,14 @@ export function expectedDamage(state: BattleState, attacker: MonRef, move: strin
     return {meanPct: 12.5, minPct: 12.5, maxPct: 12.5, koProb: target.hpPct <= 12.5 ? 1 : 0,
       warnings: [{code: 'DisguiseIntact', message: `${target.species}'s Disguise absorbs this hit (1/8 chip); the next hit does full damage`}]};
   }
-  const run = (a: CalcMon, d: CalcMon): Stats => {
+  const shifted = (a: CalcMon): CalcMon => {
+    if (!opts.boost) return a;
+    const b: Boosts = {...a.boosts};
+    for (const k of ['atk', 'spa'] as const) if (opts.boost[k]) b[k] = Math.max(-6, Math.min(6, (b[k] ?? 0) + opts.boost[k]!));
+    return {...a, boosts: b};
+  };
+  const run = (a0: CalcMon, d: CalcMon): Stats => {
+    const a = shifted(a0);
     const r = calcDamage(a, move, d, field, {attackerSide: attacker.side, targets: opts.targets, isCrit: opts.isCrit});
     const hp = Math.max(1, Math.ceil(r.defenderMaxHp * (d.hpPct ?? 100) / 100));
     const pcts = r.rolls.map(x => x / r.defenderMaxHp * 100);

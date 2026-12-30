@@ -16,11 +16,15 @@ export interface TableOpts {
   field?: FieldState;
   /** Calculate my defending mon in this forme (it Mega Evolves this turn). */
   myForm?: string;
+  /** Attack and Special Attack stage changes on the attacker (Intimidate this turn). */
+  boost?: {atk?: number; spa?: number};
 }
 export interface MineOpts extends Omit<TableOpts, 'myForm'> {
   /** My attacker Mega Evolves this turn. */
   mega?: boolean;
 }
+
+const boostKey = (b: {atk?: number; spa?: number} | undefined): string => (b && (b.atk || b.spa) ? `|b${b.atk ?? 0},${b.spa ?? 0}` : '');
 
 const sideWith = (f: FieldState, side: 'me' | 'opp', hh: boolean | undefined): FieldState => {
   if (!hh) return f;
@@ -52,9 +56,9 @@ export class DamageTable {
   /** Opponent Pokémon `i` hits my team mon `myIdx`. */
   opp(i: number, move: string, myIdx: number, o: TableOpts = {}): DamageSummary {
     const field = sideWith(o.field ?? this.baseField, 'opp', o.hh);
-    const key = `o${i}|${moveId(move)}|m${myIdx}${o.myForm ? '/' + o.myForm : ''}|${o.targets ?? 1}|${o.hh ? 1 : 0}|${fieldKey(field)}`;
+    const key = `o${i}|${moveId(move)}|m${myIdx}${o.myForm ? '/' + o.myForm : ''}|${o.targets ?? 1}|${o.hh ? 1 : 0}|${fieldKey(field)}${boostKey(o.boost)}`;
     return this.get(key, () => expectedDamage(this.state, {side: 'opp', idx: i}, move, {side: 'me', idx: myIdx}, {
-      targets: o.targets ?? 1, field, forms: this.cfg.view, myForm: o.myForm,
+      targets: o.targets ?? 1, field, forms: this.cfg.view, myForm: o.myForm, boost: o.boost,
     }));
   }
 
@@ -62,10 +66,10 @@ export class DamageTable {
   mine(j: number, move: string, oppIdx: number | 'unknown', o: MineOpts = {}): DamageSummary {
     const field = sideWith(o.field ?? this.baseField, 'me', o.hh);
     const form = o.mega ? megaFormeOf(this.state.sides.me.team[j]) : undefined;
-    const key = `m${j}${form ? '/' + form : ''}|${moveId(move)}|o${oppIdx}|${o.targets ?? 1}|${o.hh ? 1 : 0}|${fieldKey(field)}`;
+    const key = `m${j}${form ? '/' + form : ''}|${moveId(move)}|o${oppIdx}|${o.targets ?? 1}|${o.hh ? 1 : 0}|${fieldKey(field)}${boostKey(o.boost)}`;
     return this.get(key, () => {
       const one = (t: number) => expectedDamage(this.state, {side: 'me', idx: j}, move, {side: 'opp', idx: t}, {
-        targets: o.targets ?? 1, field, forms: this.cfg.view, myForm: form,
+        targets: o.targets ?? 1, field, forms: this.cfg.view, myForm: form, boost: o.boost,
       });
       if (oppIdx !== 'unknown') return one(oppIdx);
       const unseen = this.unseen();

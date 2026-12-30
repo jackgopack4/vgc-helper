@@ -248,6 +248,26 @@ describe('resolvePair (M7 step 7)', () => {
     });
   });
 
+  describe('Intimidate (step 10g)', () => {
+    const atk = (ability: string) => mkSet('Kingambit', 'Adamant', [0, 32, 0, 0, 0, 0], {ability, moves: ['Iron Head', 'Protect']});
+    const scn = (ability: string) => scenario({me: [G, atk(ability), S, B], opp: ['Garchomp', 'Rillaboom', 'Incineroar', 'Sneasler'], events: BENCH});
+    const hit = (s: ReturnType<typeof scn>, o0: ReturnType<typeof oppPass>) => run(s, joint(pass(0), mv(1, 'Iron Head', FOE1)), o0, oppPass(1)).dealt[1];
+    const ratio = (ability: string) => {
+      const s = scn(ability);
+      return hit(s, oppSwitch(s, 0, 2)) / hit(s, oppSwitch(s, 0, 3));
+    };
+
+    it('an Intimidate switch-in lowers my physical damage by one stage', () => {
+      expect(ratio('Supreme Overlord')).toBeCloseTo(2 / 3, 1);
+    });
+    it('Defiant turns the drop into a net gain', () => {
+      expect(ratio('Defiant')).toBeGreaterThan(1.3);
+    });
+    it('Inner Focus blocks the drop', () => {
+      expect(ratio('Inner Focus')).toBeCloseTo(1, 2);
+    });
+  });
+
   it('a Mega twin of my move deals more and an invalid slot gives zeros', () => {
     const C = mkSet('Charizard', 'Timid', [0, 0, 0, 32, 0, 32], {item: 'Charizardite Y', moves: ['Heat Wave', 'Protect']});
     const s = scenario({me: [C, K, S, B], opp: OPP});

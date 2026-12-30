@@ -80,6 +80,18 @@ export const FIELD_SETTERS: Readonly<Record<string, {weather?: string; terrain?:
   Drought: {weather: 'Sun'}, Drizzle: {weather: 'Rain'}, 'Sand Stream': {weather: 'Sand'}, 'Snow Warning': {weather: 'Snow'},
   'Grassy Surge': {terrain: 'Grassy'}, 'Psychic Surge': {terrain: 'Psychic'}, 'Electric Surge': {terrain: 'Electric'},
 };
+/** Intimidate lowers the Attack of each adjacent foe when its holder enters (switch-in or Mega Evolution). */
+export const INTIMIDATE = set('Intimidate');
+/**
+ * Net stage change on the victim from one Intimidate (Showdown abilities.ts). An ability that is not listed takes -1
+ * Attack. Mirror Armor sends the drop back to the holder, so its owner is untouched.
+ */
+export const INTIMIDATE_RESPONSE: Readonly<Record<string, {atk: number; spa?: number}>> = {
+  'Clear Body': {atk: 0}, 'White Smoke': {atk: 0}, 'Hyper Cutter': {atk: 0}, 'Inner Focus': {atk: 0}, Oblivious: {atk: 0},
+  'Own Tempo': {atk: 0}, Scrappy: {atk: 0}, 'Mirror Armor': {atk: 0},
+  'Guard Dog': {atk: 1}, Contrary: {atk: 1}, Defiant: {atk: 1}, Competitive: {atk: -1, spa: 2},
+};
+
 /** The holder's own moves act as if the sun were up (Showdown Pokemon#effectiveWeather). */
 export const MEGA_SOL = set('Mega Sol');
 

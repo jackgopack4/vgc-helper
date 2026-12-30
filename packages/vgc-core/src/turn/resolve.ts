@@ -9,7 +9,7 @@ import type {BattleState, Slot} from '../state/types';
 import type {SideId} from '../types';
 import {megaFormeOf} from './actions';
 import {
-  BYPASS_PROTECT, CHARGE_MOVES, DRAW_ABILITY, GOOD_AS_GOLD, NO_GUARD, PRANKSTER, FIELD_SETTERS, MEGA_SOL, POWDER_IMMUNE, PIERCE_DAMAGE, PRIORITY_BLOCKERS, REDIRECT, REDIRECT_IMMUNE, SPEED_CONTROL,
+  BYPASS_PROTECT, CHARGE_MOVES, DRAW_ABILITY, GOOD_AS_GOLD, NO_GUARD, PRANKSTER, FIELD_SETTERS, INTIMIDATE, INTIMIDATE_RESPONSE, MEGA_SOL, POWDER_IMMUNE, PIERCE_DAMAGE, PRIORITY_BLOCKERS, REDIRECT, REDIRECT_IMMUNE, SPEED_CONTROL,
   STALL_MOVES, STATUS_VALUE, FLINCH_IMMUNE, accuracyOf, moveId, targetClass, type SpeedKind,
 } from './movedata';
 import type {OppActionInfo} from './opponent';
@@ -341,7 +341,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
   const allHits = new Map<Actor, Hit[]>();
   for (const X of attackers) allHits.set(X, hitsOf(X));
 
-  const dmg = (h: Hit): DamageSummary => {
+  const dmg = (h: Hit, boost?: {atk?: number; spa?: number}): DamageSummary => {
     const X = h.X;
     const o = occ(h.tSide, h.tSlot)!;
     const n = nTargets(X);
@@ -350,8 +350,8 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
       return table.ally(X.idx, X.move!, j);
     }
     const fx = fieldFor(X);
-    if (X.side === 'me') return table.mine(X.idx, X.move!, o.idx, {targets: n, hh: helped(X), field: fx, mega: X.mega});
-    return table.opp(X.idx, X.move!, o.idx as number, {targets: n, hh: helped(X), field: fx, myForm: o.idx === actors.me[h.tSlot].idx ? myFormOf(h.tSlot) : undefined});
+    if (X.side === 'me') return table.mine(X.idx, X.move!, o.idx, {targets: n, hh: helped(X), field: fx, mega: X.mega, boost});
+    return table.opp(X.idx, X.move!, o.idx as number, {targets: n, hh: helped(X), field: fx, boost, myForm: o.idx === actors.me[h.tSlot].idx ? myFormOf(h.tSlot) : undefined});
   };
   const coreMemo = new Map<Hit, {full: number; pierce: number}>();
   const coreAll = (h: Hit) => { let c = coreMemo.get(h); if (!c) { c = landsCore(h.X, h.tSide, h.tSlot, h.ally); coreMemo.set(h, c); } return c; };
@@ -367,8 +367,48 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     const kq = sumUniformTail(occ(h.tSide, h.tSlot)!.hp, [lo * PIERCE_DAMAGE, hi * PIERCE_DAMAGE], [0, 0]);
     return {...d, meanPct: d.meanPct * s, minPct: d.minPct * s, maxPct: d.maxPct * s, koProb: (1 - f) * d.koProb + f * kq};
   };
+  // ---- Intimidate this turn: Intimidates that enter against each side, before any move ----
+  const intimidates: Record<SideId, number> = {me: 0, opp: 0};
+  for (const holder of ['me', 'opp'] as SideId[]) {
+    for (const s of SLOTS) {
+      const a = actors[holder][s];
+      if (a.kind === 'switch' && typeof a.switchTo === 'number' && abilityIs(holder, a.switchTo, INTIMIDATE) >= 0.5) intimidates[other(holder)]++;
+      else if (holder === 'me' && a.mega && a.kind !== 'switch' && abilityIs('me', a.idx, INTIMIDATE, true) >= 0.5) intimidates.opp++;
+      else if (holder === 'opp' && a.idx >= 0 && a.kind !== 'pass' && a.kind !== 'switch' && !isMegaForme(currentForme(state.sides.opp.team[a.idx]))) {
+        const mass = candidatesOf(state, a.idx).filter(c => c.forme !== c.baseForme && c.ability === 'Intimidate').reduce((x, c) => x + c.w, 0);
+        if (mass >= 0.5) intimidates.me++;
+      }
+    }
+  }
+  /** The attacker's damage with the Attack drop of this turn's Intimidates, mixed over what the attacker's ability does with it. */
+  const intimidated = (h: Hit): DamageSummary => {
+    const X = h.X;
+    const n = intimidates[X.side];
+    const cat = moveCategory(X.move!);
+    if (!n || h.ally || (cat !== 'Physical' && cat !== 'Special')) return dmg(h);
+    const mix = new Map<string, number>();
+    const add = (ab: string, w: number) => {
+      const r = INTIMIDATE_RESPONSE[ab] ?? {atk: -1};
+      const k = cat === 'Physical' ? r.atk : r.spa ?? 0;
+      mix.set(String(k), (mix.get(String(k)) ?? 0) + w);
+    };
+    if (X.side === 'me') add(toMyCalcMon(state.sides.me.team[X.idx], X.mega ? {myForm: megaFormeOf(state.sides.me.team[X.idx])} : {}).ability ?? '', 1);
+    else for (const [ab, w] of Object.entries(abilityProbs(state, X.idx))) add(ab, w);
+    const parts: {w: number; d: DamageSummary}[] = [];
+    for (const [k, w] of mix) {
+      const stage = Number(k) * n;
+      parts.push({w, d: dmg(h, stage ? (cat === 'Physical' ? {atk: stage} : {spa: stage}) : undefined)});
+    }
+    if (parts.length === 1) return parts[0].d;
+    const tot = parts.reduce((s, p) => s + p.w, 0) || 1;
+    return {
+      meanPct: parts.reduce((s, p) => s + p.w / tot * p.d.meanPct, 0),
+      minPct: Math.min(...parts.map(p => p.d.minPct)), maxPct: Math.max(...parts.map(p => p.d.maxPct)),
+      koProb: parts.reduce((s, p) => s + p.w / tot * p.d.koProb, 0), warnings: parts[0].d.warnings,
+    };
+  };
   const dmgMemo = new Map<Hit, DamageSummary>();
-  const dmgOf = (h: Hit) => { let d = dmgMemo.get(h); if (!d) { d = blend(dmg(h), h); dmgMemo.set(h, d); } return d; };
+  const dmgOf = (h: Hit) => { let d = dmgMemo.get(h); if (!d) { d = blend(intimidated(h), h); dmgMemo.set(h, d); } return d; };
 
   // ---- P(acts), two passes ----
   const acts = new Map<Actor, number>();

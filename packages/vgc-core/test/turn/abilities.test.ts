@@ -25,7 +25,17 @@ export const TURN_FLOW: Record<string, {status: Status; note: string}> = {
   'Drizzle': {status: 'handled', note: 'weather on switch-in and Mega Evolution, both sides'},
   'Sand Stream': {status: 'handled', note: 'weather on switch-in and Mega Evolution, both sides'},
   'Snow Warning': {status: 'handled', note: 'weather on switch-in and Mega Evolution, both sides'},
-  'Intimidate': {status: 'gap', note: 'no Attack drop on switch-in'},
+  'Clear Body': {status: 'handled', note: 'Intimidate response (INTIMIDATE_RESPONSE)'},
+  'White Smoke': {status: 'handled', note: 'Intimidate response (INTIMIDATE_RESPONSE)'},
+  'Hyper Cutter': {status: 'handled', note: 'Intimidate response (INTIMIDATE_RESPONSE)'},
+  'Oblivious': {status: 'handled', note: 'Intimidate response (INTIMIDATE_RESPONSE)'},
+  'Own Tempo': {status: 'handled', note: 'Intimidate response (INTIMIDATE_RESPONSE)'},
+  'Scrappy': {status: 'handled', note: 'Intimidate response (INTIMIDATE_RESPONSE)'},
+  'Mirror Armor': {status: 'handled', note: 'Intimidate response (INTIMIDATE_RESPONSE)'},
+  'Contrary': {status: 'handled', note: 'Intimidate response (INTIMIDATE_RESPONSE)'},
+  'Defiant': {status: 'handled', note: 'Intimidate response (INTIMIDATE_RESPONSE)'},
+  'Competitive': {status: 'handled', note: 'Intimidate response (INTIMIDATE_RESPONSE)'},
+  'Intimidate': {status: 'handled', note: 'switch-in and Mega Attack drop, mixed over the victim ability'},
   'Lightning Rod': {status: 'handled', note: 'draws single-target Electric moves from either side'},
   'Storm Drain': {status: 'handled', note: 'draws single-target Water moves from either side'},
   'Grassy Surge': {status: 'handled', note: 'terrain on switch-in and Mega Evolution, both sides'},
@@ -34,7 +44,7 @@ export const TURN_FLOW: Record<string, {status: Status; note: string}> = {
   'Shadow Tag': {status: 'gap', note: 'no trapping in legal actions'},
   'Magic Bounce': {status: 'gap', note: 'status moves are not reflected'},
   'Good as Gold': {status: 'handled', note: 'status moves aimed at the holder fail'},
-  'Guard Dog': {status: 'gap', note: 'Intimidate would not apply'},
+  'Guard Dog': {status: 'handled', note: 'Intimidate gives +1 Attack (INTIMIDATE_RESPONSE)'},
   'Friend Guard': {status: 'gap', note: 'the calc flag is never set from state'},
   'No Guard': {status: 'handled', note: 'accuracy is 1 for moves of or at the holder'},
   'Commander': {status: 'gap', note: 'Tatsugiri and Dondozo are not modelled'},
@@ -44,7 +54,7 @@ export const TURN_FLOW: Record<string, {status: Status; note: string}> = {
 
 const abilityTables = (): ReadonlySet<string>[] => [
   T.FLINCH_IMMUNE, T.PRIORITY_BLOCKERS, T.REDIRECT_IMMUNE, T.POWDER_IMMUNE, T.BYPASS_PROTECT,
-  T.PRANKSTER, T.GOOD_AS_GOLD, T.NO_GUARD, T.MEGA_SOL, ...Object.values(T.DRAW_ABILITY), ...Object.keys(T.FIELD_SETTERS).map(n => new Set([n])),
+  T.PRANKSTER, T.GOOD_AS_GOLD, T.NO_GUARD, T.MEGA_SOL, T.INTIMIDATE, new Set(Object.keys(T.INTIMIDATE_RESPONSE)), ...Object.values(T.DRAW_ABILITY), ...Object.keys(T.FIELD_SETTERS).map(n => new Set([n])),
 ];
 
 const holders = (ability: string): string[] =>
