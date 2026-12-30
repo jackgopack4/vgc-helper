@@ -46,6 +46,21 @@ export function speedGain(ctx: OrderCtx, setter: SideId, kind: SpeedKind, target
   return gain;
 }
 
+/**
+ * Court Change swaps the side conditions of the two sides, Tailwind among them (`data/moves.ts:3035`, the `sideConditions` list; M7c C11).
+ * The change in P(`user`'s side acts first), summed over the pairs, when the Tailwind moves to the other side. Zero when both or neither side has it.
+ */
+export function tailwindSwapGain(ctx: OrderCtx, user: SideId): number {
+  const {state, field} = ctx;
+  const me = !!field.sides?.me?.tailwind, opp = !!field.sides?.opp?.tailwind;
+  if (me === opp) return 0;
+  const f = {...field, sides: {...field.sides, me: {...field.sides?.me, tailwind: opp}, opp: {...field.sides?.opp, tailwind: me}}};
+  const sign = user === 'opp' ? 1 : -1;
+  let gain = 0;
+  for (const i of live(state, 'opp')) for (const j of live(state, 'me')) gain += sign * (beforeProb(ctx, i, j, undefined, undefined, undefined, f) - beforeProb(ctx, i, j));
+  return gain;
+}
+
 /** HP% points of value for a speed gain (Q6): Trick Room and Tailwind weights, `field` as the common scale. */
 export function speedValue(kind: SpeedKind, gain: number, w: ValueWeights): number {
   return w.field * gain * (kind === 'trickRoom' ? w.trickRoom : w.tailwind);

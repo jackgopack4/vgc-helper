@@ -15,7 +15,7 @@ import {
 } from './movedata';
 import type {OppActionInfo} from './opponent';
 import {beforeProb, hitInterval, isGrounded, onPsychicTerrain, oppPositivePriorityProb, protectSuccess, sumUniformTail, thresholdHit, type OrderCtx} from './order';
-import {speedGain} from './speedcontrol';
+import {speedGain, tailwindSwapGain} from './speedcontrol';
 import {
   BREAKABLE_READ, COMPOUND_EYES, COMPOUND_EYES_ACC, CONTACT_STATUS, DARK_AURA, FAIRY_AURA, FRIEND_GUARD, LONG_REACH, MAGIC_BOUNCE, MOLD_BREAKER, DAMP, INFILTRATOR, MOXIE, OWN_TEMPO,
   MUMMY_SET, WANDERING_SPIRIT_SET, POISON_TOUCH, POISON_TOUCH_CHANCE, REFLECTABLE, ROUGH_SKIN, ROUGH_SKIN_SHARE, SOUNDPROOF, STICKY_HOLD, WIDE_LENS_ACC,
@@ -1733,6 +1733,17 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
   let hazardValue = hzCost('opp', sideHz('opp')) - hzCost('me', sideHz('me'));
   const addCost = (side: SideId, d: number): void => { hazardValue += (side === 'opp' ? 1 : -1) * d; };
   const hitLands = (A: Actor): number => (allHits.get(A) ?? []).filter(h => !h.ally).reduce((t, h) => t + h.share * coreOf(h), 0);
+  // A grounded Poison type that enters takes the Toxic Spikes off its side: the later cost of them is gone (M7c C11).
+  for (const side of ['me', 'opp'] as SideId[]) {
+    const hz = sideHz(side);
+    if (!hz?.toxicSpikes) continue;
+    for (const ts of SLOTS) {
+      for (const rep of leaverAt(side, ts) ? [false, true] : [false]) {
+        const x = entryAt(side, ts, rep);
+        if (x && x.e.absorbs > 0) addCost(side, -x.w * x.e.absorbs * (hzCost(side, hz) - hzCost(side, {...hz, toxicSpikes: undefined})));
+      }
+    }
+  }
   for (const A of actors4) {
     if (A.kind === 'switch' || A.kind === 'pass' || A.idx < 0 || !A.id) continue;
     const a = acts.get(A) ?? 0;
@@ -1765,11 +1776,14 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
       }
     }
     if (id === 'courtchange') {
-      // Every side condition swaps: hazards and screens (Tailwind is not valued here).
+      // Every side condition swaps: hazards, screens and Tailwind. A Tailwind that moves keeps its turns, and counts for the ones it has left (M7c C11).
       for (const side of ['me', 'opp'] as SideId[]) {
         addCost(side, a * (hzCost(side, sideHz(other(side))) - hzCost(side, sideHz(side))));
         addCost(side, a * (screenBenefit(side) - screenBenefit(other(side))));
       }
+      const tw = state.field.sides;
+      const holder: SideId | undefined = tw.me.tailwind && !tw.opp.tailwind ? 'me' : tw.opp.tailwind && !tw.me.tailwind ? 'opp' : undefined;
+      if (holder) fieldDelta.tailwind += (A.side === 'me' ? 1 : -1) * a * tailwindSwapGain(order, A.side) * clamp01((tw[holder].tailwind!.turnsLeft - 1) / 3);
     }
     // Toxic Debris: a physical hit on the holder lays Toxic Spikes on the attacker's side.
     if (A.kind === 'attack' && moveCategory(A.move!) === 'Physical') {
@@ -1797,6 +1811,8 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     }
     return {has: 1 - clamp01(probs['(none)'] ?? 0), choice: clamp01(choice), stone: clamp01(stone)};
   };
+  /** Choice items and the stat each raises by 1.5x, the size of one stage. */
+  const CHOICE_STAGE: Readonly<Record<string, string>> = {'Choice Scarf': 'spe', 'Choice Band': 'atk', 'Choice Specs': 'spa'};
   const flipOf = (side: SideId, idx: number, mega = false): number => 1 - 2 * abilityIs(side, idx, CONTRARY, mega);
   const healBy = (side: SideId, slot: Slot, pct: number, p: number): void => {
     const o = p > 0 ? occ(side, slot) : undefined;
@@ -1898,6 +1914,12 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
           const theirs = itemTraits(h.tSide, o.idx);
           const p = a * h.share * coreOf(h) * (1 - abilityVs(A, h.tSide, o.idx, STICKY_HOLD)) * (1 - mineI.stone) * (1 - theirs.stone);
           statusValue += (A.side === 'me' ? 1 : -1) * p * (wv.itemLoss * (theirs.has - mineI.has) + wv.choiceLock * (mineI.choice - theirs.choice));
+          // Scarf, Band and Specs are each worth exactly one stage of Speed, Attack or Special Attack (x1.5): the stat moves with the item, from the next turn on.
+          for (const [item, stat] of Object.entries(CHOICE_STAGE) as [string, StageStat][]) {
+            const d = p * (itemIs(h.tSide, o.idx, item) - itemIs(A.side, A.idx, item));
+            addStage(A.side, A.slot, stat, d);
+            addStage(h.tSide, h.tSlot, stat, -d);
+          }
         }
       }
       // Perish Song (M7c C6): every mon on the field without Soundproof faints in three turns unless it leaves. A mon that cannot
