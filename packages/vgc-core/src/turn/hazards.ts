@@ -25,7 +25,8 @@ export const TOXIC_DEBRIS = set('Toxic Debris');
 export const SHEER_FORCE = set('Sheer Force');
 
 /** Moves that add a hazard to the target's side. Ceaseless Edge and Stone Axe do it on hit. */
-export const HAZARD_SETTERS: Readonly<Record<string, 'stealthRock' | 'spikes' | 'toxicSpikes' | 'stickyWeb'>> = {
+export type HazardKind = 'stealthRock' | 'spikes' | 'toxicSpikes' | 'stickyWeb';
+export const HAZARD_SETTERS: Readonly<Record<string, HazardKind>> = {
   stealthrock: 'stealthRock', spikes: 'spikes', toxicspikes: 'toxicSpikes', stickyweb: 'stickyWeb',
   ceaselessedge: 'spikes', stoneaxe: 'stealthRock',
 };
@@ -82,7 +83,7 @@ export function entryEffect(i: EntryInput, hz: Hazards | undefined): EntryEffect
 }
 
 /** The hazards after a setter lands on a side: one more layer, capped. */
-export function withHazard(hz: Hazards | undefined, kind: 'stealthRock' | 'spikes' | 'toxicSpikes' | 'stickyWeb'): Hazards {
+export function withHazard(hz: Hazards | undefined, kind: HazardKind): Hazards {
   const h: Hazards = {...hz};
   if (kind === 'stealthRock') h.stealthRock = true;
   else if (kind === 'stickyWeb') h.stickyWeb = true;

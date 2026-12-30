@@ -28,6 +28,28 @@ export const SELF_BOOSTS: Readonly<Record<string, StageDelta>> = {
   shellsmash: {atk: 2, spa: 2, spe: 2, def: -1, spd: -1}, shelter: {def: 2}, shiftgear: {atk: 1, spe: 2},
   swordsdance: {atk: 2}, tidyup: {atk: 1, spe: 1} /* moves.ts:19657, in `onHit`; not in the data's `boosts` */, 
 };
+/**
+ * Setup moves that cost the user HP (M7c C11). Belly Drum `data/moves.ts:1216`: `onHit` fails at half HP or less or at +6 Attack, then pays half
+ * the max HP and boosts Attack by 12 (so to +6). Clangorous Soul :2501: `onTry` fails at 33% or less, `onHit` pays 33% of the max HP, every stat
+ * +1 (Champions makes its accuracy `true`, `data/mods/champions/moves.ts:121`).
+ */
+export const HP_COST_SETUP: Readonly<Record<string, {cost: number; boosts?: StageDelta; toMaxAtk?: boolean}>> = {
+  bellydrum: {cost: 0.5, toMaxAtk: true},
+  clangoroussoul: {cost: 0.33, boosts: {atk: 1, def: 1, spa: 1, spd: 1, spe: 1}},
+};
+/** What an HP-cost setup move does now: its HP cost and the stage change before Contrary, or nothing when it fails. `flip` is 1, or -1 under Contrary. */
+export function hpCostSetup(id: string, hpPct: number, atkStage: number, flip = 1): {cost: number; boosts: StageDelta} | undefined {
+  const s = HP_COST_SETUP[id];
+  if (!s || hpPct <= s.cost * 100 || (s.toMaxAtk && flip > 0 && atkStage >= 6)) return undefined;
+  if (s.toMaxAtk) return {cost: s.cost, boosts: {atk: flip > 0 ? 6 - atkStage : -6 - atkStage}};
+  return {cost: s.cost, boosts: Object.fromEntries(Object.entries(s.boosts ?? {}).map(([k, v]) => [k, v * flip])) as StageDelta};
+}
+/**
+ * Rest (`data/moves.ts:14962`): `onTry` fails when asleep, at full HP, and with Insomnia or Vital Spirit; `onHit` sets sleep with `time = 3`
+ * and heals to full. Electric Terrain (grounded) and Misty Terrain (grounded) stop the sleep, so the move fails there too.
+ */
+export const REST_BLOCKERS: ReadonlySet<string> = new Set(['Insomnia', 'Vital Spirit']);
+
 /** Coaching: the partner gets these (`boosts` with `target: adjacentAlly`, moves.ts:2593). */
 export const COACHING: StageDelta = {atk: 1, def: 1};
 

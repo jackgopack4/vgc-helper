@@ -33,6 +33,7 @@ export const MOVE_RULES: Rule[] = [
   rule('TARGET_DROP', T.TARGET_DROP, 'handled', 'drops the target by two stages in one stat, through its ability (Clear Body, Contrary, Defiant); Magic Bounce sends the drop back; the drop is valued as stage points', 'cov:target-drop'),
   rule('SEMI_INVULNERABLE', T.SEMI_INVULNERABLE, 'handled', 'the user cannot be hit from its charge turn until it strikes, except by the listed moves and through No Guard', 'cov:semi-invulnerable'),
   rule('STATUS_VALUE', T.STATUS_VALUE, 'partial', 'valued as a status in HP points (value.cure, value.leechSeed for Leech Seed) for later turns; Poison and Steel resist Toxic and Grass resists Leech Seed; a slower target\'s P(acts) this turn does not change with the status it just received', 'cov:status-value'),
+  rule('FIELD_MOVE_EFFECT', T.FIELD_MOVE_EFFECT, 'partial', 'the weather or terrain it sets (Defog: the terrain it clears) reaches the later hits of the turn, weather accuracy and the end-of-turn residuals; fails when the same field is up; no value for the later turns of the field', 'cov:field-move'),
   rule('ALLY_ONLY', T.ALLY_ONLY, 'partial', 'targets the partner; the effect is not valued', 'cov:target-class', 'C5'),
   rule('ALLY_OPTIONAL', T.ALLY_OPTIONAL, 'partial', 'may target the partner; the effect is not valued', 'cov:target-class', 'C5'),
   rule('SIDE_MOVES', T.SIDE_MOVES, 'partial', 'targets the side; the effect is not valued', 'cov:target-class', 'C5'),

@@ -9,7 +9,7 @@ Gap gate: no `gap`, no `deferred` without `agreed`, and no `partial` that values
 |---|---|---|---|---|---|---|---|---|
 | ability | 46 | 67 | 8 | 96 | 11 | 0 | 132 | 228 |
 | item | 43 | 112 | 3 | 19 | 1 | 0 | 44 | 178 |
-| move | 118 | 172 | 111 | 134 | 0 | 0 | 245 | 535 |
+| move | 118 | 175 | 109 | 133 | 0 | 0 | 244 | 535 |
 | condition | 0 | 26 | 10 | 2 | 0 | 0 | 1 | 38 |
 | species | 0 | 92 | 7 | 10 | 0 | 0 | 0 | 109 |
 
@@ -20,12 +20,11 @@ Entries at or above the gate that are a gap, a deferred without `agreed`, or a p
 | kind | id | weight | cover | closes in | note |
 |---|---|---|---|---|---|
 
-## Gaps with weight (152)
+## Gaps with weight (151)
 
 | kind | id | weight | cover | closes in | note |
 |---|---|---|---|---|---|
 | move | poltergeist | 0.0042 | gap (auto) | A11? | hooks onTry/onTryHit [accuracy from accuracy.gen] |
-| move | clangoroussoul | 0.0042 | gap (auto) | A11? | status move |
 | ability | thermalexchange | 0.0037 | gap | M8+ | burn immunity and +1 Attack when hit by Fire are not modelled |
 | move | glaiverush | 0.0035 | gap (auto) | A11? | hooks onAccuracy/onBeforeMove/onStart |
 | move | steelroller | 0.0026 | gap (auto) | A11? | hooks onAfterSubDamage/onHit/onTry |
@@ -291,7 +290,7 @@ Entries at or above the gate that are a gap, a deferred without `agreed`, or a p
 | species | Zoroark | unmeasured | gap | M8+ | Illusion shows the last team member; not modelled |
 | species | Zoroark-Hisui | unmeasured | gap | M8+ | Illusion shows the last team member; not modelled |
 
-## Partial and deferred (139)
+## Partial and deferred (137)
 
 | kind | id | weight | cover | closes in | note |
 |---|---|---|---|---|---|
@@ -324,7 +323,7 @@ Entries at or above the gate that are a gap, a deferred without `agreed`, or a p
 | ability | magicbounce | 0.0049 | partial |  | reflectable status moves with a table value (Taunt, Encore, Thunder Wave, Will-O-Wisp, sleep moves) go back to the user, and so do the hazard moves (cov:magic-bounce); Parting Shot, Yawn and the rest of the flagged list are not reflected |
 | move | taunt | 0.0048 | partial |  | valued as a status (5); a slower status move of the target also fails; Encore: see its own entry |
 | move | playrough | 0.0048 | partial |  | secondary stat drop on the target: chance x P(lands) x P(it has not moved); Attack and Special Attack drops weaken its later hits, other drops are valued as stage points; evasion drops are ignored; Serene Grace and Shield Dust answered |
-| move | sunnyday | 0.0047 | partial | C5 | targets the field; the effect is not valued |
+| move | sunnyday | 0.0047 | partial |  | the weather or terrain it sets (Defog: the terrain it clears) reaches the later hits of the turn, weather accuracy and the end-of-turn residuals; fails when the same field is up; no value for the later turns of the field |
 | move | disable | 0.0032 | partial |  | tracked state removes the disabled move from my actions and the opponent policy; Disable cast earlier this turn is not applied |
 | move | toxic | 0.0032 | partial |  | valued as a status in HP points (value.cure, value.leechSeed for Leech Seed) for later turns; Poison and Steel resist Toxic and Grass resists Leech Seed; a slower target's P(acts) this turn does not change with the status it just received |
 | ability | stancechange | 0.0031 | partial |  | Aegislash forme is read from the dex entry as given; the Shield to Blade switch is not modelled |
@@ -337,12 +336,11 @@ Entries at or above the gate that are a gap, a deferred without `agreed`, or a p
 | item | ejectbutton | 0.0024 | partial |  | a surviving hit sends the holder out; only the strongest hit counts; the replacement is unknown (opponent) or the bench mon with the most HP left after hazards (mine, a stand-in for a look-ahead) |
 | move | luminacrash | 0.0024 | partial |  | secondary stat drop on the target: chance x P(lands) x P(it has not moved); Attack and Special Attack drops weaken its later hits, other drops are valued as stage points; evasion drops are ignored; Serene Grace and Shield Dust answered |
 | move | batonpass | 0.0022 | partial |  | pivot only: stat changes are not passed |
-| move | raindance | 0.0022 | partial | C5 | targets the field; the effect is not valued |
+| move | raindance | 0.0022 | partial |  | the weather or terrain it sets (Defog: the terrain it clears) reaches the later hits of the turn, weather accuracy and the end-of-turn residuals; fails when the same field is up; no value for the later turns of the field |
 | move | substitute | 0.0022 | partial |  | targets the user; the substitute (blocks status and most damage) is not modelled |
 | move | crunch | 0.0020 | partial |  | secondary stat drop on the target: chance x P(lands) x P(it has not moved); Attack and Special Attack drops weaken its later hits, other drops are valued as stage points; evasion drops are ignored; Serene Grace and Shield Dust answered |
 | move | leechseed | 0.0017 | partial |  | valued as a status in HP points (value.cure, value.leechSeed for Leech Seed) for later turns; Poison and Steel resist Toxic and Grass resists Leech Seed; a slower target's P(acts) this turn does not change with the status it just received |
 | move | finalgambit | 0.0016 | partial |  | the user faints and deals its HP% to the target; both max HPs are taken as equal |
-| move | bellydrum | 0.0013 | partial | C5 | targets the user; the effect is not valued |
 | move | instruct | 0.0011 | partial | C5 | may target the partner; the effect is not valued |
 | move | rocktomb | 0.0011 | partial |  | secondary stat drop on the target: chance x P(lands) x P(it has not moved); Attack and Special Attack drops weaken its later hits, other drops are valued as stage points; evasion drops are ignored; Serene Grace and Shield Dust answered |
 | move | skillswap | 0.0011 | partial | C5 | may target the partner; the effect is not valued |
@@ -367,15 +365,15 @@ Entries at or above the gate that are a gap, a deferred without `agreed`, or a p
 | move | roar | 0.0002 | partial |  | target leaves after the move; the replacement is unknown (opponent) or each of my bench mons in turn with its own HP, item and status, averaged; Suction Cups and Guard Dog hold |
 | move | razorshell | 0.0002 | partial |  | secondary stat drop on the target: chance x P(lands) x P(it has not moved); Attack and Special Attack drops weaken its later hits, other drops are valued as stage points; evasion drops are ignored; Serene Grace and Shield Dust answered |
 | move | gravapple | 0.0002 | partial |  | secondary stat drop on the target: chance x P(lands) x P(it has not moved); Attack and Special Attack drops weaken its later hits, other drops are valued as stage points; evasion drops are ignored; Serene Grace and Shield Dust answered |
-| move | psychicterrain | 0.0002 | partial | C5 | targets the field; the effect is not valued |
+| move | psychicterrain | 0.0002 | partial |  | the weather or terrain it sets (Defog: the terrain it clears) reaches the later hits of the turn, weather accuracy and the end-of-turn residuals; fails when the same field is up; no value for the later turns of the field |
 | move | mirrorcoat | 0.0002 | partial |  | returns twice the special damage taken from a foe hit that lands first; both max HPs are taken as equal |
 | move | haze | 0.0001 | partial |  | targets the field; the stage reset is not modelled |
 | move | bugbuzz | 0.0000 | partial |  | secondary stat drop on the target: chance x P(lands) x P(it has not moved); Attack and Special Attack drops weaken its later hits, other drops are valued as stage points; evasion drops are ignored; Serene Grace and Shield Dust answered |
-| move | rest | 0.0000 | partial | C5 | targets the user; the effect is not valued |
+| move | rest | 0.0000 | partial |  | heals to full at the end of the turn and counts the sleep as one cure.slp; fails at full HP, asleep, under Insomnia or Vital Spirit and on Electric or Misty Terrain; the two sleeping turns are not played out |
 | move | appleacid | 0.0000 | partial |  | secondary stat drop on the target: chance x P(lands) x P(it has not moved); Attack and Special Attack drops weaken its later hits, other drops are valued as stage points; evasion drops are ignored; Serene Grace and Shield Dust answered |
 | move | metalburst | 0.0000 | partial |  | returns 1.5 times the damage of a hit that lands first; it fails if the user moves first; both max HPs are taken as equal |
 | move | irontail | 0.0000 | partial |  | secondary stat drop on the target: chance x P(lands) x P(it has not moved); Attack and Special Attack drops weaken its later hits, other drops are valued as stage points; evasion drops are ignored; Serene Grace and Shield Dust answered |
-| move | sandstorm | 0.0000 | partial | C5 | targets the field; the effect is not valued |
+| move | sandstorm | 0.0000 | partial |  | the weather or terrain it sets (Defog: the terrain it clears) reaches the later hits of the turn, weather accuracy and the end-of-turn residuals; fails when the same field is up; no value for the later turns of the field |
 | move | acidspray | 0.0000 | partial |  | secondary stat drop on the target: chance x P(lands) x P(it has not moved); Attack and Special Attack drops weaken its later hits, other drops are valued as stage points; evasion drops are ignored; Serene Grace and Shield Dust answered |
 | ability | commander | unmeasured | partial |  | Tatsugiri cannot act or be hit; a Tatsugiri that switches in beside Dondozo gives it +2 in every stat (commandedNow), but an unknown opponent switch-in is not counted |
 | condition | auroraVeil | unmeasured | partial |  | passed to the calc when up; setting it is valued at 0 |
@@ -400,20 +398,19 @@ Entries at or above the gate that are a gap, a deferred without `agreed`, or a p
 | move | doodle | unmeasured | partial |  | the user gets the target ability for later reads this turn; the partner copy is left out |
 | move | dragontail | unmeasured | partial |  | target leaves after the move; the replacement is unknown (opponent) or each of my bench mons in turn with its own HP, item and status, averaged; Suction Cups and Guard Dog hold |
 | move | drumbeating | unmeasured | partial |  | secondary stat drop on the target: chance x P(lands) x P(it has not moved); Attack and Special Attack drops weaken its later hits, other drops are valued as stage points; evasion drops are ignored; Serene Grace and Shield Dust answered |
-| move | electricterrain | unmeasured | partial | C5 | targets the field; the effect is not valued |
+| move | electricterrain | unmeasured | partial |  | the weather or terrain it sets (Defog: the terrain it clears) reaches the later hits of the turn, weather accuracy and the end-of-turn residuals; fails when the same field is up; no value for the later turns of the field |
 | move | endure | unmeasured | partial |  | counted in the Protect chain; the 1 HP survival is not modelled |
 | move | firelash | unmeasured | partial |  | secondary stat drop on the target: chance x P(lands) x P(it has not moved); Attack and Special Attack drops weaken its later hits, other drops are valued as stage points; evasion drops are ignored; Serene Grace and Shield Dust answered |
 | move | gastroacid | unmeasured | partial |  | the target ability is removed for later reads this turn; the calc damage and the long-term value are left out |
-| move | grassyterrain | unmeasured | partial | C5 | targets the field; the effect is not valued |
+| move | grassyterrain | unmeasured | partial |  | the weather or terrain it sets (Defog: the terrain it clears) reaches the later hits of the turn, weather accuracy and the end-of-turn residuals; fails when the same field is up; no value for the later turns of the field |
 | move | gravity | unmeasured | partial | C5 | targets the field; the effect is not valued |
-| move | growth | unmeasured | partial |  | the boost is flat +1 Attack and Special Attack; the doubled boost in sun is not applied |
 | move | healingwish | unmeasured | partial |  | the user faints and the bench mean missing HP is added at end of turn; it fails with no bench |
 | move | ingrain | unmeasured | partial | C5 | targets the user; the effect is not valued |
 | move | lowsweep | unmeasured | partial |  | secondary stat drop on the target: chance x P(lands) x P(it has not moved); Attack and Special Attack drops weaken its later hits, other drops are valued as stage points; evasion drops are ignored; Serene Grace and Shield Dust answered |
 | move | lusterpurge | unmeasured | partial |  | secondary stat drop on the target: chance x P(lands) x P(it has not moved); Attack and Special Attack drops weaken its later hits, other drops are valued as stage points; evasion drops are ignored; Serene Grace and Shield Dust answered |
 | move | magicroom | unmeasured | partial | C5 | targets the field; the effect is not valued |
 | move | mistball | unmeasured | partial |  | secondary stat drop on the target: chance x P(lands) x P(it has not moved); Attack and Special Attack drops weaken its later hits, other drops are valued as stage points; evasion drops are ignored; Serene Grace and Shield Dust answered |
-| move | mistyterrain | unmeasured | partial | C5 | targets the field; the effect is not valued |
+| move | mistyterrain | unmeasured | partial |  | the weather or terrain it sets (Defog: the terrain it clears) reaches the later hits of the turn, weather accuracy and the end-of-turn residuals; fails when the same field is up; no value for the later turns of the field |
 | move | mudshot | unmeasured | partial |  | secondary stat drop on the target: chance x P(lands) x P(it has not moved); Attack and Special Attack drops weaken its later hits, other drops are valued as stage points; evasion drops are ignored; Serene Grace and Shield Dust answered |
 | move | paleowave | unmeasured | partial |  | secondary stat drop on the target: chance x P(lands) x P(it has not moved); Attack and Special Attack drops weaken its later hits, other drops are valued as stage points; evasion drops are ignored; Serene Grace and Shield Dust answered |
 | move | pounce | unmeasured | partial |  | secondary stat drop on the target: chance x P(lands) x P(it has not moved); Attack and Special Attack drops weaken its later hits, other drops are valued as stage points; evasion drops are ignored; Serene Grace and Shield Dust answered |
@@ -422,7 +419,7 @@ Entries at or above the gate that are a gap, a deferred without `agreed`, or a p
 | move | shadowstrike | unmeasured | partial |  | secondary stat drop on the target: chance x P(lands) x P(it has not moved); Attack and Special Attack drops weaken its later hits, other drops are valued as stage points; evasion drops are ignored; Serene Grace and Shield Dust answered |
 | move | sing | unmeasured | partial |  | valued as a status in HP points (value.cure, value.leechSeed for Leech Seed) for later turns; Poison and Steel resist Toxic and Grass resists Leech Seed; a slower target's P(acts) this turn does not change with the status it just received |
 | move | skittersmack | unmeasured | partial |  | secondary stat drop on the target: chance x P(lands) x P(it has not moved); Attack and Special Attack drops weaken its later hits, other drops are valued as stage points; evasion drops are ignored; Serene Grace and Shield Dust answered |
-| move | snowscape | unmeasured | partial | C5 | targets the field; the effect is not valued |
+| move | snowscape | unmeasured | partial |  | the weather or terrain it sets (Defog: the terrain it clears) reaches the later hits of the turn, weather accuracy and the end-of-turn residuals; fails when the same field is up; no value for the later turns of the field |
 | move | steelwing | unmeasured | partial (auto) |  | secondary at 10% ignored (below 30%) |
 | move | whirlwind | unmeasured | partial |  | target leaves after the move; the replacement is unknown (opponent) or each of my bench mons in turn with its own HP, item and status, averaged; Suction Cups and Guard Dog hold |
 | move | wonderroom | unmeasured | partial | C5 | targets the field; the effect is not valued |

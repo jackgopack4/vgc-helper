@@ -11,7 +11,7 @@ import type {SideId} from '../types';
 import {isCommanding, megaFormeOf, trappedByShadowTag} from './actions';
 import {
   BYPASS_PROTECT, CHARGE_MOVES, SEMI_INVULNERABLE, DRAW_ABILITY, GOOD_AS_GOLD, NO_GUARD, PRANKSTER, FIELD_SETTERS, HOSPITALITY, HOSPITALITY_HEAL, INTIMIDATE, INTIMIDATE_RESPONSE, MEGA_SOL, POWDER_IMMUNE, POWDER_MOVES, PIERCE_DAMAGE, PRIORITY_BLOCKERS, REDIRECT, REDIRECT_IMMUNE, SPEED_CONTROL,
-  STALL_MOVES, STATUS_VALUE, TARGET_DROP, FLINCH_IMMUNE, accuracyOf, moveId, targetClass, type SpeedKind,
+  STALL_MOVES, STATUS_VALUE, TARGET_DROP, FLINCH_IMMUNE, FIELD_MOVE_EFFECT, WEATHER_ACCURACY, accuracyOf, moveId, targetClass, type SpeedKind,
 } from './movedata';
 import type {OppActionInfo} from './opponent';
 import {beforeProb, hitInterval, isGrounded, onPsychicTerrain, oppPositivePriorityProb, protectSuccess, sumUniformTail, thresholdHit, type OrderCtx} from './order';
@@ -20,8 +20,8 @@ import {
   BREAKABLE_READ, COMPOUND_EYES, COMPOUND_EYES_ACC, CONTACT_STATUS, DARK_AURA, FAIRY_AURA, FRIEND_GUARD, LONG_REACH, MAGIC_BOUNCE, MOLD_BREAKER, DAMP, INFILTRATOR, MOXIE, OWN_TEMPO,
   MUMMY_SET, WANDERING_SPIRIT_SET, POISON_TOUCH, POISON_TOUCH_CHANCE, REFLECTABLE, ROUGH_SKIN, ROUGH_SKIN_SHARE, SOUNDPROOF, STICKY_HOLD, WIDE_LENS_ACC,
 } from './abilityfx';
-import {ABILITY_CHANGERS, COUNTER_MOVES, SACRIFICE, SPIKY_SHIELD_SHARE, TRICK_MOVES, PERISH_SONG, COACHING, HEAL_SHARE, LIFE_DEW, SCREENS_VS, SCREEN_MOVES, SELF_BOOSTS, STATUS_DROPS, WEATHER_HEAL, WISH_SHARE, isSnow, sapHealPct, weatherHeal} from './selffx';
-import {HAZARD_ON_HIT, HAZARD_SETTERS, NO_ENTRY, POISON_BLOCKERS, SHEER_FORCE, SPIN_CLEARS, SWEEP_BOTH, TOXIC_DEBRIS, entryEffect, hasHazard, hazardCost, withHazard, type EntryEffect, type FutureEntry} from './hazards';
+import {ABILITY_CHANGERS, COUNTER_MOVES, REST_BLOCKERS, hpCostSetup, SACRIFICE, SPIKY_SHIELD_SHARE, TRICK_MOVES, PERISH_SONG, COACHING, HEAL_SHARE, LIFE_DEW, SCREENS_VS, SCREEN_MOVES, SELF_BOOSTS, STATUS_DROPS, WEATHER_HEAL, WISH_SHARE, isSnow, sapHealPct, weatherHeal} from './selffx';
+import {HAZARD_ON_HIT, HAZARD_SETTERS, NO_ENTRY, POISON_BLOCKERS, SHEER_FORCE, SPIN_CLEARS, SWEEP_BOTH, TOXIC_DEBRIS, entryEffect, hasHazard, hazardCost, withHazard, type EntryEffect, type FutureEntry, type HazardKind} from './hazards';
 import {EJECT_ITEM, FORCE_IMMUNE, FORCE_SWITCH, RED_CARD_ITEM, SELF_SWITCH} from './pivot';
 import {BREAKS_PROTECT, DIRE_CLAW, accuracyStages, SCREEN_BREAKERS, SECONDARY, SECONDARY_IMMUNE, SERENE_GRACE, SHIELD_DUST, dropResponse, dropStages} from './secondary';
 import {statusActs, confusionHit, type StatusActs} from './status';
@@ -359,15 +359,40 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     const u = state.sides.opp.team.map((m, i) => (!m.brought && !m.fainted ? i : -1)).filter(i => i >= 0);
     return u.length ? u : benchOf('opp');
   };
+  /**
+   * Hazards a foe sets on `side` before the leaver's exit this turn (M7c C11): each foe status setter that goes off, weighted by P(it acts
+   * before the actor whose move sends the mon out). Two mons of one side are a 50/50 split, as for U-turn. Magic Bounce is not read here.
+   */
+  const laidBefore = (side: SideId, l: Leaver): {kind: HazardKind; p: number}[] => {
+    const cause = actors[l.after.side][l.after.slot];
+    const out: {kind: HazardKind; p: number}[] = [];
+    for (const Y of actors[other(side)]) {
+      const kind = Y.kind === 'status' && Y.idx >= 0 && Y.id && !HAZARD_ON_HIT.has(Y.id) ? HAZARD_SETTERS[Y.id] : undefined;
+      if (!kind || state.sides[Y.side].team[Y.idx].fainted) continue;
+      const first = Y === cause ? 1 : Y.side === cause.side ? 0.5 : before(Y, cause);
+      const p = clamp01(tryEst(Y) * first);
+      if (p > 1e-9) out.push({kind, p});
+    }
+    return out;
+  };
+  /** The entry effect is the first-order mix `e0 + sum p (e(hz + kind) - e0)` over the early setters. */
   const entryAt = (side: SideId, slot: Slot, rep: boolean, pick?: number): {e: EntryEffect; w: number} | undefined => {
-    if (!hasHazard(sideHz(side))) return undefined;
     if (rep) {
       const l = leaverAt(side, slot);
       if (!l) return undefined;
-      if (pick !== undefined) return {e: entryOne(side, pick), w: l.p ?? 1};
-      const ids = l.mix ?? (l.to === 'unknown' ? (side === 'opp' ? unseenOpp() : benchOf(side)) : [l.to]);
-      return {e: entryMean(side, ids), w: l.p ?? 1};
+      const hz0 = sideHz(side), early = laidBefore(side, l);
+      if (!hasHazard(hz0) && !early.length) return undefined;
+      const ids = pick !== undefined ? [pick] : l.mix ?? (l.to === 'unknown' ? (side === 'opp' ? unseenOpp() : benchOf(side)) : [l.to]);
+      const at = (hz: Hazards | undefined): EntryEffect => (hasHazard(hz) ? entryMean(side, ids, hz) : NO_ENTRY);
+      const e0 = at(hz0), t = {...e0};
+      for (const {kind, p} of early) {
+        const d = at(withHazard(hz0, kind));
+        t.hpPct += p * (d.hpPct - e0.hpPct); t.psn += p * (d.psn - e0.psn); t.tox += p * (d.tox - e0.tox);
+        t.web += p * (d.web - e0.web); t.absorbs += p * (d.absorbs - e0.absorbs);
+      }
+      return {e: t, w: l.p ?? 1};
     }
+    if (!hasHazard(sideHz(side))) return undefined;
     const a = actors[side][slot];
     if (a.kind !== 'switch' || a.switchTo === undefined) return undefined;
     return {e: a.switchTo === 'unknown' ? entryMean(side, side === 'opp' ? unseenOpp() : benchOf(side)) : entryOne(side, a.switchTo), w: 1};
@@ -419,6 +444,40 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     return (old || (T ? clamp01(tryEst(T) * before(T, X)) : 0)) * (1 - bypassesSub(X));
   };
 
+  // ---- weather and terrain changed by moves this turn (M7c C11) ----
+  type FieldPatch = {weather?: string; terrain?: string | null};
+  const SAME_WEATHER: Readonly<Record<string, RegExp>> = {Sun: /sun|desolate/i, Rain: /rain|primordial/i, Sand: /sand/i, Snow: /snow|hail/i};
+  const fcMemo = new Map<Actor, number>();
+  /** P(the actor's move changes the field): it goes off, the field is not already as set, a terrain clear needs a terrain up, and Defog must land. */
+  const fieldChangeP = (Y: Actor): number => {
+    const spec = Y.kind === 'status' && Y.idx >= 0 && Y.id ? FIELD_MOVE_EFFECT[Y.id] : undefined;
+    if (!spec || state.sides[Y.side].team[Y.idx].fainted) return 0;
+    let p = fcMemo.get(Y);
+    if (p !== undefined) return p;
+    const wxNow = fieldNow.weather ?? '', tNow = fieldNow.terrain ?? '';
+    if (spec.weather && SAME_WEATHER[spec.weather].test(wxNow)) p = 0;
+    else if (spec.terrain && new RegExp(spec.terrain, 'i').test(tNow)) p = 0;
+    else if (spec.terrain === null && !tNow) p = 0;
+    else p = clamp01(tryEst(Y) * (Y.id === 'defog' ? hitsOf(Y).reduce((t, h) => t + h.share * landed(landsCore(Y, h.tSide, h.tSlot)), 0) : 1));
+    fcMemo.set(Y, p);
+    return p;
+  };
+  /** The strongest field change that goes off before `X` acts, and P(it does). One change per hit (a first-order mix). Two mons of one side are a 50/50 split. */
+  const fieldChangeBefore = (X: Actor): {p: number; patch: FieldPatch} | undefined => {
+    let best: {p: number; patch: FieldPatch} | undefined;
+    for (const Y of actors4) {
+      if (Y === X || !Y.id || !FIELD_MOVE_EFFECT[Y.id]) continue;
+      const base = fieldChangeP(Y);
+      if (base <= 1e-9) continue;
+      const p = clamp01(base * (Y.side === X.side ? 0.5 : before(Y, X)));
+      if (p > (best?.p ?? 1e-9)) best = {p, patch: FIELD_MOVE_EFFECT[Y.id]};
+    }
+    return best;
+  };
+  /** The field with a change on it. A Mega Sol attacker keeps its sun. */
+  const patchField = (f: FieldState, patch: FieldPatch, keepSun: boolean): FieldState =>
+    ({...f, ...(patch.weather && !keepSun ? {weather: patch.weather} : {}), ...('terrain' in patch ? {terrain: patch.terrain} : {})});
+
   // ---- the lands-core: everything that stops a hit except redirection and being KO'd ----
   const flags: PairFlags = {spreadBlockedByWideGuard: false, redirected: false, koNeedsOutspeed: false, flinchMe: [0, 0], protectFailsLast: [false, false]};
 
@@ -462,6 +521,11 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     const id = X.id!;
     const wx = (fieldFor(X) ?? fieldNow).weather ?? '';
     let l = accuracyOf(X.move!, {weather: wx});
+    // Thunder, Hurricane and Blizzard after a weather move that goes off first (M7c C11).
+    if (WEATHER_ACCURACY[id] && X.idx >= 0 && abilityIs(X.side, X.idx, MEGA_SOL, X.mega) < 0.5) {
+      const fc = fieldChangeBefore(X);
+      if (fc?.patch.weather) l = (1 - fc.p) * l + fc.p * accuracyOf(X.move!, {weather: fc.patch.weather});
+    }
     if (l < 1 && X.idx >= 0) {
       l = Math.min(1, l * (1 + (COMPOUND_EYES_ACC - 1) * abilityIs(X.side, X.idx, COMPOUND_EYES, X.mega)) * (1 + (WIDE_LENS_ACC - 1) * itemIs(X.side, X.idx, 'Wide Lens')));
     }
@@ -687,12 +751,12 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
   for (const g of actors.me) if (g.idx >= 0 && (g.kind === 'protect' || g.kind === 'wide' || g.kind === 'quick') && lastMover(g)) flags.protectFailsLast[g.slot] = true;
   const allHits = new Map<Actor, Hit[]>();
 
-  const dmgWith = (h: Hit, boost: Boost | undefined, friendGuard: boolean, idxOverride?: number, screen?: 'reflect' | 'lightScreen'): DamageSummary => {
+  const dmgWith = (h: Hit, boost: Boost | undefined, friendGuard: boolean, idxOverride?: number, screen?: 'reflect' | 'lightScreen', chg?: FieldPatch): DamageSummary => {
     const X = h.X;
     if (idxOverride === undefined && h.rep && !h.ally) {
       const mix = leaverAt(h.tSide, h.tSlot)?.mix;
       if (mix && mix.length > 1) {
-        const parts = mix.map(i => dmgWith(h, boost, friendGuard, i, screen));
+        const parts = mix.map(i => dmgWith(h, boost, friendGuard, i, screen, chg));
         const avg = (f: (d: DamageSummary) => number) => parts.reduce((t, d) => t + f(d), 0) / parts.length;
         return {meanPct: avg(d => d.meanPct), minPct: Math.min(...parts.map(d => d.minPct)), maxPct: Math.max(...parts.map(d => d.maxPct)), koProb: avg(d => d.koProb), hpRatio: parts[0].hpRatio, warnings: parts[0].warnings};
       }
@@ -704,6 +768,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
       return X.side === 'me' ? table.ally(X.idx, X.move!, j) : table.oppAlly(X.idx, X.move!, j);
     }
     let fx = fieldFor(X);
+    if (chg) fx = patchField(fx ?? order.field, chg, abilityIs(X.side, X.idx, MEGA_SOL, X.mega) >= 0.5);
     if (SCREEN_BREAKERS.has(X.id!)) {
       // Brick Break, Psychic Fangs and Raging Bull remove the target side's screens before the hit.
       const base = fx ?? order.field;
@@ -752,11 +817,14 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     const pf = h.ally || P.idx < 0 || state.sides[h.tSide].team[P.idx].fainted || P.kind === 'switch' ? 0 : abilityVs(h.X, h.tSide, P.idx, FRIEND_GUARD, P.mega);
     const ps = screenP(h);
     const sk = moveCategory(h.X.move!) === 'Physical' ? 'reflect' : 'lightScreen';
+    const fc = h.ally ? undefined : fieldChangeBefore(h.X);
     const parts: [number, DamageSummary][] = [];
     for (const [wf, fg] of [[pf, true], [1 - pf, false]] as const) {
       for (const [ws, sc] of [[ps, true], [1 - ps, false]] as const) {
-        const w = wf * ws;
-        if (w > 1e-9 || (w > 0 && !parts.length)) parts.push([w, dmgWith(h, boost, fg, undefined, sc ? sk : undefined)]);
+        for (const [wc, cg] of [[fc?.p ?? 0, fc?.patch], [1 - (fc?.p ?? 0), undefined]] as const) {
+          const w = wf * ws * wc;
+          if (w > 1e-9 || (w > 0 && !parts.length)) parts.push([w, dmgWith(h, boost, fg, undefined, sc ? sk : undefined, cg)]);
+        }
       }
     }
     const tot = parts.reduce((t, [w]) => t + w, 0) || 1;
@@ -816,7 +884,8 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     for (const A of [...actors.me, ...actors.opp]) {
       if (A.side === X.side || !A.id || A.idx < 0) continue;
       const base: {c: number; atk: number; spa: number}[] = [];
-      if (A.id === 'partingshot' && A.kind === 'status') base.push({c: 100, atk: -1, spa: -1});
+      const sd = A.kind === 'status' ? STATUS_DROPS[A.id] ?? TARGET_DROP[A.id] : undefined;
+      if (sd && ((sd.atk ?? 0) < 0 || (sd.spa ?? 0) < 0)) base.push({c: 100, atk: Math.min(0, sd.atk ?? 0), spa: Math.min(0, sd.spa ?? 0)});
       else if (A.kind === 'attack') {
         for (const e of SECONDARY[A.id] ?? []) {
           const atk = e.boosts?.atk ?? 0, spa = e.boosts?.spa ?? 0;
@@ -826,7 +895,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
       if (!base.length) continue;
       const hit = hitsOf(A).filter(h => h.tSide === X.side && h.tSlot === X.slot);
       for (const b of base) {
-        const w = hit.reduce((t, h) => t + h.share * landed(landsCore(A, h.tSide, h.tSlot)) * (A.id === 'partingshot' ? 1 : secChance(A, h, b.c)), 0) * tryEst(A) * before(A, X);
+        const w = hit.reduce((t, h) => t + h.share * landed(landsCore(A, h.tSide, h.tSlot)) * (A.kind === 'status' ? 1 : secChance(A, h, b.c)), 0) * tryEst(A) * before(A, X);
         if (w > 1e-6) out.push({w: clamp01(w), atk: b.atk, spa: b.spa});
       }
     }
@@ -1559,8 +1628,11 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
   }
 
   // ---- end of turn: chip, heals and Perish on whoever is in the slot at the end ----
-  const wx = fieldNow.weather ?? '';
-  const terrainNow = fieldNow.terrain ?? '';
+  // A weather or terrain move that probably goes off sets the field the residuals read (M7c C11).
+  let fieldEnd: FieldState = fieldNow;
+  for (const Y of actors4) if (Y.id && FIELD_MOVE_EFFECT[Y.id] && fieldChangeP(Y) >= 0.5) fieldEnd = patchField(fieldEnd, FIELD_MOVE_EFFECT[Y.id], false);
+  const wx = fieldEnd.weather ?? '';
+  const terrainNow = fieldEnd.terrain ?? '';
   for (const side of ['me', 'opp'] as SideId[]) {
    for (const s of SLOTS) {
     const lv = leaverAt(side, s);
@@ -1754,7 +1826,24 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     }
     if (A.kind === 'status') {
       const boost = SELF_BOOSTS[id];
-      if (boost) for (const [k, v] of Object.entries(boost) as [StageStat, number][]) addStage(A.side, A.slot, k, v * flipOf(A.side, A.idx, A.mega) * a);
+      // Growth gives +2 in sun (`data/moves.ts:7875` onModifyMove); a sun move that goes off first counts at its chance (M7c C11).
+      const sunP = id !== 'growth' ? 0 : SAME_WEATHER.Sun.test((fieldFor(A) ?? fieldNow).weather ?? '') ? 1 : (() => { const fc = fieldChangeBefore(A); return fc?.patch.weather === 'Sun' ? fc.p : 0; })();
+      if (boost) for (const [k, v] of Object.entries(boost) as [StageStat, number][]) addStage(A.side, A.slot, k, v * (1 + sunP) * flipOf(A.side, A.idx, A.mega) * a);
+      // Belly Drum and Clangorous Soul (M7c C11): the stages come with an HP cost (paid in the sacrifice pass below); both fail at low HP.
+      const mon0 = state.sides[A.side].team[A.idx];
+      const hcs = hpCostSetup(id, mon0.hpPct, mon0.boosts?.atk ?? 0, flipOf(A.side, A.idx, A.mega));
+      if (hcs) for (const [k, v] of Object.entries(hcs.boosts) as [StageStat, number][]) addStage(A.side, A.slot, k, v * a);
+      // Rest: heals to full and sleeps (counted as `cure.slp`); it fails at full HP, asleep, under Insomnia or Vital Spirit, and on Electric or Misty Terrain.
+      if (id === 'rest') {
+        const grounded = isGrounded(state, {side: A.side, idx: A.idx});
+        const blocked = clamp01(abilityIs(A.side, A.idx, REST_BLOCKERS, A.mega) + (/(electric|misty)/i.test(fieldNow.terrain ?? '') ? grounded : 0));
+        const p = mon0.hpPct < 100 && mon0.status !== 'slp' ? a * (1 - blocked) : 0;
+        if (p > 0) {
+          healBy(A.side, A.slot, 100, p);
+          const wake = clamp01(itemIs(A.side, A.idx, 'Lum Berry') + itemIs(A.side, A.idx, 'Chesto Berry'));
+          statusValue += (A.side === 'me' ? -1 : 1) * p * wv.cure.slp * (1 - wake) + (mon0.status ? (A.side === 'me' ? 1 : -1) * p * wv.cure[mon0.status] : 0);
+        }
+      }
       const ps = id === 'coaching' && A.target?.kind === 'ally' ? partnerSlot(A) : undefined;
       if (ps !== undefined) {
         const P = actors[A.side][ps];
@@ -1844,6 +1933,9 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     const a0 = acts.get(A) ?? 0;
     if (a0 <= 0) continue;
     const sign = A.side === 'me' ? 1 : -1;
+    // Belly Drum and Clangorous Soul pay their HP cost, and fail at low HP (M7c C11).
+    const hcs = A.kind === 'status' ? hpCostSetup(A.id, mon.hpPct, mon.boosts?.atk ?? 0, 1 - 2 * abilityIs(A.side, A.idx, CONTRARY, A.mega)) : undefined;
+    if (hcs) own[A.slot] = Math.min(mon.hpPct, own[A.slot] + a0 * hcs.cost * 100);
     // Substitute: the user pays 1/4 of its max HP (it fails at 25% or less; the Substitute itself is read in the damage totals above).
     if (A.id === 'substitute' && A.kind === 'status' && mon.hpPct > 25 && !mon.volatiles?.substitute) own[A.slot] = Math.min(mon.hpPct, own[A.slot] + a0 * 25);
     // The user faints. Explosion and its kin fail while a Damp mon is on the field; Healing Wish fails with no bench.

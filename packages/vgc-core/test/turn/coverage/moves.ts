@@ -53,7 +53,7 @@ export const MOVE_HAND: Record<string, Entry> = {
   suckerpunch: E('handled', 'fails against Protect, a status move, or a mon that moved first', {where: 'turn/resolve#resolvePair', test: 'cov:sucker-punch'}),
   protect: E('handled', 'Protect chain 1, 1/3, 1/9, reset on any other action', {where: 'turn/movedata#STALL_MOVES', test: 'cov:protect'}),
   lifedew: E('handled', 'heals the user and the partner by 1/4 of their max HP at the end of the turn, capped at full', {where: 'turn/selffx#LIFE_DEW', test: 'cov:life-dew'}),
-  strengthsap: E('handled', 'heals the user by the target\'s Attack stat (stage applied, none at -6) and drops that Attack by 1 through the drop table; the lower Attack does not weaken the target\'s later hits', {where: 'turn/selffx#sapHealPct', test: 'cov:strength-sap'}),
+  strengthsap: E('handled', 'heals the user by the target\'s Attack stat (stage applied, none at -6) and drops that Attack by 1 through the drop table; the lower Attack weakens the target\'s later hits', {where: 'turn/selffx#sapHealPct', test: 'cov:strength-sap'}),
   trick: E('handled', 'swaps items: the target loses its item, the user loses its own, and a Choice lock moves to the target (ValueWeights.choiceLock); fails on Sticky Hold and on a Mega Stone. The Speed change of a Scarf after the swap is not added to this turn\'s order', {where: 'turn/selffx#TRICK_MOVES', test: 'cov:trick'}),
   switcheroo: E('handled', 'swaps items as Trick does', {where: 'turn/selffx#TRICK_MOVES', test: 'cov:trick'}),
   // Honest limits (M7c C2): each names the C-step that closes it.
@@ -130,7 +130,7 @@ export const MOVE_HAND: Record<string, Entry> = {
   ceaselessedge: E('handled', 'damage in the calc; adds a Spikes layer on a hit unless Sheer Force', {where: 'turn/hazards#HAZARD_ON_HIT', test: 'cov:ceaseless-edge', agreed: HAZ}),
   stoneaxe: E('handled', 'damage in the calc; sets Stealth Rock on a hit unless Sheer Force', {where: 'turn/hazards#HAZARD_ON_HIT', test: 'cov:ceaseless-edge', agreed: HAZ}),
   rapidspin: E('handled', 'damage in the calc; on a hit clears the user\'s side hazards and gives +1 Speed', {where: 'turn/hazards#SPIN_CLEARS', test: 'cov:rapid-spin', agreed: HAZ}),
-  defog: E('handled', 'clears the hazards of both sides and the target side\'s screens (valued at ValueWeights.screen); the evasion drop and the terrain clear are not valued', {where: 'turn/hazards#SWEEP_BOTH', test: 'cov:defog', agreed: HAZ}),
+  defog: E('handled', 'clears the hazards of both sides and the target side\'s screens (valued at ValueWeights.screen) and the terrain, which changes the later hits of the turn; the evasion drop is not valued', {where: 'turn/hazards#SWEEP_BOTH', test: 'cov:defog', agreed: HAZ}),
   courtchange: E('handled', 'swaps hazards and screens between the sides; the Tailwind swap is not valued', {where: 'turn/resolve#resolvePair', test: 'cov:court-change', agreed: HAZ}),
   tidyup: E('handled', 'clears the hazards of both sides (cov:tidy-up) and gives the user +1 Attack and Speed', {where: 'turn/hazards#SWEEP_BOTH', test: 'cov:tidy-up', agreed: HAZ}),
   coaching: E('handled', 'the partner gets +1 Attack and Defense when it stays in (Contrary flips it)', {where: 'turn/selffx#COACHING', test: 'cov:coaching'}),
@@ -147,7 +147,6 @@ for (const id of Object.keys(SELF_STAGE)) SELF_EFFECTS[id] = E('handled', 'the u
 // Setup, recovery and screens (M7c C5): one entry per move in the tables, tagged to the family test.
 const LEGAL = new Set<string>(MOVE_IDS);
 const NOTE: Record<string, string> = {
-  growth: 'the boost is flat +1 Attack and Special Attack; the doubled boost in sun is not applied',
   charge: 'the +1 Special Defense is valued; the Electric boost on the next move is not',
   roost: 'heals half of max HP at the end of the turn; the loss of the Flying type for the turn is not modelled',
 };
@@ -164,5 +163,11 @@ for (const id of WEATHER_HEAL) {
 for (const id of Object.keys(SCREEN_MOVES)) {
   if (LEGAL.has(id)) SELF_EFFECTS[id] = E('handled', 'hits on the side after the setter take 2732/4096 (mixed by P(setter first)); later turns valued at ValueWeights.screen; fails when up, Aurora Veil outside snow', {where: 'turn/selffx#SCREEN_MOVES', test: 'cov:screen'});
 }
+
+// HP-cost setup, Rest and Growth (M7c C11).
+SELF_EFFECTS.growth = E('handled', '+1 Attack and Special Attack, +2 in sun (a sun move that goes off first counts at its chance); Contrary flips them', {where: 'turn/selffx#SELF_BOOSTS', test: 'cov:growth'});
+SELF_EFFECTS.bellydrum = E('handled', 'pays half of the max HP and raises Attack to +6; fails at half HP or less and at +6 (Contrary sends it to -6)', {where: 'turn/selffx#hpCostSetup', test: 'cov:belly-drum'});
+SELF_EFFECTS.clangoroussoul = E('handled', 'pays 33% of the max HP and raises every stat by 1; fails at 33% or less', {where: 'turn/selffx#hpCostSetup', test: 'cov:clangorous-soul'});
+SELF_EFFECTS.rest = E('partial', 'heals to full at the end of the turn and counts the sleep as one cure.slp; fails at full HP, asleep, under Insomnia or Vital Spirit and on Electric or Misty Terrain; the two sleeping turns are not played out', {where: 'turn/selffx#REST_BLOCKERS', test: 'cov:rest'});
 
 export const MOVES = compose('move', MOVE_IDS, {...accuracyEntries(), ...derive(MOVE_RULES)}, {...MOVE_HAND, ...SELF_EFFECTS});

@@ -23,7 +23,7 @@ export const SELF_MOVES = set(
   'swordsdance', 'nastyplot', 'calmmind', 'bulkup', 'dragondance', 'substitute', 'bellydrum', 'quiverdance',
   'shellsmash', 'irondefense', 'agility', 'rockpolish', 'recover', 'roost', 'slackoff', 
   'moonlight', 'synthesis', 'morningsun', 'coil', 'growth', 'cosmicpower', 'amnesia',
-  'acidarmor', 'wish', 'rest', 'destinybond', 'focusenergy', 'imprison',
+  'acidarmor', 'wish', 'rest', 'destinybond', 'focusenergy', 'imprison', 'clangoroussoul',
   'ingrain', 'aquaring', 'charge', 'tidyup',
   // M7c C5: self-boost and heal moves (`selffx.ts`); the rest of its tables name moves that are not in gen 0.
   'cottonguard', 'noretreat', 'shelter', 'shiftgear', 'milkdrink', 'lifedew',
@@ -33,6 +33,17 @@ export const FIELD_MOVES = set(
   'trickroom', 'raindance', 'sunnyday', 'sandstorm', 'snowscape', 'electricterrain', 'grassyterrain', 'mistyterrain',
   'psychicterrain', 'gravity', 'haze', 'magicroom', 'wonderroom',
 );
+/**
+ * What a move does to the weather or terrain when it goes off (M7c C11), by the names the calc field uses; `terrain: null` clears it.
+ * Showdown `data/moves.ts` at the pinned ref: Sunny Day :18432 `weather`, Rain Dance :14693, Sandstorm :15712, Snowscape :17186, Electric
+ * Terrain :4512, Grassy :7688, Misty :12170, Psychic :14109 `terrain`; Defog :3477 `this.field.clearTerrain()`. A move that sets the field
+ * that is already up fails (`sim/field.ts:46` for weather, `:136` for terrain).
+ */
+export const FIELD_MOVE_EFFECT: Readonly<Record<string, {weather?: string; terrain?: string | null}>> = {
+  sunnyday: {weather: 'Sun'}, raindance: {weather: 'Rain'}, sandstorm: {weather: 'Sand'}, snowscape: {weather: 'Snow'},
+  electricterrain: {terrain: 'Electric'}, grassyterrain: {terrain: 'Grassy'}, mistyterrain: {terrain: 'Misty'}, psychicterrain: {terrain: 'Psychic'},
+  defog: {terrain: null},
+};
 export const ALLY_ONLY = set('helpinghand', 'aromaticmist', 'coaching');
 /** Pollen Puff and Heal Pulse can go to a partner. Beat Up is left out: it only ever hits foes here. */
 export const ALLY_OPTIONAL = set('pollenpuff', 'healpulse', 'skillswap', 'decorate', 'instruct');
