@@ -15,6 +15,7 @@ import {
 import type {OppActionInfo} from './opponent';
 import {beforeProb, hitInterval, isGrounded, oppPositivePriorityProb, protectSuccess, sumUniformTail, thresholdHit, type OrderCtx} from './order';
 import {speedGain} from './speedcontrol';
+import {EJECT_ITEM, FORCE_IMMUNE, FORCE_SWITCH, PARTING_RESPONSE, RED_CARD_ITEM, SELF_SWITCH} from './pivot';
 import {statusActs, confusionHit, type StatusActs} from './status';
 import type {DamageTable} from './table';
 import {ITEM_FX, ON_HIT_STAGE, RATTLED, SPEED_BOOST, TERRAIN_SEEDS, UNBURDEN, UNBURDEN_STAGES, WEAKNESS_POLICY} from './itemfx';
@@ -79,6 +80,8 @@ interface Actor {
   move?: string; id?: string; mega?: boolean;
   target?: {kind: string; slot?: Slot};
   switchTo?: number | 'unknown';
+  /** The bench mon a pivot move brings in (my side only; M7b A9). */
+  then?: number;
   prio: number;
   /** P(priority above 0), counting the holder's ability (Prankster, Gale Wings). */
   pPos: number;
@@ -109,7 +112,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     const act = my.actions[slot];
     if (!mon || mon.fainted || act.kind === 'pass' || isCommanding(state, 'me', slot)) return a;
     if (act.kind === 'switch') return {...a, kind: 'switch', switchTo: act.to};
-    return classify({...a, move: act.move, mega: !!act.mega, target: act.target}, mon.species);
+    return classify({...a, move: act.move, mega: !!act.mega, target: act.target, then: act.then}, mon.species);
   };
   const oppAct = (slot: Slot): Actor => {
     const info = opp[slot];
@@ -144,7 +147,9 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
   };
 
   // ---- occupants at the time of the hit ----
-  const leaverAt = (side: SideId, slot: Slot): Leaver | undefined => ctx.leavers?.find(l => l.side === side && l.slot === slot);
+  /** Leavers from the caller plus the ones this turn's actions cause: pivots, forced switches, Eject Button, Red Card (M7b A9). */
+  const leaversAll: Leaver[] = [...(ctx.leavers ?? [])];
+  const leaverAt = (side: SideId, slot: Slot): Leaver | undefined => leaversAll.find(l => l.side === side && l.slot === slot);
   const occ = (side: SideId, slot: Slot, rep = false): Occ | undefined => {
     if (rep) {
       const l = leaverAt(side, slot);
@@ -161,6 +166,9 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     return m.fainted ? undefined : {idx: a.idx, hp: m.hpPct};
   };
   const live = (side: SideId): Slot[] => SLOTS.filter(s => actors[side][s].idx >= 0 && !state.sides[side].team[actors[side][s].idx].fainted);
+  /** Team indices that are not on the field and not fainted. */
+  const benchOf = (side: SideId): number[] =>
+    state.sides[side].team.map((_, i) => i).filter(i => !state.sides[side].actives.includes(i) && !state.sides[side].team[i].fainted);
 
   // ---- small probability helpers ----
   /** `mega`: my mon Mega Evolves this turn, so it has the Mega forme's ability. */
@@ -173,6 +181,11 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     let t = 0;
     for (const n of names) t += p[n] ?? 0;
     return clamp01(t);
+  };
+  /** P(a bench mon of the side has one of these abilities), averaged over the bench (the replacement is not known). */
+  const benchRate = (side: SideId, names: ReadonlySet<string>): number => {
+    const b = benchOf(side);
+    return b.length ? b.reduce((s, i) => s + abilityIs(side, i, names), 0) / b.length : 0;
   };
   /** P(the mon holds `name` and it is not used up). */
   const itemIs = (side: SideId, idx: number, name: string): number => {
@@ -402,7 +415,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
   };
   /** A hit on a slot whose occupant leaves goes to the replacement for the part of the time the hitter acts later. */
   const splitLeaves = (X: Actor, hits: Hit[]): Hit[] => {
-    if (!ctx.leavers?.length) return hits;
+    if (!leaversAll.length) return hits;
     const out: Hit[] = [];
     for (const h of hits) {
       const l = h.ally ? undefined : leaverAt(h.tSide, h.tSlot);
@@ -413,8 +426,21 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     }
     return out;
   };
+  const actors4 = [...actors.me, ...actors.opp];
+  // Sleep, freeze, paralysis and confusion (M7b A4). Order in the game: sleep and freeze, flinch, confusion, paralysis.
+  const stat = new Map<Actor, StatusActs>();
+  for (const a of actors4) if (a.kind !== 'switch' && a.kind !== 'pass' && a.idx >= 0 && !state.sides[a.side].team[a.idx].fainted) stat.set(a, statusActs(state, a.side, a.idx, a.move));
+  /** P(a mon is forced out before it acts): forced switches and Eject Button (M7b A9). */
+  const forcedP = new Map<Actor, number>();
+  /** P(the mon gets to try its move): not asleep or frozen, not flinched, not KO'd first, not forced out. */
+  const actsGiven = (A: Actor, tryP: number): number => {
+    const s = stat.get(A);
+    return s ? tryP * (1 - s.selfHit) * s.par : tryP;
+  };
+  const tryOf = (A: Actor, ko: number): number => (stat.get(A)?.pass ?? 1) * (1 - flinch[A.side][A.slot]) * (1 - ko) * (1 - (forcedP.get(A) ?? 0));
+  /** P(the actor's move goes off), before any KO by an attack: the chance a pivot happens needs it. */
+  const tryEst = (A: Actor): number => actsGiven(A, tryOf(A, 0));
   const allHits = new Map<Actor, Hit[]>();
-  for (const X of attackers) allHits.set(X, splitLeaves(X, hitsOf(X)));
 
   const dmg = (h: Hit, boost?: {atk?: number; spa?: number}): DamageSummary => {
     const X = h.X;
@@ -459,10 +485,23 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
   /** Chances that each replacement with Intimidate has entered before X acts (M7b A6). */
   const lateIntimidate = (X: Actor): number[] => {
     const out: number[] = [];
-    for (const l of ctx.leavers ?? []) {
-      if (l.side === X.side || typeof l.to !== 'number' || abilityIs(l.side, l.to, INTIMIDATE) < 0.5) continue;
-      const w = afterLeave(X, l);
+    for (const l of leaversAll) {
+      if (l.side === X.side) continue;
+      const hasIt = typeof l.to === 'number' ? (abilityIs(l.side, l.to, INTIMIDATE) >= 0.5 ? 1 : 0) : benchRate(l.side, INTIMIDATE);
+      if (hasIt <= 0) continue;
+      const w = afterLeave(X, l) * hasIt;
       if (w > 0) out.push(w);
+    }
+    return out;
+  };
+  /** Chances that each Parting Shot landed before X acts: the target side's attackers get -1 Attack and Special Attack. */
+  const latePartingShot = (X: Actor): number[] => {
+    const out: number[] = [];
+    for (const A of [...actors.me, ...actors.opp]) {
+      if (A.side === X.side || A.id !== 'partingshot' || A.kind !== 'status') continue;
+      const hit = hitsOf(A).filter(h => h.tSide === X.side && h.tSlot === X.slot);
+      const w = hit.reduce((s, h) => s + h.share * landed(landsCore(A, h.tSide, h.tSlot)), 0) * tryEst(A) * before(A, X);
+      if (w > 0) out.push(clamp01(w));
     }
     return out;
   };
@@ -478,12 +517,19 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
   };
   /** `spare`: Intimidates the attacker shrugs off (a White Herb undoes one). */
   const intimidatedAll = (h: Hit, spare: number): DamageSummary => {
-    const late = lateIntimidate(h.X);
-    if (!late.length) return intimidatedWith(h, Math.max(0, intimidates[h.X.side] - spare));
-    // Distribution of how many extra Intimidates came in before the hit.
-    let dist = [1];
-    for (const w of late) dist = [...dist, 0].map((p, j) => p * (1 - w) + (j > 0 ? dist[j - 1] * w : 0));
-    const parts = dist.map((w, j) => ({w, d: intimidatedWith(h, Math.max(0, intimidates[h.X.side] + j - spare))})).filter(x => x.w > 1e-12);
+    const late = lateIntimidate(h.X), lateP = latePartingShot(h.X);
+    if (!late.length && !lateP.length) return intimidatedWith(h, Math.max(0, intimidates[h.X.side] - spare), 0);
+    // Distribution of how many extra Intimidates and Parting Shots came in before the hit.
+    const countDist = (ws: number[]): number[] => {
+      let dist = [1];
+      for (const w of ws) dist = [...dist, 0].map((p, j) => p * (1 - w) + (j > 0 ? dist[j - 1] * w : 0));
+      return dist;
+    };
+    const dI = countDist(late), dP = countDist(lateP);
+    const parts: {w: number; d: DamageSummary}[] = [];
+    dI.forEach((wi, j) => dP.forEach((wp, q) => {
+      if (wi * wp > 1e-12) parts.push({w: wi * wp, d: intimidatedWith(h, Math.max(0, intimidates[h.X.side] + j - spare), q)});
+    }));
     if (parts.length === 1) return parts[0].d;
     return {
       meanPct: parts.reduce((s, p) => s + p.w * p.d.meanPct, 0),
@@ -491,21 +537,23 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
       koProb: parts.reduce((s, p) => s + p.w * p.d.koProb, 0), hpRatio: parts[0].d.hpRatio, warnings: parts[0].d.warnings,
     };
   };
-  const intimidatedWith = (h: Hit, n: number): DamageSummary => {
+  /** `n` Intimidates and `ps` Parting Shots lowered the attacker before this hit. */
+  const intimidatedWith = (h: Hit, n: number, ps: number): DamageSummary => {
     const X = h.X;
     const cat = moveCategory(X.move!);
-    if (!n || h.ally || (cat !== 'Physical' && cat !== 'Special')) return dmg(h);
+    if ((!n && !ps) || h.ally || (cat !== 'Physical' && cat !== 'Special')) return dmg(h);
     const mix = new Map<string, number>();
     const add = (ab: string, w: number) => {
       const r = INTIMIDATE_RESPONSE[ab] ?? {atk: -1};
-      const k = cat === 'Physical' ? r.atk : r.spa ?? 0;
+      const q = PARTING_RESPONSE[ab] ?? {atk: -1, spa: -1};
+      const k = (cat === 'Physical' ? r.atk : r.spa ?? 0) * n + (cat === 'Physical' ? q.atk : q.spa) * ps;
       mix.set(String(k), (mix.get(String(k)) ?? 0) + w);
     };
     if (X.side === 'me') add(toMyCalcMon(state.sides.me.team[X.idx], X.mega ? {myForm: megaFormeOf(state.sides.me.team[X.idx])} : {}).ability ?? '', 1);
     else for (const [ab, w] of Object.entries(abilityProbs(state, X.idx))) add(ab, w);
     const parts: {w: number; d: DamageSummary}[] = [];
     for (const [k, w] of mix) {
-      const stage = Number(k) * n;
+      const stage = Number(k);
       parts.push({w, d: dmg(h, stage ? (cat === 'Physical' ? {atk: stage} : {spa: stage}) : undefined)});
     }
     if (parts.length === 1) return parts[0].d;
@@ -519,19 +567,59 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
   const dmgMemo = new Map<Hit, DamageSummary>();
   const dmgOf = (h: Hit) => { let d = dmgMemo.get(h); if (!d) { d = blend(intimidated(h), h); dmgMemo.set(h, d); } return d; };
 
+  // ---- mid-turn exits caused by this turn's actions (M7b A9) ----
+  // Each adds a leaver, so later hits on the slot split between the mon that left and its replacement.
+  const replacementFor = (side: SideId): number | 'unknown' | undefined => {
+    const b = benchOf(side);
+    if (!b.length) return undefined;
+    return side === 'opp' ? 'unknown' : b[0];
+  };
+  const addLeaver = (l: Leaver): void => { if ((l.p ?? 1) > 1e-9 && !leaverAt(l.side, l.slot)) leaversAll.push(l); };
+  for (const A of actors4) {
+    if (A.kind === 'switch' || A.kind === 'pass' || A.idx < 0 || !A.id) continue;
+    const me = {side: A.side, slot: A.slot};
+    const mon = state.sides[A.side].team[A.idx];
+    if (mon.fainted) continue;
+    if (SELF_SWITCH.has(A.id)) {
+      const to = A.side === 'me' ? A.then : replacementFor('opp');
+      if (to === undefined) continue;
+      const foe = A.target?.kind === 'foe';
+      const land = foe ? hitsOf(A).reduce((s, h) => s + h.share * landed(landsCore(A, h.tSide, h.tSlot)), 0) : 1;
+      addLeaver({side: A.side, slot: A.slot, after: me, to, p: clamp01(tryEst(A) * land)});
+    }
+    if (FORCE_SWITCH.has(A.id) && (A.kind === 'attack' || A.kind === 'status')) {
+      for (const h of hitsOf(A)) {
+        const V = actors[h.tSide][h.tSlot];
+        const o = occ(h.tSide, h.tSlot);
+        const to = replacementFor(h.tSide);
+        if (!o || o.idx === 'unknown' || to === undefined || V.kind === 'switch') continue;
+        const p = clamp01(tryEst(A) * h.share * landed(landsCore(A, h.tSide, h.tSlot)) * (1 - abilityIs(h.tSide, o.idx, FORCE_IMMUNE)));
+        if (p <= 0) continue;
+        addLeaver({side: h.tSide, slot: h.tSlot, after: me, to, p});
+        forcedP.set(V, clamp01((forcedP.get(V) ?? 0) + p * before(A, V)));
+      }
+    }
+    if (A.kind !== 'attack') continue;
+    // Eject Button and Red Card: the holder of a surviving hit leaves, or sends the attacker out.
+    for (const h of hitsOf(A)) {
+      const o = occ(h.tSide, h.tSlot);
+      if (h.ally || !o || o.idx === 'unknown') continue;
+      const hit = tryEst(A) * h.share * landed(landsCore(A, h.tSide, h.tSlot)) * (1 - dmg(h).koProb);
+      const pe = hit * itemIs(h.tSide, o.idx, EJECT_ITEM), pr = hit * itemIs(h.tSide, o.idx, RED_CARD_ITEM);
+      const toV = replacementFor(h.tSide), toA = replacementFor(A.side);
+      if (pe > 0 && toV !== undefined) {
+        addLeaver({side: h.tSide, slot: h.tSlot, after: me, to: toV, p: clamp01(pe)});
+        const V = actors[h.tSide][h.tSlot];
+        forcedP.set(V, clamp01((forcedP.get(V) ?? 0) + pe * before(A, V)));
+      }
+      if (pr > 0 && toA !== undefined) addLeaver({side: A.side, slot: A.slot, after: me, to: toA, p: clamp01(pr)});
+    }
+  }
+  for (const X of attackers) allHits.set(X, splitLeaves(X, hitsOf(X)));
+
   // ---- P(acts), two passes ----
   const acts = new Map<Actor, number>();
-  const actors4 = [...actors.me, ...actors.opp];
-  // Sleep, freeze, paralysis and confusion (M7b A4). Order in the game: sleep and freeze, flinch, confusion, paralysis.
-  const stat = new Map<Actor, StatusActs>();
-  for (const a of actors4) if (a.kind !== 'switch' && a.kind !== 'pass' && a.idx >= 0 && !state.sides[a.side].team[a.idx].fainted) stat.set(a, statusActs(state, a.side, a.idx, a.move));
-  /** P(the mon gets to try its move): not asleep or frozen, not flinched, not KO'd first. */
   const tries = new Map<Actor, number>();
-  const actsGiven = (A: Actor, tryP: number): number => {
-    const s = stat.get(A);
-    return s ? tryP * (1 - s.selfHit) * s.par : tryP;
-  };
-  const tryOf = (A: Actor, ko: number): number => (stat.get(A)?.pass ?? 1) * (1 - flinch[A.side][A.slot]) * (1 - ko);
   for (const a of actors4) {
     const t = a.kind === 'switch' || a.kind === 'pass' ? 0 : tryOf(a, 0);
     tries.set(a, t);
@@ -573,6 +661,9 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
   /** Damage and KO chance of the replacement in a slot whose occupant leaves (M7b A6). */
   const repDmg: Record<SideId, [number, number]> = {me: [0, 0], opp: [0, 0]};
   const repKo: Record<SideId, [number, number]> = {me: [0, 0], opp: [0, 0]};
+  /** Same for the mon that was in the slot at the start, when it may leave (a leaver with p below 1 keeps both). */
+  const origDmg: Record<SideId, [number, number]> = {me: [0, 0], opp: [0, 0]};
+  const origKo: Record<SideId, [number, number]> = {me: [0, 0], opp: [0, 0]};
   for (const tSide of ['opp', 'me'] as SideId[]) {
     for (const ts of SLOTS) for (const rep of leaverAt(tSide, ts) ? [false, true] : [false]) {
       const o = occ(tSide, ts, rep);
@@ -613,7 +704,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
       const dmgTo = tSide === 'opp' ? dealt : taken, koTo = tSide === 'opp' ? koOpp : koMe;
       dmgTo[ts] += dm;
       koTo[ts] = clamp01(1 - (1 - koTo[ts]) * (1 - ko));
-      if (rep) { repDmg[tSide][ts] = dm; repKo[tSide][ts] = ko; }
+      if (rep) { repDmg[tSide][ts] = dm; repKo[tSide][ts] = ko; } else { origDmg[tSide][ts] = dm; origKo[tSide][ts] = ko; }
     }
   }
 
@@ -761,6 +852,30 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     }
   }
 
+  // Parting Shot: the target loses 1 Attack and 1 Special Attack when the move lands (M7b A9).
+  for (const X of attackers) {
+    if (X.id !== 'partingshot' || X.kind !== 'status') continue;
+    const a = acts.get(X) ?? 0;
+    for (const h of allHits.get(X)!) {
+      const o = occ(h.tSide, h.tSlot, h.rep);
+      if (!o || o.idx === 'unknown' || h.ally) continue;
+      const p = a * h.share * coreOf(h);
+      if (p <= 0) continue;
+      dropP[h.tSide][h.tSlot] = Math.max(dropP[h.tSide][h.tSlot], p);
+      const r = PARTING_RESPONSE;
+      let atk = 0, spa = 0, tot = 0;
+      if (h.tSide === 'me') {
+        const q = r[toMyCalcMon(state.sides.me.team[o.idx]).ability ?? ''] ?? {atk: -1, spa: -1};
+        atk = q.atk; spa = q.spa; tot = 1;
+      } else {
+        for (const [ab, w] of Object.entries(abilityProbs(state, o.idx))) { const q = r[ab] ?? {atk: -1, spa: -1}; atk += w * q.atk; spa += w * q.spa; tot += w; }
+        if (tot > 0) { atk /= tot; spa /= tot; }
+      }
+      addStage(h.tSide, h.tSlot, 'atk', atk * p);
+      addStage(h.tSide, h.tSlot, 'spa', spa * p);
+    }
+  }
+
   // White Herb: the first stat drop is undone and the item is used up, so the negative stages of a holder are cancelled (M7b A7).
   for (const side of ['me', 'opp'] as SideId[]) {
     for (const s of SLOTS) {
@@ -789,30 +904,34 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
   const wx = fieldNow.weather ?? '';
   const terrainNow = fieldNow.terrain ?? '';
   for (const side of ['me', 'opp'] as SideId[]) {
-    for (const s of SLOTS) {
-      const lv = leaverAt(side, s);
-      const o = occ(side, s, !!lv);
+   for (const s of SLOTS) {
+    const lv = leaverAt(side, s);
+    // A leaver that may not go (p below 1): the mon that started and its replacement both count, weighted.
+    for (const rep of lv ? [false, true] : [false]) {
+      const wRep = !lv ? 1 : rep ? lv.p ?? 1 : 1 - (lv.p ?? 1);
+      if (wRep <= 1e-9) continue;
+      const o = occ(side, s, rep);
       if (!o || o.idx === 'unknown') continue;
       const idx = o.idx;
       const m = state.sides[side].team[idx];
       const A = actors[side][s];
-      const mega = !lv && A.kind !== 'switch' && A.mega;
+      const mega = !rep && A.kind !== 'switch' && A.mega;
       const koNow = side === 'me' ? koMe : koOpp;
-      const alive = lv ? 1 - repKo[side][s] : 1 - koNow[s];
-      const hpLeft = Math.max(0, o.hp - (lv ? repDmg[side][s] : side === 'me' ? taken[s] : dealt[s]));
+      const alive = wRep * (rep ? 1 - repKo[side][s] : lv ? 1 - origKo[side][s] : 1 - koNow[s]);
+      const hpLeft = Math.max(0, o.hp - (rep ? repDmg[side][s] : lv ? origDmg[side][s] : side === 'me' ? taken[s] : dealt[s]));
       // Terrain seeds: eaten when the terrain starts under the holder or the holder enters under it (M7b A7).
       const seed = TERRAIN_SEEDS[(/(electric|grassy|psychic|misty)/i.exec(terrainNow)?.[1] ?? '').toLowerCase()];
-      if (seed && (terrainNow !== (order.field.terrain ?? '') || A.kind === 'switch' || lv)) {
+      if (seed && (terrainNow !== (order.field.terrain ?? '') || A.kind === 'switch' || rep)) {
         const pSeed = alive * itemIs(side, idx, seed.item);
         for (const [k, v] of Object.entries(seed.stage) as [StageStat, number][]) addStage(side, s, k, v * pSeed);
         unburdenGain(side, s, idx, pSeed);
       }
       // Speed Boost: +1 Speed at the end of each turn after the one it came in. Rattled: +1 Speed per Intimidate against it.
-      if (A.kind !== 'switch' && !lv) addStage(side, s, 'spe', alive * abilityIs(side, idx, SPEED_BOOST, mega));
+      if (A.kind !== 'switch' && !rep) addStage(side, s, 'spe', alive * abilityIs(side, idx, SPEED_BOOST, mega));
       if (intimidates[side] > 0) addStage(side, s, 'spe', alive * intimidates[side] * abilityIs(side, idx, RATTLED, mega));
       if (m.volatiles?.perish === 1 && A.kind !== 'switch') {
         eot[side][s] -= alive * hpLeft;
-        koNow[s] = 1;
+        koNow[s] = clamp01(1 - (1 - koNow[s]) * (1 - wRep));
         continue;
       }
       const guard = abilityIs(side, idx, MAGIC_GUARD, mega);
@@ -839,6 +958,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
       }
       eot[side][s] += alive * (Math.min(heal, 100 - hpLeft) - Math.min(chip, hpLeft));
     }
+   }
   }
 
   const koBefore: Record<SideId, [number, number]> = {me: [0, 0], opp: [0, 0]};

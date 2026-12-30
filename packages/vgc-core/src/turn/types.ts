@@ -14,7 +14,8 @@ export type TargetRef =
   | {kind: 'self'} | {kind: 'side'} | {kind: 'field'};
 
 export type Action =
-  | {kind: 'move'; slot: Slot; move: string; target: TargetRef; mega?: true}
+  /** `then`: the bench mon a pivot move (U-turn, Parting Shot, ...) switches to; absent with an empty bench (M7b A9). */
+  | {kind: 'move'; slot: Slot; move: string; target: TargetRef; mega?: true; then?: number}
   | {kind: 'switch'; slot: Slot; to: number}
   | {kind: 'pass'; slot: Slot};
 

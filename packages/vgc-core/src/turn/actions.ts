@@ -6,6 +6,7 @@ import type {BattleState, MonState, Slot} from '../state/types';
 import type {SideId, Warning} from '../types';
 import {TURN_CONFIG} from './config';
 import {moveId, targetClass} from './movedata';
+import {SELF_SWITCH} from './pivot';
 import type {Action, JointAction, TargetRef, TurnConfig} from './types';
 
 const SLOTS: readonly Slot[] = [0, 1];
@@ -113,6 +114,7 @@ export function legalActions(state: BattleState, slot: Slot, cfg: TurnConfig = T
 
   const mega = canMega(state, mon);
   const out: Action[] = [];
+  const bench = state.sides.me.team.flatMap((t, i) => (t.brought && !t.fainted && !t.active ? [i] : []));
   for (const m of moves) {
     const targets: TargetRef[] = [];
     const cls = targetClass(m);
@@ -126,9 +128,13 @@ export function legalActions(state: BattleState, slot: Slot, cfg: TurnConfig = T
     if (cls === 'side') targets.push({kind: 'side'});
     if (cls === 'field') targets.push({kind: 'field'});
     if (cls === 'ally' && partner) targets.push({kind: 'ally'});
+    // A pivot move comes once for each bench mon it can switch to; with an empty bench it is a plain move.
+    const thens: (number | undefined)[] = SELF_SWITCH.has(moveId(m)) && bench.length ? bench : [undefined];
     for (const target of targets) {
-      out.push({kind: 'move', slot, move: m, target});
-      if (mega) out.push({kind: 'move', slot, move: m, target, mega: true});
+      for (const then of thens) {
+        out.push({kind: 'move', slot, move: m, target, ...(then === undefined ? {} : {then})});
+        if (mega) out.push({kind: 'move', slot, move: m, target, mega: true, ...(then === undefined ? {} : {then})});
+      }
     }
   }
   const trapped = trappedByShadowTag(state, 'me', mon);
@@ -146,7 +152,7 @@ const TARGET_CODE = (t: TargetRef): string =>
 export function actionKey(a: Action): string {
   if (a.kind === 'pass') return 'p';
   if (a.kind === 'switch') return `s:${a.to}`;
-  return `m:${moveId(a.move)}:${TARGET_CODE(a.target)}${a.mega ? ':M' : ''}`;
+  return `m:${moveId(a.move)}:${TARGET_CODE(a.target)}${a.mega ? ':M' : ''}${a.then === undefined ? '' : `>${a.then}`}`;
 }
 
 /** Stable key of a joint action: `slot0|slot1`. Keys are the tie-break everywhere. */
@@ -161,6 +167,10 @@ export function legalJoints(state: BattleState, cfg: TurnConfig = TURN_CONFIG, w
     for (const y of a1) {
       if (x.kind === 'switch' && y.kind === 'switch' && x.to === y.to) continue;
       if (x.kind === 'move' && y.kind === 'move' && x.mega && y.mega) continue;
+      // Two of my mons cannot both go to the same bench mon.
+      const xs = x.kind === 'switch' ? x.to : x.kind === 'move' ? x.then : undefined;
+      const ys = y.kind === 'switch' ? y.to : y.kind === 'move' ? y.then : undefined;
+      if (xs !== undefined && xs === ys) continue;
       const actions: [Action, Action] = [x, y];
       out.push({actions, key: jointKey(actions)});
     }
@@ -174,12 +184,13 @@ const plainName = (mon: MonState): string => currentForme(mon).replace(/-Mega(-[
 export function actionLabel(state: BattleState, a: Action): string {
   if (a.kind === 'pass') return 'Pass';
   if (a.kind === 'switch') return `Switch to ${plainName(state.sides.me.team[a.to])}`;
-  return a.mega ? `${a.move} (Mega)` : a.move;
+  const name = a.mega ? `${a.move} (Mega)` : a.move;
+  return a.then === undefined ? name : `${name} → ${plainName(state.sides.me.team[a.then])}`;
 }
 
 /** One slot of a partly observed joint. Missing fields match anything. */
 export type ObservedMine =
-  | {kind: 'move'; move: string; target?: TargetRef; mega?: boolean}
+  | {kind: 'move'; move: string; target?: TargetRef; mega?: boolean; then?: number}
   | {kind: 'switch'; to?: number};
 
 const sameTarget = (a: TargetRef, b: TargetRef): boolean => TARGET_CODE(a) === TARGET_CODE(b);
@@ -196,6 +207,7 @@ export function matchJoint(observed: readonly [ObservedMine | undefined, Observe
     if (a.kind !== 'move' || moveId(a.move) !== moveId(o.move)) return false;
     if (o.target && !sameTarget(o.target, a.target)) return false;
     if (o.mega !== undefined && !!a.mega !== o.mega) return false;
+    if (o.then !== undefined && a.then !== o.then) return false;
     return true;
   });
 }
