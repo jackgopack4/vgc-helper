@@ -28,7 +28,7 @@ import {statusActs, confusionHit, FULL_PARALYSIS, STATUS_BLOCKERS, SWEET_VEIL, t
 import type {DamageTable} from './table';
 import {ITEM_FX, ON_HIT_STAGE, RATTLED, SPEED_BOOST, TERRAIN_SEEDS, UNBURDEN, UNBURDEN_STAGES, WEAKNESS_POLICY} from './itemfx';
 import {CONTRARY, DRAIN, HEATPROOF, MAGIC_GUARD, NATURAL_CURE, POISON_HEAL, RECOIL, RECOIL_IMMUNE, REGENERATOR, RESIDUAL, SAND_IMMUNE_ABILITIES, SAND_IMMUNE_TYPES, SELF_STAGE, USER_HP_COST} from './residual';
-import type {JointAction, StageDelta, StageStat, TurnConfig} from './types';
+import type {Action, JointAction, StageDelta, StageStat, TargetRef, TurnConfig} from './types';
 
 export interface ResolveCtx {
   /** The truncated view the table was built on. */
@@ -436,6 +436,8 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
   /** P(the mon is paralysed / burned by a faster move before it acts this turn) (M7c C12b). Sleep joins `forcedP`: it never wakes the same turn. */
   const parP = new Map<Actor, number>();
   const burnP = new Map<Actor, number>();
+  /** Encore locks that land before the target acts: the repeated move's own effect is added at the end (M7c C12d). */
+  const encoreRuns: {V: Actor; move: string; p: number; lastTarget?: 0 | 1}[] = [];
   // ---- Substitute (M7c C7) ----
   /** P(the move goes through a Substitute): sound moves, `bypasssub` moves and Infiltrator. */
   const bypassesSub = (X: Actor): number => {
@@ -1190,7 +1192,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
       }
     }
     // Encore (M7c C6): a target whose last move differs from its chosen move is locked back to the last one, so the chosen action is lost.
-    // The locked move's own effect this turn is not added (it replaces a move that the pair already scored).
+    // The repeated move's own effect is added at the end of `resolvePair` (`encoreExtra`).
     if (A.id === 'encore') {
       for (const h of hitsOf(A)) {
         const V = actors[h.tSide][h.tSlot];
@@ -1201,7 +1203,10 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
         if (!tm.lastMove || !lm || lm.flags?.failencore || tm.volatiles?.encore || moveId(tm.lastMove) === V.id) continue;
         // Mental Herb keeps the chosen action (`data_mods_champions_moves.ts:289` Encore `onStart`, `changeAction` unless `hasItem('mentalherb')`).
         const p = clamp01(tryEst(A) * h.share * landed(landsCore(A, h.tSide, h.tSlot)) * before(A, V) * (1 - itemIs(h.tSide, o.idx, 'Mental Herb')));
-        if (p > 0) forcedP.set(V, clamp01((forcedP.get(V) ?? 0) + p));
+        if (p > 0) {
+          forcedP.set(V, clamp01((forcedP.get(V) ?? 0) + p));
+          encoreRuns.push({V, move: tm.lastMove, p, lastTarget: tm.lastTarget});
+        }
       }
     }
     // Imprison (M7c C6): the opposing mons cannot use a move the user has. This turn it stops a foe that has not moved yet and
@@ -2110,6 +2115,44 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
         const gain = a0 * cm.k * back;
         if (gain > 0 && X.idx >= 0) foeDmg[X.slot] = Math.min(tgt.hpPct, foeDmg[X.slot] + gain);
       }
+    }
+  }
+
+  // ---- Encore: the repeated move's own effect (M7c C12d) ----
+  // The target repeats its last move instead of its chosen one. The move goes through this same function with every other actor
+  // passing, so accuracy, P(acts), Protect's 1/3 chain and the self-move effects all come from the existing paths; the result is added
+  // with the weight P(Encore lands before the target acts). A single-target attack goes to the slot it last aimed at if that foe is
+  // still there, else 50/50 over the foe slots. Field, side and ally moves have no effect. The extra run ignores the order against
+  // the other actors, and a repeated Protect does not block this turn's later hits (`lim:encore-effect`).
+  for (const e of encoreRuns) {
+    const L = e.move, cls = targetClass(L);
+    const V = e.V, foeSide = other(V.side);
+    let tgts: [TargetRef, number][];
+    if (cls === 'self' || cls === 'spreadFoes' || cls === 'spreadAll') tgts = [[{kind: cls}, 1]];
+    else if (cls === 'foe') {
+      const live2 = SLOTS.filter(s => occ(foeSide, s));
+      if (!live2.length) continue;
+      tgts = e.lastTarget !== undefined && live2.includes(e.lastTarget) ? [[{kind: 'foe', slot: e.lastTarget}, 1]] : live2.map(s => [{kind: 'foe', slot: s} as TargetRef, 1 / live2.length]);
+    } else continue;
+    for (const [target, w] of tgts) {
+      const idle = (slot: Slot): OppActionInfo => ({action: {kind: 'pass', slot}, weight: 1, kind: 'pass', hits: [], score: 0});
+      const myPass = (slot: Slot): Action => ({kind: 'pass', slot});
+      const run = V.side === 'me'
+        ? resolvePair(ctx, {actions: V.slot === 0 ? [{kind: 'move', slot: 0, move: L, target}, myPass(1)] : [myPass(0), {kind: 'move', slot: 1, move: L, target}], key: 'encore'}, [idle(0), idle(1)])
+        : resolvePair(ctx, {actions: [myPass(0), myPass(1)], key: 'encore'}, [0, 1].map(s => s === V.slot
+          ? {action: {kind: 'move', slot: V.slot, idx: V.idx, move: L, target}, weight: 1, kind: /^(protect|detect)$/i.test(L) ? 'protect' : 'move', hits: [], score: 0} as OppActionInfo
+          : idle(s as Slot)) as [OppActionInfo, OppActionInfo]);
+      const k = e.p * w;
+      for (const s of SLOTS) {
+        dealt[s] += k * run.dealt[s]; taken[s] += k * run.taken[s];
+        koOpp[s] = clamp01(1 - (1 - koOpp[s]) * (1 - k * run.koOpp[s])); koMe[s] = clamp01(1 - (1 - koMe[s]) * (1 - k * run.koMe[s]));
+        for (const sd of ['me', 'opp'] as SideId[]) {
+          eot[sd][s] += k * (run.eot?.[sd][s] ?? 0);
+          for (const [st, v] of Object.entries(run.stages?.[sd][s] ?? {}) as [StageStat, number][]) stages[sd][s][st] = (stages[sd][s][st] ?? 0) + k * v;
+        }
+      }
+      fieldDelta.tailwind += k * run.fieldDelta.tailwind; fieldDelta.trickRoom += k * run.fieldDelta.trickRoom;
+      statusValue += k * run.statusValue;
     }
   }
 

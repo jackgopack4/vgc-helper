@@ -81,6 +81,8 @@ export interface MonState {
   /** This turn's Protect-family move failed (the event said so). A Protect that was the turn's last move also fails; `TurnEnded` checks that. */
   protectFailed?: boolean;
   lastMove?: string;
+  /** The foe slot that the last move aimed at, when it aimed at one foe (M7c C12d: an Encore repeats the move at this slot). */
+  lastTarget?: 0 | 1;
   volatiles?: Volatiles;
 }
 

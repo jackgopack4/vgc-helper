@@ -243,7 +243,7 @@ export function apply(state: BattleState, ev: BattleEvent): ApplyResult {
         slot = outSlot;
         const outMon = next.sides[ev.side].team[out];
         const left = formeAfterSwitchOut(outMon.form ?? outMon.species);
-        next = patchMon(next, ev.side, out, {active: false, slot: undefined, boosts: zeroBoosts(), protectStreak: 0, usedProtectThisTurn: false, protectFailed: undefined, turnsActive: 0, lastMove: undefined, volatiles: afterLeaving(outMon),
+        next = patchMon(next, ev.side, out, {active: false, slot: undefined, boosts: zeroBoosts(), protectStreak: 0, usedProtectThisTurn: false, protectFailed: undefined, turnsActive: 0, lastMove: undefined, lastTarget: undefined, volatiles: afterLeaving(outMon),
           ...(left ? {form: toId(left) === toId(outMon.species) ? undefined : left} : {})});
         actives[slot] = null;
       } else if (slot === undefined) {
@@ -288,7 +288,7 @@ export function apply(state: BattleState, ev: BattleEvent): ApplyResult {
       }
       const moved = patchMon(state, ev.side, a.idx, {
         ...(vols === a.mon.volatiles ? {} : {volatiles: vols}),
-        revealed: {...a.mon.revealed, moves}, lastMove: move,
+        revealed: {...a.mon.revealed, moves}, lastMove: move, lastTarget: foeSlotOf(state, ev.side, ev.target),
         allySwitchStreak: id === 'allyswitch' ? (a.mon.lastMove && toId(a.mon.lastMove) === 'allyswitch' ? (a.mon.allySwitchStreak ?? 0) + 1 : 1) : 0,
         usedProtectThisTurn: isProtect || a.mon.usedProtectThisTurn,
         movedThisTurn: true,
@@ -553,4 +553,12 @@ export function applyAll(state: BattleState, events: BattleEvent[]): {state: Bat
 export function undo(state: BattleState): ApplyResult {
   if (!state.prev) return err('NothingToUndo', 'no earlier state to go back to');
   return {ok: true, state: state.prev, warnings: []};
+}
+
+/** The slot of the foe that a move aimed at (`target` is a species), or undefined for no single foe (M7c C12d). */
+function foeSlotOf(state: BattleState, side: 'me' | 'opp', target: string | undefined): 0 | 1 | undefined {
+  if (target === undefined) return undefined;
+  const foe = findMon(state, side === 'me' ? 'opp' : 'me', target);
+  const slot = foe < 0 ? undefined : state.sides[side === 'me' ? 'opp' : 'me'].team[foe].slot;
+  return slot === 0 || slot === 1 ? slot : undefined;
 }

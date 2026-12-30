@@ -108,7 +108,8 @@ describe('moves that act within the turn (M7c C6)', () => {
   const world = (lead: ReturnType<typeof mk>, events: Record<string, unknown>[] = [], opp = OPP) => scenario({me: [lead, KING, mk('Gardevoir', 'Modest', [0, 0, 0, 32, 0, 32], {moves: ['Moonblast']}), KING], opp, events});
 
   it('cov:encore-lock Encore replaces a slower foe\'s chosen move with the one it used last', () => {
-    const last = (m: string) => [{type: 'MoveUsed', side: 'opp', species: 'Incineroar', move: m}, ...reveal('Incineroar', 'Intimidate', 'Sitrus Berry')];
+    // Aimed at Sneasler (slot 0): since C12d the repeated Flare Blitz is added at the old target, so slot 1 reads the lost Knock Off alone.
+    const last = (m: string) => [{type: 'MoveUsed', side: 'opp', species: 'Incineroar', move: m, target: 'Sneasler'}, ...reveal('Incineroar', 'Intimidate', 'Sitrus Berry')];
     const hurt = (events: Record<string, unknown>[], my: ReturnType<typeof mv>) => {
       const s = world(FAST(['Encore', 'Close Combat']), events);
       return resolvePair(ctxOf(s), joint(my, pass(1)), [oppMove(s, 0, 'Knock Off', {kind: 'foe', slot: 1}), oppPass(1)]).taken[1];

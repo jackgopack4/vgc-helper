@@ -53,13 +53,14 @@ describe('limits that the registry states (M7c C12a)', () => {
     expect(both.taken[1]).toBeCloseTo(alone.taken[1], 6);
   });
 
-  it('lim:encore-effect an Encore that replaces a slower foe\'s move does not add the repeated move\'s own effect', () => {
+  it('lim:encore-effect a Protect that Encore makes the foe repeat does not block my slower partner\'s hit', () => {
     const user = mkSet('Sneasler', 'Jolly', [0, 32, 0, 0, 0, 32], {moves: ['Encore', 'Protect']});
-    const events = [{type: 'MoveUsed', side: 'opp', species: 'Incineroar', move: 'Swords Dance'}];
-    const s = scenario({me: [user, KING, KING, KING], opp: OPP, oppLead: [1, 0], events});
-    const o = resolvePair(ctxOf(s), joint(mv(0, 'Encore', FOE0), pass(1)), [oppMove(s, 0, 'Knock Off', {kind: 'foe', slot: 1}), oppPass(1)]);
-    expect(o.taken[1]).toBeLessThan(1);
-    expect(o.stages?.opp[0].atk ?? 0).toBeCloseTo(0, 9);
+    const slow = mkSet('Kingambit', 'Adamant', [0, 32, 0, 0, 0, 0], {moves: ['Iron Head', 'Protect']});
+    const events = [{type: 'MoveUsed', side: 'opp', species: 'Incineroar', move: 'Protect'}, {type: 'AbilityRevealed', side: 'opp', species: 'Incineroar', ability: 'Intimidate'}, {type: 'ItemRevealed', side: 'opp', species: 'Incineroar', item: 'Sitrus Berry'}];
+    const s = scenario({me: [user, slow, KING, KING], opp: OPP, oppLead: [1, 0], events});
+    const run = (a: ReturnType<typeof mv>) => resolvePair(ctxOf(s), joint(a, mv(1, 'Iron Head', FOE0)), [oppMove(s, 0, 'Knock Off', {kind: 'foe', slot: 1}), oppPass(1)]).dealt[0];
+    expect(run(pass(0))).toBeGreaterThan(1);
+    expect(run(mv(0, 'Encore', FOE0))).toBeCloseTo(run(pass(0)), 6);
   });
 
   it('lim:roost-flying a Ground hit after Roost still does nothing to the Flying type', () => {
