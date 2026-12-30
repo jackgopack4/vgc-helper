@@ -7,10 +7,10 @@ Gap gate: no `gap`, no `deferred` without `agreed`, and no `partial` that values
 
 | kind | calc | handled | partial | gap | inert | deferred | auto | total |
 |---|---|---|---|---|---|---|---|---|
-| ability | 46 | 66 | 6 | 99 | 11 | 0 | 132 | 228 |
+| ability | 46 | 66 | 9 | 96 | 11 | 0 | 132 | 228 |
 | item | 43 | 112 | 3 | 19 | 1 | 0 | 44 | 178 |
-| move | 118 | 159 | 103 | 155 | 0 | 0 | 250 | 535 |
-| condition | 0 | 26 | 9 | 3 | 0 | 0 | 1 | 38 |
+| move | 118 | 164 | 114 | 139 | 0 | 0 | 250 | 535 |
+| condition | 0 | 26 | 10 | 2 | 0 | 0 | 1 | 38 |
 | species | 0 | 92 | 7 | 10 | 0 | 0 | 0 | 109 |
 
 ## Gate failures (0)
@@ -20,7 +20,7 @@ Entries at or above the gate that are a gap, a deferred without `agreed`, or a p
 | kind | id | weight | cover | closes in | note |
 |---|---|---|---|---|---|
 
-## Gaps with weight (167)
+## Gaps with weight (157)
 
 | kind | id | weight | cover | closes in | note |
 |---|---|---|---|---|---|
@@ -30,7 +30,6 @@ Entries at or above the gate that are a gap, a deferred without `agreed`, or a p
 | ability | thermalexchange | 0.0037 | gap | M8+ | burn immunity and +1 Attack when hit by Fire are not modelled |
 | move | glaiverush | 0.0035 | gap (auto) | A11? | hooks onAccuracy/onBeforeMove/onStart |
 | move | toxic | 0.0032 | gap (auto) | A11? | status move [accuracy from accuracy.gen] |
-| ability | trace | 0.0029 | gap | C7 | ability copy not modelled |
 | move | steelroller | 0.0026 | gap (auto) | A11? | hooks onAfterSubDamage/onHit/onTry |
 | ability | spicyspray | 0.0025 | gap | M8+ | burns the attacker on contact when hit is not modelled |
 | move | faketears | 0.0021 | gap (auto) | A11? | status move |
@@ -38,8 +37,6 @@ Entries at or above the gate that are a gap, a deferred without `agreed`, or a p
 | ability | illusion | 0.0019 | gap | M8+ | disguise not modelled |
 | move | doubleshock | 0.0017 | gap (auto) | A11? | hooks onHit/onTryMove |
 | move | leechseed | 0.0017 | gap (auto) | A11? | status move [accuracy from accuracy.gen] |
-| move | finalgambit | 0.0016 | gap | C7 | the user faints and deals its HP as damage |
-| move | allyswitch | 0.0016 | gap | C7 | does not swap slots |
 | ability | frisk | 0.0015 | gap (auto) | A10? | hooks: onStart |
 | move | soak | 0.0015 | gap (auto) | A11? | status move |
 | ability | berserk | 0.0014 | gap (auto) | A10? | hooks: onAfterMoveSecondary, onDamage, onTryEatItem |
@@ -68,16 +65,12 @@ Entries at or above the gate that are a gap, a deferred without `agreed`, or a p
 | ability | eelevate | 0.0007 | gap (auto) | A10? | hooks: onSourceAfterFaint |
 | ability | aromaveil | 0.0006 | gap (auto) | A10? | hooks: onAllyTryAddVolatile |
 | ability | sapsipper | 0.0006 | gap (auto) | A10? | hooks: onAllyTryHitSide, onTryHit |
-| move | entrainment | 0.0006 | gap | C7 | ability change is not modelled |
-| ability | wanderingspirit | 0.0006 | gap | C7 | ability swap on contact not modelled |
 | ability | electromorphosis | 0.0006 | gap (auto) | A10? | hooks: onDamagingHit |
 | move | minimize | 0.0006 | gap (auto) | A11? | status move |
-| move | simplebeam | 0.0006 | gap | C7 | ability change is not modelled |
 | ability | pickpocket | 0.0006 | gap (auto) | A10? | hooks: onAfterMoveSecondary |
 | move | transform | 0.0005 | gap (auto) | A11? | status move |
 | ability | imposter | 0.0005 | gap | M8+ | transform not modelled |
 | move | torchsong | 0.0005 | gap (auto) | A11? | secondary > 30% |
-| ability | mummy | 0.0005 | gap | C7 | ability change on contact not modelled |
 | move | psychup | 0.0004 | gap (auto) | A11? | status move |
 | move | scaryface | 0.0004 | gap (auto) | A11? | status move |
 | ability | snowcloak | 0.0004 | gap (auto) | A10? | hooks: onImmunity, onModifyAccuracy |
@@ -96,7 +89,6 @@ Entries at or above the gate that are a gap, a deferred without `agreed`, or a p
 | ability | screencleaner | 0.0003 | gap (auto) | A10? | hooks: onStart |
 | move | sheercold | 0.0003 | gap | M8+ | one-hit KO; the calc returns 0 |
 | ability | waterabsorb | 0.0003 | gap (auto) | A10? | hooks: onTryHit |
-| move | explosion | 0.0003 | gap | C7 | the user faints; not counted in koMe |
 | move | alluringvoice | 0.0003 | gap (auto) | A11? | hooks onHit; secondary > 30% |
 | move | painsplit | 0.0003 | gap (auto) | A11? | status move |
 | ability | innardsout | 0.0002 | gap (auto) | A10? | hooks: onDamagingHit |
@@ -113,7 +105,6 @@ Entries at or above the gate that are a gap, a deferred without `agreed`, or a p
 | ability | raindish | 0.0002 | gap (auto) | A10? | hooks: onWeather |
 | ability | harvest | 0.0002 | gap (auto) | A10? | hooks: onResidual |
 | ability | cudchew | 0.0002 | gap (auto) | A10? | hooks: onEatItem, onResidual |
-| move | mirrorcoat | 0.0002 | gap | C7 | returns special damage |
 | ability | gooey | 0.0002 | gap (auto) | A10? | hooks: onDamagingHit |
 | ability | quickdraw | 0.0001 | gap (auto) | A10? | hooks: onFractionalPriority |
 | move | endeavor | 0.0001 | gap (auto) | A11? | variable or fixed damage (base power 0 in the dex) |
@@ -167,7 +158,6 @@ Entries at or above the gate that are a gap, a deferred without `agreed`, or a p
 | ability | receiver | 0.0000 | gap (auto) | A10? | hooks: onAllyFaint |
 | ability | minus | 0.0000 | gap | M8+ | 1.5x Special Attack beside a Plus or Minus ally; the ally ability is not passed to the calc |
 | ability | tangledfeet | 0.0000 | gap (auto) | A10? | hooks: onModifyAccuracy |
-| move | metalburst | 0.0000 | gap | C7 | returns the last hit's damage |
 | ability | hydration | 0.0000 | gap (auto) | A10? | hooks: onResidual |
 | ability | pickup | 0.0000 | gap (auto) | A10? | hooks: onResidual |
 | ability | leafguard | 0.0000 | gap (auto) | A10? | hooks: onSetStatus, onTryAddVolatile |
@@ -192,7 +182,7 @@ Entries at or above the gate that are a gap, a deferred without `agreed`, or a p
 | ability | suctioncups | 0.0000 | gap (auto) | A10? | hooks: onDragOut |
 | ability | runaway | 0.0000 | gap (auto) | A10? | hooks: onMaybeTrapPokemon, onTrapPokemon |
 
-## Unmeasured gaps (119): weight 0 because the usage data keeps only the top moves, items and abilities
+## Unmeasured gaps (109): weight 0 because the usage data keeps only the top moves, items and abilities
 
 | kind | id | weight | cover | closes in | note |
 |---|---|---|---|---|---|
@@ -206,7 +196,6 @@ Entries at or above the gate that are a gap, a deferred without `agreed`, or a p
 | ability | watercompaction | unmeasured | gap (auto) | A10? | hooks: onDamagingHit |
 | ability | waterveil | unmeasured | gap (auto) | A10? | hooks: onSetStatus, onUpdate |
 | condition | safeguard | unmeasured | gap | M8+ | status protection is not modelled |
-| condition | substitute | unmeasured | gap | C7 | no volatile state |
 | condition | yawn | unmeasured | gap (auto) | A11? | status move |
 | item | adrenalineorb | unmeasured | gap (auto) | A7? | hooks: onAfterBoost |
 | item | aspearberry | unmeasured | gap (auto) | A7? | hooks: onEat, onUpdate |
@@ -238,10 +227,8 @@ Entries at or above the gate that are a gap, a deferred without `agreed`, or a p
 | move | conversion2 | unmeasured | gap (auto) | A11? | status move |
 | move | copycat | unmeasured | gap (auto) | A11? | status move |
 | move | corrosivegas | unmeasured | gap (auto) | A11? | status move |
-| move | counter | unmeasured | gap | C7 | returns physical damage |
 | move | covet | unmeasured | gap (auto) | A11? | hooks onAfterHit |
 | move | crushgrip | unmeasured | gap (auto) | A11? | variable or fixed damage (base power 0 in the dex) |
-| move | doodle | unmeasured | gap | C7 | ability change is not modelled |
 | move | doubleteam | unmeasured | gap (auto) | A11? | status move |
 | move | dragonhammer | unmeasured | gap (auto) | A11? | status move |
 | move | eeriespell | unmeasured | gap (auto) | A11? | hooks onHit; secondary > 30% |
@@ -255,21 +242,17 @@ Entries at or above the gate that are a gap, a deferred without `agreed`, or a p
 | move | fling | unmeasured | gap (auto) | A11? | variable or fixed damage (base power 0 in the dex) |
 | move | focuspunch | unmeasured | gap (auto) | A11? | hooks onHit/onStart/onTryAddVolatile |
 | move | futuresight | unmeasured | gap (auto) | A11? | hooks onTry |
-| move | gastroacid | unmeasured | gap | C7 | ability suppression is not modelled |
 | move | geargrind | unmeasured | gap (auto) | A11? | status move [accuracy from accuracy.gen] |
 | move | guardswap | unmeasured | gap (auto) | A11? | status move |
 | move | guillotine | unmeasured | gap | M8+ | one-hit KO; the calc returns 0 |
 | move | hardpress | unmeasured | gap (auto) | A11? | variable or fixed damage (base power 0 in the dex) |
 | move | healbell | unmeasured | gap (auto) | A11? | status move |
-| move | healingwish | unmeasured | gap | C7 | the user faints and the replacement is healed |
 | move | hyperdrill | unmeasured | gap (auto) | A11? | status move |
 | move | lockon | unmeasured | gap (auto) | A11? | status move |
 | move | magnetrise | unmeasured | gap (auto) | A11? | status move |
 | move | meanlook | unmeasured | gap (auto) | A11? | status move |
-| move | memento | unmeasured | gap | C7 | the user faints and the target drops two stages |
 | move | metalclaw | unmeasured | gap (auto) | A11? | status move [accuracy from accuracy.gen] |
 | move | metalsound | unmeasured | gap (auto) | A11? | status move |
-| move | mistyexplosion | unmeasured | gap | C7 | the user faints; not counted in koMe |
 | move | nobleroar | unmeasured | gap (auto) | A11? | status move |
 | move | orderup | unmeasured | gap (auto) | A11? | hooks onAfterMoveSecondarySelf |
 | move | pluck | unmeasured | gap (auto) | A11? | hooks onHit |
@@ -280,10 +263,8 @@ Entries at or above the gate that are a gap, a deferred without `agreed`, or a p
 | move | reflecttype | unmeasured | gap (auto) | A11? | status move |
 | move | revelationdance | unmeasured | gap (auto) | A11? | status move |
 | move | reversal | unmeasured | gap (auto) | A11? | variable or fixed damage (base power 0 in the dex) |
-| move | roleplay | unmeasured | gap | C7 | ability copy is not modelled |
 | move | screech | unmeasured | gap (auto) | A11? | status move |
 | move | seismictoss | unmeasured | gap (auto) | A11? | variable or fixed damage (base power 0 in the dex) |
-| move | selfdestruct | unmeasured | gap | C7 | the user faints; not counted in koMe |
 | move | sleeptalk | unmeasured | gap (auto) | A11? | status move |
 | move | smackdown | unmeasured | gap (auto) | A11? | hooks onRestart/onStart |
 | move | sparklingaria | unmeasured | gap (auto) | A11? | hooks onAfterMove; secondary > 30% |
@@ -304,7 +285,6 @@ Entries at or above the gate that are a gap, a deferred without `agreed`, or a p
 | move | triattack | unmeasured | gap (auto) | A11? | hooks onHit |
 | move | tripledive | unmeasured | gap (auto) | A11? | status move [accuracy from accuracy.gen] |
 | move | uproar | unmeasured | gap (auto) | A11? | hooks onAnySetStatus/onEnd/onLockMove/onResidual/onStart/onTryHit |
-| move | worryseed | unmeasured | gap | C7 | ability change is not modelled |
 | species | Castform | unmeasured | gap | M8+ | Forecast forme follows the weather; not modelled |
 | species | Castform-Rainy | unmeasured | gap | M8+ | Forecast forme follows the weather; not modelled |
 | species | Castform-Snowy | unmeasured | gap | M8+ | Forecast forme follows the weather; not modelled |
@@ -316,7 +296,7 @@ Entries at or above the gate that are a gap, a deferred without `agreed`, or a p
 | species | Zoroark | unmeasured | gap | M8+ | Illusion shows the last team member; not modelled |
 | species | Zoroark-Hisui | unmeasured | gap | M8+ | Illusion shows the last team member; not modelled |
 
-## Partial and deferred (128)
+## Partial and deferred (143)
 
 | kind | id | weight | cover | closes in | note |
 |---|---|---|---|---|---|
@@ -353,6 +333,7 @@ Entries at or above the gate that are a gap, a deferred without `agreed`, or a p
 | move | disable | 0.0032 | partial |  | tracked state removes the disabled move from my actions and the opponent policy; Disable cast earlier this turn is not applied |
 | ability | stancechange | 0.0031 | partial |  | Aegislash forme is read from the dex entry as given; the Shield to Blade switch is not modelled |
 | move | energyball | 0.0031 | partial |  | secondary stat drop on the target: chance x P(lands) x P(it has not moved); Attack and Special Attack drops weaken its later hits, other drops are valued as stage points; evasion drops are ignored; Serene Grace and Shield Dust answered |
+| ability | trace | 0.0029 | partial |  | a Trace mon on the field is read with the ability it has revealed; one that enters this turn copies nothing here |
 | ability | moldbreaker | 0.0028 | partial |  | skips Good as Gold, Lightning Rod, Storm Drain, Armor Tail, Queenly Majesty, Sturdy, Inner Focus, Shield Dust, Magic Bounce, Friend Guard, Soundproof; the calc handles damage abilities |
 | move | electroweb | 0.0027 | partial |  | secondary stat drop on the target: chance x P(lands) x P(it has not moved); Attack and Special Attack drops weaken its later hits, other drops are valued as stage points; evasion drops are ignored; Serene Grace and Shield Dust answered |
 | move | banefulbunker | 0.0027 | partial |  | blocks like Protect; the contact poison is not modelled |
@@ -364,6 +345,7 @@ Entries at or above the gate that are a gap, a deferred without `agreed`, or a p
 | move | raindance | 0.0022 | partial | C5 | targets the field; the effect is not valued |
 | move | substitute | 0.0022 | partial |  | targets the user; the substitute (blocks status and most damage) is not modelled |
 | move | crunch | 0.0020 | partial |  | secondary stat drop on the target: chance x P(lands) x P(it has not moved); Attack and Special Attack drops weaken its later hits, other drops are valued as stage points; evasion drops are ignored; Serene Grace and Shield Dust answered |
+| move | finalgambit | 0.0016 | partial |  | the user faints and deals its HP% to the target; both max HPs are taken as equal |
 | ability | sturdy | 0.0013 | partial |  | survives a single hit at full HP (sashP); multi-hit moves break it, Mold Breaker is skipped, and it still works after the item is used |
 | move | bellydrum | 0.0013 | partial | C5 | targets the user; the effect is not valued |
 | move | instruct | 0.0011 | partial | C5 | may target the partner; the effect is not valued |
@@ -377,6 +359,10 @@ Entries at or above the gate that are a gap, a deferred without `agreed`, or a p
 | move | decorate | 0.0007 | partial | C5 | may target the partner; the effect is not valued |
 | move | tropkick | 0.0007 | partial |  | secondary stat drop on the target: chance x P(lands) x P(it has not moved); Attack and Special Attack drops weaken its later hits, other drops are valued as stage points; evasion drops are ignored; Serene Grace and Shield Dust answered |
 | move | chillyreception | 0.0006 | partial |  | pivot only: the Snow it sets is not modelled |
+| move | entrainment | 0.0006 | partial |  | the target gets the user ability for later reads this turn; the calc damage and the long-term value are left out |
+| ability | wanderingspirit | 0.0006 | partial |  | a contact hit swaps the two abilities for later reads this turn; the calc damage and the long-term value are left out |
+| move | simplebeam | 0.0006 | partial |  | the target gets Simple for later reads this turn; the calc damage and the long-term value are left out |
+| ability | mummy | 0.0005 | partial |  | a contact hit gives the attacker Mummy for later reads this turn; the calc damage and the long-term value are left out |
 | move | breakingswipe | 0.0004 | partial |  | secondary stat drop on the target: chance x P(lands) x P(it has not moved); Attack and Special Attack drops weaken its later hits, other drops are valued as stage points; evasion drops are ignored; Serene Grace and Shield Dust answered |
 | move | waterpulse | 0.0004 | partial (auto) |  | secondary at 20% ignored (below 30%) |
 | move | meteormash | 0.0004 | partial (auto) |  | secondary at 20% ignored (below 30%) [accuracy from accuracy.gen] |
@@ -387,10 +373,12 @@ Entries at or above the gate that are a gap, a deferred without `agreed`, or a p
 | move | razorshell | 0.0002 | partial |  | secondary stat drop on the target: chance x P(lands) x P(it has not moved); Attack and Special Attack drops weaken its later hits, other drops are valued as stage points; evasion drops are ignored; Serene Grace and Shield Dust answered |
 | move | gravapple | 0.0002 | partial |  | secondary stat drop on the target: chance x P(lands) x P(it has not moved); Attack and Special Attack drops weaken its later hits, other drops are valued as stage points; evasion drops are ignored; Serene Grace and Shield Dust answered |
 | move | psychicterrain | 0.0002 | partial | C5 | targets the field; the effect is not valued |
+| move | mirrorcoat | 0.0002 | partial |  | returns twice the special damage taken from a foe hit that lands first; both max HPs are taken as equal |
 | move | haze | 0.0001 | partial |  | targets the field; the stage reset is not modelled |
 | move | bugbuzz | 0.0000 | partial |  | secondary stat drop on the target: chance x P(lands) x P(it has not moved); Attack and Special Attack drops weaken its later hits, other drops are valued as stage points; evasion drops are ignored; Serene Grace and Shield Dust answered |
 | move | rest | 0.0000 | partial | C5 | targets the user; the effect is not valued |
 | move | appleacid | 0.0000 | partial |  | secondary stat drop on the target: chance x P(lands) x P(it has not moved); Attack and Special Attack drops weaken its later hits, other drops are valued as stage points; evasion drops are ignored; Serene Grace and Shield Dust answered |
+| move | metalburst | 0.0000 | partial |  | returns 1.5 times the damage of a hit that lands first; it fails if the user moves first; both max HPs are taken as equal |
 | move | irontail | 0.0000 | partial |  | secondary stat drop on the target: chance x P(lands) x P(it has not moved); Attack and Special Attack drops weaken its later hits, other drops are valued as stage points; evasion drops are ignored; Serene Grace and Shield Dust answered |
 | move | sandstorm | 0.0000 | partial | C5 | targets the field; the effect is not valued |
 | move | acidspray | 0.0000 | partial |  | secondary stat drop on the target: chance x P(lands) x P(it has not moved); Attack and Special Attack drops weaken its later hits, other drops are valued as stage points; evasion drops are ignored; Serene Grace and Shield Dust answered |
@@ -403,6 +391,7 @@ Entries at or above the gate that are a gap, a deferred without `agreed`, or a p
 | condition | lightScreen | unmeasured | partial |  | passed to the calc when up; setting it is valued at 0 |
 | condition | magicRoom | unmeasured | partial |  | the calc and the resolver turn items off; Choice Scarf speed in the order is not removed |
 | condition | reflect | unmeasured | partial |  | passed to the calc when up; setting it is valued at 0 |
+| condition | substitute | unmeasured | partial |  | a standing or new Substitute absorbs damage and blocks status and secondary effects; sound moves and Infiltrator pass; contact effects of the holder still apply |
 | condition | taunt | unmeasured | partial |  | tracked state removes status moves from my actions and the opponent policy; Taunt cast earlier this turn does not cancel a later status move |
 | item | redcard | unmeasured | partial |  | a surviving hit sends the attacker out after its move; the replacement is unknown or the first bench mon |
 | move | aquaring | unmeasured | partial | C5 | targets the user; the effect is not valued |
@@ -412,18 +401,22 @@ Entries at or above the gate that are a gap, a deferred without `agreed`, or a p
 | move | charge | unmeasured | partial |  | the +1 Special Defense is valued; the Electric boost on the next move is not |
 | move | chillingwater | unmeasured | partial |  | secondary stat drop on the target: chance x P(lands) x P(it has not moved); Attack and Special Attack drops weaken its later hits, other drops are valued as stage points; evasion drops are ignored; Serene Grace and Shield Dust answered |
 | move | circlethrow | unmeasured | partial |  | target leaves after the move; the replacement is unknown (opponent) or the first bench mon (mine); Suction Cups and Guard Dog hold |
+| move | counter | unmeasured | partial |  | returns twice the physical damage taken from a foe hit that lands first; both max HPs are taken as equal |
 | move | crushclaw | unmeasured | partial |  | secondary stat drop on the target: chance x P(lands) x P(it has not moved); Attack and Special Attack drops weaken its later hits, other drops are valued as stage points; evasion drops are ignored; Serene Grace and Shield Dust answered |
 | move | dig | unmeasured | partial |  | deals nothing on the charge turn; the user is still hittable on that turn, as for Fly |
 | move | dive | unmeasured | partial |  | deals nothing on the charge turn; the user is still hittable on that turn, as for Fly |
+| move | doodle | unmeasured | partial |  | the user gets the target ability for later reads this turn; the partner copy is left out |
 | move | dragontail | unmeasured | partial |  | target leaves after the move; the replacement is unknown (opponent) or the first bench mon (mine); Suction Cups and Guard Dog hold |
 | move | drumbeating | unmeasured | partial |  | secondary stat drop on the target: chance x P(lands) x P(it has not moved); Attack and Special Attack drops weaken its later hits, other drops are valued as stage points; evasion drops are ignored; Serene Grace and Shield Dust answered |
 | move | electricterrain | unmeasured | partial | C5 | targets the field; the effect is not valued |
 | move | endure | unmeasured | partial |  | counted in the Protect chain; the 1 HP survival is not modelled |
 | move | firelash | unmeasured | partial |  | secondary stat drop on the target: chance x P(lands) x P(it has not moved); Attack and Special Attack drops weaken its later hits, other drops are valued as stage points; evasion drops are ignored; Serene Grace and Shield Dust answered |
 | move | fly | unmeasured | partial |  | deals nothing on the charge turn; the user is still hittable on that turn (semi-invulnerable, not modelled) |
+| move | gastroacid | unmeasured | partial |  | the target ability is removed for later reads this turn; the calc damage and the long-term value are left out |
 | move | grassyterrain | unmeasured | partial | C5 | targets the field; the effect is not valued |
 | move | gravity | unmeasured | partial | C5 | targets the field; the effect is not valued |
 | move | growth | unmeasured | partial |  | the boost is flat +1 Attack and Special Attack; the doubled boost in sun is not applied |
+| move | healingwish | unmeasured | partial |  | the user faints and the bench mean missing HP is added at end of turn; it fails with no bench |
 | move | ingrain | unmeasured | partial | C5 | targets the user; the effect is not valued |
 | move | lowsweep | unmeasured | partial |  | secondary stat drop on the target: chance x P(lands) x P(it has not moved); Attack and Special Attack drops weaken its later hits, other drops are valued as stage points; evasion drops are ignored; Serene Grace and Shield Dust answered |
 | move | lusterpurge | unmeasured | partial |  | secondary stat drop on the target: chance x P(lands) x P(it has not moved); Attack and Special Attack drops weaken its later hits, other drops are valued as stage points; evasion drops are ignored; Serene Grace and Shield Dust answered |
@@ -433,6 +426,7 @@ Entries at or above the gate that are a gap, a deferred without `agreed`, or a p
 | move | mudshot | unmeasured | partial |  | secondary stat drop on the target: chance x P(lands) x P(it has not moved); Attack and Special Attack drops weaken its later hits, other drops are valued as stage points; evasion drops are ignored; Serene Grace and Shield Dust answered |
 | move | paleowave | unmeasured | partial |  | secondary stat drop on the target: chance x P(lands) x P(it has not moved); Attack and Special Attack drops weaken its later hits, other drops are valued as stage points; evasion drops are ignored; Serene Grace and Shield Dust answered |
 | move | pounce | unmeasured | partial |  | secondary stat drop on the target: chance x P(lands) x P(it has not moved); Attack and Special Attack drops weaken its later hits, other drops are valued as stage points; evasion drops are ignored; Serene Grace and Shield Dust answered |
+| move | roleplay | unmeasured | partial |  | the user gets the target ability for later reads this turn; the calc damage and the long-term value are left out |
 | move | safeguard | unmeasured | partial | C5 | targets the side; the effect is not valued |
 | move | shadowstrike | unmeasured | partial |  | secondary stat drop on the target: chance x P(lands) x P(it has not moved); Attack and Special Attack drops weaken its later hits, other drops are valued as stage points; evasion drops are ignored; Serene Grace and Shield Dust answered |
 | move | sing | unmeasured | partial |  | valued as a status in HP points (value.cure) for later turns; a slower target's P(acts) this turn does not change with the status it just received |
@@ -441,6 +435,7 @@ Entries at or above the gate that are a gap, a deferred without `agreed`, or a p
 | move | steelwing | unmeasured | partial (auto) |  | secondary at 10% ignored (below 30%) |
 | move | whirlwind | unmeasured | partial |  | target leaves after the move; the replacement is unknown (opponent) or the first bench mon (mine); Suction Cups and Guard Dog hold |
 | move | wonderroom | unmeasured | partial | C5 | targets the field; the effect is not valued |
+| move | worryseed | unmeasured | partial |  | the target gets Insomnia for later reads this turn; the calc damage and the long-term value are left out |
 | species | Aegislash-Blade | unmeasured | partial |  | forme is read as given; the Shield to Blade switch on attacking is not modelled |
 | species | Aegislash-Shield | unmeasured | partial |  | forme is read as given; the Shield to Blade switch on attacking is not modelled |
 | species | Dondozo | unmeasured | partial |  | receives Commander +2 only from StatChanged events |

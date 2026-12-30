@@ -273,6 +273,7 @@ export function apply(state: BattleState, ev: BattleEvent): ApplyResult {
       const isProtect = PROTECT_MOVES.has(id);
       const moved = patchMon(state, ev.side, a.idx, {
         revealed: {...a.mon.revealed, moves}, lastMove: move,
+        allySwitchStreak: id === 'allyswitch' ? (a.mon.lastMove && toId(a.mon.lastMove) === 'allyswitch' ? (a.mon.allySwitchStreak ?? 0) + 1 : 1) : 0,
         usedProtectThisTurn: isProtect || a.mon.usedProtectThisTurn,
         movedThisTurn: true,
         protectFailed: isProtect && ev.failed === true ? true : a.mon.protectFailed,

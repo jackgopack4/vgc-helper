@@ -17,10 +17,10 @@ import type {OppActionInfo} from './opponent';
 import {beforeProb, hitInterval, isGrounded, onPsychicTerrain, oppPositivePriorityProb, protectSuccess, sumUniformTail, thresholdHit, type OrderCtx} from './order';
 import {speedGain} from './speedcontrol';
 import {
-  BREAKABLE_READ, COMPOUND_EYES, COMPOUND_EYES_ACC, CONTACT_STATUS, DARK_AURA, FAIRY_AURA, FRIEND_GUARD, LONG_REACH, MAGIC_BOUNCE, MOLD_BREAKER, MOXIE, OWN_TEMPO,
-  POISON_TOUCH, POISON_TOUCH_CHANCE, REFLECTABLE, ROUGH_SKIN, ROUGH_SKIN_SHARE, SOUNDPROOF, STICKY_HOLD, WIDE_LENS_ACC,
+  BREAKABLE_READ, COMPOUND_EYES, COMPOUND_EYES_ACC, CONTACT_STATUS, DARK_AURA, FAIRY_AURA, FRIEND_GUARD, LONG_REACH, MAGIC_BOUNCE, MOLD_BREAKER, DAMP, INFILTRATOR, MOXIE, OWN_TEMPO,
+  MUMMY_SET, WANDERING_SPIRIT_SET, POISON_TOUCH, POISON_TOUCH_CHANCE, REFLECTABLE, ROUGH_SKIN, ROUGH_SKIN_SHARE, SOUNDPROOF, STICKY_HOLD, WIDE_LENS_ACC,
 } from './abilityfx';
-import {SPIKY_SHIELD_SHARE, TRICK_MOVES, PERISH_SONG, COACHING, HEAL_SHARE, LIFE_DEW, SCREENS_VS, SCREEN_MOVES, SELF_BOOSTS, STATUS_DROPS, WEATHER_HEAL, WISH_SHARE, isSnow, sapHealPct, weatherHeal} from './selffx';
+import {ABILITY_CHANGERS, COUNTER_MOVES, SACRIFICE, SPIKY_SHIELD_SHARE, TRICK_MOVES, PERISH_SONG, COACHING, HEAL_SHARE, LIFE_DEW, SCREENS_VS, SCREEN_MOVES, SELF_BOOSTS, STATUS_DROPS, WEATHER_HEAL, WISH_SHARE, isSnow, sapHealPct, weatherHeal} from './selffx';
 import {HAZARD_ON_HIT, HAZARD_SETTERS, NO_ENTRY, POISON_BLOCKERS, SHEER_FORCE, SPIN_CLEARS, SWEEP_BOTH, TOXIC_DEBRIS, entryEffect, hasHazard, hazardCost, withHazard, type EntryEffect, type FutureEntry} from './hazards';
 import {EJECT_ITEM, FORCE_IMMUNE, FORCE_SWITCH, RED_CARD_ITEM, SELF_SWITCH} from './pivot';
 import {BREAKS_PROTECT, DIRE_CLAW, accuracyStages, SCREEN_BREAKERS, SECONDARY, SECONDARY_IMMUNE, SERENE_GRACE, SHIELD_DUST, dropResponse, dropStages} from './secondary';
@@ -198,7 +198,30 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
 
   // ---- small probability helpers ----
   /** `mega`: my mon Mega Evolves this turn, so it has the Mega forme's ability. */
+  /** The most likely ability of a mon: mine from the calc set, the opponent's from the posterior. */
+  const topAbility = (side: SideId, idx: number): string => {
+    if (side === 'me') return toMyCalcMon(state.sides.me.team[idx], {}).ability ?? '';
+    const p = abilityProbs(state, idx);
+    let best = '', bp = 0;
+    for (const [n, v] of Object.entries(p)) if (v > bp) { best = n; bp = v; }
+    return best;
+  };
+  /** In-turn ability changes (M7c C7): per mon, P(its ability is `name` after the move that changes it). `''` is a suppressed ability (Gastro Acid). */
+  const abilityOver = new Map<string, {name: string; p: number}[]>();
+  const setAbility = (side: SideId, idx: number, name: string, p: number) => {
+    if (p <= 0 || idx < 0) return;
+    const k = `${side}:${idx}`;
+    abilityOver.set(k, [...(abilityOver.get(k) ?? []), {name, p: clamp01(p)}]);
+  };
   const abilityIs = (side: SideId, idx: number, names: ReadonlySet<string>, mega = false): number => {
+    const over = abilityOver.get(`${side}:${idx}`);
+    if (over?.length) {
+      const base = abilityBase(side, idx, names, mega);
+      return over.reduce((acc, o) => acc * (1 - o.p) + o.p * (names.has(o.name) ? 1 : 0), base);
+    }
+    return abilityBase(side, idx, names, mega);
+  };
+  const abilityBase = (side: SideId, idx: number, names: ReadonlySet<string>, mega = false): number => {
     if (side === 'me') {
       const mon = state.sides.me.team[idx];
       return names.has(toMyCalcMon(mon, mega ? {myForm: megaFormeOf(mon)} : {}).ability ?? '') ? 1 : 0;
@@ -363,6 +386,31 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
 
   /** P(a mon is forced out or stopped before it acts): forced switches, Eject Button (M7b A9), Throat Chop and Taunt (A11). */
   const forcedP = new Map<Actor, number>();
+  // ---- Substitute (M7c C7) ----
+  /** P(the move goes through a Substitute): sound moves, `bypasssub` moves and Infiltrator. */
+  const bypassesSub = (X: Actor): number => {
+    const m = lookupMove(X.move!) as {flags?: {sound?: number; bypasssub?: number}} | undefined;
+    return m?.flags?.sound || m?.flags?.bypasssub ? 1 : abilityIs(X.side, X.idx, INFILTRATOR, X.mega);
+  };
+  /** The actor that sets up a new Substitute in a slot this turn (the user has more than 25% HP). */
+  const subSetter = (side: SideId, slot: Slot): Actor | undefined => {
+    const T = actors[side][slot];
+    return T.kind === 'status' && T.id === 'substitute' && T.idx >= 0 && state.sides[side].team[T.idx].hpPct > 25 ? T : undefined;
+  };
+  /** HP% (of max) of the Substitute that stands in the slot when `X` hits: the one up at turn start, plus a new one that goes up first (weighted). */
+  const subPool = (X: Actor, side: SideId, slot: Slot, idx: number | 'unknown'): number => {
+    const old = idx === 'unknown' ? 0 : state.sides[side].team[idx].volatiles?.substitute ?? 0;
+    const T = subSetter(side, slot);
+    return old + (T && old === 0 ? 25 * tryEst(T) * before(T, X) : 0);
+  };
+  /** P(a hit of `X` lands on the Substitute, so its secondary effects and its status are blocked). */
+  const subCover = (X: Actor, side: SideId, slot: Slot, idx: number | 'unknown'): number => {
+    if (idx === 'unknown') return 0;
+    const old = (state.sides[side].team[idx].volatiles?.substitute ?? 0) > 0 ? 1 : 0;
+    const T = subSetter(side, slot);
+    return (old || (T ? clamp01(tryEst(T) * before(T, X)) : 0)) * (1 - bypassesSub(X));
+  };
+
   // ---- the lands-core: everything that stops a hit except redirection and being KO'd ----
   const flags: PairFlags = {spreadBlockedByWideGuard: false, redirected: false, koNeedsOutspeed: false, flinchMe: [0, 0], protectFailsLast: [false, false]};
 
@@ -387,6 +435,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
       l += (1 - l) * ng;
     }
     if (X.kind === 'status' && !ally && o.idx !== 'unknown') {
+      l *= 1 - subCover(X, tSide, tSlot, o.idx);
       l *= 1 - abilityVs(X, tSide, o.idx, GOOD_AS_GOLD);
       if (typesOf(tSide, o.idx).includes('Dark')) l *= 1 - abilityIs(X.side, X.idx, PRANKSTER, X.mega);
     }
@@ -460,7 +509,24 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
 
   // ---- hits: targets with redirection ----
   const attackers = [...actors.me, ...actors.opp].filter(a => a.kind === 'attack' || (a.kind === 'status' && (a.target?.kind === 'foe' || a.target?.kind === 'spreadFoes' || a.target?.kind === 'spreadAll')));
-  const hitsOf = (X: Actor): Hit[] => {
+  /** Ally Switch (+2): the user and its partner swap places before the hit, so a single-target move aimed at either goes to the other (M7c C7). */
+  const viaAllySwitch = (X: Actor, hits: Hit[]): Hit[] => {
+    const S = actors[other(X.side)];
+    const A = S.find(g => g.id === 'allyswitch' && g.kind === 'status' && g.idx >= 0);
+    if (!A || X.target?.kind === 'spreadFoes' || X.target?.kind === 'spreadAll') return hits;
+    const mon = state.sides[A.side].team[A.idx];
+    const streak = mon.lastMove && moveId(mon.lastMove) === 'allyswitch' ? mon.allySwitchStreak ?? 1 : 0;
+    const p = clamp01(tryEst(A) * Math.pow(1 / 3, streak) * before(A, X));
+    if (p <= 0 || !occ(A.side, 0) || !occ(A.side, 1)) return hits;
+    const out: Hit[] = [];
+    for (const h of hits) {
+      if (h.ally || h.tSide !== A.side || h.rep) { out.push(h); continue; }
+      out.push({...h, share: h.share * (1 - p)}, {...h, tSlot: partner(h.tSlot), share: h.share * p});
+    }
+    return out.filter(h => h.share > 1e-12);
+  };
+  const hitsOf = (X: Actor): Hit[] => viaAllySwitch(X, hitsRaw(X));
+  const hitsRaw = (X: Actor): Hit[] => {
     const t = X.target!;
     const tSide = other(X.side);
     const out: Hit[] = [];
@@ -565,7 +631,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     const o = occ(h.tSide, h.tSlot, h.rep);
     if (!o || o.idx === 'unknown' || h.ally) return 0;
     const base = Math.min(1, c / 100 * (1 + abilityIs(X.side, X.idx, SERENE_GRACE, X.mega)));
-    return base * (1 - abilityVs(X, h.tSide, o.idx, SHIELD_DUST));
+    return base * (1 - abilityVs(X, h.tSide, o.idx, SHIELD_DUST)) * (1 - subCover(X, h.tSide, h.tSlot, o.idx));
   };
   // Flinch from a damaging move: the target must not have moved yet. Fake Out is counted above (A11).
   for (const X of [...actors.me, ...actors.opp]) {
@@ -974,13 +1040,34 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
       if (!hits.length) continue;
       const hp = o.hp;
       let dm = Math.min(hp, hits.reduce((s, x) => s + x.p * Math.min(x.d.meanPct, hp), 0));
+      // A Substitute takes the hits first (M7c C7): the one up at turn start plus a new one that goes up before the hit. Sound moves,
+      // `bypasssub` moves and Infiltrator skip it. A KO needs a hit that clears the HP and the Substitute together; the part of the
+      // damage it absorbs does not reach the mon. Contact effects of the held item or ability are not blocked by it.
+      let pool = 0;
+      if (o.idx !== 'unknown' && !rep) {
+        const pools = hits.map(x => subPool(x.by, tSide, ts, o.idx) * (1 - bypassesSub(x.by)));
+        pool = Math.max(0, ...pools);
+        if (pool > 0) {
+          const absorbed = Math.min(pool, hits.reduce((s, x) => s + x.p * (1 - bypassesSub(x.by)) * x.d.meanPct, 0));
+          dm = Math.max(0, dm - absorbed);
+        }
+      }
+      const hpK = hp + pool;
+      const kp = (x: {d: DamageSummary}): number => {
+        if (pool <= 0) return x.d.koProb;
+        const [lo, hi] = hitInterval(x.d);
+        return hi <= hpK ? 0 : lo >= hpK ? 1 : hi > lo ? (hi - hpK) / (hi - lo) : 0;
+      };
       let ko: number;
-      if (hits.length === 1) ko = hits[0].p * hits[0].d.koProb;
+      if (hits.length === 1) ko = hits[0].p * kp(hits[0]);
       else {
-        hits.sort((x, y) => y.p * y.d.koProb - x.p * x.d.koProb);
+        hits.sort((x, y) => y.p * kp(y) - x.p * kp(x));
         const [a, b] = hits;
-        ko = a.p * b.p * sumUniformTail(hp, hitInterval(a.d), hitInterval(b.d)) + a.p * (1 - b.p) * a.d.koProb + b.p * (1 - a.p) * b.d.koProb;
-        for (const c of hits.slice(2)) ko = 1 - (1 - ko) * (1 - c.p * c.d.koProb);
+        // Sitrus Berry (M7c C7): when the first hit takes the holder to the berry threshold without a KO, the berry heals before the second hit.
+        const pSit = o.idx !== 'unknown' && a.p > 0 ? itemIs(tSide, o.idx, 'Sitrus Berry') * Math.min(1, thresholdHit(hp, [{p: a.p, iv: hitInterval(a.d)}], ITEM_FX.sitrus.at) / a.p) : 0;
+        const tail = (1 - pSit) * sumUniformTail(hpK, hitInterval(a.d), hitInterval(b.d)) + pSit * sumUniformTail(hpK + ITEM_FX.sitrus.heal * 100, hitInterval(a.d), hitInterval(b.d));
+        ko = a.p * b.p * tail + a.p * (1 - b.p) * kp(a) + b.p * (1 - a.p) * kp(b);
+        for (const c of hits.slice(2)) ko = 1 - (1 - ko) * (1 - c.p * kp(c));
       }
       // A Sash or Sturdy holds one hit only: a multi-hit move breaks it on its first hit.
       if (hits.length === 1 && !hits[0].multi && hp >= 100 && o.idx !== 'unknown') ko *= 1 - sashP(tSide, o.idx, hits[0].by);
@@ -1510,6 +1597,18 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     const a = acts.get(A) ?? 0;
     if (a <= 0) continue;
     const id = A.id;
+    // Mummy and Wandering Spirit (M7c C7): a contact hit gives the attacker the holder's ability (Wandering Spirit swaps the two). Lingering
+    // Aroma is not in the gen 0 dex. Only later reads of the attacker's ability see it.
+    if (A.kind === 'attack' && contact(A)) {
+      for (const h of allHits.get(A) ?? []) {
+        const o = occ(h.tSide, h.tSlot, h.rep);
+        if (!o || o.idx === 'unknown' || h.ally) continue;
+        const p = a * h.share * coreOf(h);
+        const m = abilityBase(h.tSide, o.idx, MUMMY_SET), w = abilityBase(h.tSide, o.idx, WANDERING_SPIRIT_SET);
+        if (m > 0) setAbility(A.side, A.idx, 'Mummy', p * m);
+        if (w > 0) { setAbility(A.side, A.idx, 'Wandering Spirit', p * w); setAbility(h.tSide, o.idx, topAbility(A.side, A.idx), p * w); }
+      }
+    }
     if (A.kind === 'status') {
       const boost = SELF_BOOSTS[id];
       if (boost) for (const [k, v] of Object.entries(boost) as [StageStat, number][]) addStage(A.side, A.slot, k, v * flipOf(A.side, A.idx, A.mega) * a);
@@ -1544,6 +1643,19 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
           healBy(A.side, A.slot, sapHealPct(state, {side: A.side, idx: A.idx}, {side: h.tSide, idx: o.idx}), a * h.share * coreOf(h));
         }
       }
+      // Ability changers (M7c C7): the target's ability is replaced for the rest of this turn's reads (Damp, contact and end-of-turn
+      // abilities, Intimidate and so on). The calc damage above was made with the old ability. The long-term value of the swap is left out.
+      if (ABILITY_CHANGERS[id]) {
+        const spec = ABILITY_CHANGERS[id];
+        for (const h of allHits.get(A) ?? []) {
+          const o = occ(h.tSide, h.tSlot, h.rep);
+          if (!o || o.idx === 'unknown') continue;
+          const p = a * h.share * coreOf(h);
+          if (spec.set !== undefined) setAbility(h.tSide, o.idx, spec.set, p);
+          else if (spec.give === 'user') setAbility(h.tSide, o.idx, topAbility(A.side, A.idx), p);
+          else if (spec.give === 'target') setAbility(A.side, A.idx, topAbility(h.tSide, o.idx), p);
+        }
+      }
       // Trick and Switcheroo (M7c C6): the two mons swap items. It fails on Sticky Hold and on a Mega Stone either side. Value for the
       // user: the target loses its item, the user loses its own, and a Choice lock moves from the user's item to the target's.
       if (TRICK_MOVES.has(id)) {
@@ -1575,6 +1687,63 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
       const sk = SCREEN_MOVES[id];
       if (sk && !state.field.sides[A.side][sk] && (sk !== 'auroraVeil' || isSnow(fieldNow.weather))) {
         hazardValue += (A.side === 'me' ? 1 : -1) * a * wv.screen * Math.min(wv.screenHorizon, 5) / 5;
+      }
+    }
+  }
+
+  // ---- sacrifice and counter moves (M7c C7) ----
+  const damp = Math.max(0, ...(['me', 'opp'] as SideId[]).flatMap(sd => actors[sd].filter(g => g.idx >= 0).map(g => abilityIs(sd, g.idx, DAMP, g.mega))));
+  for (const A of actors4) {
+    if (A.idx < 0 || !A.id || A.kind === 'switch' || A.kind === 'pass') continue;
+    const mon = state.sides[A.side].team[A.idx];
+    if (mon.fainted) continue;
+    const own = A.side === 'me' ? taken : dealt, kos = A.side === 'me' ? koMe : koOpp, foeDmg = A.side === 'me' ? dealt : taken, foeKo = A.side === 'me' ? koOpp : koMe;
+    const a0 = acts.get(A) ?? 0;
+    if (a0 <= 0) continue;
+    const sign = A.side === 'me' ? 1 : -1;
+    // Substitute: the user pays 1/4 of its max HP (it fails at 25% or less; the Substitute itself is read in the damage totals above).
+    if (A.id === 'substitute' && A.kind === 'status' && mon.hpPct > 25 && !mon.volatiles?.substitute) own[A.slot] = Math.min(mon.hpPct, own[A.slot] + a0 * 25);
+    // The user faints. Explosion and its kin fail while a Damp mon is on the field; Healing Wish fails with no bench.
+    if (SACRIFICE.has(A.id)) {
+      const boom = A.id === 'explosion' || A.id === 'selfdestruct' || A.id === 'mistyexplosion';
+      const bench = benchOf(A.side);
+      const a = a0 * (boom ? 1 - damp : 1) * (A.id === 'healingwish' ? (bench.length ? 1 : 0) : 1);
+      if (a > 0) {
+        own[A.slot] += a * Math.max(0, mon.hpPct - own[A.slot]);
+        kos[A.slot] = clamp01(1 - (1 - kos[A.slot]) * (1 - a));
+        // Final Gambit deals the user's HP to the target (both max HP counted equal: the stats of the two are not read).
+        if (A.id === 'finalgambit') {
+          for (const h of allHits.get(A) ?? []) {
+            const o = occ(h.tSide, h.tSlot, h.rep);
+            if (h.ally || !o || o.idx === 'unknown') continue;
+            const p = a * h.share * coreOf(h);
+            foeDmg[h.tSlot] += p * Math.min(o.hp, mon.hpPct);
+            if (mon.hpPct >= o.hp) foeKo[h.tSlot] = clamp01(1 - (1 - foeKo[h.tSlot]) * (1 - p));
+          }
+        }
+        // Healing Wish heals the next mon in full and cures it: counted on the mean bench mon (the replacement is not chosen yet).
+        if (A.id === 'healingwish') {
+          const missing = bench.reduce((t, i) => t + 100 - state.sides[A.side].team[i].hpPct, 0) / bench.length;
+          const cure = bench.reduce((t, i) => t + (state.sides[A.side].team[i].status ? ctx.cfg.value.cure[state.sides[A.side].team[i].status as keyof typeof ctx.cfg.value.cure] ?? 0 : 0), 0) / bench.length;
+          eot[A.side][A.slot] += a * missing;
+          statusValue += sign * a * cure;
+        }
+      }
+    }
+    // Counter, Mirror Coat, Metal Burst, Comeuppance: k x what the user took this turn from the matching category (the hit comes
+    // first: the move has priority -5). The two max HPs are counted equal. A foe that did not hit the user takes nothing.
+    const cm = COUNTER_MOVES[A.id];
+    if (cm) {
+      for (const X of attackers) {
+        if (X.side === A.side || X.kind !== 'attack' || !X.move || (cm.cat && moveCategory(X.move) !== cm.cat)) continue;
+        let back = 0;
+        for (const h of allHits.get(X) ?? []) {
+          if (h.tSide !== A.side || h.tSlot !== A.slot || h.rep) continue;
+          back += (acts.get(X) ?? 0) * h.share * coreOf(h) * before(X, A) * Math.min(dmgOf(h).meanPct, mon.hpPct);
+        }
+        const tgt = state.sides[X.side].team[X.idx];
+        const gain = a0 * cm.k * back;
+        if (gain > 0 && X.idx >= 0) foeDmg[X.slot] = Math.min(tgt.hpPct, foeDmg[X.slot] + gain);
       }
     }
   }

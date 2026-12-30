@@ -19,5 +19,10 @@ export const COVERS: Record<string, string[]> = {
   // Confusion and accuracy drops (M7c C6): `restrict.test.ts` gives each a user and checks the value or the stages.
   'cov:confusion': ['axekick', 'chatter', 'dynamicpunch', 'hurricane', 'magicaltorque'],
   'cov:accuracy-drop': ['leaftornado', 'mirrorshot', 'mudbomb', 'muddywater', 'mudslap', 'nightdaze', 'octazooka'],
+  // Sacrifice moves (M7c C7): `sacrifice.test.ts` checks the user faints for each.
+  'cov:ability-change': ['gastroacid', 'worryseed', 'simplebeam', 'entrainment', 'roleplay', 'doodle'],
+  'cov:counter': ['counter', 'mirrorcoat', 'metalburst'],
+  'cov:ability-swap': ['trace', 'mummy', 'wanderingspirit'],
+  'cov:sacrifice': ['explosion', 'selfdestruct', 'mistyexplosion', 'memento', 'finalgambit', 'healingwish'],
   'cov:terrain-seed': ['grassyseed', 'psychicseed'],
 };

@@ -67,6 +67,8 @@ export interface MonState {
   turnsActive: number;
   /** Consecutive turns a Protect-family move worked. A Protect that follows succeeds with chance 1/3^n. A failure resets it to 0. */
   protectStreak: number;
+  /** Consecutive turns the mon used Ally Switch, 1 after the first use (M7c C7: success chance is 1/3 per earlier use in a row). */
+  allySwitchStreak?: number;
   usedProtectThisTurn: boolean;
   /** The mon has used a move this turn. Taunt lasts one turn longer on a mon that already moved (M7c C4). Cleared at the turn end. */
   movedThisTurn?: boolean;

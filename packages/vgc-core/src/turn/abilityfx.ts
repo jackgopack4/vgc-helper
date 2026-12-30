@@ -29,6 +29,10 @@ export const LONG_REACH = set('Long Reach');
 export const MOXIE = set('Moxie');
 /** Sound moves fail against the holder. */
 export const SOUNDPROOF = set('Soundproof');
+/** Damp stops Explosion, Self-Destruct and Misty Explosion (`data/abilities.ts` damp `onAnyTryMove`). */
+export const DAMP = set('Damp');
+/** Infiltrator goes through a Substitute (`data/abilities.ts` infiltrator; the `bypasssub` flag does the same for moves). */
+export const INFILTRATOR = set('Infiltrator');
 /** Sticky Hold keeps its item against Trick and Switcheroo (`data/abilities.ts` stickyhold; breakable). */
 export const STICKY_HOLD = set('Sticky Hold');
 export const MAGIC_BOUNCE = set('Magic Bounce');
@@ -69,3 +73,7 @@ export const BREAKABLE_READ = set(
   'Good as Gold', 'Lightning Rod', 'Storm Drain', 'Armor Tail', 'Queenly Majesty', 'Sturdy', 'Inner Focus', 'Shield Dust',
   'Magic Bounce', 'Friend Guard', 'Soundproof', 'Own Tempo', 'Sticky Hold', 'Suction Cups', 'Guard Dog', 'Clear Body', 'White Smoke', 'Hyper Cutter', 'Mirror Armor', 'Overcoat',
 );
+
+/** Mummy and Wandering Spirit (M7c C7): a contact hit on the holder changes the attacker's ability. Showdown base `data/abilities.ts` Mummy :2779, Wandering Spirit :5365. */
+export const MUMMY_SET: ReadonlySet<string> = new Set(['Mummy']);
+export const WANDERING_SPIRIT_SET: ReadonlySet<string> = new Set(['Wandering Spirit']);

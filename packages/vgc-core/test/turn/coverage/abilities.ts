@@ -27,9 +27,9 @@ export const ABILITY_HAND: Record<string, Entry> = {
   magicbounce: E('partial', 'reflectable status moves with a table value (Taunt, Encore, Thunder Wave, Will-O-Wisp, sleep moves) go back to the user, and so do the hazard moves (cov:magic-bounce); Parting Shot, Yawn and the rest of the flagged list are not reflected', {where: 'turn/abilityfx#MAGIC_BOUNCE', test: 'cov:magic-bounce'}),
   friendguard: E('handled', 'the partner takes 0.75x damage; mixed by the ability chance for an opponent', {where: 'turn/abilityfx#FRIEND_GUARD', test: 'cov:friend-guard'}),
   moldbreaker: E('partial', 'skips Good as Gold, Lightning Rod, Storm Drain, Armor Tail, Queenly Majesty, Sturdy, Inner Focus, Shield Dust, Magic Bounce, Friend Guard, Soundproof; the calc handles damage abilities', {where: 'turn/abilityfx#BREAKABLE_READ', test: 'cov:mold-breaker'}),
-  trace: E('gap', 'ability copy not modelled', {milestone: 'C7'}),
-  mummy: E('gap', 'ability change on contact not modelled', {milestone: 'C7'}),
-  wanderingspirit: E('gap', 'ability swap on contact not modelled', {milestone: 'C7'}),
+  trace: E('partial', 'a Trace mon on the field is read with the ability it has revealed; one that enters this turn copies nothing here', {where: 'turn/resolve#resolvePair', test: 'cov:ability-swap'}),
+  mummy: E('partial', 'a contact hit gives the attacker Mummy for later reads this turn; the calc damage and the long-term value are left out', {where: 'turn/resolve#resolvePair', test: 'cov:ability-swap'}),
+  wanderingspirit: E('partial', 'a contact hit swaps the two abilities for later reads this turn; the calc damage and the long-term value are left out', {where: 'turn/resolve#resolvePair', test: 'cov:ability-swap'}),
   soundproof: E('handled', 'sound moves fail against the holder unless the attacker has Mold Breaker', {where: 'turn/abilityfx#SOUNDPROOF', test: 'cov:soundproof'}),
   // Stage changes and end-of-turn effects
   speedboost: E('handled', '+1 Speed at the end of each turn after the holder came in, valued as a Speed stage', {where: 'turn/itemfx#SPEED_BOOST', test: 'cov:speed-boost'}),

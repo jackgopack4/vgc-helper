@@ -59,7 +59,7 @@ export const SCREENS_VS: Readonly<Record<'Physical' | 'Special', readonly ('refl
 export const isSnow = (weather: string | null | undefined): boolean => /snow|hail/i.test(weather ?? '');
 
 /** Stat drops a status move puts on its target, besides the ones in `secondary.ts` (Strength Sap: moves.ts:18193). */
-export const STATUS_DROPS: Readonly<Record<string, StageDelta>> = {partingshot: {atk: -1, spa: -1}, strengthsap: {atk: -1}};
+export const STATUS_DROPS: Readonly<Record<string, StageDelta>> = {partingshot: {atk: -1, spa: -1}, strengthsap: {atk: -1}, memento: {atk: -2, spa: -2}};
 
 const stageMult = (stat: number, b: number): number => Math.floor(b >= 0 ? stat * (2 + b) / 2 : stat * 2 / (2 - b));
 /** The mon's mean raw Attack and max HP over its inferred sets (my mon: its set). */
@@ -99,3 +99,23 @@ export const SPIKY_SHIELD_SHARE = 1 / 8;
 export const TRICK_MOVES: ReadonlySet<string> = new Set(['trick', 'switcheroo']);
 /** Perish Song (`data/moves.ts:13238`): every Pokémon without Soundproof gets a three-turn count. */
 export const PERISH_SONG = 'perishsong';
+
+/**
+ * Moves whose user faints (M7c C7): Explosion :4972, Self-Destruct, Misty Explosion (all `selfdestruct: 'always'`), Memento :11630 and
+ * Final Gambit :5307 (`selfdestruct`-like `onHit`), Healing Wish :8354 (`selfdestruct: 'ifHit'`, fails with no bench).
+ */
+export const SACRIFICE: ReadonlySet<string> = new Set(['explosion', 'selfdestruct', 'mistyexplosion', 'memento', 'finalgambit', 'healingwish']);
+/** Counter :2990 (Physical x2), Mirror Coat :11993 (Special x2), Metal Burst :11665 and Comeuppance :2684 (any category x1.5). */
+export const COUNTER_MOVES: Readonly<Record<string, {cat: 'Physical' | 'Special' | null; k: number}>> = {
+  counter: {cat: 'Physical', k: 2}, mirrorcoat: {cat: 'Special', k: 2}, metalburst: {cat: null, k: 1.5}, comeuppance: {cat: null, k: 1.5},
+};
+
+/**
+ * Ability changing moves (M7c C7). `set`: the target gets this ability ('' is suppressed). `give: 'user'` copies the user's ability onto the
+ * target (Entrainment); `give: 'target'` copies the target's ability onto the user (Role Play). Doodle copies the target's ability onto the user
+ * (the partner too in the game; only the user here). Showdown base `data/moves.ts`: Gastro Acid :6432, Worry Seed :21063, Simple Beam :16486,
+ * Entrainment :4865, Role Play :15328, Doodle :3819.
+ */
+export const ABILITY_CHANGERS: Readonly<Record<string, {set?: string; give?: 'user' | 'target'}>> = {
+  gastroacid: {set: ''}, worryseed: {set: 'Insomnia'}, simplebeam: {set: 'Simple'}, entrainment: {give: 'user'}, roleplay: {give: 'target'}, doodle: {give: 'target'},
+};
