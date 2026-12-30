@@ -26,6 +26,18 @@ export interface ResolveCtx {
   cfg: TurnConfig;
   table: DamageTable;
   order: OrderCtx;
+  /**
+   * Mid-turn occupant changes (M7b A6): the mon in `side`/`slot` leaves right after `after` has acted and `to` takes its
+   * place. `p` is the chance the exchange happens (default 1). Pivot and Eject actions set these in A9.
+   */
+  leavers?: readonly Leaver[];
+}
+
+export interface Leaver {
+  side: SideId; slot: Slot;
+  after: {side: SideId; slot: Slot};
+  to: number | 'unknown';
+  p?: number;
 }
 
 export interface PairFlags {
@@ -71,7 +83,8 @@ interface Actor {
   pPos: number;
 }
 interface Occ {idx: number | 'unknown'; hp: number}
-interface Hit {X: Actor; tSlot: Slot; tSide: SideId; share: number; ally?: boolean}
+/** `rep`: the hit lands on the replacement of a slot whose occupant leaves mid-turn (M7b A6). */
+interface Hit {X: Actor; tSlot: Slot; tSide: SideId; share: number; ally?: boolean; rep?: true}
 
 const SLOTS: readonly Slot[] = [0, 1];
 const SETTERS: [ReadonlySet<string>, {weather?: string; terrain?: string}][] = Object.entries(FIELD_SETTERS).map(([n, e]) => [new Set([n]), e]);
@@ -130,7 +143,13 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
   };
 
   // ---- occupants at the time of the hit ----
-  const occ = (side: SideId, slot: Slot): Occ | undefined => {
+  const leaverAt = (side: SideId, slot: Slot): Leaver | undefined => ctx.leavers?.find(l => l.side === side && l.slot === slot);
+  const occ = (side: SideId, slot: Slot, rep = false): Occ | undefined => {
+    if (rep) {
+      const l = leaverAt(side, slot);
+      if (!l) return undefined;
+      return l.to === 'unknown' ? {idx: 'unknown', hp: 100} : {idx: l.to, hp: state.sides[side].team[l.to].hpPct};
+    }
     const a = actors[side][slot];
     if (a.kind === 'switch') {
       if (a.switchTo === 'unknown') return {idx: 'unknown', hp: 100};
@@ -348,12 +367,35 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     out.push({X, tSide, tSlot: ts, share: 1});
     return out;
   };
+  /** P(X acts after the leaver's slot has changed hands): 0 for a hit from the leaver's own side or from the actor it leaves after. */
+  const afterLeave = (X: Actor, l: Leaver): number => {
+    if (X.side === l.side) return 0;
+    const A = actors[l.after.side][l.after.slot];
+    if (A === X) return 0;
+    if (A.kind === 'pass' || A.kind === 'switch' || A.idx < 0) return (l.p ?? 1);
+    // Order between two mons of the same side is not modelled: an even split (M7b A9 may refine it).
+    if (A.side === X.side) return (l.p ?? 1) * 0.5;
+    return (l.p ?? 1) * clamp01(1 - before(X, A));
+  };
+  /** A hit on a slot whose occupant leaves goes to the replacement for the part of the time the hitter acts later. */
+  const splitLeaves = (X: Actor, hits: Hit[]): Hit[] => {
+    if (!ctx.leavers?.length) return hits;
+    const out: Hit[] = [];
+    for (const h of hits) {
+      const l = h.ally ? undefined : leaverAt(h.tSide, h.tSlot);
+      const w = l ? afterLeave(X, l) : 0;
+      if (w <= 0) { out.push(h); continue; }
+      if (w < 1) out.push({...h, share: h.share * (1 - w)});
+      out.push({...h, share: h.share * w, rep: true});
+    }
+    return out;
+  };
   const allHits = new Map<Actor, Hit[]>();
-  for (const X of attackers) allHits.set(X, hitsOf(X));
+  for (const X of attackers) allHits.set(X, splitLeaves(X, hitsOf(X)));
 
   const dmg = (h: Hit, boost?: {atk?: number; spa?: number}): DamageSummary => {
     const X = h.X;
-    const o = occ(h.tSide, h.tSlot)!;
+    const o = occ(h.tSide, h.tSlot, h.rep)!;
     const n = nTargets(X);
     if (h.ally) {
       const j = o.idx as number;
@@ -374,7 +416,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     if (f <= 0) return d;
     const s = 1 - (1 - PIERCE_DAMAGE) * f;
     const [lo, hi] = hitInterval(d);
-    const kq = sumUniformTail(occ(h.tSide, h.tSlot)!.hp, [lo * PIERCE_DAMAGE, hi * PIERCE_DAMAGE], [0, 0]);
+    const kq = sumUniformTail(occ(h.tSide, h.tSlot, h.rep)!.hp, [lo * PIERCE_DAMAGE, hi * PIERCE_DAMAGE], [0, 0]);
     return {...d, meanPct: d.meanPct * s, minPct: d.minPct * s, maxPct: d.maxPct * s, koProb: (1 - f) * d.koProb + f * kq};
   };
   // ---- Intimidate this turn: Intimidates that enter against each side, before any move ----
@@ -391,9 +433,32 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     }
   }
   /** The attacker's damage with the Attack drop of this turn's Intimidates, mixed over what the attacker's ability does with it. */
+  /** Chances that each replacement with Intimidate has entered before X acts (M7b A6). */
+  const lateIntimidate = (X: Actor): number[] => {
+    const out: number[] = [];
+    for (const l of ctx.leavers ?? []) {
+      if (l.side === X.side || typeof l.to !== 'number' || abilityIs(l.side, l.to, INTIMIDATE) < 0.5) continue;
+      const w = afterLeave(X, l);
+      if (w > 0) out.push(w);
+    }
+    return out;
+  };
   const intimidated = (h: Hit): DamageSummary => {
+    const late = lateIntimidate(h.X);
+    if (!late.length) return intimidatedWith(h, intimidates[h.X.side]);
+    // Distribution of how many extra Intimidates came in before the hit.
+    let dist = [1];
+    for (const w of late) dist = [...dist, 0].map((p, j) => p * (1 - w) + (j > 0 ? dist[j - 1] * w : 0));
+    const parts = dist.map((w, j) => ({w, d: intimidatedWith(h, intimidates[h.X.side] + j)})).filter(x => x.w > 1e-12);
+    if (parts.length === 1) return parts[0].d;
+    return {
+      meanPct: parts.reduce((s, p) => s + p.w * p.d.meanPct, 0),
+      minPct: Math.min(...parts.map(p => p.d.minPct)), maxPct: Math.max(...parts.map(p => p.d.maxPct)),
+      koProb: parts.reduce((s, p) => s + p.w * p.d.koProb, 0), hpRatio: parts[0].d.hpRatio, warnings: parts[0].d.warnings,
+    };
+  };
+  const intimidatedWith = (h: Hit, n: number): DamageSummary => {
     const X = h.X;
-    const n = intimidates[X.side];
     const cat = moveCategory(X.move!);
     if (!n || h.ally || (cat !== 'Physical' && cat !== 'Special')) return dmg(h);
     const mix = new Map<string, number>();
@@ -443,7 +508,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     for (const X of attackers) {
       if (X.side === A.side || X.kind !== 'attack') continue;
       for (const h of allHits.get(X)!) {
-        if (h.tSide !== A.side || h.tSlot !== A.slot) continue;
+        if (h.tSide !== A.side || h.tSlot !== A.slot || h.rep) continue;
         const d = dmgOf(h);
         const pb = before(X, A) * (acts.get(X) ?? 0) * h.share * coreOf(h);
         thr.push({pb, k: d.koProb, iv: hitInterval(d), hp: occ(h.tSide, h.tSlot)!.hp});
@@ -471,15 +536,18 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
 
   // ---- totals per hit slot ----
   const dealt: [number, number] = [0, 0], taken: [number, number] = [0, 0], koOpp: [number, number] = [0, 0], koMe: [number, number] = [0, 0];
+  /** Damage and KO chance of the replacement in a slot whose occupant leaves (M7b A6). */
+  const repDmg: Record<SideId, [number, number]> = {me: [0, 0], opp: [0, 0]};
+  const repKo: Record<SideId, [number, number]> = {me: [0, 0], opp: [0, 0]};
   for (const tSide of ['opp', 'me'] as SideId[]) {
-    for (const ts of SLOTS) {
-      const o = occ(tSide, ts);
+    for (const ts of SLOTS) for (const rep of leaverAt(tSide, ts) ? [false, true] : [false]) {
+      const o = occ(tSide, ts, rep);
       if (!o) continue;
       const hits: {p: number; d: DamageSummary}[] = [];
       for (const X of attackers) {
         if (X.kind !== 'attack') continue;
         for (const h of allHits.get(X)!) {
-          if (h.tSide !== tSide || h.tSlot !== ts) continue;
+          if (h.tSide !== tSide || h.tSlot !== ts || !!h.rep !== rep) continue;
           const p = (acts.get(X) ?? 0) * h.share * coreOf(h);
           if (p > 0) hits.push({p, d: dmgOf(h)});
         }
@@ -498,7 +566,10 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
       if (hits.length === 1 && hp >= 100 && o.idx !== 'unknown') ko *= 1 - sashP(tSide, o.idx);
       ko = clamp01(ko);
       dm = Math.max(dm, 0);
-      if (tSide === 'opp') { dealt[ts] = dm; koOpp[ts] = ko; } else { taken[ts] = dm; koMe[ts] = ko; }
+      const dmgTo = tSide === 'opp' ? dealt : taken, koTo = tSide === 'opp' ? koOpp : koMe;
+      dmgTo[ts] += dm;
+      koTo[ts] = clamp01(1 - (1 - koTo[ts]) * (1 - ko));
+      if (rep) { repDmg[tSide][ts] = dm; repKo[tSide][ts] = ko; }
     }
   }
 
@@ -545,7 +616,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     else if (kind === 'trickRoom') fieldDelta.trickRoom += sign * a * gain(A.side, kind);
     else if (kind && hits) {
       for (const h of hits) {
-        const o = occ(h.tSide, h.tSlot);
+        const o = occ(h.tSide, h.tSlot, h.rep);
         if (!o || o.idx === 'unknown') continue;
         fieldDelta.tailwind += sign * a * h.share * coreOf(h) * gain(A.side, kind, [o.idx]);
       }
@@ -553,7 +624,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     const sv = STATUS_VALUE[A.id];
     if (sv && hits && A.kind === 'status') {
       for (const h of hits) {
-        const o = occ(h.tSide, h.tSlot);
+        const o = occ(h.tSide, h.tSlot, h.rep);
         if (!o || o.idx === 'unknown') continue;
         const tm = state.sides[h.tSide].team[o.idx];
         if ((sv.kind === 'encore' && tm.volatiles?.encore) || (sv.kind === 'taunt' && tm.volatiles?.taunt)) continue;
@@ -600,7 +671,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     const id = X.id!;
     let none = 1, points = 0;
     for (const h of allHits.get(X)!) {
-      const o = occ(h.tSide, h.tSlot);
+      const o = occ(h.tSide, h.tSlot, h.rep);
       if (!o) continue;
       const d = dmgOf(h);
       const p = a * h.share * coreOf(h);
@@ -644,15 +715,16 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
   const terrainNow = fieldNow.terrain ?? '';
   for (const side of ['me', 'opp'] as SideId[]) {
     for (const s of SLOTS) {
-      const o = occ(side, s);
+      const lv = leaverAt(side, s);
+      const o = occ(side, s, !!lv);
       if (!o || o.idx === 'unknown') continue;
       const idx = o.idx;
       const m = state.sides[side].team[idx];
       const A = actors[side][s];
-      const mega = A.kind !== 'switch' && A.mega;
+      const mega = !lv && A.kind !== 'switch' && A.mega;
       const koNow = side === 'me' ? koMe : koOpp;
-      const alive = 1 - koNow[s];
-      const hpLeft = Math.max(0, o.hp - (side === 'me' ? taken[s] : dealt[s]));
+      const alive = lv ? 1 - repKo[side][s] : 1 - koNow[s];
+      const hpLeft = Math.max(0, o.hp - (lv ? repDmg[side][s] : side === 'me' ? taken[s] : dealt[s]));
       if (m.volatiles?.perish === 1 && A.kind !== 'switch') {
         eot[side][s] -= alive * hpLeft;
         koNow[s] = 1;

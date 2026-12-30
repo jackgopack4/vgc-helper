@@ -99,3 +99,60 @@ export function beforeProb(ctx: OrderCtx, oppIdx: number, myIdx: number, oppMove
   ctx.cache.set(key, v);
   return v;
 }
+
+/** One hit that lands with probability `p` and takes a uniform amount from `iv` (HP%). */
+export interface HitLoad { p: number; iv: readonly [number, number] }
+
+/**
+ * P(a sum of independent uniform draws on `ivs` is at least `t`). Exact (Irwin-Hall with unequal widths); fixed values
+ * (zero-width intervals) only shift the sum.
+ */
+export function sumTail(t: number, ivs: readonly (readonly [number, number])[]): number {
+  let shift = 0;
+  const w: number[] = [];
+  for (const [a, b] of ivs) {
+    const lo = Math.min(a, b), hi = Math.max(a, b);
+    shift += lo;
+    if (hi > lo) w.push(hi - lo);
+  }
+  const x = t - shift;
+  const k = w.length;
+  if (k === 0) return x <= 0 ? 1 : 0;
+  if (x <= 0) return 1;
+  if (x >= w.reduce((s, v) => s + v, 0)) return 0;
+  let fact = 1;
+  for (let i = 2; i <= k; i++) fact *= i;
+  const den = fact * w.reduce((p, v) => p * v, 1);
+  let cdf = 0;
+  for (let m = 0; m < 1 << k; m++) {
+    let sub = 0, bits = 0;
+    for (let j = 0; j < k; j++) if (m & (1 << j)) { sub += w[j]; bits++; }
+    const r = x - sub;
+    if (r > 0) cdf += (bits % 2 ? -1 : 1) * Math.pow(r, k);
+  }
+  return Math.min(1, Math.max(0, 1 - cdf / den));
+}
+
+/** The most hits `thresholdHit` enumerates (2^n subsets); weaker hits beyond this are dropped. */
+export const MAX_THRESHOLD_HITS = 4;
+
+/**
+ * P(a mon at `hp`% falls to `at`% or lower and is not KO'd) over `hits` that each land with their own probability.
+ * A mon already at or below `at` does not "fall" to it, so the answer is 0. Used for Sitrus Berry, Emergency Exit and
+ * Wimp Out. Same hit intervals as `sumUniformTail`.
+ */
+export function thresholdHit(hp: number, hits: readonly HitLoad[], at: number): number {
+  if (hp <= at || at < 0) return 0;
+  const hs = [...hits].filter(h => h.p > 0).sort((a, b) => b.p - a.p).slice(0, MAX_THRESHOLD_HITS);
+  const n = hs.length;
+  let total = 0;
+  for (let m = 1; m < 1 << n; m++) {
+    let pr = 1;
+    const ivs: (readonly [number, number])[] = [];
+    for (let j = 0; j < n; j++) {
+      if (m & (1 << j)) { pr *= hs[j].p; ivs.push(hs[j].iv); } else pr *= 1 - hs[j].p;
+    }
+    total += pr * Math.max(0, sumTail(hp - at, ivs) - sumTail(hp, ivs));
+  }
+  return Math.min(1, Math.max(0, total));
+}
