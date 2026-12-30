@@ -17,14 +17,14 @@ import type {OppActionInfo} from './opponent';
 import {beforeProb, hitInterval, isGrounded, onPsychicTerrain, oppPositivePriorityProb, protectSuccess, sumUniformTail, thresholdHit, type OrderCtx} from './order';
 import {speedGain, tailwindSwapGain} from './speedcontrol';
 import {
-  BREAKABLE_READ, COMPOUND_EYES, COMPOUND_EYES_ACC, CONTACT_STATUS, DARK_AURA, FAIRY_AURA, FRIEND_GUARD, LONG_REACH, MAGIC_BOUNCE, MOLD_BREAKER, DAMP, INFILTRATOR, MOXIE, OWN_TEMPO,
+  BREAKABLE_READ, COMPOUND_EYES, COMPOUND_EYES_ACC, CONTACT_STATUS, DARK_AURA, FAIRY_AURA, FRIEND_GUARD, LONG_REACH, MAGIC_BOUNCE, GUTS, MOLD_BREAKER, DAMP, INFILTRATOR, MOXIE, OWN_TEMPO,
   MUMMY_SET, WANDERING_SPIRIT_SET, POISON_TOUCH, POISON_TOUCH_CHANCE, REFLECTABLE, ROUGH_SKIN, ROUGH_SKIN_SHARE, SOUNDPROOF, STICKY_HOLD, WIDE_LENS_ACC,
 } from './abilityfx';
 import {ABILITY_CHANGERS, COUNTER_MOVES, REST_BLOCKERS, hpCostSetup, SACRIFICE, SPIKY_SHIELD_SHARE, TRICK_MOVES, PERISH_SONG, COACHING, HEAL_SHARE, LIFE_DEW, SCREENS_VS, SCREEN_MOVES, SELF_BOOSTS, STATUS_DROPS, WEATHER_HEAL, WISH_SHARE, isSnow, sapHealPct, weatherHeal} from './selffx';
 import {HAZARD_ON_HIT, HAZARD_SETTERS, NO_ENTRY, POISON_BLOCKERS, SHEER_FORCE, SPIN_CLEARS, SWEEP_BOTH, TOXIC_DEBRIS, entryEffect, hasHazard, hazardCost, withHazard, type EntryEffect, type FutureEntry, type HazardKind} from './hazards';
 import {EJECT_ITEM, FORCE_IMMUNE, FORCE_SWITCH, RED_CARD_ITEM, SELF_SWITCH} from './pivot';
 import {BREAKS_PROTECT, DIRE_CLAW, accuracyStages, SCREEN_BREAKERS, SECONDARY, SECONDARY_IMMUNE, SERENE_GRACE, SHIELD_DUST, dropResponse, dropStages} from './secondary';
-import {statusActs, confusionHit, type StatusActs} from './status';
+import {statusActs, confusionHit, FULL_PARALYSIS, STATUS_BLOCKERS, SWEET_VEIL, type StatusActs} from './status';
 import type {DamageTable} from './table';
 import {ITEM_FX, ON_HIT_STAGE, RATTLED, SPEED_BOOST, TERRAIN_SEEDS, UNBURDEN, UNBURDEN_STAGES, WEAKNESS_POLICY} from './itemfx';
 import {CONTRARY, DRAIN, HEATPROOF, MAGIC_GUARD, NATURAL_CURE, POISON_HEAL, RECOIL, RECOIL_IMMUNE, REGENERATOR, RESIDUAL, SAND_IMMUNE_ABILITIES, SAND_IMMUNE_TYPES, SELF_STAGE, USER_HP_COST} from './residual';
@@ -419,6 +419,9 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
 
   /** P(a mon is forced out or stopped before it acts): forced switches, Eject Button (M7b A9), Throat Chop and Taunt (A11). */
   const forcedP = new Map<Actor, number>();
+  /** P(the mon is paralysed / burned by a faster move before it acts this turn) (M7c C12b). Sleep joins `forcedP`: it never wakes the same turn. */
+  const parP = new Map<Actor, number>();
+  const burnP = new Map<Actor, number>();
   // ---- Substitute (M7c C7) ----
   /** P(the move goes through a Substitute): sound moves, `bypasssub` moves and Infiltrator. */
   const bypassesSub = (X: Actor): number => {
@@ -721,7 +724,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
   /** P(the mon gets to try its move): not asleep or frozen, not flinched, not KO'd first, not forced out. */
   const actsGiven = (A: Actor, tryP: number): number => {
     const s = stat.get(A);
-    return s ? tryP * (1 - s.selfHit) * s.par : tryP;
+    return s ? tryP * (1 - s.selfHit) * s.par * (1 - FULL_PARALYSIS * (parP.get(A) ?? 0)) : tryP;
   };
   const tryOf = (A: Actor, ko: number): number => (stat.get(A)?.pass ?? 1) * (1 - flinch[A.side][A.slot]) * (1 - ko) * (1 - (forcedP.get(A) ?? 0));
   /** P(the actor's move goes off), before any KO by an attack: the chance a pivot happens needs it. */
@@ -991,11 +994,25 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
       koProb: parts.reduce((s, p) => s + p.w / tot * p.d.koProb, 0), hpRatio: parts[0].d.hpRatio, warnings: parts[0].d.warnings,
     };
   };
+  /**
+   * A faster Will-O-Wisp, or a burn from a faster hit, lands before this attacker moves: its physical hit does half damage (M7c C12b).
+   * Champions `scripts.ts:460-464`: `baseDamage` x 0.5 for a burned user of a Physical move, not under Guts and not for Facade.
+   * First-order mix: the mean and the range scale, the KO chance mixes the halved interval.
+   */
+  const burned = (d: DamageSummary, h: Hit): DamageSummary => {
+    const b = burnP.get(h.X) ?? 0;
+    if (b <= 1e-9 || h.ally || h.X.kind !== 'attack' || !h.X.id || h.X.id === 'facade' || moveCategory(h.X.move!) !== 'Physical') return d;
+    const o = occ(h.tSide, h.tSlot, h.rep);
+    if (!o) return d;
+    const [lo, hi] = hitInterval(d);
+    const s = 1 - b / 2;
+    return {...d, meanPct: d.meanPct * s, minPct: d.minPct * s, maxPct: d.maxPct * s, koProb: (1 - b) * d.koProb + b * sumUniformTail(o.hp, [lo / 2, hi / 2], [0, 0])};
+  };
   const dmgMemo = new Map<Hit, DamageSummary>();
   const dmgOf = (h: Hit) => {
     let d = dmgMemo.get(h);
     if (!d) {
-      d = blend(intimidated(h), h);
+      d = burned(blend(intimidated(h), h), h);
       // A mon that took hazard damage on arrival is lower than the table assumed: the KO chance reads the HP it has now (M7c C8).
       const o = h.ally ? undefined : occ(h.tSide, h.tSlot, h.rep);
       if (o?.entry) d = {...d, koProb: Math.max(d.koProb, sumUniformTail(o.hp, hitInterval(d), [0, 0]))};
@@ -1027,6 +1044,59 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     return best;
   };
   const addLeaver = (l: Leaver): void => { if ((l.p ?? 1) > 1e-9 && !leaverAt(l.side, l.slot)) leaversAll.push(l); };
+  // ---- a status that lands this turn changes the slower target's turn (M7c C12b) ----
+  // Champions sleep lasts 2 or 3 tries (`champions/conditions.ts:23`, sample [2, 3, 3]), so a mon put to sleep before it moves loses this
+  // turn's move. Champions paralysis stops 1/8 of the moves (`champions/conditions.ts:5`). Burn halves a Physical hit (`burned`).
+  // The effect on the later turns stays in `statusValue`; only damage, KO chance and P(acts) read these.
+  /** P(the status sticks | the move lands): type, ability (Sweet Veil also for the ally), terrain, Lum Berry and Chesto Berry cure it at once. */
+  const sticks = (st: 'slp' | 'par' | 'brn', X: Actor, tSide: SideId, tSlot: Slot, idx: number, primary: boolean): number => {
+    const tm = state.sides[tSide].team[idx];
+    if (tm.status) return 0;
+    const types = typesOf(tSide, idx);
+    if (types.some(t => (SECONDARY_IMMUNE[st] ?? []).includes(t))) return 0;
+    if (primary && X.id === 'thunderwave' && types.includes('Ground')) return 0;
+    let keep = 1 - abilityIs(tSide, idx, STATUS_BLOCKERS[st]);
+    if (st === 'slp') {
+      const P = actors[tSide][partner(tSlot)];
+      if (P.idx >= 0 && !state.sides[tSide].team[P.idx].fainted) keep *= 1 - abilityIs(tSide, P.idx, SWEET_VEIL);
+    }
+    const terrain = fieldNow.terrain ?? '';
+    if (/misty/i.test(terrain) || (st === 'slp' && /electric/i.test(terrain))) keep *= 1 - isGrounded(state, {side: tSide, idx});
+    keep *= 1 - clamp01(itemIs(tSide, idx, 'Lum Berry') + (st === 'slp' ? itemIs(tSide, idx, 'Chesto Berry') : 0));
+    return clamp01(keep);
+  };
+  for (const X of actors4) {
+    if ((X.kind !== 'status' && X.kind !== 'attack') || X.idx < 0 || !X.id || state.sides[X.side].team[X.idx].fainted) continue;
+    const rows: {st: 'slp' | 'par' | 'brn'; c: number}[] = [];
+    const sv = X.kind === 'status' && X.id !== 'yawn' ? STATUS_VALUE[X.id] : undefined;
+    if (sv?.kind === 'sleep') rows.push({st: 'slp', c: 100});
+    else if (sv?.kind === 'paralysis') rows.push({st: 'par', c: 100});
+    else if (sv?.kind === 'burn') rows.push({st: 'brn', c: 100});
+    if (X.kind === 'attack') {
+      for (const e of SECONDARY[X.id] ?? []) if (e.status === 'slp' || e.status === 'par' || e.status === 'brn') rows.push({st: e.status, c: e.c});
+      if (X.id === DIRE_CLAW.id) for (const st of ['par', 'slp'] as const) rows.push({st, c: DIRE_CLAW.chance / DIRE_CLAW.statuses.length});
+    }
+    if (!rows.length) continue;
+    const t = tryEst(X);
+    for (const h of hitsOf(X)) {
+      if (h.ally) continue;
+      const V = actors[h.tSide][h.tSlot];
+      const o = occ(h.tSide, h.tSlot);
+      if (!o || o.idx === 'unknown' || V.kind === 'switch' || V.kind === 'pass' || V.idx < 0) continue;
+      const base = t * h.share * landed(landsCore(X, h.tSide, h.tSlot)) * before(X, V);
+      if (base <= 1e-9) continue;
+      const alive = X.kind === 'attack' ? 1 - dmg(h).koProb : 1;
+      for (const r of rows) {
+        const primary = X.kind === 'status';
+        const hit = primary ? base * (1 - (REFLECTABLE.has(X.id) ? abilityVs(X, h.tSide, o.idx, MAGIC_BOUNCE) : 0)) : base * alive * secChance(X, h, r.c);
+        let p = hit * sticks(r.st, X, h.tSide, h.tSlot, o.idx, primary);
+        if (r.st === 'brn') p *= 1 - abilityIs(h.tSide, o.idx, GUTS);
+        if (p <= 1e-9) continue;
+        const map = r.st === 'slp' ? forcedP : r.st === 'par' ? parP : burnP;
+        map.set(V, clamp01((map.get(V) ?? 0) + p));
+      }
+    }
+  }
   for (const A of actors4) {
     if (A.kind === 'switch' || A.kind === 'pass' || A.idx < 0 || !A.id) continue;
     const me = {side: A.side, slot: A.slot};

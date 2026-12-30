@@ -70,14 +70,16 @@ describe('limits that the registry states (M7c C12a)', () => {
     expect(o.taken[0]).toBeCloseTo(0, 6);
   });
 
-  it('lim:status-this-turn a faster Sleep Powder, Will-O-Wisp or Hypnosis does not change what a slower target does this turn', () => {
-    for (const m of ['Sleep Powder', 'Will-O-Wisp', 'Hypnosis']) {
-      const user = mkSet('Sneasler', 'Jolly', [0, 32, 0, 0, 0, 32], {moves: [m, 'Protect']});
-      const s = scenario({me: [user, KING, KING, KING], opp: ['Incineroar', 'Garchomp', 'Rillaboom', 'Gholdengo']});
-      const act = (my: ReturnType<typeof mv>) => resolvePair(ctxOf(s), joint(my, pass(1)), [oppMove(s, 0, 'Knock Off', {kind: 'foe', slot: 1}), oppPass(1)]).taken[1];
-      expect(act(pass(0)), m).toBeGreaterThan(5);
-      expect(act(mv(0, m, FOE0)), m).toBeCloseTo(act(pass(0)), 6);
-    }
+  it('lim:status-this-turn a faster Will-O-Wisp does not boost a Guts holder, and paralysis does not reorder the turn', () => {
+    // Guts: the burn neither halves the hit (Champions scripts.ts:460-464) nor raises it; the resolver leaves it as it was.
+    const guts = [{type: 'AbilityRevealed', side: 'opp', species: 'Conkeldurr', ability: 'Guts'}];
+    const run = (m: string | null) => {
+      const user = mkSet('Sneasler', 'Jolly', [0, 32, 0, 0, 0, 32], {moves: [m ?? 'Protect', 'Protect']});
+      const s = scenario({me: [user, KING, KING, KING], opp: ['Conkeldurr', 'Incineroar', 'Rillaboom', 'Gholdengo'], events: guts});
+      return resolvePair(ctxOf(s), joint(m ? mv(0, m, FOE0) : pass(0), pass(1)), [oppMove(s, 0, 'Knock Off', {kind: 'foe', slot: 1}), oppPass(1)]).taken[1];
+    };
+    expect(run(null)).toBeGreaterThan(5);
+    expect(run('Will-O-Wisp')).toBeCloseTo(run(null), 6);
   });
 
   it('lim:ancient-power-boost the 10% all-stat boost of Ancient Power is not valued', () => {

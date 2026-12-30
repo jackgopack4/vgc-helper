@@ -27,6 +27,19 @@ export const CONFUSION_SELF_HIT = 0.33;
 /** Champions `par.onBeforeMove`: `randomChance(1, 8)`. */
 export const FULL_PARALYSIS = 1 / 8;
 
+/**
+ * Abilities that stop a status from being set on the holder (Showdown `data/abilities.ts`, `onSetStatus`; the Champions mod does not
+ * change them): Insomnia :2175, Vital Spirit :5333 (sleep), Sweet Veil :4797 (sleep, for the holder and its ally), Limber :2375 (paralysis),
+ * Water Veil :5447, Water Bubble :5417, Thermal Exchange :5013 (burn), Purifying Salt :3619 (every status).
+ */
+export const STATUS_BLOCKERS: Readonly<Record<'slp' | 'par' | 'brn', ReadonlySet<string>>> = {
+  slp: new Set(['Insomnia', 'Vital Spirit', 'Sweet Veil', 'Purifying Salt']),
+  par: new Set(['Limber', 'Purifying Salt']),
+  brn: new Set(['Water Veil', 'Water Bubble', 'Thermal Exchange', 'Purifying Salt']),
+};
+/** The ally of a Sweet Veil holder cannot fall asleep either (`onAllySetStatus`, Showdown `data/abilities.ts:4797`). */
+export const SWEET_VEIL: ReadonlySet<string> = new Set(['Sweet Veil']);
+
 /** Moves that thaw a frozen user so it can move (`defrost` flag in sim-mechanics.json; the calc's move data has no such flag). */
 export const DEFROST_MOVES: ReadonlySet<string> = new Set(['flareblitz', 'matchagotcha', 'pyroball', 'scald', 'scorchingsands', 'polarflare', 'sizzlyslide']);
 

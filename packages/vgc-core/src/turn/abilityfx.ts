@@ -36,6 +36,8 @@ export const INFILTRATOR = set('Infiltrator');
 /** Sticky Hold keeps its item against Trick and Switcheroo (`data/abilities.ts` stickyhold; breakable). */
 export const STICKY_HOLD = set('Sticky Hold');
 export const MAGIC_BOUNCE = set('Magic Bounce');
+/** Guts: a burn does not halve the holder's Physical damage (Champions `scripts.ts:460-464`). */
+export const GUTS = set('Guts');
 export const FRIEND_GUARD = set('Friend Guard');
 /** The partner of a Friend Guard holder takes 0.75x damage. */
 export const MOLD_BREAKER = set('Mold Breaker');
