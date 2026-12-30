@@ -1,4 +1,3 @@
-import {movePriority} from '../calc/speed';
 import {lookupMove, lookupSpecies} from '../dex';
 import {moveProbs} from '../infer/query';
 import {moveCategory, typeEffectiveness} from '../infer/rules';
@@ -9,7 +8,7 @@ import {TURN_CONFIG} from './config';
 import {
   FLINCH_IMMUNE, PRIORITY_BLOCKERS, SPEED_CONTROL, STALL_MOVES, STATUS_VALUE, moveId, targetClass,
 } from './movedata';
-import {hitInterval, isGrounded, orderCtx, protectSuccess, sumUniformTail, type OrderCtx} from './order';
+import {hitInterval, isGrounded, oppPositivePriorityProb, orderCtx, protectSuccess, sumUniformTail, type OrderCtx} from './order';
 import {speedGain, speedValue} from './speedcontrol';
 import {DamageTable} from './table';
 import type {DamageSummary} from '../infer/query';
@@ -159,13 +158,12 @@ function scoreMove(x: Ctx, info: OppActionInfo): number {
       s += f.damage * Math.min(h.d.meanPct, h.hp) + f.ko * h.d.koProb;
       if (f.typeEff && md?.type) s += f.typeEff * log2eff(typeEffectiveness(md.type, typesOf(state.sides.me.team[h.myIdx])));
     }
-    const oppMon = state.sides.opp.team[a.idx];
-    const prio = movePriority({species: oppMon.species}, a.move, x.table.baseField);
-    if (prio > 0) {
+    const pPos = oppPositivePriorityProb(state, a.idx, a.move, x.table.baseField);
+    if (pPos > 0) {
       const psychic = x.table.baseField.terrain === 'Psychic' || x.table.baseField.terrain === 'psychic';
       const blocked = (c.aware.terrain && psychic && info.hits.some(h => isGrounded(state, {side: 'me', idx: h.myIdx}) > 0.5))
         || (c.aware.abilities && myOccupied(state).some(m => PRIORITY_BLOCKERS.has(toMyCalcMon(m.mon).ability ?? '')));
-      if (blocked) s -= f.damage * 50;
+      if (blocked) s -= f.damage * 50 * pPos;
     }
     if (id === 'fakeout') {
       const flinchBlocked = c.aware.abilities && info.hits.every(h => FLINCH_IMMUNE.has(toMyCalcMon(state.sides.me.team[h.myIdx]).ability ?? ''));

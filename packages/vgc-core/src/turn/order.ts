@@ -1,6 +1,7 @@
 import {fieldKey} from '../calc';
 import type {FieldState} from '../calc/types';
-import {lookupSpecies} from '../dex';
+import {movePriority} from '../calc/speed';
+import {lookupMove, lookupSpecies} from '../dex';
 import {abilityProbs, itemProbs, outspeedProb, type DamageSummary, type MonRef} from '../infer/query';
 import {currentForme} from '../state/select';
 import type {BattleState} from '../state/types';
@@ -53,6 +54,24 @@ export function isGrounded(state: BattleState, ref: MonRef): number {
   const lev = abilityProbs(state, ref.idx)['Levitate'] ?? 0;
   const bal = mon.revealed.itemConsumed ? 0 : itemProbs(state, ref.idx)['Air Balloon'] ?? 0;
   return Math.max(0, 1 - Math.min(1, lev + bal));
+}
+
+/**
+ * P(an opponent move has priority above 0 once its holder's ability counts): Prankster on a status move,
+ * Gale Wings on a Flying move at full HP. A move with natural priority is 1 and a negative one is 0.
+ */
+export function oppPositivePriorityProb(state: BattleState, oppIdx: number, move: string, field?: FieldState): number {
+  const mon = state.sides.opp.team[oppIdx];
+  if (!mon) return 0;
+  const nat = movePriority({species: mon.species}, move, field);
+  if (nat !== 0) return nat > 0 ? 1 : 0;
+  const m = lookupMove(move) as {category?: string; basePower?: number; type?: string} | undefined;
+  if (!m) return 0;
+  const ap = abilityProbs(state, oppIdx);
+  const status = m.category === 'Status' || (!m.category && !m.basePower);
+  if (status) return ap['Prankster'] ?? 0;
+  if (m.type === 'Flying' && mon.hpPct >= 100) return ap['Gale Wings'] ?? 0;
+  return 0;
 }
 
 /** `fieldKey` plus Trick Room, which the damage cache key leaves out because damage does not depend on it. */

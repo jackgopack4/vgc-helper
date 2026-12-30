@@ -20,7 +20,7 @@ export const TURN_FLOW: Record<string, {status: Status; note: string}> = {
   'Queenly Majesty': {status: 'handled', note: 'blocks priority moves aimed at the side'},
   'Sturdy': {status: 'partial', note: 'survival at full HP only'},
   'Gale Wings': {status: 'handled', note: 'in movePriority (full HP)'},
-  'Prankster': {status: 'partial', note: 'my mons only: opponent priority is computed without an ability in resolve.ts and opponent.ts'},
+  'Prankster': {status: 'partial', note: 'priority counts for both sides; Dark-type targets are not immune'},
   'Drought': {status: 'partial', note: 'weather is set only when my own Mega evolves'},
   'Drizzle': {status: 'partial', note: 'same as Drought'},
   'Sand Stream': {status: 'partial', note: 'same as Drought'},

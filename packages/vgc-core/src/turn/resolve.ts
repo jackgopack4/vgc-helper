@@ -12,7 +12,7 @@ import {
   STALL_MOVES, STATUS_VALUE, FLINCH_IMMUNE, accuracyOf, moveId, targetClass, type SpeedKind,
 } from './movedata';
 import type {OppActionInfo} from './opponent';
-import {beforeProb, hitInterval, isGrounded, protectSuccess, sumUniformTail, type OrderCtx} from './order';
+import {beforeProb, hitInterval, isGrounded, oppPositivePriorityProb, protectSuccess, sumUniformTail, type OrderCtx} from './order';
 import {speedGain} from './speedcontrol';
 import type {DamageTable} from './table';
 import type {JointAction, TurnConfig} from './types';
@@ -60,6 +60,8 @@ interface Actor {
   target?: {kind: string; slot?: Slot};
   switchTo?: number | 'unknown';
   prio: number;
+  /** P(priority above 0), counting the holder's ability (Prankster, Gale Wings). */
+  pPos: number;
 }
 interface Occ {idx: number | 'unknown'; hp: number}
 interface Hit {X: Actor; tSlot: Slot; tSide: SideId; share: number; ally?: boolean}
@@ -77,7 +79,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
   const {state, table, order} = ctx;
 
   // ---- actors ----
-  const mk = (side: SideId, slot: Slot, idx: number): Actor => ({side, slot, idx, kind: 'pass', prio: 0});
+  const mk = (side: SideId, slot: Slot, idx: number): Actor => ({side, slot, idx, kind: 'pass', prio: 0, pPos: 0});
   const myAct = (slot: Slot): Actor => {
     const idx = state.sides.me.actives[slot];
     const a = mk('me', slot, idx ?? -1);
@@ -108,7 +110,9 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     else if (cat !== 'Status' && a.target?.kind !== 'ally') kind = 'attack';
     const mon = a.side === 'me' ? state.sides.me.team[a.idx] : state.sides.opp.team[a.idx];
     const calc = a.side === 'me' ? toMyCalcMon(mon) : {species};
-    return {...a, id, kind, prio: movePriority(calc, a.move!, undefined)};
+    const prio = movePriority(calc, a.move!, undefined);
+    const pPos = a.side === 'me' || prio !== 0 ? (prio > 0 ? 1 : 0) : oppPositivePriorityProb(state, a.idx, a.move!, undefined);
+    return {...a, id, kind, prio, pPos};
   }
   const actors: Record<SideId, [Actor, Actor]> = {me: [myAct(0), myAct(1)], opp: [oppAct(0), oppAct(1)]};
 
@@ -194,7 +198,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     const ch = CHARGE_MOVES[id];
     const sunny = /sun/i.test(fieldNow.weather ?? ''), rainy = /rain/i.test(fieldNow.weather ?? '');
     if (ch && !(ch === 'unlessSun' && sunny) && !(ch === 'unlessRain' && rainy)) return NO_LAND;
-    if (!ally && X.prio > 0 && /psychic/i.test(fieldNow.terrain ?? '') && o.idx !== 'unknown') l *= 1 - isGrounded(state, {side: tSide, idx: o.idx});
+    if (!ally && X.pPos > 0 && /psychic/i.test(fieldNow.terrain ?? '') && o.idx !== 'unknown') l *= 1 - X.pPos * isGrounded(state, {side: tSide, idx: o.idx});
     const bypass = contact(X) ? abilityIs(X.side, X.idx, BYPASS_PROTECT, X.mega) : 0;
     let open = 1, through = 1;
     const block = (b: number) => { open *= 1 - b; through *= 1 - b * (1 - bypass); };
@@ -205,7 +209,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
         block(1);
         if (X.side === 'me' && tSide === 'opp') flags.spreadBlockedByWideGuard = true;
       }
-      if (g.kind === 'quick' && X.prio > 0) block(clamp01(before(g, X)));
+      if (g.kind === 'quick' && X.pPos > 0) block(X.pPos * clamp01(before(g, X)));
     }
     let tail = 1;
     if (id === 'suckerpunch') {

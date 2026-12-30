@@ -1,4 +1,5 @@
 import {describe, expect, it} from 'vitest';
+import {oppPositivePriorityProb} from '../../src/turn/order';
 import {resolvePair} from '../../src/turn/resolve';
 import {valueOf} from '../../src/turn/value';
 import {TURN_CONFIG} from '../../src/turn/config';
@@ -152,6 +153,19 @@ describe('resolvePair (M7 step 7)', () => {
     const guard = run(s, joint(mv(0, 'Quick Guard', SIDE), pass(1)), oppPass(0), fo);
     expect(idle.taken[0]).toBeGreaterThan(0);
     expect(guard.taken[0]).toBeLessThan(idle.taken[0]);
+  });
+
+  it('opponent priority counts the holder ability: Gale Wings is stopped by Quick Guard, Prankster is read', () => {
+    const s = scenario({me: ME, opp: ['Talonflame', 'Klefki', 'Incineroar', 'Sneasler'], events: BENCH});
+    const bb = oppMove(s, 0, 'Brave Bird', FOE0);
+    const idle = run(s, joint(pass(0), pass(1)), bb, oppPass(1));
+    const guard = run(s, joint(mv(0, 'Quick Guard', SIDE), pass(1)), bb, oppPass(1));
+    expect(idle.taken[0]).toBeGreaterThan(0);
+    expect(guard.taken[0]).toBeLessThan(idle.taken[0] * 0.5);
+    expect(oppPositivePriorityProb(s, 1, 'Thunder Wave')).toBeGreaterThan(0.9);
+    expect(oppPositivePriorityProb(s, 1, 'Flash Cannon')).toBe(0);
+    expect(oppPositivePriorityProb(s, 0, 'Fake Out')).toBe(1);
+    expect(oppPositivePriorityProb(s, 2, 'Thunder Wave')).toBe(0);
   });
 
   it('a Mega twin of my move deals more and an invalid slot gives zeros', () => {
