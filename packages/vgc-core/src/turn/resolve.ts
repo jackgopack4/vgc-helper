@@ -8,7 +8,7 @@ import type {BattleState, Slot} from '../state/types';
 import type {SideId} from '../types';
 import {megaFormeOf} from './actions';
 import {
-  BYPASS_PROTECT, BYPASS_QUICK_GUARD, CHARGE_MOVES, MEGA_WEATHER, POWDER_IMMUNE, PRIORITY_BLOCKERS, REDIRECT, REDIRECT_IMMUNE, SPEED_CONTROL,
+  BYPASS_PROTECT, CHARGE_MOVES, MEGA_WEATHER, POWDER_IMMUNE, PIERCE_DAMAGE, PRIORITY_BLOCKERS, REDIRECT, REDIRECT_IMMUNE, SPEED_CONTROL,
   STALL_MOVES, STATUS_VALUE, FLINCH_IMMUNE, accuracyOf, moveId, targetClass, type SpeedKind,
 } from './movedata';
 import type {OppActionInfo} from './opponent';
@@ -181,37 +181,41 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
   // ---- the lands-core: everything that stops a hit except redirection and being KO'd ----
   const flags: PairFlags = {spreadBlockedByWideGuard: false, redirected: false, koNeedsOutspeed: false, flinchMe: [0, 0]};
 
-  function landsCore(X: Actor, tSide: SideId, tSlot: Slot, ally = false): number {
+  const NO_LAND = {full: 0, pierce: 0};
+  /**
+   * `full`: P(the hit lands at full strength). `pierce`: P(it lands through Protect or a guard at 1/4 damage:
+   * Unseen Fist, Piercing Drill).
+   */
+  function landsCore(X: Actor, tSide: SideId, tSlot: Slot, ally = false): {full: number; pierce: number} {
     const o = occ(tSide, tSlot);
-    if (!o) return 0;
+    if (!o) return NO_LAND;
     const id = X.id!;
     let l = accuracyOf(X.move!);
     const ch = CHARGE_MOVES[id];
     const sunny = /sun/i.test(fieldNow.weather ?? ''), rainy = /rain/i.test(fieldNow.weather ?? '');
-    if (ch && !(ch === 'unlessSun' && sunny) && !(ch === 'unlessRain' && rainy)) return 0;
+    if (ch && !(ch === 'unlessSun' && sunny) && !(ch === 'unlessRain' && rainy)) return NO_LAND;
     if (!ally && X.prio > 0 && /psychic/i.test(fieldNow.terrain ?? '') && o.idx !== 'unknown') l *= 1 - isGrounded(state, {side: tSide, idx: o.idx});
     const bypass = contact(X) ? abilityIs(X.side, X.idx, BYPASS_PROTECT, X.mega) : 0;
+    let open = 1, through = 1;
+    const block = (b: number) => { open *= 1 - b; through *= 1 - b * (1 - bypass); };
     const target = actors[tSide][tSlot];
-    if (target.kind === 'protect' && target.idx >= 0) {
-      l *= 1 - protectSuccess(state.sides[tSide].team[target.idx].protectStreak) * (1 - bypass);
-    }
+    if (target.kind === 'protect' && target.idx >= 0) block(protectSuccess(state.sides[tSide].team[target.idx].protectStreak));
     for (const g of actors[tSide]) {
       if (g.kind === 'wide' && isSpread(X)) {
-        l *= bypass;
+        block(1);
         if (X.side === 'me' && tSide === 'opp') flags.spreadBlockedByWideGuard = true;
       }
-      if (g.kind === 'quick' && X.prio > 0) {
-        const pierce = Math.max(abilityIs(X.side, X.idx, BYPASS_QUICK_GUARD, X.mega), bypass);
-        l *= 1 - clamp01(before(g, X)) * (1 - pierce);
-      }
+      if (g.kind === 'quick' && X.prio > 0) block(clamp01(before(g, X)));
     }
+    let tail = 1;
     if (id === 'suckerpunch') {
       const t = actors[tSide][tSlot];
-      if (t.kind !== 'attack') return 0;
-      l *= 1 - clamp01(before(t, X));
+      if (t.kind !== 'attack') return NO_LAND;
+      tail = 1 - clamp01(before(t, X));
     }
-    return Math.max(0, l);
+    return {full: Math.max(0, l * open * tail), pierce: Math.max(0, l * (through - open) * tail)};
   }
+  const landed = (c: {full: number; pierce: number}): number => c.full + c.pierce;
 
   // ---- Fake Out flinch ----
   const flinch: Record<SideId, [number, number]> = {me: [0, 0], opp: [0, 0]};
@@ -226,7 +230,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
         if (!o || T.kind === 'switch' || T.kind === 'pass' || o.idx === 'unknown') continue;
         const imm = abilityIs(tSide, o.idx, FLINCH_IMMUNE, T.mega);
         const sideBlock = Math.max(0, ...actors[tSide].filter(a => a.idx >= 0).map(a => abilityIs(tSide, a.idx, PRIORITY_BLOCKERS, a.mega)));
-        const f = landsCore(F, tSide, ts) * before(F, T) * (1 - imm) * (1 - sideBlock);
+        const f = landed(landsCore(F, tSide, ts)) * before(F, T) * (1 - imm) * (1 - sideBlock);
         flinch[tSide][ts] = 1 - (1 - flinch[tSide][ts]) * (1 - f);
       }
     }
@@ -285,10 +289,22 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     if (X.side === 'me') return table.mine(X.idx, X.move!, o.idx, {targets: n, hh: helped(X), field, mega: X.mega});
     return table.opp(X.idx, X.move!, o.idx as number, {targets: n, hh: helped(X), field, myForm: o.idx === actors.me[h.tSlot].idx ? myFormOf(h.tSlot) : undefined});
   };
+  const coreMemo = new Map<Hit, {full: number; pierce: number}>();
+  const coreAll = (h: Hit) => { let c = coreMemo.get(h); if (!c) { c = landsCore(h.X, h.tSide, h.tSlot, h.ally); coreMemo.set(h, c); } return c; };
+  const coreOf = (h: Hit): number => landed(coreAll(h));
+  /** Share of the landing hits that pass through protection. */
+  const pierceFracOf = (h: Hit): number => { const c = coreAll(h), t = landed(c); return t > 0 ? c.pierce / t : 0; };
+  /** The hit's damage, blended with the 1/4 damage of the part that goes through protection. */
+  const blend = (d: DamageSummary, h: Hit): DamageSummary => {
+    const f = pierceFracOf(h);
+    if (f <= 0) return d;
+    const s = 1 - (1 - PIERCE_DAMAGE) * f;
+    const [lo, hi] = hitInterval(d);
+    const kq = sumUniformTail(occ(h.tSide, h.tSlot)!.hp, [lo * PIERCE_DAMAGE, hi * PIERCE_DAMAGE], [0, 0]);
+    return {...d, meanPct: d.meanPct * s, minPct: d.minPct * s, maxPct: d.maxPct * s, koProb: (1 - f) * d.koProb + f * kq};
+  };
   const dmgMemo = new Map<Hit, DamageSummary>();
-  const dmgOf = (h: Hit) => { let d = dmgMemo.get(h); if (!d) { d = dmg(h); dmgMemo.set(h, d); } return d; };
-  const coreMemo = new Map<Hit, number>();
-  const coreOf = (h: Hit) => { let c = coreMemo.get(h); if (c === undefined) { c = landsCore(h.X, h.tSide, h.tSlot, h.ally); coreMemo.set(h, c); } return c; };
+  const dmgOf = (h: Hit) => { let d = dmgMemo.get(h); if (!d) { d = blend(dmg(h), h); dmgMemo.set(h, d); } return d; };
 
   // ---- P(acts), two passes ----
   const acts = new Map<Actor, number>();

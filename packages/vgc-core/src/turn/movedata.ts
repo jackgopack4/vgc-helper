@@ -85,9 +85,14 @@ export const FLINCH_IMMUNE = set('Inner Focus', 'Shield Dust');
 export const PRIORITY_BLOCKERS = set('Armor Tail', 'Queenly Majesty');
 export const REDIRECT_IMMUNE = set('Stalwart');
 export const POWDER_IMMUNE = set('Overcoat');
-/** Unseen Fist ignores Protect and the guards on contact moves. */
-export const BYPASS_PROTECT = set('Unseen Fist');
-export const BYPASS_QUICK_GUARD = set('Piercing Drill');
+/**
+ * Contact moves from these abilities go through Protect, Wide Guard and Quick Guard, at 1/4 damage. In Champions
+ * Unseen Fist works like Piercing Drill. Source: smogon/pokemon-showdown at the ref in data/legal-mD.json:
+ * data/mods/champions/abilities.ts (unseenfist), data/abilities.ts (piercingdrill), sim/battle.ts
+ * (checkMoveBypassesProtect), sim/battle-actions.ts (bypassProtect: damage x 0.25).
+ */
+export const BYPASS_PROTECT = set('Unseen Fist', 'Piercing Drill');
+export const PIERCE_DAMAGE = 0.25;
 /** Moves that ignore a redirector. */
 export const IGNORE_REDIRECT_MOVES = set('snipeshot');
 

@@ -114,12 +114,35 @@ describe('resolvePair (M7 step 7)', () => {
     expect(guard.taken[0]).toBeGreaterThan(0);
   });
 
-  it('Mega Golurk (Unseen Fist) breaks Protect only once it Mega Evolves', () => {
+  it('Mega Golurk (Unseen Fist) breaks Protect for 1/4 damage, and only once it Mega Evolves', () => {
     const Gk = mkSet('Golurk-Mega', 'Adamant', [0, 32, 0, 0, 0, 0], {item: 'Golurkite', ability: 'Unseen Fist', moves: ['Drain Punch', 'Protect']});
     const s = scenario({me: [Gk, K, S, B], opp: OPP, events: BENCH});
-    const hit = (mega?: true) => run(s, joint(mv(0, 'Drain Punch', FOE0, mega), pass(1)), oppMove(s, 0, 'Protect', SELF), oppPass(1)).dealt[0];
-    expect(hit()).toBe(0);
-    expect(hit(true)).toBeGreaterThan(0);
+    const my = (mega?: true) => joint(mv(0, 'Drain Punch', FOE0, mega), pass(1));
+    const open = run(s, my(true), oppPass(0), oppPass(1));
+    const hit = (mega?: true) => run(s, my(mega), oppMove(s, 0, 'Protect', SELF), oppPass(1));
+    expect(hit().dealt[0]).toBe(0);
+    expect(open.dealt[0]).toBeGreaterThan(0);
+    expect(open.dealt[0]).toBeLessThan(100);
+    expect(hit(true).dealt[0]).toBeCloseTo(open.dealt[0] * 0.25, 6);
+    expect(hit(true).koOpp[0]).toBeLessThanOrEqual(open.koOpp[0]);
+  });
+
+  it('Mega Excadrill (Piercing Drill) goes through Protect and Quick Guard at 1/4 damage; a non-contact move does not', () => {
+    const Ex = mkSet('Excadrill-Mega', 'Adamant', [0, 32, 0, 0, 0, 0], {item: 'Excadrite', ability: 'Piercing Drill', moves: ['Iron Head', 'Fake Out', 'Rock Slide', 'Protect']});
+    const s = scenario({me: [Ex, K, S, B], opp: OPP, events: BENCH});
+    const j = (move: string, mega?: true) => joint(mv(0, move, FOE0, mega), pass(1));
+    const open = run(s, j('Iron Head', true), oppPass(0), oppPass(1)).dealt[0];
+    const prot = (mega?: true) => run(s, j('Iron Head', mega), oppMove(s, 0, 'Protect', SELF), oppPass(1)).dealt[0];
+    expect(prot()).toBe(0);
+    expect(prot(true)).toBeCloseTo(open * 0.25, 6);
+    // Rock Slide has no contact flag, so Protect still stops it.
+    const rock = run(s, joint(mv(0, 'Rock Slide', {kind: 'spreadFoes'}, true), pass(1)), oppMove(s, 0, 'Protect', SELF), oppPass(1));
+    expect(rock.dealt[0]).toBe(0);
+    // Quick Guard: a Mega Fake Out is only partly stopped without the ability, and goes through with it.
+    const fo = (mega?: true) => run(s, j('Fake Out', mega), oppMove(s, 1, 'Quick Guard', SIDE), oppPass(0)).dealt[0];
+    const foOpen = run(s, j('Fake Out', true), oppPass(0), oppPass(1)).dealt[0];
+    expect(fo(true)).toBeGreaterThanOrEqual(fo());
+    expect(fo(true)).toBeLessThan(foOpen + 1e-9);
   });
 
   it('Quick Guard blocks part of an opposing Fake Out, by who is first', () => {
