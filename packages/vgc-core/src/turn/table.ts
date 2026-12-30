@@ -79,7 +79,7 @@ export class DamageTable {
       return {
         meanPct: all.reduce((s, x) => s + x.meanPct, 0) / n,
         minPct: Math.min(...all.map(x => x.minPct)), maxPct: Math.max(...all.map(x => x.maxPct)),
-        koProb: all.reduce((s, x) => s + x.koProb, 0) / n, warnings: [],
+        koProb: all.reduce((s, x) => s + x.koProb, 0) / n, hpRatio: all.reduce((s, x) => s + (x.hpRatio ?? 1), 0) / n, warnings: [],
       };
     });
   }
@@ -106,7 +106,7 @@ export class DamageTable {
       const pcts = r.rolls.map(x => x / r.defenderMaxHp * 100);
       return {
         meanPct: pcts.reduce((s, x) => s + x, 0) / pcts.length, minPct: pcts[0], maxPct: pcts[pcts.length - 1],
-        koProb: r.rolls.filter(x => x >= hp).length / r.rolls.length, warnings: [],
+        koProb: r.rolls.filter(x => x >= hp).length / r.rolls.length, hpRatio: r.defenderMaxHp / r.attackerMaxHp, warnings: [],
       };
     });
   }

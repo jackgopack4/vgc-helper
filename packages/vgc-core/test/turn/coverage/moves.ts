@@ -1,6 +1,7 @@
 import {E, compose, gap} from './build';
 import {MOVE_IDS} from './universe';
 import {MOVE_RULES, accuracyEntries, derive} from './tables';
+import {DRAIN, RECOIL, SELF_STAGE, USER_HP_COST} from '../../../src/turn/residual';
 import type {Entry} from './types';
 
 /** Hand-reviewed moves (M7b A2): the category checklist from the plan, plus the table moves that need a limit stated. */
@@ -78,4 +79,11 @@ export const MOVE_HAND: Record<string, Entry> = {
   grassyglide: E('handled', '+1 priority on Grassy Terrain (calc/speed.movePriority); damage in the calc', {where: 'calc/speed#movePriority', test: 'cov:grassy-glide'}),
   lastrespects: E('calc', 'power 50 + 50 x fainted allies, fed through alliesFainted (calc/build.ts)'),
 };
-export const MOVES = compose('move', MOVE_IDS, {...accuracyEntries(), ...derive(MOVE_RULES)}, MOVE_HAND);
+/** Effects on the user (M7b A5): every move in the residual tables, tagged to the test that checks its group. */
+const SELF_EFFECTS: Record<string, Entry> = {};
+for (const id of Object.keys(RECOIL)) SELF_EFFECTS[id] = E('handled', 'recoil as a share of the damage dealt', {where: 'turn/residual#RECOIL', test: 'cov:recoil'});
+for (const id of Object.keys(USER_HP_COST)) SELF_EFFECTS[id] = E('handled', 'costs the user a share of its max HP', {where: 'turn/residual#USER_HP_COST', test: 'cov:recoil'});
+for (const id of Object.keys(DRAIN)) SELF_EFFECTS[id] = E('handled', 'heals the user by a share of the damage dealt', {where: 'turn/residual#DRAIN', test: 'cov:drain'});
+for (const id of Object.keys(SELF_STAGE)) SELF_EFFECTS[id] = E('handled', 'the user\'s stat drops are valued with the stage weights', {where: 'turn/residual#SELF_STAGE', test: 'cov:self-stage'});
+
+export const MOVES = compose('move', MOVE_IDS, {...accuracyEntries(), ...derive(MOVE_RULES)}, {...MOVE_HAND, ...SELF_EFFECTS});

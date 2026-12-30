@@ -19,8 +19,8 @@ const PROTECT_MOVES = new Set([...STALL_MOVES, ...GUARD_MOVES]);
 const tidy = (v: Volatiles): Volatiles | undefined => (Object.values(v).some(x => x !== undefined) ? v : undefined);
 /** What a mon keeps when it leaves the field: only the sleep and freeze counters. */
 const afterLeaving = (m: MonState): Volatiles | undefined => {
-  const {sleepTurns, freezeTurns} = m.volatiles ?? {};
-  return tidy({sleepTurns, freezeTurns});
+  const {sleepTurns, freezeTurns, toxicTurns} = m.volatiles ?? {};
+  return tidy({sleepTurns, freezeTurns, toxicTurns});
 };
 const tickTurns = (t: number | undefined): number | undefined => (t !== undefined && t > 1 ? t - 1 : undefined);
 const tickMove = (t: {move: string; turns: number} | undefined): {move: string; turns: number} | undefined =>
@@ -281,6 +281,7 @@ export function apply(state: BattleState, ev: BattleEvent): ApplyResult {
       const v: Volatiles = {...(a.mon.volatiles ?? {})};
       if (ev.status === 'slp') { if (a.mon.status !== 'slp') v.sleepTurns = 0; } else delete v.sleepTurns;
       if (ev.status === 'frz') { if (a.mon.status !== 'frz') v.freezeTurns = 0; } else delete v.freezeTurns;
+      if (ev.status === 'tox') { if (a.mon.status !== 'tox') v.toxicTurns = 0; } else delete v.toxicTurns;
       if (ev.status === 'slp') delete v.yawn;
       return done(patchMon(a.state, ev.side, a.idx, {status: ev.status, volatiles: tidy(v)}));
     }
@@ -423,6 +424,7 @@ function tickVolatiles(m: MonState): Volatiles | undefined {
     perish: v.perish === undefined ? undefined : v.perishFresh ? v.perish : Math.max(0, v.perish - 1),
     sleepTurns: v.sleepTurns === undefined ? undefined : v.sleepTurns + (m.status === 'slp' ? 1 : 0),
     freezeTurns: v.freezeTurns === undefined ? undefined : v.freezeTurns + (m.status === 'frz' ? 1 : 0),
+    toxicTurns: v.toxicTurns === undefined ? undefined : v.toxicTurns + (m.status === 'tox' ? 1 : 0),
   });
 }
 

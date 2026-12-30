@@ -17,7 +17,8 @@ import {beforeProb, hitInterval, isGrounded, oppPositivePriorityProb, protectSuc
 import {speedGain} from './speedcontrol';
 import {statusActs, confusionHit, type StatusActs} from './status';
 import type {DamageTable} from './table';
-import type {JointAction, TurnConfig} from './types';
+import {CONTRARY, DRAIN, HEATPROOF, MAGIC_GUARD, NATURAL_CURE, POISON_HEAL, RECOIL, RECOIL_IMMUNE, REGENERATOR, RESIDUAL, SAND_IMMUNE_ABILITIES, SAND_IMMUNE_TYPES, SELF_STAGE, USER_HP_COST} from './residual';
+import type {JointAction, StageDelta, StageStat, TurnConfig} from './types';
 
 export interface ResolveCtx {
   /** The truncated view the table was built on. */
@@ -50,6 +51,10 @@ export interface PairOutcome {
   fieldDelta: {tailwind: number; trickRoom: number};
   statusValue: number;
   flags: PairFlags;
+  /** End-of-turn HP change per slot in % of max HP, positive is healing (M7b A5). Missing reads as zero. */
+  eot?: Record<SideId, [number, number]>;
+  /** Stat stage changes this turn per slot, from the move table and abilities (M7b A5). Positive is good for the slot's side. Missing reads as zero. */
+  stages?: Record<SideId, [StageDelta, StageDelta]>;
 }
 
 type Kind = 'attack' | 'status' | 'protect' | 'wide' | 'quick' | 'redirect' | 'helping' | 'switch' | 'pass';
@@ -409,7 +414,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     return {
       meanPct: parts.reduce((s, p) => s + p.w / tot * p.d.meanPct, 0),
       minPct: Math.min(...parts.map(p => p.d.minPct)), maxPct: Math.max(...parts.map(p => p.d.maxPct)),
-      koProb: parts.reduce((s, p) => s + p.w / tot * p.d.koProb, 0), warnings: parts[0].d.warnings,
+      koProb: parts.reduce((s, p) => s + p.w / tot * p.d.koProb, 0), hpRatio: parts[0].d.hpRatio, warnings: parts[0].d.warnings,
     };
   };
   const dmgMemo = new Map<Hit, DamageSummary>();
@@ -579,8 +584,108 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     }
   }
 
+  // ---- effects of an attack on its own user: recoil, drain, Life Orb, self stage changes (M7b A5) ----
+  const eot: Record<SideId, [number, number]> = {me: [0, 0], opp: [0, 0]};
+  const stages: Record<SideId, [StageDelta, StageDelta]> = {me: [{}, {}], opp: [{}, {}]};
+  /** P(the mon holds `name` and it is not used up). */
+  const itemIs = (side: SideId, idx: number, name: string): number => {
+    const m = state.sides[side].team[idx];
+    if (m.revealed.itemConsumed) return 0;
+    return side === 'me' ? (m.set?.item === name ? 1 : 0) : clamp01(itemProbs(state, idx)[name] ?? 0);
+  };
+  for (const X of attackers) {
+    if (X.kind !== 'attack' || X.idx < 0) continue;
+    const a = acts.get(X) ?? 0;
+    if (a <= 0) continue;
+    const id = X.id!;
+    let none = 1, points = 0;
+    for (const h of allHits.get(X)!) {
+      const o = occ(h.tSide, h.tSlot);
+      if (!o) continue;
+      const d = dmgOf(h);
+      const p = a * h.share * coreOf(h);
+      none *= 1 - p;
+      points += p * Math.min(d.meanPct, o.hp) * (d.hpRatio ?? 1);
+    }
+    const lands = 1 - none;
+    const guard = abilityIs(X.side, X.idx, MAGIC_GUARD, X.mega);
+    let loss = 0;
+    if (RECOIL[id]) loss += RECOIL[id] * points * (1 - abilityIs(X.side, X.idx, RECOIL_IMMUNE, X.mega));
+    if (USER_HP_COST[id]) loss += USER_HP_COST[id] * 100 * a;
+    loss += RESIDUAL.lifeOrb * 100 * lands * itemIs(X.side, X.idx, 'Life Orb') * (1 - guard);
+    if (loss > 0) {
+      const own = X.side === 'me' ? taken : dealt;
+      own[X.slot] = Math.min(state.sides[X.side].team[X.idx].hpPct, own[X.slot] + loss);
+    }
+    if (DRAIN[id]) eot[X.side][X.slot] += DRAIN[id] * points;
+    const ss = SELF_STAGE[id];
+    if (ss) {
+      const flip = 1 - 2 * abilityIs(X.side, X.idx, CONTRARY, X.mega);
+      for (const [stat, delta] of Object.entries(ss) as [StageStat, number][]) {
+        stages[X.side][X.slot][stat] = (stages[X.side][X.slot][stat] ?? 0) + delta * flip * lands;
+      }
+    }
+  }
+
+  // ---- switch-out effects (Regenerator heals, Natural Cure cures) ----
+  for (const side of ['me', 'opp'] as SideId[]) {
+    for (const s of SLOTS) {
+      const A = actors[side][s];
+      if (A.kind !== 'switch' || A.idx < 0) continue;
+      const m = state.sides[side].team[A.idx];
+      if (m.fainted) continue;
+      eot[side][s] += abilityIs(side, A.idx, REGENERATOR) * Math.min(RESIDUAL.regenerator * 100, 100 - m.hpPct);
+      if (m.status) statusValue += (side === 'me' ? 1 : -1) * abilityIs(side, A.idx, NATURAL_CURE) * ctx.cfg.value.cure[m.status];
+    }
+  }
+
+  // ---- end of turn: chip, heals and Perish on whoever is in the slot at the end ----
+  const wx = fieldNow.weather ?? '';
+  const terrainNow = fieldNow.terrain ?? '';
+  for (const side of ['me', 'opp'] as SideId[]) {
+    for (const s of SLOTS) {
+      const o = occ(side, s);
+      if (!o || o.idx === 'unknown') continue;
+      const idx = o.idx;
+      const m = state.sides[side].team[idx];
+      const A = actors[side][s];
+      const mega = A.kind !== 'switch' && A.mega;
+      const koNow = side === 'me' ? koMe : koOpp;
+      const alive = 1 - koNow[s];
+      const hpLeft = Math.max(0, o.hp - (side === 'me' ? taken[s] : dealt[s]));
+      if (m.volatiles?.perish === 1 && A.kind !== 'switch') {
+        eot[side][s] -= alive * hpLeft;
+        koNow[s] = 1;
+        continue;
+      }
+      const guard = abilityIs(side, idx, MAGIC_GUARD, mega);
+      let heal = RESIDUAL.leftovers * 100 * itemIs(side, idx, 'Leftovers');
+      let chip = 0;
+      const grounded = isGrounded(state, {side, idx});
+      if (/grassy/i.test(terrainNow)) heal += RESIDUAL.grassyTerrain * 100 * grounded;
+      if (/sand/i.test(wx)) {
+        const typeImmune = typesOf(side, idx).some(t => SAND_IMMUNE_TYPES.includes(t)) ? 1 : 0;
+        chip += RESIDUAL.sandstorm * 100 * (1 - typeImmune) * (1 - abilityIs(side, idx, SAND_IMMUNE_ABILITIES, mega));
+      }
+      if (m.status === 'brn') chip += RESIDUAL.burn * 100 * (1 - 0.5 * abilityIs(side, idx, HEATPROOF, mega)) * (1 - guard);
+      if (m.status === 'psn' || m.status === 'tox') {
+        const steps = m.status === 'tox' ? Math.min(15, (m.volatiles?.toxicTurns ?? 0) + 1) : 0;
+        const pHeal = abilityIs(side, idx, POISON_HEAL, mega);
+        heal += RESIDUAL.poison * 100 * pHeal;
+        chip += (m.status === 'tox' ? RESIDUAL.toxicStep * 100 * steps : RESIDUAL.poison * 100) * (1 - pHeal) * (1 - guard);
+      }
+      if (m.volatiles?.leechSeed) {
+        const drain = RESIDUAL.leechSeed * 100 * (1 - guard);
+        chip += drain;
+        const seeder = live(other(side))[0];
+        if (seeder !== undefined) eot[other(side)][seeder] += alive * drain;
+      }
+      eot[side][s] += alive * (Math.min(heal, 100 - hpLeft) - Math.min(chip, hpLeft));
+    }
+  }
+
   const koBefore: Record<SideId, [number, number]> = {me: [0, 0], opp: [0, 0]};
   for (const A of actors4) if (A.kind !== 'switch' && A.kind !== 'pass' && A.idx >= 0) koBefore[A.side][A.slot] = koBeforeOf(A);
 
-  return {dealt, taken, koOpp, koMe, koBefore, fieldDelta, statusValue, flags};
+  return {dealt, taken, koOpp, koMe, koBefore, fieldDelta, statusValue, flags, eot, stages};
 }

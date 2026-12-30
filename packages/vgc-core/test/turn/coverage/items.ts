@@ -22,14 +22,14 @@ function derived(): Record<string, Entry> {
 /** Hand-reviewed items (M7b A2). See abilities.ts for how the layers combine. */
 export const ITEM_HAND: Record<string, Entry> = {
   focussash: E('partial', 'survives one hit at full HP; multi-hit moves break it (A7); Mold Breaker does not matter', {where: 'turn/resolve#resolvePair', test: 'cov:sash'}),
-  lifeorb: E('partial', 'the calc applies the 1.3x boost; the 10% recoil is not modelled (A5)'),
+  lifeorb: E('handled', 'the calc applies the 1.3x boost; 10% recoil when the move lands, none with Magic Guard', {where: 'turn/residual#RESIDUAL', test: 'cov:life-orb'}),
   choicescarf: E('handled', '1.5x Speed, and the move lock', {where: 'calc/speed#effectiveSpeed', test: 'cov:speed-items'}),
   choiceband: E('handled', 'the calc applies 1.5x; the move lock is in legalActions', {where: 'turn/actions#legalActions', test: 'cov:choice-lock'}),
   choicespecs: E('handled', 'the calc applies 1.5x; the move lock is in legalActions', {where: 'turn/actions#legalActions', test: 'cov:choice-lock'}),
   assaultvest: E('handled', 'the calc applies 1.5x Special Defense; status moves are removed in legalActions', {where: 'turn/actions#legalActions', test: 'cov:assault-vest'}),
   ironball: E('handled', 'halves Speed', {where: 'calc/speed#effectiveSpeed', test: 'cov:speed-items'}),
   sitrusberry: gap('A7', 'heal at 50% HP is not modelled'),
-  leftovers: gap('A5', 'end-of-turn heal is not modelled'),
+  leftovers: E('handled', '1/16 heal each turn', {where: 'turn/residual#RESIDUAL', test: 'cov:chip'}),
   whiteherb: gap('A7', 'does not remove negative stages'),
   mentalherb: gap('A7', 'does not cure Taunt or Encore'),
   rockyhelmet: gap('A7', '1/6 damage to a contact attacker is not modelled'),

@@ -73,6 +73,8 @@ export interface DamageSummary {
   maxPct: number;
   /** P(the hit KOs the defender at its current HP). */
   koProb: number;
+  /** Mean of (defender max HP / attacker max HP): damage dealt as a share of the attacker's HP is `meanPct * hpRatio`. Absent when unknown (read it as 1). */
+  hpRatio?: number;
   warnings: Warning[];
 }
 
@@ -80,7 +82,7 @@ const ZERO = (warnings: Warning[] = []): DamageSummary => ({meanPct: 0, minPct: 
 
 const calcKey = (m: CalcMon) => JSON.stringify([m.species, m.nature, m.statPoints, m.item, m.ability, m.hpPct, m.status, m.boosts, m.itemConsumed]);
 
-interface Stats {mean: number; ko: number; lo: number; hi: number}
+interface Stats {mean: number; ko: number; lo: number; hi: number; ratio: number}
 
 /**
  * Damage of `move` from `attacker` to `defender` as a mixture over the hidden set of the opponent mon.
@@ -115,7 +117,7 @@ export function expectedDamage(state: BattleState, attacker: MonRef, move: strin
     const r = calcDamage(a, move, d, field, {attackerSide: attacker.side, targets: opts.targets, isCrit: opts.isCrit});
     const hp = Math.max(1, Math.ceil(r.defenderMaxHp * (d.hpPct ?? 100) / 100));
     const pcts = r.rolls.map(x => x / r.defenderMaxHp * 100);
-    return {mean: pcts.reduce((s, x) => s + x, 0) / pcts.length, ko: r.rolls.filter(x => x >= hp).length / r.rolls.length, lo: pcts[0], hi: pcts[pcts.length - 1]};
+    return {mean: pcts.reduce((s, x) => s + x, 0) / pcts.length, ko: r.rolls.filter(x => x >= hp).length / r.rolls.length, lo: pcts[0], hi: pcts[pcts.length - 1], ratio: r.defenderMaxHp / r.attackerMaxHp};
   };
   try {
     // One entry per distinct set of formes to try; `pick` chooses the form that is worst for me.
@@ -147,15 +149,15 @@ export function expectedDamage(state: BattleState, attacker: MonRef, move: strin
       }
     }
     const total = [...groups.values()].reduce((s, g) => s + g.w, 0) || 1;
-    let mean = 0, ko = 0, lo = Infinity, hi = -Infinity;
+    let mean = 0, ko = 0, ratio = 0, lo = Infinity, hi = -Infinity;
     for (const g of groups.values()) {
       const all = g.tries.map(([a, d]) => run(a, d));
       const st = all.reduce((best, x) => (oppDefends ? x.mean < best.mean : x.mean > best.mean) ? x : best);
       const w = g.w / total;
-      mean += w * st.mean; ko += w * st.ko;
+      mean += w * st.mean; ko += w * st.ko; ratio += w * st.ratio;
       lo = Math.min(lo, st.lo); hi = Math.max(hi, st.hi);
     }
-    return {meanPct: mean, minPct: lo, maxPct: hi, koProb: ko, warnings: []};
+    return {meanPct: mean, minPct: lo, maxPct: hi, koProb: ko, hpRatio: ratio, warnings: []};
   } catch (e) {
     return ZERO([{code: 'QueryFailed', message: (e as Error).message}]);
   }

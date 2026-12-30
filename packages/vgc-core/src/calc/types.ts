@@ -65,6 +65,8 @@ export interface DamageResult {
   koChance: {n: number; pct: number};
   desc: string;
   defenderMaxHp: number;
+  /** The attacker's max HP. With `defenderMaxHp` it turns damage dealt into recoil and drain as a share of the attacker's HP. */
+  attackerMaxHp: number;
 }
 
 export class CalcInputError extends Error {}

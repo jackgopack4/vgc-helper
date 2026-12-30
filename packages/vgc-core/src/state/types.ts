@@ -32,6 +32,8 @@ export interface Volatiles {
   sleepTurns?: number;
   /** Turns the mon has been frozen while on the field. */
   freezeTurns?: number;
+  /** Toxic turns completed while on the field. The next chip is (toxicTurns + 1)/16. */
+  toxicTurns?: number;
 }
 
 export interface MonState {

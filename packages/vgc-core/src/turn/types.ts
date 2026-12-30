@@ -70,7 +70,17 @@ export interface LevelConfig {
 export type Posterior = Record<Level, number>;
 export type LevelMode = {kind: 'posterior'} | {kind: 'fixed'; level: Level} | {kind: 'worstCase'};
 
-export interface ValueWeights {hp: number; ko: number; field: number; tailwind: number; trickRoom: number; status: number}
+export type StageStat = 'atk' | 'def' | 'spa' | 'spd' | 'spe';
+export type StageDelta = Partial<Record<StageStat, number>>;
+export type CureStatus = 'brn' | 'par' | 'psn' | 'tox' | 'slp' | 'frz';
+
+export interface ValueWeights {
+  hp: number; ko: number; field: number; tailwind: number; trickRoom: number; status: number;
+  /** HP points per stat stage. A negative stage on my side, or a positive one on theirs, counts against me. M8 fits this. */
+  stage: Record<StageStat, number>;
+  /** What curing a status is worth, in the same points as `STATUS_VALUE` (Natural Cure on switch-out). M8 fits this. */
+  cure: Record<CureStatus, number>;
+}
 
 export interface SearchCaps {
   maxMyJoints: number;

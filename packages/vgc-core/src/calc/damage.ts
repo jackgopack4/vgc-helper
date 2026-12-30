@@ -42,10 +42,11 @@ export function calcDamage(attacker: CalcMon, move: string, defender: CalcMon, f
   stats.computed++;
 
   const maxHp = d.maxHP();
+  const attackerMaxHp = a.maxHP();
   let out: DamageResult;
   if (isZeroDamage(res.damage)) {
     // Status moves and immunities. The calc asserts on zero damage in range()/kochance().
-    out = {min: 0, max: 0, rolls: [0], minPct: 0, maxPct: 0, koChance: {n: 0, pct: 0}, desc: `${move} vs. ${defender.species}: 0 damage`, defenderMaxHp: maxHp};
+    out = {min: 0, max: 0, rolls: [0], minPct: 0, maxPct: 0, koChance: {n: 0, pct: 0}, desc: `${move} vs. ${defender.species}: 0 damage`, defenderMaxHp: maxHp, attackerMaxHp};
   } else {
     const [min, max] = res.range();
     const ko = res.kochance();
@@ -57,6 +58,7 @@ export function calcDamage(attacker: CalcMon, move: string, defender: CalcMon, f
       koChance: ko.n > 0 ? {n: ko.n, pct: round1((ko.chance ?? 1) * 100)} : {n: 0, pct: 0},
       desc: res.fullDesc(),
       defenderMaxHp: maxHp,
+      attackerMaxHp,
     };
   }
   if (cache.size >= MAX_CACHE) cache.clear();

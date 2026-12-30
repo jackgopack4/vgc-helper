@@ -11,6 +11,7 @@ import * as speed from '../../../src/calc/speed';
 import * as select from '../../../src/state/select';
 import * as reducer from '../../../src/state/reducer';
 import * as status from '../../../src/turn/status';
+import * as residual from '../../../src/turn/residual';
 import {ABILITY_HAND, ABILITIES} from './abilities';
 import {CONDITIONS, CONDITION_HAND} from './conditions';
 import {ITEMS, ITEM_HAND} from './items';
@@ -23,7 +24,7 @@ import {GAP_GATE, toId, type Entry} from './types';
 import {suggest} from './classify';
 
 const MODULES: Record<string, Record<string, unknown>> = {
-  'turn/movedata': T, 'turn/status': status, 'state/reducer': reducer, 'turn/actions': actions, 'turn/order': order, 'turn/resolve': resolve, 'turn/table': table,
+  'turn/movedata': T, 'turn/status': status, 'turn/residual': residual, 'state/reducer': reducer, 'turn/actions': actions, 'turn/order': order, 'turn/resolve': resolve, 'turn/table': table,
   'calc/build': build, 'calc/speed': speed, 'state/select': select,
 };
 

@@ -23,7 +23,12 @@ export const TURN_CONFIG: TurnConfig = {
   prior: {beginner: 0.4, intermediate: 0.4, advanced: 0.2},
   mode: {kind: 'posterior'},
   posterior: {likelihoodFloor: 0.01, levelFloor: 0.02},
-  value: {hp: 1, ko: 40, field: 1, tailwind: 12, trickRoom: 15, status: 1},
+  // `stage` and `cure` are the M7b A5 weights; M8 fits them.
+  value: {
+    hp: 1, ko: 40, field: 1, tailwind: 12, trickRoom: 15, status: 1,
+    stage: {atk: 6, spa: 6, def: 4, spd: 4, spe: 5},
+    cure: {brn: 15, par: 10, psn: 8, tox: 12, slp: 25, frz: 25},
+  },
   search: {
     maxMyJoints: 160, maxPairs: 4000, oppTopK: 8, maxOppMoves: 6, minOppMoveProb: 0.10, candidateMass: 0.95,
     maxCandidates: 12, maxUnknownBench: 3, pruneFailing: true, allowAllyAttacks: false,
