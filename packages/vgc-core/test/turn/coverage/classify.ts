@@ -47,9 +47,11 @@ export function suggest(kind: Kind, id: string): {cover: Cover; note: string} {
   if (!m) return {cover: 'gap', note: 'no Showdown entry'};
   const calcMove = gen.moves.get(id as any);
   const bp = calcMove?.basePower ?? 0;
-  const damaging = bp > 0 || calcMove?.category !== 'Status';
+  // The gen 0 data leaves `category` undefined for some status moves, so a damaging move is one that says Physical or Special.
+  const damaging = calcMove?.category === 'Physical' || calcMove?.category === 'Special';
   if (m.selfSwitch || m.forceSwitch) return {cover: 'gap', note: `switch effect (${m.selfSwitch ? 'selfSwitch' : 'forceSwitch'})`};
   if (!damaging) return {cover: 'gap', note: 'status move'};
+  if (bp === 0) return {cover: 'gap', note: 'variable or fixed damage (base power 0 in the dex)'};
   const effects: string[] = [];
   if (m.heal) effects.push('heal');
   if (m.drain) effects.push('drain');

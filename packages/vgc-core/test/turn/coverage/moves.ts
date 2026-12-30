@@ -64,6 +64,17 @@ export const MOVE_HAND: Record<string, Entry> = {
   wish: E('partial', 'targets the user; heal next turn is not modelled (A11)', {where: 'turn/movedata#SELF_MOVES', test: 'cov:target-class', milestone: 'A11'}),
   substitute: E('partial', 'targets the user; the substitute (blocks status and most damage) is not modelled (A11)', {where: 'turn/movedata#SELF_MOVES', test: 'cov:target-class', milestone: 'A11'}),
   haze: E('partial', 'targets the field; the stage reset is not modelled (A11)', {where: 'turn/movedata#FIELD_MOVES', test: 'cov:target-class', milestone: 'A11'}),
+  // Variable-power moves the calc computes from weight or speed (the probe checks damage > 0)
+  lowkick: E('calc', 'power from the target\'s weight'),
+  heavyslam: E('calc', 'power from the weight ratio'),
+  grassknot: E('calc', 'power from the target\'s weight'),
+  gyroball: E('calc', 'power from the Speed ratio'),
+  // Fixed and one-hit-KO damage: the calc returns 0
+  fissure: gap('A11', 'one-hit KO; the calc returns 0'),
+  horndrill: gap('A11', 'one-hit KO; the calc returns 0'),
+  guillotine: gap('A11', 'one-hit KO; the calc returns 0'),
+  sheercold: gap('A11', 'one-hit KO; the calc returns 0'),
+  superfang: gap('A11', 'halves the target\'s HP; the calc returns 0'),
   grassyglide: E('handled', '+1 priority on Grassy Terrain (calc/speed.movePriority); damage in the calc', {where: 'calc/speed#movePriority', test: 'cov:grassy-glide'}),
   lastrespects: E('calc', 'power 50 + 50 x fainted allies, fed through alliesFainted (calc/build.ts)'),
 };

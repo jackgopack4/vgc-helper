@@ -8,6 +8,16 @@ import type {Entry} from './types';
  */
 export const SPECIES_HAND: Record<string, Entry> = {
   'Aegislash-Blade': E('partial', 'forme is read as given; the Shield to Blade switch on attacking is not modelled', {where: 'state/select#currentForme'}),
+  'Aegislash-Shield': E('partial', 'forme is read as given; the Shield to Blade switch on attacking is not modelled', {where: 'state/select#currentForme'}),
+  'Castform-Rainy': gap('A10', 'Forecast forme follows the weather; not modelled'),
+  'Castform-Snowy': gap('A10', 'Forecast forme follows the weather; not modelled'),
+  'Castform-Sunny': gap('A10', 'Forecast forme follows the weather; not modelled'),
+  'Tatsugiri-Droopy': E('partial', 'Commander: cannot act or be hit beside Dondozo; the Dondozo +2 is not projected', {where: 'turn/actions#isCommanding', test: 'cov:commander'}),
+  'Tatsugiri-Stretchy': E('partial', 'Commander: cannot act or be hit beside Dondozo; the Dondozo +2 is not projected', {where: 'turn/actions#isCommanding', test: 'cov:commander'}),
+  Ditto: gap('A10', 'Imposter transforms into the foe; not modelled'),
+  Zoroark: gap('A10', 'Illusion shows the last team member; not modelled'),
+  'Zoroark-Hisui': gap('A10', 'Illusion shows the last team member; not modelled'),
+  Kingambit: E('handled', 'Supreme Overlord: alliesFainted is fed to the calc from the state', {where: 'calc/build#makePokemon'}),
   Morpeko: gap('A11', 'Hunger Switch alternates forme each turn; not modelled'),
   Mimikyu: gap('A10', 'Disguise absorbs the first hit; not modelled'),
   Castform: gap('A10', 'Forecast forme follows the weather; not modelled'),

@@ -55,6 +55,15 @@ export const ABILITY_HAND: Record<string, Entry> = {
   unaware: E('calc', 'ignores the other side\'s stage changes'),
   waterbubble: E('calc', 'halves Fire damage taken, doubles Water damage dealt'),
   cloudnine: E('calc', 'weather has no effect while it is on the field'),
+  // Probe failures (A3): the calc result does not depend on them in any probed scenario
+  skilllink: E('partial', 'the calc takes a hit count (DamageOptions.hits); the resolver never passes one for Skill Link (multi-hit, A7)'),
+  merciless: E('inert', 'guaranteed critical hits on a poisoned target; critical hits are not modelled'),
+  sniper: E('inert', '1.5x critical-hit damage; critical hits are not modelled'),
+  stench: E('inert', '10% flinch on the holder\'s hits; flinch from damaging moves is not modelled'),
+  longreach: gap('A10', 'the holder\'s moves skip contact effects; contact punishers are not modelled'),
+  stakeout: gap('A10', 'doubles damage against a mon that switched in this turn; not modelled'),
+  plus: gap('A10', '1.5x Special Attack beside a Plus or Minus ally; the ally ability is not passed to the calc'),
+  minus: gap('A10', '1.5x Special Attack beside a Plus or Minus ally; the ally ability is not passed to the calc'),
   // Judgment calls
   unnerve: E('inert', 'stops the opposing side from eating berries; berries are not modelled yet (A7 revisits)'),
   shellarmor: E('inert', 'no critical hits; critical hits are not modelled'),
