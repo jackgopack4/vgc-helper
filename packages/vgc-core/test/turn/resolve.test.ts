@@ -168,6 +168,55 @@ describe('resolvePair (M7 step 7)', () => {
     expect(oppPositivePriorityProb(s, 2, 'Thunder Wave')).toBe(0);
   });
 
+  describe('abilities that change who is hit or whether a move works (step 10e)', () => {
+    const mine = (species: string, ability: string, moves: string[]) => mkSet(species, 'Modest', [0, 0, 0, 32, 0, 32], {ability, moves});
+    const T0 = mine('Gardevoir', 'Synchronize', ['Thunderbolt', 'Thunder Wave', 'Focus Blast', 'Protect']);
+    const scn = (opp: string[], me = [T0, K, S, B]) => scenario({me, opp, events: opp.includes('Incineroar') ? BENCH : []});
+    const j0 = (move: string, tgt = FOE0) => joint(mv(0, move, tgt), pass(1));
+
+    it('Lightning Rod on the partner draws my Electric move away from the target', () => {
+      const plain = scn(['Incineroar', 'Rillaboom', 'Garchomp', 'Sneasler']);
+      const rod = scn(['Incineroar', 'Pikachu', 'Garchomp', 'Sneasler']);
+      const open = run(plain, j0('Thunderbolt'), oppPass(0), oppPass(1)).dealt[0];
+      const drawn = run(rod, j0('Thunderbolt'), oppPass(0), oppPass(1));
+      expect(open).toBeGreaterThan(0);
+      expect(drawn.dealt[0]).toBeLessThan(open * 0.1);
+      expect(drawn.dealt[1]).toBeLessThan(2);
+    });
+
+    it('my own Lightning Rod partner draws my Electric move', () => {
+      const rodK = mine('Kingambit', 'Lightning Rod', ['Protect']);
+      const s = scn(['Incineroar', 'Rillaboom', 'Garchomp', 'Sneasler'], [T0, rodK, S, B]);
+      expect(run(s, j0('Thunderbolt'), oppPass(0), oppPass(1)).dealt[0]).toBe(0);
+    });
+
+    it('Stalwart ignores the draw', () => {
+      const stal = mine('Gardevoir', 'Stalwart', ['Thunderbolt', 'Protect']);
+      const s = scn(['Incineroar', 'Pikachu', 'Garchomp', 'Sneasler'], [stal, K, S, B]);
+      expect(run(s, j0('Thunderbolt'), oppPass(0), oppPass(1)).dealt[0]).toBeGreaterThan(0);
+    });
+
+    it('Prankster Thunder Wave fails against a Dark-type, and Good as Gold stops status moves', () => {
+      const prank = mine('Gardevoir', 'Prankster', ['Thunder Wave', 'Protect']);
+      const val = (opp: string[], me = [prank, K, S, B], tgt = FOE0) => run(scn(opp, me), j0('Thunder Wave', tgt), oppPass(0), oppPass(1)).statusValue;
+      expect(val(['Rillaboom', 'Garchomp', 'Incineroar', 'Sneasler'])).toBeGreaterThan(0);
+      expect(val(['Incineroar', 'Garchomp', 'Rillaboom', 'Sneasler'])).toBeCloseTo(0, 9);
+      // Without Prankster the Dark-type is paralysed as usual.
+      expect(val(['Incineroar', 'Garchomp', 'Rillaboom', 'Sneasler'], [T0, K, S, B])).toBeGreaterThan(0);
+      expect(val(['Gholdengo', 'Garchomp', 'Rillaboom', 'Sneasler'], [T0, K, S, B])).toBeCloseTo(0, 9);
+    });
+
+    it('No Guard makes Focus Blast certain', () => {
+      const ng = mine('Gardevoir', 'No Guard', ['Focus Blast', 'Protect']);
+      const s0 = scn(['Rillaboom', 'Garchomp', 'Incineroar', 'Sneasler'], [T0, K, S, B]);
+      const s1 = scn(['Rillaboom', 'Garchomp', 'Incineroar', 'Sneasler'], [ng, K, S, B]);
+      const a = run(s0, j0('Focus Blast'), oppPass(0), oppPass(1)).dealt[0];
+      const b = run(s1, j0('Focus Blast'), oppPass(0), oppPass(1)).dealt[0];
+      expect(a).toBeGreaterThan(0);
+      expect(b / a).toBeCloseTo(1 / 0.7, 4);
+    });
+  });
+
   it('a Mega twin of my move deals more and an invalid slot gives zeros', () => {
     const C = mkSet('Charizard', 'Timid', [0, 0, 0, 32, 0, 32], {item: 'Charizardite Y', moves: ['Heat Wave', 'Protect']});
     const s = scenario({me: [C, K, S, B], opp: OPP});

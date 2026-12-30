@@ -20,27 +20,32 @@ export const TURN_FLOW: Record<string, {status: Status; note: string}> = {
   'Queenly Majesty': {status: 'handled', note: 'blocks priority moves aimed at the side'},
   'Sturdy': {status: 'partial', note: 'survival at full HP only'},
   'Gale Wings': {status: 'handled', note: 'in movePriority (full HP)'},
-  'Prankster': {status: 'partial', note: 'priority counts for both sides; Dark-type targets are not immune'},
+  'Prankster': {status: 'handled', note: 'priority counts for both sides; fails against Dark-type foes'},
   'Drought': {status: 'partial', note: 'weather is set only when my own Mega evolves'},
   'Drizzle': {status: 'partial', note: 'same as Drought'},
   'Sand Stream': {status: 'partial', note: 'same as Drought'},
   'Snow Warning': {status: 'partial', note: 'same as Drought'},
   'Intimidate': {status: 'gap', note: 'no Attack drop on switch-in'},
-  'Lightning Rod': {status: 'gap', note: 'no redirection of Electric moves'},
-  'Storm Drain': {status: 'gap', note: 'no redirection of Water moves'},
+  'Lightning Rod': {status: 'handled', note: 'draws single-target Electric moves from either side'},
+  'Storm Drain': {status: 'handled', note: 'draws single-target Water moves from either side'},
   'Grassy Surge': {status: 'gap', note: 'no terrain on switch-in'},
   'Psychic Surge': {status: 'gap', note: 'no terrain on switch-in, so no priority block'},
   'Electric Surge': {status: 'gap', note: 'no terrain on switch-in'},
   'Shadow Tag': {status: 'gap', note: 'no trapping in legal actions'},
   'Magic Bounce': {status: 'gap', note: 'status moves are not reflected'},
-  'Good as Gold': {status: 'gap', note: 'status moves are not blocked'},
+  'Good as Gold': {status: 'handled', note: 'status moves aimed at the holder fail'},
   'Guard Dog': {status: 'gap', note: 'Intimidate would not apply'},
   'Friend Guard': {status: 'gap', note: 'the calc flag is never set from state'},
-  'No Guard': {status: 'gap', note: 'accuracy table ignores it'},
+  'No Guard': {status: 'handled', note: 'accuracy is 1 for moves of or at the holder'},
   'Commander': {status: 'gap', note: 'Tatsugiri and Dondozo are not modelled'},
   'Hospitality': {status: 'gap', note: 'no ally heal on switch-in'},
   'Mega Sol': {status: 'gap', note: 'acts as sun for its own moves'},
 };
+
+const abilityTables = (): ReadonlySet<string>[] => [
+  T.FLINCH_IMMUNE, T.PRIORITY_BLOCKERS, T.REDIRECT_IMMUNE, T.POWDER_IMMUNE, T.BYPASS_PROTECT,
+  T.PRANKSTER, T.GOOD_AS_GOLD, T.NO_GUARD, ...Object.values(T.DRAW_ABILITY),
+];
 
 const holders = (ability: string): string[] =>
   Object.entries(abilityData.species).filter(([, a]) => (a as string[]).includes(ability)).map(([s]) => s);
@@ -58,12 +63,12 @@ describe('ability coverage (M7)', () => {
   }
 
   it('every ability in the turn tables is held by a legal species', () => {
-    const tables = [T.FLINCH_IMMUNE, T.PRIORITY_BLOCKERS, T.REDIRECT_IMMUNE, T.POWDER_IMMUNE, T.BYPASS_PROTECT];
+    const tables = abilityTables();
     for (const tbl of tables) for (const name of tbl) expect(holders(name), name).not.toEqual([]);
   });
 
   it('every ability that the tables handle is marked handled', () => {
-    for (const tbl of [T.FLINCH_IMMUNE, T.PRIORITY_BLOCKERS, T.REDIRECT_IMMUNE, T.POWDER_IMMUNE, T.BYPASS_PROTECT])
+    for (const tbl of abilityTables())
       for (const name of tbl) expect(TURN_FLOW[name]?.status, name).toBe('handled');
   });
 });

@@ -8,7 +8,7 @@ import type {BattleState, Slot} from '../state/types';
 import type {SideId} from '../types';
 import {megaFormeOf} from './actions';
 import {
-  BYPASS_PROTECT, CHARGE_MOVES, MEGA_WEATHER, POWDER_IMMUNE, PIERCE_DAMAGE, PRIORITY_BLOCKERS, REDIRECT, REDIRECT_IMMUNE, SPEED_CONTROL,
+  BYPASS_PROTECT, CHARGE_MOVES, DRAW_ABILITY, GOOD_AS_GOLD, NO_GUARD, PRANKSTER, MEGA_WEATHER, POWDER_IMMUNE, PIERCE_DAMAGE, PRIORITY_BLOCKERS, REDIRECT, REDIRECT_IMMUNE, SPEED_CONTROL,
   STALL_MOVES, STATUS_VALUE, FLINCH_IMMUNE, accuracyOf, moveId, targetClass, type SpeedKind,
 } from './movedata';
 import type {OppActionInfo} from './opponent';
@@ -195,6 +195,14 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     if (!o) return NO_LAND;
     const id = X.id!;
     let l = accuracyOf(X.move!);
+    if (l < 1 && o.idx !== 'unknown') {
+      const ng = 1 - (1 - abilityIs(X.side, X.idx, NO_GUARD, X.mega)) * (1 - abilityIs(tSide, o.idx, NO_GUARD));
+      l += (1 - l) * ng;
+    }
+    if (X.kind === 'status' && !ally && o.idx !== 'unknown') {
+      l *= 1 - abilityIs(tSide, o.idx, GOOD_AS_GOLD);
+      if (typesOf(tSide, o.idx).includes('Dark')) l *= 1 - abilityIs(X.side, X.idx, PRANKSTER, X.mega);
+    }
     const ch = CHARGE_MOVES[id];
     const sunny = /sun/i.test(fieldNow.weather ?? ''), rainy = /rain/i.test(fieldNow.weather ?? '');
     if (ch && !(ch === 'unlessSun' && sunny) && !(ch === 'unlessRain' && rainy)) return NO_LAND;
@@ -273,6 +281,33 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
         flags.redirected = true;
         out.push({X, tSide, tSlot: partner(ts), share: pr});
         if (pr < 1) out.push({X, tSide, tSlot: ts, share: 1 - pr});
+        return out;
+      }
+    }
+    // Lightning Rod and Storm Drain draw single-target moves of their type, from either side.
+    const drawers = DRAW_ABILITY[(lookupMove(X.move!) as {type?: string} | undefined)?.type ?? ''];
+    if (drawers && X.id !== 'snipeshot') {
+      const free = 1 - abilityIs(X.side, X.idx, REDIRECT_IMMUNE, X.mega);
+      let left = 1;
+      const cands: {side: SideId; slot: Slot; p: number}[] = [];
+      for (const s of SLOTS) {
+        const o = occ(tSide, s);
+        if (s !== ts && o && o.idx !== 'unknown') cands.push({side: tSide, slot: s, p: abilityIs(tSide, o.idx, drawers)});
+      }
+      if (X.side === 'me') {
+        const p = partner(X.slot), o = occ('me', p);
+        if (o && o.idx !== 'unknown' && actors.me[p].idx >= 0 && !state.sides.me.team[actors.me[p].idx].fainted) cands.push({side: 'me', slot: p, p: abilityIs('me', o.idx, drawers)});
+      }
+      const drawn: Hit[] = [];
+      for (const c of cands) {
+        const share = left * c.p * free;
+        if (share <= 0) continue;
+        drawn.push(c.side === tSide ? {X, tSide, tSlot: c.slot, share} : {X, tSide: 'me', tSlot: c.slot, share, ally: true});
+        left -= share;
+      }
+      if (drawn.length) {
+        out.push(...drawn);
+        if (left > 1e-9) out.push({X, tSide, tSlot: ts, share: left});
         return out;
       }
     }

@@ -93,6 +93,14 @@ export const POWDER_IMMUNE = set('Overcoat');
  */
 export const BYPASS_PROTECT = set('Unseen Fist', 'Piercing Drill');
 export const PIERCE_DAMAGE = 0.25;
+/** Prankster status moves fail against Dark-type foes. */
+export const PRANKSTER = set('Prankster');
+/** Status moves aimed at the holder fail. */
+export const GOOD_AS_GOLD = set('Good as Gold');
+/** Moves of the holder, and moves aimed at it, never miss. */
+export const NO_GUARD = set('No Guard');
+/** Single-target moves of this type are drawn to the holder (Showdown abilities.ts onAnyRedirectTarget). */
+export const DRAW_ABILITY: Readonly<Record<string, ReadonlySet<string>>> = {Electric: set('Lightning Rod'), Water: set('Storm Drain')};
 /** Moves that ignore a redirector. */
 export const IGNORE_REDIRECT_MOVES = set('snipeshot');
 
