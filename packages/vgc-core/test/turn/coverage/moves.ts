@@ -3,6 +3,7 @@ import {MOVE_IDS} from './universe';
 import {MOVE_RULES, accuracyEntries, derive} from './tables';
 import {DRAIN, RECOIL, SELF_STAGE, USER_HP_COST} from '../../../src/turn/residual';
 import {DIRE_CLAW, SECONDARY} from '../../../src/turn/secondary';
+import {HEAL_SHARE, SCREEN_MOVES, SELF_BOOSTS, WEATHER_HEAL} from '../../../src/turn/selffx';
 import type {Entry} from './types';
 
 
@@ -46,8 +47,8 @@ export const MOVE_HAND: Record<string, Entry> = {
   fakeout: E('handled', 'flinch by order, Quick Guard, Armor Tail flinch block, Psychic Terrain; first-turn only', {where: 'turn/resolve#resolvePair', test: 'cov:fake-out'}),
   suckerpunch: E('handled', 'fails against Protect, a status move, or a mon that moved first', {where: 'turn/resolve#resolvePair', test: 'cov:sucker-punch'}),
   protect: E('handled', 'Protect chain 1, 1/3, 1/9, reset on any other action', {where: 'turn/movedata#STALL_MOVES', test: 'cov:protect'}),
-  lifedew: E('gap', 'heals the user and the partner by 1/4 max HP; not modelled', {milestone: 'C5'}),
-  strengthsap: E('gap', 'heals by the target\'s Attack stat and drops it by 1; not modelled', {milestone: 'C5'}),
+  lifedew: E('handled', 'heals the user and the partner by 1/4 of their max HP at the end of the turn, capped at full', {where: 'turn/selffx#LIFE_DEW', test: 'cov:life-dew'}),
+  strengthsap: E('handled', 'heals the user by the target\'s Attack stat (stage applied, none at -6) and drops that Attack by 1 through the drop table; the lower Attack does not weaken the target\'s later hits', {where: 'turn/selffx#sapHealPct', test: 'cov:strength-sap'}),
   trick: E('gap', 'swaps items with the target; not modelled', {milestone: 'C6'}),
   // Honest limits (M7c C2): each names the C-step that closes it.
   encore: E('partial', 'valued as a flat status; the lock onto the target\'s last move is not applied within the turn', {milestone: 'C6', where: 'turn/movedata#STATUS_VALUE', test: 'cov:status-value'}),
@@ -99,7 +100,7 @@ export const MOVE_HAND: Record<string, Entry> = {
   yawn: E('partial', 'valued as a delayed sleep (18); the sleep itself and Chesto and Lum Berry answers apply, the turn it lands is not modelled', {where: 'turn/movedata#STATUS_VALUE', test: 'cov:yawn'}),
   allyswitch: E('gap', 'does not swap slots', {milestone: 'C7'}),
   perishsong: E('gap', 'perish count is not modelled', {milestone: 'C6'}),
-  wish: E('partial', 'targets the user; heal next turn is not modelled', {where: 'turn/movedata#SELF_MOVES', test: 'cov:target-class'}),
+  wish: E('handled', 'heals half of the user\'s max HP next turn, valued at ValueWeights.delayed', {where: 'turn/selffx#WISH_SHARE', test: 'cov:wish'}),
   substitute: E('partial', 'targets the user; the substitute (blocks status and most damage) is not modelled', {where: 'turn/movedata#SELF_MOVES', test: 'cov:target-class'}),
   haze: E('partial', 'targets the field; the stage reset is not modelled', {where: 'turn/movedata#FIELD_MOVES', test: 'cov:target-class'}),
   // Variable-power moves the calc computes from weight or speed (the probe checks damage > 0)
@@ -125,7 +126,10 @@ export const MOVE_HAND: Record<string, Entry> = {
   rapidspin: E('handled', 'damage in the calc; on a hit clears the user\'s side hazards and gives +1 Speed', {where: 'turn/hazards#SPIN_CLEARS', test: 'cov:rapid-spin', agreed: HAZ}),
   defog: E('handled', 'clears the hazards of both sides and the target side\'s screens (valued at ValueWeights.screen); the evasion drop and the terrain clear are not valued', {where: 'turn/hazards#SWEEP_BOTH', test: 'cov:defog', agreed: HAZ}),
   courtchange: E('handled', 'swaps hazards and screens between the sides; the Tailwind swap is not valued', {where: 'turn/resolve#resolvePair', test: 'cov:court-change', agreed: HAZ}),
-  tidyup: E('partial', 'clears the hazards of both sides (cov:tidy-up); the +1 Attack and Speed is not valued', {milestone: 'C5', where: 'turn/hazards#SWEEP_BOTH', test: 'cov:tidy-up'}),
+  tidyup: E('handled', 'clears the hazards of both sides (cov:tidy-up) and gives the user +1 Attack and Speed', {where: 'turn/hazards#SWEEP_BOTH', test: 'cov:tidy-up', agreed: HAZ}),
+  coaching: E('handled', 'the partner gets +1 Attack and Defense when it stays in (Contrary flips it)', {where: 'turn/selffx#COACHING', test: 'cov:coaching'}),
+  pollenpuff: E('handled', 'damage to a foe in the calc; aimed at the partner it heals half of the partner\'s max HP instead of hurting it', {where: 'turn/selffx#HEAL_SHARE', test: 'cov:pollen-puff'}),
+  healpulse: E('handled', 'heals the target by half of its max HP, the partner or a foe', {where: 'turn/selffx#HEAL_SHARE', test: 'cov:pollen-puff'}),
 };
 /** Effects on the user (M7b A5): every move in the residual tables, tagged to the test that checks its group. */
 const SELF_EFFECTS: Record<string, Entry> = {};
@@ -133,5 +137,26 @@ for (const id of Object.keys(RECOIL)) SELF_EFFECTS[id] = E('handled', 'recoil as
 for (const id of Object.keys(USER_HP_COST)) SELF_EFFECTS[id] = E('handled', 'costs the user a share of its max HP', {where: 'turn/residual#USER_HP_COST', test: 'cov:recoil'});
 for (const id of Object.keys(DRAIN)) SELF_EFFECTS[id] = E('handled', 'heals the user by a share of the damage dealt', {where: 'turn/residual#DRAIN', test: 'cov:drain'});
 for (const id of Object.keys(SELF_STAGE)) SELF_EFFECTS[id] = E('handled', 'the user\'s stat drops are valued with the stage weights', {where: 'turn/residual#SELF_STAGE', test: 'cov:self-stage'});
+
+// Setup, recovery and screens (M7c C5): one entry per move in the tables, tagged to the family test.
+const LEGAL = new Set<string>(MOVE_IDS);
+const NOTE: Record<string, string> = {
+  growth: 'the boost is flat +1 Attack and Special Attack; the doubled boost in sun is not applied',
+  charge: 'the +1 Special Defense is valued; the Electric boost on the next move is not',
+  roost: 'heals half of max HP at the end of the turn; the loss of the Flying type for the turn is not modelled',
+};
+for (const id of Object.keys(SELF_BOOSTS)) {
+  if (!LEGAL.has(id) || id === 'tidyup') continue;
+  SELF_EFFECTS[id] = E(NOTE[id] ? 'partial' : 'handled', NOTE[id] ?? 'stat stages for the user x P(it acts), valued with the stage weights; Contrary flips them', {where: 'turn/selffx#SELF_BOOSTS', test: 'cov:setup'});
+}
+for (const id of Object.keys(HEAL_SHARE)) {
+  if (LEGAL.has(id)) SELF_EFFECTS[id] = E(NOTE[id] ? 'partial' : 'handled', NOTE[id] ?? 'heals half of the user\'s max HP at the end of the turn, capped at full', {where: 'turn/selffx#HEAL_SHARE', test: 'cov:recover'});
+}
+for (const id of WEATHER_HEAL) {
+  if (LEGAL.has(id)) SELF_EFFECTS[id] = E('handled', 'heals 2/3 of max HP in sun, 1/4 in rain, sand or snow, else 1/2', {where: 'turn/selffx#weatherHeal', test: 'cov:recover'});
+}
+for (const id of Object.keys(SCREEN_MOVES)) {
+  if (LEGAL.has(id)) SELF_EFFECTS[id] = E('handled', 'hits on the side after the setter take 2732/4096 (mixed by P(setter first)); later turns valued at ValueWeights.screen; fails when up, Aurora Veil outside snow', {where: 'turn/selffx#SCREEN_MOVES', test: 'cov:screen'});
+}
 
 export const MOVES = compose('move', MOVE_IDS, {...accuracyEntries(), ...derive(MOVE_RULES)}, {...MOVE_HAND, ...SELF_EFFECTS});

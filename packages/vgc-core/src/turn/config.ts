@@ -34,6 +34,9 @@ export const TURN_CONFIG: TurnConfig = {
     // a third of a KO. 0.3: an active mon switches out and back in about one game in three. 12: a screen cuts damage by a third
     // for a few turns, the same size as Tailwind (12).
     hazardEntries: 1, sashBreak: 15, hazardActive: 0.3, screen: 12,
+    // M7c C5: M8 fits these. 3: a screen lasts 5 turns and the battle is short, so about three later turns of benefit count.
+    // 0.8: a Wish heal comes a turn late and its target may be gone or KO'd first.
+    screenHorizon: 3, delayed: 0.8,
   },
   search: {
     maxMyJoints: 160, maxPairs: 4000, oppTopK: 8, maxOppMoves: 5, minOppMoveProb: 0.10, candidateMass: 0.95,

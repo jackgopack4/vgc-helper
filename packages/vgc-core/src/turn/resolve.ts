@@ -20,6 +20,7 @@ import {
   BREAKABLE_READ, COMPOUND_EYES, COMPOUND_EYES_ACC, CONTACT_STATUS, DARK_AURA, FAIRY_AURA, FRIEND_GUARD, LONG_REACH, MAGIC_BOUNCE, MOLD_BREAKER, MOXIE,
   POISON_TOUCH, POISON_TOUCH_CHANCE, REFLECTABLE, ROUGH_SKIN, ROUGH_SKIN_SHARE, SOUNDPROOF, WIDE_LENS_ACC,
 } from './abilityfx';
+import {COACHING, HEAL_SHARE, LIFE_DEW, SCREENS_VS, SCREEN_MOVES, SELF_BOOSTS, STATUS_DROPS, WEATHER_HEAL, WISH_SHARE, isSnow, sapHealPct, weatherHeal} from './selffx';
 import {HAZARD_ON_HIT, HAZARD_SETTERS, NO_ENTRY, POISON_BLOCKERS, SHEER_FORCE, SPIN_CLEARS, SWEEP_BOTH, TOXIC_DEBRIS, entryEffect, hasHazard, hazardCost, withHazard, type EntryEffect, type FutureEntry} from './hazards';
 import {EJECT_ITEM, FORCE_IMMUNE, FORCE_SWITCH, RED_CARD_ITEM, SELF_SWITCH} from './pivot';
 import {BREAKS_PROTECT, DIRE_CLAW, SCREEN_BREAKERS, SECONDARY, SECONDARY_IMMUNE, SERENE_GRACE, SHIELD_DUST, dropResponse, dropStages} from './secondary';
@@ -584,12 +585,12 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
   for (const g of actors.me) if (g.idx >= 0 && (g.kind === 'protect' || g.kind === 'wide' || g.kind === 'quick') && lastMover(g)) flags.protectFailsLast[g.slot] = true;
   const allHits = new Map<Actor, Hit[]>();
 
-  const dmgWith = (h: Hit, boost: {atk?: number; spa?: number} | undefined, friendGuard: boolean, idxOverride?: number): DamageSummary => {
+  const dmgWith = (h: Hit, boost: {atk?: number; spa?: number} | undefined, friendGuard: boolean, idxOverride?: number, screen?: 'reflect' | 'lightScreen'): DamageSummary => {
     const X = h.X;
     if (idxOverride === undefined && h.rep && !h.ally) {
       const mix = leaverAt(h.tSide, h.tSlot)?.mix;
       if (mix && mix.length > 1) {
-        const parts = mix.map(i => dmgWith(h, boost, friendGuard, i));
+        const parts = mix.map(i => dmgWith(h, boost, friendGuard, i, screen));
         const avg = (f: (d: DamageSummary) => number) => parts.reduce((t, d) => t + f(d), 0) / parts.length;
         return {meanPct: avg(d => d.meanPct), minPct: Math.min(...parts.map(d => d.minPct)), maxPct: Math.max(...parts.map(d => d.maxPct)), koProb: avg(d => d.koProb), hpRatio: parts[0].hpRatio, warnings: parts[0].warnings};
       }
@@ -610,21 +611,54 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
       const base = fx ?? order.field;
       fx = {...base, sides: {...base.sides, [h.tSide]: {...base.sides?.[h.tSide], friendGuard: true}}};
     }
+    if (screen) {
+      const base = fx ?? order.field;
+      fx = {...base, sides: {...base.sides, [h.tSide]: {...base.sides?.[h.tSide], [screen]: true}}};
+    }
     if (X.side === 'me') return table.mine(X.idx, X.move!, o.idx, {targets: n, hh: helped(X), field: fx, mega: X.mega, boost});
     return table.opp(X.idx, X.move!, o.idx as number, {targets: n, hh: helped(X), field: fx, boost, myForm: o.idx === actors.me[h.tSlot].idx ? myFormOf(h.tSlot) : undefined});
   };
-  /** Friend Guard on the target's partner cuts the damage to 0.75x; for an unknown partner the two results are mixed by P(Friend Guard). */
+  /**
+   * P(a screen that cuts this hit is set on the target's side before the hit lands, this turn): a setter on that side that
+   * acts first, and no such screen up already. Aurora Veil needs snow. A screen breaker removes them first (M7c C5).
+   */
+  const screenP = (h: Hit): number => {
+    const cat = moveCategory(h.X.move!);
+    if (h.ally || h.rep || SCREEN_BREAKERS.has(h.X.id!) || (cat !== 'Physical' && cat !== 'Special')) return 0;
+    const kinds = SCREENS_VS[cat];
+    const up = state.field.sides[h.tSide];
+    if (kinds.some(k => up[k])) return 0;
+    let miss = 1;
+    for (const Y of actors[h.tSide]) {
+      const k = Y.kind === 'status' && Y.idx >= 0 && Y.id ? SCREEN_MOVES[Y.id] : undefined;
+      if (!k || !kinds.includes(k) || (k === 'auroraVeil' && !isSnow(fieldNow.weather))) continue;
+      miss *= 1 - clamp01(tryEst(Y) * before(Y, h.X));
+    }
+    return 1 - miss;
+  };
+  const mixDmg = (parts: [number, DamageSummary][]): DamageSummary => {
+    if (parts.length === 1) return parts[0][1];
+    const avg = (f: (d: DamageSummary) => number) => parts.reduce((t, [w, d]) => t + w * f(d), 0);
+    return {
+      meanPct: avg(d => d.meanPct), minPct: Math.min(...parts.map(x => x[1].minPct)), maxPct: Math.max(...parts.map(x => x[1].maxPct)),
+      koProb: avg(d => d.koProb), hpRatio: parts[parts.length - 1][1].hpRatio, warnings: parts[parts.length - 1][1].warnings,
+    };
+  };
+  /** Friend Guard on the target's partner cuts the damage to 0.75x; for an unknown partner the two results are mixed by P(Friend Guard). A screen set earlier this turn is mixed the same way. */
   const dmg = (h: Hit, boost?: {atk?: number; spa?: number}): DamageSummary => {
     const P = actors[h.tSide][partner(h.tSlot)];
     const pf = h.ally || P.idx < 0 || state.sides[h.tSide].team[P.idx].fainted || P.kind === 'switch' ? 0 : abilityVs(h.X, h.tSide, P.idx, FRIEND_GUARD, P.mega);
-    if (pf <= 0) return dmgWith(h, boost, false);
-    const on = dmgWith(h, boost, true);
-    if (pf >= 1) return on;
-    const off = dmgWith(h, boost, false);
-    return {
-      meanPct: pf * on.meanPct + (1 - pf) * off.meanPct, minPct: Math.min(on.minPct, off.minPct), maxPct: Math.max(on.maxPct, off.maxPct),
-      koProb: pf * on.koProb + (1 - pf) * off.koProb, hpRatio: off.hpRatio, warnings: off.warnings,
-    };
+    const ps = screenP(h);
+    const sk = moveCategory(h.X.move!) === 'Physical' ? 'reflect' : 'lightScreen';
+    const parts: [number, DamageSummary][] = [];
+    for (const [wf, fg] of [[pf, true], [1 - pf, false]] as const) {
+      for (const [ws, sc] of [[ps, true], [1 - ps, false]] as const) {
+        const w = wf * ws;
+        if (w > 1e-9 || (w > 0 && !parts.length)) parts.push([w, dmgWith(h, boost, fg, undefined, sc ? sk : undefined)]);
+      }
+    }
+    const tot = parts.reduce((t, [w]) => t + w, 0) || 1;
+    return mixDmg(parts.map(([w, d]) => [w / tot, d] as [number, DamageSummary]));
   };
   const coreMemo = new Map<Hit, {full: number; pierce: number}>();
   const coreAll = (h: Hit) => { let c = coreMemo.get(h); if (!c) { c = landsCore(h.X, h.tSide, h.tSlot, h.ally); coreMemo.set(h, c); } return c; };
@@ -1183,9 +1217,9 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
 
   // Stat drops on the target: Parting Shot and the secondary drops of attacks (M7b A11).
   for (const X of attackers) {
-    const ps = X.id === 'partingshot' && X.kind === 'status';
+    const ps = X.kind === 'status' && !!STATUS_DROPS[X.id ?? ''];
     if (!X.id || (!ps && X.kind !== 'attack')) continue;
-    const drops = ps ? [{c: 100, boosts: {atk: -1, spa: -1} as Partial<Record<StageStat, number>>}] : (SECONDARY[X.id] ?? []).filter(e => e.boosts);
+    const drops = ps ? [{c: 100, boosts: STATUS_DROPS[X.id] as Partial<Record<StageStat, number>>}] : (SECONDARY[X.id] ?? []).filter(e => e.boosts);
     if (!drops.length) continue;
     const a = acts.get(X) ?? 0;
     for (const h of allHits.get(X)!) {
@@ -1383,6 +1417,64 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
         if (h.ally || !o || o.idx === 'unknown') continue;
         const p = a * h.share * coreOf(h) * abilityVs(A, h.tSide, o.idx, TOXIC_DEBRIS);
         if (p > 0) addCost(A.side, p * (hzCost(A.side, withHazard(sideHz(A.side), 'toxicSpikes')) - hzCost(A.side, sideHz(A.side))));
+      }
+    }
+  }
+
+  // ---- setup, recovery, screens and Coaching (M7c C5) ----
+  const flipOf = (side: SideId, idx: number, mega = false): number => 1 - 2 * abilityIs(side, idx, CONTRARY, mega);
+  const healBy = (side: SideId, slot: Slot, pct: number, p: number): void => {
+    const o = p > 0 ? occ(side, slot) : undefined;
+    if (o && o.idx !== 'unknown') eot[side][slot] += p * Math.min(pct, Math.max(0, 100 - o.hp));
+  };
+  /** The partner's slot when it stays on the field and is alive. */
+  const partnerSlot = (A: Actor): Slot | undefined => {
+    const P = actors[A.side][partner(A.slot)];
+    return P.idx >= 0 && P.kind !== 'switch' && !state.sides[A.side].team[P.idx].fainted ? P.slot : undefined;
+  };
+  for (const A of actors4) {
+    if (A.idx < 0 || !A.id || A.kind === 'switch' || A.kind === 'pass' || state.sides[A.side].team[A.idx].fainted) continue;
+    const a = acts.get(A) ?? 0;
+    if (a <= 0) continue;
+    const id = A.id;
+    if (A.kind === 'status') {
+      const boost = SELF_BOOSTS[id];
+      if (boost) for (const [k, v] of Object.entries(boost) as [StageStat, number][]) addStage(A.side, A.slot, k, v * flipOf(A.side, A.idx, A.mega) * a);
+      const ps = id === 'coaching' && A.target?.kind === 'ally' ? partnerSlot(A) : undefined;
+      if (ps !== undefined) {
+        const P = actors[A.side][ps];
+        for (const [k, v] of Object.entries(COACHING) as [StageStat, number][]) addStage(A.side, ps, k, v * flipOf(P.side, P.idx, P.mega) * a);
+      }
+      const share = HEAL_SHARE[id] ?? (WEATHER_HEAL.has(id) ? weatherHeal(fieldNow.weather) : 0);
+      if (share) healBy(A.side, A.slot, share * 100, a);
+      if (id === 'lifedew') {
+        healBy(A.side, A.slot, LIFE_DEW * 100, a);
+        const pSlot = partnerSlot(A);
+        if (pSlot !== undefined) healBy(A.side, pSlot, LIFE_DEW * 100, a);
+      }
+      // Wish: half of the user's max HP next turn, to whichever mon is in the slot then (valued at `delayed`).
+      if (id === 'wish') healBy(A.side, A.slot, WISH_SHARE * 100, a * wv.delayed);
+      // Pollen Puff aimed at the partner is a status action here (it heals half, `kind` in `actions.ts`).
+      if (id === 'pollenpuff' && A.target?.kind === 'ally') {
+        const pSlot = partnerSlot(A);
+        if (pSlot !== undefined) healBy(A.side, pSlot, 50, a);
+      }
+      if (id === 'healpulse') {
+        for (const h of allHits.get(A) ?? []) healBy(h.tSide, h.tSlot, 50, a * h.share * coreOf(h));
+        const pSlot = A.target?.kind === 'ally' ? partnerSlot(A) : undefined;
+        if (pSlot !== undefined) healBy(A.side, pSlot, 50, a);
+      }
+      if (id === 'strengthsap') {
+        for (const h of allHits.get(A) ?? []) {
+          const o = occ(h.tSide, h.tSlot, h.rep);
+          if (h.ally || !o || o.idx === 'unknown') continue;
+          healBy(A.side, A.slot, sapHealPct(state, {side: A.side, idx: A.idx}, {side: h.tSide, idx: o.idx}), a * h.share * coreOf(h));
+        }
+      }
+      // A screen: this turn's hits are in the damage (`screenP`); the later turns count at `screen` x `screenHorizon` / 5.
+      const sk = SCREEN_MOVES[id];
+      if (sk && !state.field.sides[A.side][sk] && (sk !== 'auroraVeil' || isSnow(fieldNow.weather))) {
+        hazardValue += (A.side === 'me' ? 1 : -1) * a * wv.screen * Math.min(wv.screenHorizon, 5) / 5;
       }
     }
   }

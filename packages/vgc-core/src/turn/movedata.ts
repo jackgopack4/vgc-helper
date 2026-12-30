@@ -25,6 +25,8 @@ export const SELF_MOVES = set(
   'moonlight', 'synthesis', 'morningsun', 'coil', 'growth', 'cosmicpower', 'amnesia',
   'acidarmor', 'wish', 'rest', 'destinybond', 'focusenergy', 'imprison',
   'ingrain', 'aquaring', 'charge', 'tidyup',
+  // M7c C5: self-boost and heal moves (`selffx.ts`); the rest of its tables name moves that are not in gen 0.
+  'cottonguard', 'noretreat', 'shelter', 'shiftgear', 'milkdrink', 'lifedew',
 );
 export const SIDE_MOVES = set('tailwind', 'wideguard', 'quickguard', 'reflect', 'lightscreen', 'auroraveil', 'safeguard');
 export const FIELD_MOVES = set(

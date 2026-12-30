@@ -91,6 +91,10 @@ export interface ValueWeights {
   hazardActive: number;
   /** What one screen on the field is worth, in HP points, when it is removed or swapped (Defog, Court Change; M7c C8). M8 fits this. */
   screen: number;
+  /** Turns of a new screen's benefit beyond this one that count when a screen is set (M7c C5). The turn it is set is in the damage. M8 fits this. */
+  screenHorizon: number;
+  /** Weight of a heal that comes next turn (Wish) against one that comes now (M7c C5). M8 fits this. */
+  delayed: number;
 }
 
 export interface SearchCaps {

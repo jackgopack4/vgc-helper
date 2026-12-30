@@ -13,5 +13,8 @@ export const COVERS: Record<string, string[]> = {
   'cov:self-stage': ['armorcannon', 'leafstorm', 'makeitrain', 'overheat'],
   'cov:pivot': ['flipturn', 'voltswitch'],
   'cov:mega': ['cameruptite', 'charizarditey', 'delphoxite', 'dragoninite', 'floettite', 'froslassite', 'garchompitez', 'gardevoirite', 'gengarite', 'golisopite', 'metagrossite', 'raichunitex', 'raichunitey', 'salamencite', 'staraptite', 'swampertite', 'tyranitarite'],
+  // Setup and recovery (M7c C5): the family test in `selffx.test.ts` gives each a user and checks the stages or the heal.
+  'cov:setup': ['acidarmor', 'agility', 'amnesia', 'bulkup', 'calmmind', 'charge', 'coil', 'cosmicpower', 'cottonguard', 'dragondance', 'growth', 'irondefense', 'noretreat', 'quiverdance', 'rockpolish', 'shellsmash', 'shelter', 'shiftgear'],
+  'cov:recover': ['recover', 'roost', 'slackoff', 'milkdrink', 'moonlight', 'synthesis', 'morningsun'],
   'cov:terrain-seed': ['grassyseed', 'psychicseed'],
 };
