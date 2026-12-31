@@ -89,11 +89,11 @@ export const STATUS_VALUE: Readonly<Record<string, {kind: StatusKind; value: num
 
 /**
  * Status moves that drop a stat of the target. Source: `boosts` in Showdown `data/moves.ts`: Charm 2342 (atk -2), Fake Tears 5116
- * (spd -2), Scary Face 15804 (spe -2). Toxic (19740, status tox) and Leech Seed (10209, `onTryImmunity` no Grass) sit in `STATUS_VALUE`.
+ * (spd -2), Scary Face 15804 (spe -2), Cotton Spore (spe -2, both foes, powder). Toxic (19740, status tox) and Leech Seed (10209, `onTryImmunity` no Grass) sit in `STATUS_VALUE`.
  * Clear Body, Contrary, Defiant and the rest answer through `dropStages`; Magic Bounce sends the drop back (M7c C10).
  */
 export const TARGET_DROP: Readonly<Record<string, Readonly<{atk?: number; def?: number; spa?: number; spd?: number; spe?: number}>>> = {
-  charm: {atk: -2}, faketears: {spd: -2}, scaryface: {spe: -2},
+  charm: {atk: -2}, faketears: {spd: -2}, scaryface: {spe: -2}, cottonspore: {spe: -2},
 };
 
 /** What an ability sets on entry or on Mega Evolution. Values are the names the calc field uses. */

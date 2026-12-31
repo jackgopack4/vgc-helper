@@ -9,7 +9,7 @@ Gap gate: no `gap`, no `deferred` without `agreed`, and no `partial` that values
 |---|---|---|---|---|---|---|---|---|
 | ability | 46 | 67 | 8 | 96 | 11 | 0 | 132 | 228 |
 | item | 43 | 113 | 2 | 19 | 1 | 0 | 44 | 178 |
-| move | 118 | 189 | 95 | 133 | 0 | 0 | 244 | 535 |
+| move | 118 | 188 | 96 | 133 | 0 | 0 | 244 | 535 |
 | condition | 0 | 27 | 9 | 2 | 0 | 0 | 1 | 38 |
 | species | 0 | 92 | 7 | 10 | 0 | 0 | 0 | 109 |
 
@@ -290,7 +290,7 @@ Entries at or above the gate that are a gap, a deferred without `agreed`, or a p
 | species | Zoroark | unmeasured | gap | M8+ | Illusion shows the last team member; not modelled |
 | species | Zoroark-Hisui | unmeasured | gap | M8+ | Illusion shows the last team member; not modelled |
 
-## Partial and deferred (121)
+## Partial and deferred (122)
 
 | kind | id | weight | cover | closes in | note |
 |---|---|---|---|---|---|
@@ -380,6 +380,7 @@ Entries at or above the gate that are a gap, a deferred without `agreed`, or a p
 | move | bulldoze | unmeasured | partial |  | damage in the calc; the Speed drop on the target is valued, but a Speed drop does not reorder this turn; Serene Grace and Shield Dust answered |
 | move | charge | unmeasured | partial |  | the +1 Special Defense is valued; the Electric boost on the next move is not |
 | move | circlethrow | unmeasured | partial |  | target leaves after the move; the replacement is unknown (opponent) or each of my bench mons in turn with its own HP, item and status, averaged; Suction Cups and Guard Dog hold |
+| move | cottonspore | unmeasured | partial |  | drops both foes' Speed by 2 through the drop table (Grass types are immune), valued as stage points; a Speed drop does not reorder this turn |
 | move | counter | unmeasured | partial |  | returns twice the physical damage taken from a foe hit that lands first; both max HPs are taken as equal |
 | move | crushclaw | unmeasured | partial |  | secondary stat drop on the target: chance x P(lands) x P(it has not moved); Attack and Special Attack drops weaken its later hits; other drops are valued as stage points and do not change the later hits of the turn (a Defense or Special Defense drop does not raise them); evasion drops are ignored; Serene Grace and Shield Dust answered |
 | move | doodle | unmeasured | partial |  | the user gets the target ability for later reads this turn; the partner copy is left out |

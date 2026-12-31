@@ -64,6 +64,7 @@ export const MOVE_HAND: Record<string, Entry> = {
   ancientpower: E('partial', 'damage in the calc; the 10% all-stat boost secondary is ignored on purpose (below the 30% line)', {where: 'turn/secondary#SECONDARY', test: 'cov:ancient-power', limit: 'lim:ancient-power-boost'}),
   // Status Speed drops (M8 S6a): the same order limit as the Speed-drop secondaries.
   scaryface: E('partial', 'drops the target\'s Speed by 2 through the drop table, valued as stage points; a Speed drop does not reorder this turn', {where: 'turn/movedata#TARGET_DROP', test: 'cov:target-drop', limit: 'lim:speed-drop-order'}),
+  cottonspore: E('partial', 'drops both foes\' Speed by 2 through the drop table (Grass types are immune), valued as stage points; a Speed drop does not reorder this turn', {where: 'turn/movedata#TARGET_DROP', test: 'cov:target-drop', limit: 'lim:speed-drop-order'}),
   // Pivots, forced switches (A9)
   uturn: E('partial', 'user leaves after a landed hit; later hits go to the replacement (mine: the chosen bench mon; theirs: an unknown mon, so no bench item, ability or Sash is read for the hit on it, and entry hazards use the mean over the unseen mons). Order of two mons of one side is a 50/50 split', {where: 'turn/pivot#SELF_SWITCH', test: 'cov:pivot', limit: 'lim:unknown-replacement'}),
   voltswitch: E('partial', 'user leaves after a landed hit and later hits go to the replacement, as for U-turn (a foe\'s replacement is an unknown mon)', {where: 'turn/pivot#SELF_SWITCH', test: 'cov:pivot', limit: 'lim:unknown-replacement'}),
