@@ -10,6 +10,7 @@ import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {lookupMove} from '../../packages/vgc-core/src/dex';
 import {moveCategory} from '../../packages/vgc-core/src/infer/rules';
+import type {TurnOptions} from '../../packages/vgc-core/src';
 import type {BattleState} from '../../packages/vgc-core/src/state/types';
 import {resolveTurnConfig} from '../../packages/vgc-core/src/turn/config';
 import {effectiveLevels, observedInList} from '../../packages/vgc-core/src/turn/levels';
@@ -116,8 +117,8 @@ export interface SlotRow {
 /** A turn that carries level evidence, for the contract's raw number. */
 export interface TurnRow {group: Group; kind: Kind | 'other'; scores: LevelTurn['scores']}
 
-export function collect(fixtures: readonly Fixture[]): {slots: SlotRow[]; turns: TurnRow[]} {
-  const cfg = resolveTurnConfig(OPTS).config;
+export function collect(fixtures: readonly Fixture[], opts: TurnOptions = OPTS): {slots: SlotRow[]; turns: TurnRow[]} {
+  const cfg = resolveTurnConfig(opts).config;
   const slots: SlotRow[] = [];
   const turns: TurnRow[] = [];
   for (const f of fixtures) {
@@ -126,7 +127,7 @@ export function collect(fixtures: readonly Fixture[]): {slots: SlotRow[]; turns:
       const group: Group = r.winner !== side ? 'headline' : 'other';
       const oppSide: Player = side === 'p1' ? 'p2' : 'p1';
       const kinds = new Map<number, Kind | 'other'>();
-      const scored = levelTurns(r, side, f.split, OPTS, ({turn, pending, before, after}) => {
+      const scored = levelTurns(r, side, f.split, opts, ({turn, pending, before, after}) => {
         const seen = pending.obs.flatMap(o => (o ? [kindOf(o)] : []));
         kinds.set(turn.n, seen.includes('switch') ? 'switch' : seen.includes('protect') ? 'protect' : 'other');
         const w = before.levels?.posterior ?? effectiveLevels(cfg.prior, cfg);

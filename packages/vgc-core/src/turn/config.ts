@@ -2,18 +2,18 @@ import type {Warning} from '../types';
 import type {SearchCaps, TurnConfig, TurnConfigOverride, TurnOptions, TurnProfile, LevelConfig} from './types';
 
 const beginner: LevelConfig = {
-  implemented: true, temperature: 50, protectBase: 0.10, protectMax: 0.10, switchRate: 0,
-  features: {damage: 1, ko: 20, typeEff: 10, protectThreat: 0, speedControl: 0, fakeOut: 0, statusBase: 10, focusFire: 0, overkill: 0, doubleProtect: 0},
+  implemented: true, temperature: 50, protectBase: 0.10, protectMax: 0.10, switchRate: 0, switchMax: 0.35,
+  features: {damage: 1, ko: 20, typeEff: 10, protectThreat: 0, switchThreat: 0, speedControl: 0, fakeOut: 0, statusBase: 10, focusFire: 0, overkill: 0, doubleProtect: 0},
   aware: {myMega: false, terrain: false, abilities: false},
 };
 const intermediate: LevelConfig = {
-  implemented: true, temperature: 40, protectBase: 0.08, protectMax: 0.60, switchRate: 0.05,
-  features: {damage: 1, ko: 40, typeEff: 0, protectThreat: 0.35, speedControl: 1, fakeOut: 1, statusBase: 8, focusFire: 15, overkill: 10, doubleProtect: 20},
+  implemented: true, temperature: 40, protectBase: 0.08, protectMax: 0.60, switchRate: 0.05, switchMax: 0.35,
+  features: {damage: 1, ko: 40, typeEff: 0, protectThreat: 0.35, switchThreat: 0, speedControl: 1, fakeOut: 1, statusBase: 8, focusFire: 15, overkill: 10, doubleProtect: 20},
   aware: {myMega: true, terrain: true, abilities: true},
 };
 const advanced: LevelConfig = {
-  implemented: false, temperature: 8, protectBase: 0.08, protectMax: 0.70, switchRate: 0.10,
-  features: {damage: 1, ko: 40, typeEff: 0, protectThreat: 0.5, speedControl: 1, fakeOut: 1, statusBase: 8, focusFire: 15, overkill: 10, doubleProtect: 20},
+  implemented: false, temperature: 8, protectBase: 0.08, protectMax: 0.70, switchRate: 0.10, switchMax: 0.25,
+  features: {damage: 1, ko: 40, typeEff: 0, protectThreat: 0.5, switchThreat: 0, speedControl: 1, fakeOut: 1, statusBase: 8, focusFire: 15, overkill: 10, doubleProtect: 20},
   aware: {myMega: true, terrain: true, abilities: true},
   depth: 2, beamWidth: 8, predictSwitchIns: true,
 };

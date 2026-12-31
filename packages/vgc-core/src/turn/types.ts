@@ -39,6 +39,8 @@ export interface LevelFeatures {
   typeEff: number;
   /** Adds protectThreat * (my best KO prob on this mon) to P(Protect). */
   protectThreat: number;
+  /** Adds switchThreat * (my best KO prob on this mon) to P(switch). 0 = threat does not matter. */
+  switchThreat: number;
   /** Multiplies the speed-control value of Tailwind, Trick Room, Icy Wind, Electroweb, Thunder Wave. */
   speedControl: number;
   /** Multiplies the flinch value of Fake Out (0: Fake Out is only its damage). */
@@ -62,6 +64,8 @@ export interface LevelConfig {
   protectMax: number;
   /** P(voluntary switch) per mon when a bench mon exists. 0 = never. */
   switchRate: number;
+  /** The most that `switchThreat` can raise P(switch) to. A `switchRate` above it stands. */
+  switchMax: number;
   features: LevelFeatures;
   /** What the policy can see. */
   aware: {myMega: boolean; terrain: boolean; abilities: boolean};

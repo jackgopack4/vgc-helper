@@ -46,6 +46,24 @@ describe('opponent policy (M7 step 6)', () => {
     }
   });
 
+  it('switchThreat raises P(switch) on a threatened mon only, up to switchMax', () => {
+    const hurt = scenario({opp: OPP, events: [{type: 'HpChanged', side: 'opp', species: 'Garchomp', hpPct: 1}]});
+    const cfg = (o: {switchThreat?: number; switchRate?: number}) => withTurnConfig({levels: {intermediate: {
+      ...(o.switchRate === undefined ? {} : {switchRate: o.switchRate}), features: {switchThreat: o.switchThreat ?? 0},
+    }}}).config;
+    const pSwitch = (s: BattleState, slot: 0 | 1, c: typeof TURN_CONFIG) => oppPolicy(s, 'intermediate', c).full
+      .filter(e => e.joint.actions[slot].kind === 'switch').reduce((a, b) => a + b.p, 0);
+    // Slot 1 cannot double up on slot 0's switch-in, so only slot 0's marginal is compared exactly.
+    const off = pSwitch(hurt, 0, cfg({}));
+    expect(off).toBeCloseTo(pSwitch(hurt, 0, TURN_CONFIG), 12);
+    expect(pSwitch(hurt, 0, cfg({switchThreat: 0.2}))).toBeGreaterThan(off + 0.1);
+    expect(pSwitch(hurt, 0, cfg({switchThreat: 50}))).toBeLessThan(0.45);
+    const calm = scenario({opp: OPP});
+    // At full HP nothing of mine KOs either mon, so the term adds nothing.
+    for (const slot of [0, 1] as const) expect(pSwitch(calm, slot, cfg({switchThreat: 0.2}))).toBeCloseTo(pSwitch(calm, slot, TURN_CONFIG), 12);
+    expect(pSwitch(hurt, 0, cfg({switchRate: 0.5, switchThreat: 0.2}))).toBeGreaterThan(pSwitch(hurt, 0, cfg({switchThreat: 50})));
+  });
+
   it('a type-effectiveness weight moves beginner toward the super-effective move', () => {
     const s = scenario({opp: OPP});
     const key = 'm:rockslide:sf';

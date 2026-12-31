@@ -163,7 +163,7 @@ Each item was checked against the code on 2026-12-31. "Added by S8" marks the ne
 10. Usage priors are Reg M-C. Re-run `data:build` when `stats/2026-12` is published, then repeat the evaluation.
 11. The fitted values describe Showdown play, which may differ from the game.
 12. The CLI's `team` takes pasted text only, not a file or a URL.
-13. Added by S8. **Build `advanced`, stage 1 first:** a threat term on the switch rate, as designed under "S8" above.
+13. Added by S8. **Build `advanced`, stage 1 first:** a threat term on the switch rate, as designed under "S8" above. Built after M8 and **off** (`features.switchThreat` 0 in every preset): it needs values fitted on fresh replays with `tools/fit/switch.ts`, which holds the rule for turning it on.
 14. Added by S8. **Both rates are off where the opponent won:** switches are expected too rarely (+0.084) and Protects too often (-0.043). Fit `switchRate`, `protectBase` and `protectMax` on fresh replays.
 15. Added by S8. **The engine overreacts to threats on Protect** (contrast -0.149, interval all below 0). Fit `protectThreat`.
 16. Added by S8, **fixed after M8**. Was: a spread move that names one target is read as unlisted.** `obsMatches` (`turn/levels.ts`) requires the listed action's target kind to equal the observed `foe`, so it never matches a `spreadFoes` action, although its comment says spread moves match by name. 11 of the 13 unlisted actions. They give no level evidence.

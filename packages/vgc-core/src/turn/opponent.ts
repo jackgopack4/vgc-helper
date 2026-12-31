@@ -237,7 +237,9 @@ function slotPolicy(x: Ctx, slot: Slot): {info: OppActionInfo; p: number}[] {
     const base = Math.min(c.protectMax, c.protectBase + (c.features.protectThreat ? c.features.protectThreat * threatKO(x, idx) : 0));
     pProtect = base * hasProtect * protectSuccess(mon.protectStreak);
   }
-  const pSwitch = switches.length ? c.switchRate : 0;
+  // The threat term is computed only when it has a weight, so a preset without one pays nothing for it.
+  const threatened = switches.length && c.features.switchThreat ? c.features.switchThreat * threatKO(x, idx) : 0;
+  const pSwitch = switches.length ? Math.min(Math.max(c.switchMax, c.switchRate), c.switchRate + threatened) : 0;
   let moveShare = 1 - pProtect - pSwitch;
   if (!moves.length) { pProtect += moveShare * (protect ? 1 : 0); moveShare = 0; }
   const out: {info: OppActionInfo; p: number}[] = [];
