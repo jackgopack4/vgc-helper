@@ -276,3 +276,52 @@ Left out of the full run: 1 unmatched, 12 with no observed action.
 Full run against the default on the same turns: -0.0243 [-0.1252, +0.0637] (both sides), -0.0518 [-0.2004, +0.0784] (winner).
 
 Result: the fit-split likelihood improves but the held-out winner-side likelihood and top-3 drop, so no group 1 default changes. `stage` and `tailwind` optima are far from the defaults on a flat objective (see the last table).
+
+### Group 2: level temperatures and prior (`npx tsx tools/fit/group2.ts`)
+
+Objective: log-likelihood of the opponent's real action, each turn predicted with the posterior from the turns before it. The fit is a full grid over the three parameters.
+
+665 opponent turns with evidence (both sides). Machine: Apple M1 Pro. One observe pass 2.8 s; 9 passes for the temperature grid.
+
+| parameter | default | fitted | grid |
+| --- | --- | --- | --- |
+| beginner temperature | 25 | 50 | 8, 12, 18, 25, 36, 50, 75, 110, 160 |
+| intermediate temperature | 12 | 40 | 4, 6, 9, 12, 18, 27, 40, 60, 90 |
+| prior ratio beginner:intermediate | 1 | 0.25 | 0.125, 0.25, 0.5, 0.75, 1, 1.5, 2, 4, 8 |
+
+Fit objective (mean log-likelihood of the posterior-weighted mixture): default -3.1109, fitted -3.0246.
+
+| weights | split | side | turns | beginner LL | beginner top-1 | intermediate LL | intermediate top-1 | mixture LL |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| default | fit | winner | 187 | -3.3687 | 10.2% | -3.3363 | 11.2% | -3.2307 |
+| default | fit | loser | 206 | -3.0915 | 18.4% | -3.0830 | 18.9% | -3.0022 |
+| default | held | winner | 131 | -3.1766 | 9.2% | -2.9739 | 17.6% | -2.9875 |
+| default | held | loser | 141 | -3.0649 | 17.0% | -2.9388 | 17.7% | -2.9335 |
+| fitted | fit | winner | 187 | -3.2741 | 10.2% | -3.1456 | 11.8% | -3.1349 |
+| fitted | fit | loser | 206 | -3.0416 | 18.4% | -2.9316 | 19.9% | -2.9245 |
+| fitted | held | winner | 131 | -3.0944 | 9.2% | -2.8246 | 18.3% | -2.8372 |
+| fitted | held | loser | 141 | -3.0615 | 17.0% | -3.0048 | 16.3% | -2.9901 |
+
+| held-out side | change in mixture log-likelihood [95% bootstrap over replays] |
+| --- | --- |
+| winner | +0.1503 [+0.0681, +0.2333] |
+| loser | -0.0566 [-0.1369, +0.0280] |
+| both | +0.0431 [-0.0101, +0.0951] |
+
+Mean final posterior (beginner / intermediate): default 0.432 / 0.568, fitted 0.197 / 0.803.
+
+#### Joint-term ablation (correction 15)
+
+Each term set to 0 one at a time at the default temperatures; the change is that level's own likelihood and top-1, both sides.
+
+| level | term | default weight | split | change in log-likelihood | change in top-1 |
+| --- | --- | --- | --- | --- | --- |
+| beginner | focusFire | 0 | all | already 0: no change |  |
+| beginner | overkill | 0 | all | already 0: no change |  |
+| beginner | doubleProtect | 0 | all | already 0: no change |  |
+| intermediate | focusFire | 15 | fit | -0.0056 [-0.0237, +0.0109] | -0.3 points |
+| intermediate | focusFire | 15 | held | +0.0134 [-0.0120, +0.0373] | +0.7 points |
+| intermediate | overkill | 10 | fit | -0.0361 [-0.0521, -0.0199] | +0.3 points |
+| intermediate | overkill | 10 | held | -0.0602 [-0.0818, -0.0346] | -0.7 points |
+| intermediate | doubleProtect | 20 | fit | +0.0112 [-0.0027, +0.0254] | +0.3 points |
+| intermediate | doubleProtect | 20 | held | +0.0104 [-0.0099, +0.0346] | -0.4 points |

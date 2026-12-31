@@ -139,7 +139,7 @@ export function rankOf(
 }
 
 /** Likelihood and top-1 of each level for the opponent's observed actions, from the policies `observe` built at the decision. */
-function levelScores(pending: LevelTracker['pending']): Partial<Record<Level, LevelScore>> {
+export function levelScores(pending: LevelTracker['pending']): Partial<Record<Level, LevelScore>> {
   if (!pending) return {};
   const obs: NonNullable<LevelTracker['pending']>['obs'] = [pending.obs[0], pending.obs[1]];
   // As `observe` does: an action outside every enumerated list carries no evidence.
