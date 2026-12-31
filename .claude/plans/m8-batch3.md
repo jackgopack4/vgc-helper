@@ -75,7 +75,7 @@ Known counts of observed opponent slots, from `eval-fitted3-m1pro.json`. The tra
 
 "Protect" is `STALL_MOVES` (`turn/movedata`). Wide Guard and Quick Guard count as other moves.
 
-No likelihood by action kind was computed while writing this plan. The bars below were set from these counts, the config and the feature's coverage only. **Do not change a bar after seeing a result.**
+What was known when the bars were set: these counts, how many slots are threatened, and the engine's mean forecasts in the headline group (4.2% for a switch, 19.5% for a Protect). So the overall rates can already be guessed: the engine expects too few switches and probably too many Protects. **Whether threatened mons behave differently from the forecast was not looked at.** The timing bars were set by simulation on made-up outcomes. **Do not change a bar after seeing a result.**
 
 ### Hidden actions: the trap in this measurement
 
@@ -86,9 +86,9 @@ Voluntary switches resolve before moves and Protect has very high priority, so a
 | what the log shows | for the switch test | for the Protect test |
 | --- | --- | --- |
 | observed action | by its kind | by its kind |
-| hidden, and the mon fainted this turn | not a switch | not a Protect |
 | hidden, `cant` for flinch, recharge or Disable | not a switch | not a Protect |
 | hidden, any other `cant` (sleep, paralysis, freeze) | not a switch | left out |
+| hidden, and the mon fainted this turn | not a switch | not a Protect |
 | hidden, anything else (for example the game ended first) | left out | left out |
 
 Apply the rows in order. The `cant` reason is in `ReplayTurn.actions[<opponent>]`: the record of that slot with `kind: 'cant'` (compare the reason case-insensitively). Count what is left out, by reason.
@@ -106,30 +106,23 @@ Apply the rows in order. The `cant` reason is in `ReplayTurn.actions[<opponent>]
 `P(k) = Σ over levels w[l] · Σ over joints in pending.dists[l] whose action at s is of kind k of p`,
 with `w = decision.levels?.posterior ?? effectiveLevels(cfg.prior, cfg)`. This is what the engine believed before the turn.
 
-**Two yes/no tests, scored separately: switch, and Protect.** A slot enters a test when `P(k) > 0`, so the option was open to it, and its class above is not "left out". Its score is `log P(k)` if it did `k`, else `log(1 − P(k))`. Do not apply `likelihoodFloor`.
+**Two yes/no tests: switch, and Protect.** A slot enters a test when `P(k) > 0`, so the option was open to it, and its class above is not "left out". Its outcome `y` is 1 if it did `k`, else 0. An observed `k` with `P(k) = 0` is a list fault, not a slot in the test.
 
 **The feature.** One feature, fixed in advance: a slot is **threatened** when the best `koProb` of any damaging move of my live actives on that mon is at least 0.5.
 - Compute it on `withTopCandidates(decision, cfg.search.candidateMass, cfg.search.maxCandidates)` with one `DamageTable` per turn. Mirror `threatKO` in `turn/opponent.ts`, which is not exported. Do not export it.
 - Coverage is good: in the headline group about 252 of 550 slots with a switch open are threatened.
 - Do not try other features or cut-offs. With this few events, a search over features would find one by chance.
 
-**Forecasts to compare**, all on the same slots:
+**Two measures per test**, each with a 95% interval from resampling whole replays (2,000 samples, seeded, as in `lib.ts`):
 
-| forecast | P(k) for a slot |
-| --- | --- |
-| engine | as above |
-| constant | the rate of `k` over the group's slots in the test |
-| conditional | the rate of `k` within the slot's cell |
+1. **Rate error** = mean of `y − P(k)` over the slots in the test. Positive: the engine expects `k` too rarely.
+2. **Timing contrast** = mean of `y − q` over threatened slots, minus the same mean over the other slots.
+   - `q` is the engine's forecast with the rate error taken out: `q = sigmoid(logit(P(k)) + b)`, with one `b` per test, found by bisection so that the mean of `q` equals the mean of `y`. Clamp `P(k)` to [1e-6, 1 − 1e-6] first. Keep `b` fixed while resampling.
+   - Without this step, a plain rate error would look like missed timing.
+   - For Protect, use only slots with `protectStreak` 0 on the decision state, and find `b` on those slots. The rate error still uses every slot in the test. After a Protect, a second one is unlikely by rule, and the engine already knows that.
+   - `bootstrapMean` handles one mean, so write a small helper that resamples replays and recomputes the difference of the two means.
 
-- Cells for switch: threatened, not threatened.
-- Cells for Protect: `protectStreak > 0`, else threatened, else not threatened. The streak is on the decision state's mon. It is a known rule that the engine already uses, so it must not be counted as missed timing: give the **constant** forecast for Protect the same split by streak (two cells, streak or not).
-- Leave one replay out: the rates used for a slot come from every other replay in the group. Smooth with `(yes + 0.5) / (n + 1)`. Without this, the conditional forecast wins by fitting its own data.
-
-**Differences**, as mean log-likelihood per slot, with `bootstrapMean` over replays (2,000 samples, seeded):
-
-- `rate gap` = constant − engine
-- `timing signal` = conditional − constant
-- `timing missed` = conditional − engine
+A contrast of +0.08 means threatened mons do `k` 8 points more often than the engine's own pattern says, compared with the others.
 
 ### Bars and verdict
 
@@ -137,33 +130,43 @@ Decide from the headline group, for switch and Protect separately.
 
 | finding | bar |
 | --- | --- |
-| **list fault** | over 10% of the observed actions of that kind are in no level's list (`observedInList`) |
-| **rate fault** | `rate gap` ≥ 0.02, and its interval is above 0 |
-| **timing fault** | `timing signal` ≥ 0.01 **and** `timing missed` ≥ 0.01, and both intervals are above 0 |
+| list fault | over 10% of the observed actions of that kind are in no level's list (`observedInList`) |
+| rate fault | rate error at least 0.03 in either direction, and its interval excludes 0 |
 
-Where the bars come from:
-- 0.02: forecasting 4% (0.05 times the `intermediate` weight of 0.8) for an event that happens 11% of the time costs about 0.045 per slot. The bar is a little under half of that.
-- 0.01: about what threatened mons switching a bit over twice as often as the others would give. With about 550 slots the interval is roughly ±0.014, so a weak effect can be missed.
+| timing contrast, checked in this order | verdict for that kind |
+| --- | --- |
+| at least 0.05, and its interval is above 0 | **design needed** |
+| the interval's upper end is under 0.10 | **no design needed** |
+| anything else | **undecided: needs more replays** |
 
-| result | verdict | write into `m8-results.md` |
-| --- | --- | --- |
-| timing fault, for either kind | **design needed** | the one-page design below |
-| `timing signal` ≥ 0.01 but an interval reaches 0 | **undecided: needs more replays** | the numbers and what to re-run; no design |
-| otherwise | **no design needed** | one paragraph with the numbers |
+The overall verdict is "design needed" if either kind says so, else "undecided" if either kind says so, else "no design needed". Write into `m8-results.md`: the design page for the first, the numbers and what to re-run for the second, one paragraph with the numbers for the third.
 
-A rate fault or list fault does not call for `advanced`. In every case, also add it to "Handed to M9":
-- Rate fault: propose fitting `switchRate`, `protectBase` and `protectMax` on fresh replays. A switch-rate fault is likely, given the counts and the config. That is not a reason for a design.
+What the bars can detect, from 300 simulated data sets per row on the real headline slots, with made-up outcomes:
+
+| made-up truth | design | no design | undecided |
+| --- | --- | --- | --- |
+| switches: threatened and not threatened alike | 2% | 95% | 3% |
+| switches: threatened 1.5 times as often | 37% | 49% | 14% |
+| switches: threatened 2 times as often | 82% | 10% | 8% |
+| switches: threatened 2.5 times as often | 97% | 1% | 2% |
+| Protect: the engine's timing is right | 2% | 82% | 16% |
+| Protect: right, but the overall rate is far too high | 0% | 99% | 1% |
+| Protect: threat matters 9 points more than the engine says | 81% | 1% | 18% |
+
+So the test finds a doubling and can miss an effect of 1.5 times. State this next to the verdict. State too that only one feature was tested: "no design needed" means this signal was not found, not that opponents never plan ahead.
+
+A rate fault or list fault does not call for `advanced`. Add these to "Handed to M9", whatever the verdict:
+- Rate fault: propose fitting `switchRate`, `protectBase` and `protectMax` on fresh replays. Expect one for switches.
 - List fault: list every unlisted action with its replay, turn and cause.
-
-State this limit next to the verdict: one feature was tested, so "no design needed" means this signal was not found, not that opponents never plan ahead.
+- A Protect contrast whose interval is all below 0: the engine overreacts to threats. Propose fitting `protectThreat`.
 
 ### Report
 
 Add `## S8: opponent switches and Protects` to `PHASE1-RESULTS.md`, after the S7 extra measures:
 1. The verdict in one sentence.
 2. For each group and kind: slots in the test, events, unlisted actions, left-out slots by reason.
-3. The rate of the event by cell, with counts, next to the engine's mean `P(k)` in that cell.
-4. Mean log-likelihood of the three forecasts and the three differences with intervals, for both groups pooled and by split.
+3. The real rate for threatened and other slots, with counts, next to the engine's mean `P(k)` and mean `q` there.
+4. Rate error and timing contrast with intervals, for both groups, pooled and by split.
 5. The contract's raw number: each level's mean joint log-likelihood on turns with a switch, turns with a Protect and no switch, and other turns, by group. Say that it does not decide, and why.
 
 Put the verdict, and the design if there is one, in `m8-results.md` under `## S8: the advanced level`.
@@ -171,8 +174,8 @@ Put the verdict, and the design if there is one, in `m8-results.md` under `## S8
 ### The design page, only for "design needed"
 
 At most one page. It must cover:
-1. **The evidence:** which kind, which cells, the size.
-2. **Stage 1, no search:** a threat term on `switchRate`, like `protectThreat` for Protect, or a change to `protectThreat`. Say how much of `timing missed` it could recover. It is far cheaper than depth 2, so it goes first.
+1. **The evidence:** which kind, the rates for threatened and other slots, the contrast with its interval.
+2. **Stage 1, no search:** a threat term on `switchRate`, like `protectThreat` for Protect, or a change to `protectThreat`. It targets the measured contrast directly and is far cheaper than depth 2, so it goes first.
 3. **Stage 2, depth 2:** the contract's `simulateTurn(state, myJoint, oppJoint)` forward model, `depth: 2` and `beamWidth: 8` from `TURN_CONFIG.levels.advanced`. Name what it adds over stage 1: predicting my action, hitting the likely switch-in, and a partner Protect on a switch.
 4. **Cost:** an estimate in pair resolutions per `advise` against today's calc and pair counts, and the 250 ms budget.
 5. **The test it must pass:** held-out opponent log-likelihood improves over stage 1 on replays that were not used here.
@@ -182,8 +185,8 @@ At most one page. It must cover:
 - A slot that fainted unseen counts as "no" in both tests; `cant` for sleep counts in the switch test only; a slot cut off by the game's end is left out of both.
 - An unlisted-only turn reaches the callback, and `levelTurns` returns the same turns with and without a callback.
 - `P(k)` weights the levels by the posterior and sums to 1 over switch, Protect and the rest.
-- The leave-one-out rate ignores the slot's own replay.
-- The verdict function returns each of the three verdicts, and a rate fault alone gives "no design needed".
+- After the shift, the mean of `q` equals the mean of `y`. When outcomes follow the forecast apart from a constant shift, the contrast is near 0 and there is a rate fault.
+- The verdict function returns each of the three verdicts at the edges of the bars, and a rate fault alone does not change it.
 - Two runs give the same output, apart from timings.
 
 ---
@@ -280,7 +283,7 @@ It passes when it shows three bring-4 options, six `advice for turn` blocks (tur
 These `!` lines are expected: Regidrago has no EVs line; "the evidence contradicts every candidate" (the HP values are invented); one action "outside the modeled list" (Extreme Speed); and the Charizard Drought hint. Any other `!` line is a finding.
 
 **The 250 ms check.** Record all six times from each run, with the CPU model.
-- The contract's limit was set on the original laptop, an Apple M4 Max. There, a time over 250 ms fails the check: stop and report.
+- The contract's limit applies to the laptop it was written on. The `M8-S0-S3` handoff names it: an Apple M4 Max. There, a time over 250 ms fails the check: stop and report.
 - On any other machine, record it and carry on. On an Apple M1 Pro the first `advise` took 228 to 232 ms and turn 5 took 243 and 272 ms, so expect a miss there. Report it as a miss on that machine.
 - Never lower the caps to pass.
 
@@ -326,7 +329,7 @@ Check each item against the code before you write it. Drop one only if it is no 
 4. **Flatter opponent temperatures changed the advice.** Some switches that answered a likely move are no longer advised. `search.test.ts` S5 pins the old beginner temperature (25) to keep testing that switch.
 5. The fitted temperatures and prior help where the opponent lost (+0.150 held-out) and may hurt where the opponent won (−0.057, interval includes 0).
 6. **Fetch fresh replays before any new fit.** The 18 held-out replays have been used for several decisions and no longer give an unbiased check. The user runs `replays:fetch`.
-7. Weights that need more data: `hazardEntries`, `sashBreak`, `hazardActive`, `choiceLock`, `accDropEquiv`, `leechSeed`. `confusion` is not identified: its optimum was at the edge of the grid.
+7. Weights that need more data: `hazardEntries`, `sashBreak`, `hazardActive`, `choiceLock`, `accDropEquiv`, `leechSeed`. `confusion` is not identified: its optimum was at the edge of the grid. The fitted values that were not applied are in the "Not applied" table of `PHASE1-RESULTS.md`; the held-back ones are a user decision, not a to-do.
 8. `focusFire` and `doubleProtect` show no clear gain in the opponent model. `overkill` does.
 9. Depth 1 has no future value. A double Protect is the top choice on 5.7% of turns.
 10. Usage priors are Reg M-C. Re-run `data:build` when `stats/2026-12` is published, then repeat the evaluation.
@@ -362,7 +365,7 @@ All must pass before the S9 commit:
 Write `.claude/handoffs/M8-batch3-handoff.md` in its own commit, `M8 batch 3 handoff`, so that it can name the other two. Then stop. Do not start M9 and do not push. It must report:
 
 1. Commits, with the test count at each.
-2. **The S8 verdict first:** the headline numbers for switch and Protect (`rate gap`, `timing signal`, `timing missed`, with intervals), the unlisted share, and which bars were met.
+2. **The S8 verdict first:** the headline numbers for switch and Protect (rate error and timing contrast, with intervals), the unlisted share, and which bars were met.
 3. Whether the slot counts matched the table in S8.
 4. Whether the final evaluation matched `fitted3-m1pro`.
 5. The walkthrough: piped or typed, all times, the CPU model, any time over 250 ms, any unexpected `!` line, and the steps for the user to play it by hand.
