@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest';
 import {step} from '../infer/helpers';
-import {TURN_CONFIG, withTurnConfig} from '../../src/turn/config';
+import {TURN_CONFIG} from '../../src/turn/config';
 import {NO_ENTRY, entryEffect, hasHazard, hazardCost, withHazard} from '../../src/turn/hazards';
 import {resolvePair} from '../../src/turn/resolve';
 import {valueOf} from '../../src/turn/value';
@@ -221,10 +221,8 @@ describe('hazard value and the moves that change it (M7c C8)', () => {
   });
   it('cov:court-change swaps the hazards and screens of the two sides', () => {
     const s = world(ZARD, CHOMP, [hz('stealthrock', true, 'me'), hz('reflect', true, 'me')]);
-    // The sign of the whole swap depends on the screen weight: here a screen is worth less than the Stealth Rock, as before the M8 fit.
-    const cfg = withTurnConfig({value: {screen: 12, screenHorizon: 3}}).config;
-    const cc = resolvePair(ctxOf(s, cfg), joint(mv(0, 'Court Change', FOE0), pass(1)), [...none]);
-    const idle = resolvePair(ctxOf(s, cfg), joint(pass(0), pass(1)), [...none]);
+    const cc = resolvePair(ctxOf(s), joint(mv(0, 'Court Change', FOE0), pass(1)), [...none]);
+    const idle = resolvePair(ctxOf(s), joint(pass(0), pass(1)), [...none]);
     expect((cc.hazardValue ?? 0) - (idle.hazardValue ?? 0)).toBeGreaterThan(30);
   });
   it('cov:ceaseless-edge and Stone Axe set a hazard on a hit; Sheer Force switches it off', () => {

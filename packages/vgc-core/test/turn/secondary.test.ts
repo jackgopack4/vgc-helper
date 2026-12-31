@@ -1,7 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
-import {TURN_CONFIG, withTurnConfig} from '../../src/turn/config';
+import {TURN_CONFIG} from '../../src/turn/config';
 import {resolvePair} from '../../src/turn/resolve';
 import {BREAKS_PROTECT, SCREEN_BREAKERS, SECONDARY, dropResponse, dropStages} from '../../src/turn/secondary';
 import {FOE0, FOE1, SELF, ctxOf, joint, mkSet, mv, oppMove, oppPass, pass, scenario} from './helpers';
@@ -142,9 +142,7 @@ describe('Knock Off, Throat Chop, Taunt, Feint, Brick Break, Yawn (M7b A11)', ()
   it('cov:knock-off removes the item: a flat value, and the Leftovers heal is gone', () => {
     const s = world(FAST(), OPP, reveal('Rillaboom', 'Overgrow'));
     const a = run(s, mv(0, 'Knock Off', FOE0));
-    // The default `itemLoss` is 0 since the M8 fit, so the flat value is checked with the weight set.
-    const valued = resolvePair(ctxOf(s, withTurnConfig({value: {itemLoss: 8}}).config), joint(mv(0, 'Knock Off', FOE0), pass(1)), idle());
-    expect(valued.statusValue).toBeGreaterThan(7);
+    expect(a.statusValue).toBeGreaterThan(7);
     const none = world(FAST(), OPP, reveal('Rillaboom', 'Overgrow', 'Leftovers'));
     const b = run(none, mv(0, 'Dragon Claw', FOE0));
     expect(a.eot!.opp[0]!).toBeLessThan(b.eot!.opp[0]!);

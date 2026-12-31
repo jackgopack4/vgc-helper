@@ -434,7 +434,7 @@ Rule, fixed before the held-out numbers were read:
 - A unit is applied when, on the held-out winner side, the log-likelihood it was fitted on improves and top-3 does not drop.
 - The units that pass must also pass together.
 
-Held-out split, full runs. Machine: Apple M1 Pro. 8 runs in 571 s. τ is fitted on the fit split for each.
+Held-out split, full runs. Machine: Apple M1 Pro. 8 runs in 569 s. τ is fitted on the fit split for each.
 
 | weights | side | turn log-likelihood | top-1 | top-3 | opponent log-likelihood |
 | --- | --- | --- | --- | --- | --- |
@@ -459,9 +459,9 @@ Held-out split, full runs. Machine: Apple M1 Pro. 8 runs in 571 s. τ is fitted 
 | cure | winner | -3.0638 | 16.4% | 36.9% | -2.9875 |
 | cure | loser | -2.6542 | 23.5% | 45.9% | -2.9335 |
 | cure | both | -2.8657 | 19.5% | 40.9% | -2.9595 |
-| together | winner | -3.0074 | 18.0% | 36.1% | -2.8372 |
-| together | loser | -2.6673 | 22.4% | 44.9% | -2.9901 |
-| together | both | -2.8429 | 20.0% | 40.0% | -2.9165 |
+| together | winner | -3.0137 | 17.2% | 35.2% | -2.8372 |
+| together | loser | -2.6586 | 22.4% | 45.9% | -2.9901 |
+| together | both | -2.8420 | 19.5% | 40.0% | -2.9165 |
 
 | weights against the defaults | side | change in turn log-likelihood [95%] | change in opponent log-likelihood [95%] |
 | --- | --- | --- | --- |
@@ -483,11 +483,15 @@ Held-out split, full runs. Machine: Apple M1 Pro. 8 runs in 571 s. τ is fitted 
 | cure | winner | +0.0114 [+0.0024, +0.0231] | +0.0000 [+0.0000, +0.0000] |
 | cure | loser | +0.0050 [-0.0003, +0.0116] | +0.0000 [+0.0000, +0.0000] |
 | cure | both | +0.0083 [+0.0037, +0.0139] | +0.0000 [+0.0000, +0.0000] |
-| together | winner | +0.0678 [+0.0210, +0.1123] | +0.1503 [+0.0681, +0.2333] |
-| together | loser | -0.0082 [-0.0502, +0.0381] | -0.0566 [-0.1369, +0.0280] |
-| together | both | +0.0311 [-0.0003, +0.0612] | +0.0431 [-0.0101, +0.0951] |
+| together | winner | +0.0615 [+0.0149, +0.1017] | +0.1503 [+0.0681, +0.2333] |
+| together | loser | +0.0005 [-0.0396, +0.0463] | -0.0566 [-0.1369, +0.0280] |
+| together | both | +0.0320 [+0.0022, +0.0585] | +0.0431 [-0.0101, +0.0951] |
 
-Passing units: level temperatures and prior, itemLoss, screen and screenHorizon, cure. Together they pass.
+Passing units: level temperatures and prior, itemLoss, screen and screenHorizon, cure. All four passed together (turn log-likelihood +0.0678 [+0.0210, +0.1123], top-3 36.1%), and were applied at first.
+
+`itemLoss` and `screen`/`screenHorizon` were then held back by hand: both intervals include 0 and both changes are negative with the two sides pooled. The tables above are the rerun with `--hold`, on the old defaults.
+
+**The applied set does not pass the rule.** Level temperatures, prior and `cure` together improve the held-out winner side's turn (+0.0615) and opponent (+0.1503) log-likelihood, but its turn top-3 drops from 36.1% to 35.2%. Each of the two units passes alone; `level temperatures and prior` alone keeps top-3 at 36.1%.
 
 ### Before and after
 
@@ -498,9 +502,6 @@ The interval is the held-out winner-side change for the unit alone, in the log-l
 | `levels.beginner.temperature` | 25 | 50 | +0.1503 [+0.0681, +0.2333] (with the next two) | loser side -0.0566, interval includes 0 |
 | `levels.intermediate.temperature` | 12 | 40 | as above | |
 | `prior` (beginner / intermediate / advanced) | 0.4 / 0.4 / 0.2 | 0.16 / 0.64 / 0.2 | as above | in use 0.2 / 0.8 |
-| `value.itemLoss` | 8 | 0 | +0.0001 [-0.0004, +0.0007] | **interval includes 0**; negative with both sides pooled (-0.0004) |
-| `value.screen` | 12 | 96 | +0.0059 [-0.0068, +0.0273] (with `screenHorizon`) | **interval includes 0**; negative pooled (-0.0006); 4% of turns |
-| `value.screenHorizon` | 3 | 4 | as above | |
 | `value.cure` (brn/par/psn/tox/slp/frz) | 15/10/8/12/25/25 | 45/30/24/36/75/75 | +0.0114 [+0.0024, +0.0231] | winner held-out top-1 17.2% to 16.4% |
 
 Not applied:
@@ -508,6 +509,8 @@ Not applied:
 | value | fitted | why |
 | --- | --- | --- |
 | group 1: `ko` 40, `stage` x1, `tailwind` 12, `trickRoom` 15, `status` 1 | 57, x3, 96, 30, 0.5 | held-out winner-side likelihood and top-3 drop |
+| `value.itemLoss` 8 | 0 | held back by hand: +0.0001 [-0.0004, +0.0007], negative with both sides pooled |
+| `value.screen` 12, `value.screenHorizon` 3 | 96, 4 | held back by hand: +0.0059 [-0.0068, +0.0273], negative pooled, 4% of turns |
 | `delayed` 0.8, `perishSwitchCost` 10 | 0.6, 5 | no held-out change |
 | `confusion` 8 | 128 | not bracketed on the fit split |
 | `perish` 60 | 60 | unchanged by the fit |
@@ -518,55 +521,55 @@ One behaviour change to know about: at the fitted temperatures the opponent is p
 
 ### Baseline after the change
 
-Run `fitted-m1pro`, Apple M1 Pro. The original run is the Baseline section above (run `baseline-2026-12-31`, Apple M4 Max); the same code on the Apple M1 Pro (run `base-m1pro`) reproduced its agreement numbers exactly.
+Run `fitted2-m1pro`, Apple M1 Pro. The original run is the Baseline section above (run `baseline-2026-12-31`, Apple M4 Max); the same code on the Apple M1 Pro (run `base-m1pro`) reproduced its agreement numbers exactly.
 
 | measure | original | after |
 | --- | --- | --- |
-| winner, full turns, top-1 | 19.7% [15.4, 24.6] (57/289) | 18.3% [14.2, 23.0] (53/289) |
+| winner, full turns, top-1 | 19.7% [15.4, 24.6] (57/289) | 18.0% [13.9, 22.5] (52/289) |
 | winner, full turns, top-3 | 37.0% [31.7, 42.2] (107/289) | 37.0% [31.7, 42.3] (107/289) |
 | loser, full turns, top-1 | 20.9% (52/249) | 22.1% (55/249) |
-| loser, full turns, top-3 | 39.4% (98/249) | 39.8% (99/249) |
-| winner, partial turns, top-1 / top-3 | 36.1% / 63.9% | 41.0% / 62.3% |
-| loser, partial turns, top-1 / top-3 | 42.3% / 60.6% | 32.4% / 49.3% |
+| loser, full turns, top-3 | 39.4% (98/249) | 40.6% (101/249) |
+| winner, partial turns, top-1 / top-3 | 36.1% / 63.9% | 41.0% / 63.9% |
+| loser, partial turns, top-1 / top-3 | 42.3% / 60.6% | 35.2% / 52.1% |
 | real lead pair top 1 / top 3 | 8.0% / 14.0% | 8.0% / 14.0% |
 | level log-likelihood, beginner / intermediate | -3.181 / -3.102 | -3.122 / -2.986 |
 | mean final posterior, beginner / intermediate | 0.432 / 0.568 | 0.197 / 0.803 |
-| turns whose top-1 is a double Protect | 5.0% | 5.8% |
+| turns whose top-1 is a double Protect | 5.0% | 5.7% |
 | top-1 change with archetype stat points | 15.3% (11/72) | 11.1% (8/72) |
-| advise time, cold, median / max | 64 / 340 ms (Apple M4 Max); 95 / 642 ms (Apple M1 Pro) | 86 / 428 ms (Apple M1 Pro) |
+| advise time, cold, median / max | 64 / 340 ms (Apple M4 Max); 95 / 642 ms (Apple M1 Pro) | 86 / 436 ms (Apple M1 Pro) |
 
 ## S7 extra measures (`npx tsx tools/fit/extras.ts`, on the new defaults)
 
-Machine: Apple M1 Pro. 385 s. τ is fitted on the fit split for each row group.
+Machine: Apple M1 Pro. 386 s. τ is fitted on the fit split for each row group.
 
 `view: 'actual'` against `view: 'worst'`, turn advice:
 
 | level | view | split | side | turns | turn log-likelihood | top-1 | top-3 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| posterior (overall) | worst | fit | winner | 206 | -2.8257 | 18.8% | 38.2% |
-| posterior (overall) | worst | fit | loser | 186 | -2.9977 | 22.0% | 36.7% |
-| posterior (overall) | worst | held | winner | 142 | -3.0074 | 18.0% | 36.1% |
-| posterior (overall) | worst | held | loser | 133 | -2.6673 | 22.4% | 44.9% |
-| posterior (overall) | actual | fit | winner | 206 | -2.8412 | 18.2% | 36.4% |
-| posterior (overall) | actual | fit | loser | 186 | -3.0189 | 22.7% | 36.7% |
-| posterior (overall) | actual | held | winner | 142 | -2.9815 | 17.2% | 37.7% |
-| posterior (overall) | actual | held | loser | 133 | -2.6638 | 21.4% | 45.9% |
-| beginner | worst | fit | winner | 206 | -2.8663 | 21.2% | 38.8% |
-| beginner | worst | fit | loser | 186 | -3.0068 | 19.3% | 35.3% |
-| beginner | worst | held | winner | 142 | -2.9918 | 19.7% | 36.1% |
-| beginner | worst | held | loser | 133 | -2.6969 | 22.4% | 45.9% |
-| beginner | actual | fit | winner | 206 | -2.8756 | 21.8% | 38.8% |
-| beginner | actual | fit | loser | 186 | -3.0282 | 20.0% | 36.7% |
-| beginner | actual | held | winner | 142 | -2.9633 | 18.0% | 36.1% |
-| beginner | actual | held | loser | 133 | -2.7205 | 22.4% | 45.9% |
-| intermediate | worst | fit | winner | 206 | -2.8408 | 18.8% | 38.8% |
-| intermediate | worst | fit | loser | 186 | -3.0125 | 20.7% | 36.0% |
-| intermediate | worst | held | winner | 142 | -3.0251 | 17.2% | 36.1% |
-| intermediate | worst | held | loser | 133 | -2.6770 | 22.4% | 43.9% |
-| intermediate | actual | fit | winner | 206 | -2.8577 | 18.2% | 36.4% |
-| intermediate | actual | fit | loser | 186 | -3.0323 | 21.3% | 36.7% |
-| intermediate | actual | held | winner | 142 | -3.0042 | 16.4% | 37.7% |
-| intermediate | actual | held | loser | 133 | -2.6667 | 22.4% | 45.9% |
+| posterior (overall) | worst | fit | winner | 206 | -2.8264 | 18.8% | 38.8% |
+| posterior (overall) | worst | fit | loser | 186 | -3.0047 | 22.0% | 37.3% |
+| posterior (overall) | worst | held | winner | 142 | -3.0137 | 17.2% | 35.2% |
+| posterior (overall) | worst | held | loser | 133 | -2.6586 | 22.4% | 45.9% |
+| posterior (overall) | actual | fit | winner | 206 | -2.8416 | 18.2% | 36.4% |
+| posterior (overall) | actual | fit | loser | 186 | -3.0257 | 22.7% | 37.3% |
+| posterior (overall) | actual | held | winner | 142 | -2.9884 | 16.4% | 36.9% |
+| posterior (overall) | actual | held | loser | 133 | -2.6548 | 21.4% | 46.9% |
+| beginner | worst | fit | winner | 206 | -2.8672 | 21.2% | 38.8% |
+| beginner | worst | fit | loser | 186 | -3.0145 | 20.0% | 36.0% |
+| beginner | worst | held | winner | 142 | -2.9994 | 19.7% | 36.1% |
+| beginner | worst | held | loser | 133 | -2.6896 | 23.5% | 45.9% |
+| beginner | actual | fit | winner | 206 | -2.8761 | 21.8% | 38.8% |
+| beginner | actual | fit | loser | 186 | -3.0362 | 20.7% | 37.3% |
+| beginner | actual | held | winner | 142 | -2.9700 | 18.0% | 36.1% |
+| beginner | actual | held | loser | 133 | -2.7136 | 23.5% | 45.9% |
+| intermediate | worst | fit | winner | 206 | -2.8414 | 18.8% | 39.4% |
+| intermediate | worst | fit | loser | 186 | -3.0194 | 20.7% | 36.7% |
+| intermediate | worst | held | winner | 142 | -3.0305 | 17.2% | 35.2% |
+| intermediate | worst | held | loser | 133 | -2.6684 | 22.4% | 44.9% |
+| intermediate | actual | fit | winner | 206 | -2.8580 | 18.2% | 36.4% |
+| intermediate | actual | fit | loser | 186 | -3.0389 | 21.3% | 37.3% |
+| intermediate | actual | held | winner | 142 | -3.0101 | 16.4% | 36.9% |
+| intermediate | actual | held | loser | 133 | -2.6578 | 22.4% | 46.9% |
 
 Opponent actions, both sides:
 

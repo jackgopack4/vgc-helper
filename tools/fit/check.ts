@@ -6,7 +6,9 @@
  * A unit passes when, on the held-out winner side, the log-likelihood it was fitted on improves and the top-3 does not drop.
  * A weight whose optimum was not bracketed on the fit split (`confusion`) is not a unit.
  *
- *   npx tsx tools/fit/check.ts --machine "<cpu>" [--out tools/cli/out]
+ *   npx tsx tools/fit/check.ts --machine "<cpu>" [--out tools/cli/out] [--hold "<unit>,<unit>"]
+ *
+ * `--hold` keeps a unit that passes the rule out of the combined run and of check.json.
  */
 import {readFileSync, writeFileSync} from 'node:fs';
 import {join} from 'node:path';
@@ -69,7 +71,10 @@ function onWinner(r: typeof base) {
     top3: [metrics(heldTurns(base.turns, 'winner'), base.tau).top3, metrics(heldTurns(r.turns, 'winner'), r.tau).top3],
   };
 }
+const held = (flag('--hold') ?? '').split(',').filter(Boolean);
+for (const h of held) if (!units.some(u => u.name === h)) throw new Error(`no unit named ${h}`);
 const passing = units.filter((u, i) => {
+  if (held.includes(u.name)) return false;
   const d = onWinner(runs[i + 1]);
   return d[u.objective] > 1e-9 && d.top3[1] >= d.top3[0] - 1e-12;
 });
@@ -87,7 +92,7 @@ if (passing.length) {
   runs.push(r);
   const d = onWinner(r);
   const ok = passing.every(u => d[u.objective] > 1e-9) && d.top3[1] >= d.top3[0] - 1e-12;
-  verdict = `Passing units: ${passing.map(u => u.name).join(', ')}. Together they ${ok ? 'pass' : 'DO NOT pass'}.`;
+  verdict = `Passing units: ${passing.map(u => u.name).join(', ')}. Together they ${ok ? 'pass' : 'DO NOT pass'}.${held.length ? ` Held back by hand: ${held.join(', ')}.` : ''}`;
   writeFileSync(join(out, 'fit', 'check.json'), JSON.stringify({pass: ok, units: passing.map(u => u.name), config: together}, null, 1));
 }
 const seconds = now() - t0;
