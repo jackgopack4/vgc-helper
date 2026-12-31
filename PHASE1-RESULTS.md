@@ -2,16 +2,16 @@
 
 ## Summary
 
-Current numbers: run `final-m1pro`, 50 replays, 100 sides, 95% intervals. The winning player's turns are the headline.
+Current numbers: run `fixed-m1pro`, 50 replays, 100 sides, 95% intervals. The winning player's turns are the headline.
 
 - Fully observed turns: top-1 17.6% [13.6%, 22.1%] (51/289), top-3 37.4% [31.8%, 42.9%] (108/289).
 - Weak: the fitted defaults moved top-1 from 19.7% to 17.6% and top-3 from 37.0% to 37.4%, with overlapping intervals.
 - Weak: the preview ranking predicts the real lead pair no better than a uniform guess (log-likelihood -2.70 against -2.708).
-- Opponent levels, mean log-likelihood and top-1: beginner -3.122 and 14.0%, intermediate -2.986 and 16.5%. Mean final posterior 0.20 and 0.80.
+- Opponent levels, mean log-likelihood and top-1: beginner -3.119 and 14.0%, intermediate -2.986 and 16.3%. Mean final posterior 0.20 and 0.80.
 - Defaults changed: beginner temperature 25 to 50, intermediate 12 to 40, prior 0.4 / 0.4 / 0.2 to 0.16 / 0.64 / 0.2.
 - `advanced`: a design is needed. Winning opponents' threatened mons switch more than the engine expects (+0.071 [+0.030, +0.112]). Not implemented.
 - Top limits by share of turns that are close calls with the limit in play (upper bounds): later-hit Defense drops 26.4%, unknown replacement 11.7%, pivot order 11.7%.
-- Cold `advise` on an Apple M1 Pro: 88 ms median, 428 ms maximum, 29 of 720 turns over 250 ms.
+- Cold `advise` on an Apple M1 Pro: 86 ms median, 464 ms maximum, 29 of 720 turns over 250 ms.
 - These results describe Showdown play, with guessed stat points for "me".
 
 ## Baseline before the fitted defaults (run `baseline-2026-12-31`)
@@ -752,3 +752,24 @@ Final run: cold `advise` 88 ms median, 428 ms maximum, 29 of 720 turns (4.0%) ov
 | `parser:UnmodeledVolatile` | 2 |
 
 S8 counts 13 unlisted actions against these 9 warnings. The other 4 are on a game's last turn, which has no `TurnEnded` and so raises no warning.
+
+## After M8: two level-evidence fixes (run `fixed-m1pro`)
+
+S8 found two cases where a real opponent action was read as unmodeled or wrong. Both are fixed:
+
+- A spread move that reached one mon is logged with that target. It did not match the listed spread action.
+- With the same species on both teams, a move on the partner was read as a move on the other side. `MoveUsed` now says so with `targetAlly`.
+
+Apple M1 Pro, against run `final-m1pro`:
+
+| measure | before | after |
+| --- | --- | --- |
+| turn agreement, every group | | identical |
+| engine's first choice | | changed on 0 of 720 turns |
+| `fold:ObservedActionUnmodeled` | 9 | 1 (a deliberate attack on a partner) |
+| turns with level evidence | 665 | 670 |
+| level log-likelihood, beginner / intermediate | -3.122 / -2.986 | -3.119 / -2.986 (not the same set of turns) |
+| level top-1, beginner / intermediate | 14.0% / 16.5% | 14.0% / 16.3% |
+| mean final posterior, beginner / intermediate | 0.197 / 0.803 | 0.197 / 0.803 |
+
+The S8 verdict is unchanged. Its tables above are from before the fixes; rerun, they differ only in the unlisted actions (13 to 1) and in third decimals. The temperatures and prior were fitted before the fixes and were not fitted again.
