@@ -1,0 +1,161 @@
+|t:|1798688210
+|gametype|doubles
+|player|p1|p1|alec-anime|1305
+|player|p2|p2|gwynn|1205
+|gen|9
+|tier|[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)
+|rated|
+|rule|Species Clause: Limit one of each Pokemon
+|rule|Item Clause: Limit 1 of each item
+|clearpoke
+|poke|p1|Floette-Eternal, L50, F|
+|poke|p1|Whimsicott, L50, M|
+|poke|p1|Gholdengo, L50|
+|poke|p1|Garchomp, L50, M|
+|poke|p1|Arcanine-Hisui, L50, F|
+|poke|p1|Rillaboom, L50, F|
+|poke|p2|Golisopod, L50, M|
+|poke|p2|Annihilape, L50, F|
+|poke|p2|Farigiraf, L50, F|
+|poke|p2|Charizard, L50, M|
+|poke|p2|Venusaur, L50, F|
+|poke|p2|Garchomp, L50, F|
+|teampreview|4
+|showteam|p1|Floette-Eternal||Floettite|FlowerVeil|Moonblast,LightofRuin,DazzlingGleam,Protect|Modest||F|||50|]Whimsicott||RockyHelmet|Prankster|Moonblast,Tailwind,Encore,Protect|Timid||M|||50|]Gholdengo||ChoiceSpecs|GoodasGold|MakeItRain,ShadowBall,Thunderbolt,DazzlingGleam|Timid|||||50|]Garchomp||GarchompiteZ|RoughSkin|DracoMeteor,EarthPower,PowerGem,Protect|Modest||M|||50|]Arcanine-Hisui||FocusSash|RockHead|FlareBlitz,HeadSmash,ExtremeSpeed,Protect|Jolly||F|||50|]Rillaboom||AssaultVest|GrassySurge|WoodHammer,GrassyGlide,HighHorsepower,FakeOut|Adamant||F|||50|
+|showteam|p2|Golisopod||Golisopite|EmergencyExit|LeechLife,IronHead,SuckerPunch,Protect|Adamant||M|||50|]Annihilape||AssaultVest|Defiant|RageFist,PhantomForce,DrainPunch,IcePunch|Adamant||F|||50|]Farigiraf||SitrusBerry|ArmorTail|Protect,TrickRoom,Psychic,HelpingHand|Sassy||F|||50|]Charizard||CharizarditeY|Blaze|HeatWave,WeatherBall,AncientPower,Protect|Modest||M|||50|]Venusaur||FocusSash|Chlorophyll|SleepPowder,LeafStorm,SludgeBomb,Protect|Modest||F|||50|]Garchomp||LifeOrb|RoughSkin|RockSlide,DragonClaw,StompingTantrum,Protect|Jolly||F|||50|
+|
+|t:|1798688235
+|teamsize|p1|4
+|teamsize|p2|4
+|start
+|switch|p1a: Whimsicott|Whimsicott, L50, M|100/100
+|switch|p1b: Gholdengo|Gholdengo, L50|100/100
+|switch|p2a: Garchomp|Garchomp, L50, F|100/100
+|switch|p2b: Annihilape|Annihilape, L50, F|100/100
+|turn|1
+|
+|t:|1798688283
+|move|p1a: Whimsicott|Tailwind|p1a: Whimsicott
+|-sidestart|p1: p1|move: Tailwind
+|move|p1b: Gholdengo|Make It Rain|p2b: Annihilape|[spread] p2a,p2b
+|-damage|p2a: Garchomp|32/100
+|-damage|p2b: Annihilape|62/100
+|-unboost|p1b: Gholdengo|spa|2
+|move|p2a: Garchomp|Stomping Tantrum|p1b: Gholdengo
+|-supereffective|p1b: Gholdengo|1
+|-damage|p1b: Gholdengo|4/100
+|-damage|p2a: Garchomp|23/100|[from] item: Life Orb
+|move|p2b: Annihilape|Rage Fist|p1b: Gholdengo
+|-supereffective|p1b: Gholdengo|1
+|-damage|p1b: Gholdengo|0 fnt
+|faint|p1b: Gholdengo
+|
+|upkeep
+|
+|t:|1798688295
+|switch|p1b: Garchomp|Garchomp, L50, M|100/100
+|turn|2
+|
+|t:|1798688321
+|move|p2a: Garchomp|Protect|p2a: Garchomp
+|-singleturn|p2a: Garchomp|Protect
+|move|p1a: Whimsicott|Encore|p2b: Annihilape
+|-start|p2b: Annihilape|Encore
+|move|p1b: Garchomp|Earth Power|p2a: Garchomp
+|-activate|p2a: Garchomp|move: Protect
+|move|p2b: Annihilape|Rage Fist|p1a: Whimsicott
+|-damage|p1a: Whimsicott|33/100
+|-damage|p2b: Annihilape|46/100|[from] item: Rocky Helmet|[of] p1a: Whimsicott
+|
+|upkeep
+|turn|3
+|
+|t:|1798688349
+|move|p1a: Whimsicott|Moonblast|p2b: Annihilape
+|-supereffective|p2b: Annihilape|1
+|-damage|p2b: Annihilape|15/100
+|-unboost|p2b: Annihilape|spa|1
+|-ability|p2b: Annihilape|Defiant|boost
+|-boost|p2b: Annihilape|atk|2
+|move|p1b: Garchomp|Earth Power|p2b: Annihilape
+|-damage|p2b: Annihilape|0 fnt
+|faint|p2b: Annihilape
+|move|p2a: Garchomp|Dragon Claw|p1b: Garchomp
+|-supereffective|p1b: Garchomp|1
+|-damage|p1b: Garchomp|0 fnt
+|-damage|p2a: Garchomp|11/100|[from] ability: Rough Skin|[of] p1b: Garchomp
+|faint|p1b: Garchomp
+|-damage|p2a: Garchomp|1/100|[from] item: Life Orb
+|
+|upkeep
+|
+|t:|1798688365
+|switch|p1b: Arcanine-Hisui|Arcanine-Hisui, L50, F|100/100
+|switch|p2b: Farigiraf|Farigiraf, L50, F|100/100
+|turn|4
+|
+|t:|1798688383
+|move|p1a: Whimsicott|Moonblast|p2a: Garchomp
+|-supereffective|p2a: Garchomp|1
+|-damage|p2a: Garchomp|0 fnt
+|faint|p2a: Garchomp
+|move|p1b: Arcanine-Hisui|Head Smash|p2b: Farigiraf
+|-crit|p2b: Farigiraf
+|-damage|p2b: Farigiraf|7/100
+|-enditem|p2b: Farigiraf|Sitrus Berry|[eat]
+|-heal|p2b: Farigiraf|32/100|[from] item: Sitrus Berry
+|move|p2b: Farigiraf|Trick Room|p2b: Farigiraf
+|-fieldstart|move: Trick Room|[of] p2b: Farigiraf
+|
+|-sideend|p1: p1|move: Tailwind
+|upkeep
+|
+|t:|1798688394
+|switch|p2a: Golisopod|Golisopod, L50, M|100/100
+|turn|5
+|
+|t:|1798688420
+|move|p2a: Golisopod|Iron Head|p1b: Arcanine-Hisui
+|-damage|p1b: Arcanine-Hisui|66/100
+|move|p2b: Farigiraf|Psychic|p1a: Whimsicott
+|-damage|p1a: Whimsicott|0 fnt
+|faint|p1a: Whimsicott
+|move|p1b: Arcanine-Hisui|Flare Blitz|p2a: Golisopod
+|-damage|p2a: Golisopod|56/100
+|
+|upkeep
+|turn|6
+|
+|t:|1798688434
+|detailschange|p2a: Golisopod|Golisopod-Mega, L50, M
+|-mega|p2a: Golisopod|Golisopod|Golisopite
+|move|p1b: Arcanine-Hisui|Protect|p1b: Arcanine-Hisui
+|-singleturn|p1b: Arcanine-Hisui|Protect
+|move|p2a: Golisopod|Iron Head|p1b: Arcanine-Hisui
+|-activate|p1b: Arcanine-Hisui|move: Protect
+|move|p2b: Farigiraf|Psychic|p1b: Arcanine-Hisui
+|-activate|p1b: Arcanine-Hisui|move: Protect
+|
+|upkeep
+|turn|7
+|
+|t:|1798688450
+|move|p2b: Farigiraf|Helping Hand|p2a: Golisopod
+|-singleturn|p2a: Golisopod|Helping Hand|[of] p2b: Farigiraf
+|move|p1b: Arcanine-Hisui|Protect|p1b: Arcanine-Hisui
+|-singleturn|p1b: Arcanine-Hisui|Protect
+|move|p2a: Golisopod|Iron Head|p1b: Arcanine-Hisui
+|-activate|p1b: Arcanine-Hisui|move: Protect
+|
+|upkeep
+|turn|8
+|
+|t:|1798688464
+|move|p1b: Arcanine-Hisui|Protect||[still]
+|-fail|p1b: Arcanine-Hisui
+|move|p2a: Golisopod|Iron Head|p1b: Arcanine-Hisui
+|-damage|p1b: Arcanine-Hisui|0 fnt
+|faint|p1b: Arcanine-Hisui
+|
+|win|p2
+

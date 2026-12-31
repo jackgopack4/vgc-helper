@@ -1,0 +1,154 @@
+|t:|1798688798
+|gametype|doubles
+|player|p1|p1|170|1231
+|player|p2|p2|cowgirl|1276
+|gen|9
+|tier|[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)
+|rated|
+|rule|Species Clause: Limit one of each Pokemon
+|rule|Item Clause: Limit 1 of each item
+|clearpoke
+|poke|p1|Incineroar, L50, M|
+|poke|p1|Rillaboom, L50, M|
+|poke|p1|Basculegion, L50, M|
+|poke|p1|Sneasler, L50, F|
+|poke|p1|Floette-Eternal, L50, F|
+|poke|p1|Garchomp, L50, M|
+|poke|p2|Talonflame, L50, F|
+|poke|p2|Farigiraf, L50, M|
+|poke|p2|Meganium, L50, M|
+|poke|p2|Kingambit, L50, M|
+|poke|p2|Quaquaval, L50, M|
+|poke|p2|Garchomp, L50, M|
+|teampreview|4
+|showteam|p1|Incineroar||SitrusBerry|Intimidate|FakeOut,PartingShot,DarkestLariat,FlareBlitz|Careful||M|||50|]Rillaboom||AssaultVest|GrassySurge|FakeOut,WoodHammer,GrassyGlide,HighHorsepower|Adamant||M|||50|]Basculegion||ChoiceScarf|Adaptability|FlipTurn,WaveCrash,AquaJet,LastRespects|Jolly||M|||50|]Sneasler||WhiteHerb|Unburden|FakeOut,Protect,CloseCombat,GunkShot|Adamant||F|||50|]Floette-Eternal||Floettite|FlowerVeil|CalmMind,Protect,Moonblast,DazzlingGleam|Modest||F|||50|]Garchomp||GarchompiteZ|RoughSkin|Protect,EarthPower,PowerGem,DragonPulse|Modest||M|||50|
+|showteam|p2|Talonflame||SharpBeak|GaleWings|BraveBird,FlareBlitz,Taunt,Tailwind|Jolly||F|||50|]Farigiraf||SitrusBerry|ArmorTail|Psychic,HelpingHand,Protect,TrickRoom|Calm||M|||50|]Meganium||Meganiumite|LeafGuard|SolarBeam,DazzlingGleam,WeatherBall,Protect|Modest||M|||50|]Kingambit||AssaultVest|Defiant|KowtowCleave,SuckerPunch,LowKick,IronHead|Adamant||M|||50|]Quaquaval||FocusSash|Moxie|AquaStep,CloseCombat,IceSpinner,Protect|Jolly||M|||50|]Garchomp||GarchompiteZ|RoughSkin|EarthPower,PowerGem,DracoMeteor,Protect|Modest||M|||50|
+|
+|t:|1798688843
+|teamsize|p1|4
+|teamsize|p2|4
+|start
+|switch|p1a: Garchomp|Garchomp, L50, M|100/100
+|switch|p1b: Sneasler|Sneasler, L50, F|100/100
+|switch|p2a: Talonflame|Talonflame, L50, F|100/100
+|switch|p2b: Farigiraf|Farigiraf, L50, M|100/100
+|turn|1
+|
+|t:|1798688872
+|switch|p2a: Kingambit|Kingambit, L50, M|100/100
+|detailschange|p1a: Garchomp|Garchomp-Mega-Z, L50, M
+|-mega|p1a: Garchomp|Garchomp|Garchompite Z
+|move|p1b: Sneasler|Protect|p1b: Sneasler
+|-singleturn|p1b: Sneasler|Protect
+|move|p1a: Garchomp|Power Gem|p2a: Kingambit
+|-resisted|p2a: Kingambit|1
+|-damage|p2a: Kingambit|87/100
+|move|p2b: Farigiraf|Trick Room|p2b: Farigiraf
+|-fieldstart|move: Trick Room|[of] p2b: Farigiraf
+|
+|upkeep
+|turn|2
+|
+|t:|1798688903
+|move|p2a: Kingambit|Low Kick|p1b: Sneasler
+|-resisted|p1b: Sneasler|1
+|-crit|p1b: Sneasler
+|-damage|p1b: Sneasler|76/100
+|move|p2b: Farigiraf|Psychic|p1b: Sneasler
+|-supereffective|p1b: Sneasler|2
+|-damage|p1b: Sneasler|0 fnt
+|faint|p1b: Sneasler
+|move|p1a: Garchomp|Earth Power|p2a: Kingambit
+|-supereffective|p2a: Kingambit|1
+|-damage|p2a: Kingambit|39/100
+|
+|upkeep
+|
+|t:|1798688910
+|switch|p1b: Rillaboom|Rillaboom, L50, M|100/100
+|-fieldstart|move: Grassy Terrain|[from] ability: Grassy Surge|[of] p1b: Rillaboom
+|turn|3
+|
+|t:|1798688920
+|move|p2b: Farigiraf|Protect|p2b: Farigiraf
+|-singleturn|p2b: Farigiraf|Protect
+|move|p2a: Kingambit|Kowtow Cleave|p1b: Rillaboom
+|-damage|p1b: Rillaboom|53/100
+|move|p1b: Rillaboom|High Horsepower|p2a: Kingambit
+|-supereffective|p2a: Kingambit|1
+|-damage|p2a: Kingambit|0 fnt
+|faint|p2a: Kingambit
+|move|p1a: Garchomp|Earth Power|p2b: Farigiraf
+|-activate|p2b: Farigiraf|move: Protect
+|
+|-heal|p1b: Rillaboom|58/100|[from] Grassy Terrain
+|upkeep
+|
+|t:|1798688924
+|switch|p2a: Talonflame|Talonflame, L50, F|100/100
+|turn|4
+|
+|t:|1798688934
+|move|p2a: Talonflame|Brave Bird|p1a: Garchomp
+|-damage|p1a: Garchomp|44/100
+|-damage|p2a: Talonflame|78/100|[from] Recoil
+|move|p2b: Farigiraf|Psychic|p1a: Garchomp
+|-damage|p1a: Garchomp|6/100
+|move|p1b: Rillaboom|Wood Hammer|p2b: Farigiraf
+|-damage|p2b: Farigiraf|31/100
+|-enditem|p2b: Farigiraf|Sitrus Berry|[eat]
+|-heal|p2b: Farigiraf|56/100|[from] item: Sitrus Berry
+|-damage|p1b: Rillaboom|35/100|[from] Recoil
+|move|p1a: Garchomp|Power Gem|p2a: Talonflame
+|-supereffective|p2a: Talonflame|2
+|-damage|p2a: Talonflame|0 fnt
+|faint|p2a: Talonflame
+|
+|-heal|p2b: Farigiraf|62/100|[from] Grassy Terrain
+|-heal|p1b: Rillaboom|41/100|[from] Grassy Terrain
+|upkeep
+|
+|t:|1798688936
+|switch|p2a: Quaquaval|Quaquaval, L50, M|100/100
+|turn|5
+|
+|t:|1798688968
+|switch|p1a: Incineroar|Incineroar, L50, M|100/100
+|-ability|p1a: Incineroar|Intimidate|boost
+|-unboost|p2a: Quaquaval|atk|1
+|-unboost|p2b: Farigiraf|atk|1
+|move|p2b: Farigiraf|Psychic|p1a: Incineroar
+|-immune|p1a: Incineroar
+|move|p1b: Rillaboom|Wood Hammer|p2b: Farigiraf
+|-damage|p2b: Farigiraf|0 fnt
+|faint|p2b: Farigiraf
+|-damage|p1b: Rillaboom|20/100y|[from] Recoil
+|move|p2a: Quaquaval|Ice Spinner|p1b: Rillaboom
+|-supereffective|p1b: Rillaboom|1
+|-damage|p1b: Rillaboom|0 fnt
+|-fieldend|move: Grassy Terrain
+|faint|p1b: Rillaboom
+|-ability|p2a: Quaquaval|Moxie|boost
+|-boost|p2a: Quaquaval|atk|1
+|
+|-fieldend|move: Trick Room
+|upkeep
+|
+|t:|1798688981
+|switch|p1b: Garchomp|Garchomp-Mega-Z, L50, M|6/100
+|turn|6
+|
+|t:|1798688994
+|move|p1a: Incineroar|Fake Out|p2a: Quaquaval
+|-damage|p2a: Quaquaval|85/100
+|move|p1b: Garchomp|Dragon Pulse|p2a: Quaquaval
+|-damage|p2a: Quaquaval|15/100
+|cant|p2a: Quaquaval|flinch
+|
+|upkeep
+|turn|7
+|-message|p2 forfeited.
+|
+|win|p1
+|player|p2|p2
+

@@ -1,0 +1,133 @@
+|t:|1798690395
+|gametype|doubles
+|player|p1|p1|169|1138
+|player|p2|p2|drayden|1179
+|gen|9
+|tier|[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)
+|rated|
+|rule|Species Clause: Limit one of each Pokemon
+|rule|Item Clause: Limit 1 of each item
+|clearpoke
+|poke|p1|Basculegion, L50, M|
+|poke|p1|Heatran, L50, F|
+|poke|p1|Kingambit, L50, M|
+|poke|p1|Rillaboom, L50, F|
+|poke|p1|Salamence, L50, F|
+|poke|p1|Sneasler, L50, M|
+|poke|p2|Gardevoir, L50, M|
+|poke|p2|Tauros-Paldea-Blaze, L50, M|
+|poke|p2|Armarouge, L50, M|
+|poke|p2|Sneasler, L50, F|
+|poke|p2|Indeedee-F, L50, F|
+|poke|p2|Raichu, L50, M|
+|teampreview|4
+|showteam|p1|Basculegion||ChoiceScarf|Adaptability|WaveCrash,LastRespects,FlipTurn,AquaJet|Jolly||M|||50|]Heatran||ShucaBerry|FlashFire|MagmaStorm,EarthPower,Substitute,Protect|Modest||F|||50|]Kingambit||LifeOrb|Defiant|SuckerPunch,KowtowCleave,SwordsDance,Protect|Adamant||M|||50|]Rillaboom||AssaultVest|GrassySurge|WoodHammer,HighHorsepower,GrassyGlide,FakeOut|Adamant||F|||50|]Salamence||Salamencite|Intimidate|DracoMeteor,HyperVoice,Tailwind,Protect|Timid||F|||50|]Sneasler||WhiteHerb|Unburden|CloseCombat,DireClaw,FakeOut,Protect|Adamant||M|||50|
+|showteam|p2|Gardevoir||Gardevoirite|Telepathy|HyperVoice,ExpandingForce,Thunderbolt,Protect|Modest||M|||50|]Tauros-Paldea-Blaze||AssaultVest|Intimidate|RagingBull,StoneEdge,HighHorsepower,CloseCombat|Adamant||M|||50|]Armarouge||FocusSash|FlashFire|ExpandingForce,ArmorCannon,WideGuard,TrickRoom|Modest||M|||50|]Sneasler||PsychicSeed|Unburden|Protect,CloseCombat,ThroatChop,DireClaw|Jolly||F|||50|]Indeedee-F||RockyHelmet|PsychicSurge|FollowMe,Psychic,HelpingHand,TrickRoom|Bold||F|||50|]Raichu||RaichuniteY|LightningRod|FakeOut,ZapCannon,Protect,FocusBlast|Timid||M|||50|
+|
+|t:|1798690416
+|teamsize|p1|4
+|teamsize|p2|4
+|start
+|switch|p1a: Heatran|Heatran, L50, F|100/100
+|switch|p1b: Salamence|Salamence, L50, F|100/100
+|switch|p2a: Tauros-Paldea-Blaze|Tauros-Paldea-Blaze, L50, M|100/100
+|switch|p2b: Raichu|Raichu, L50, M|100/100
+|-ability|p1b: Salamence|Intimidate|boost
+|-unboost|p2a: Tauros-Paldea-Blaze|atk|1
+|-unboost|p2b: Raichu|atk|1
+|-ability|p2a: Tauros-Paldea-Blaze|Intimidate|boost
+|-unboost|p1a: Heatran|atk|1
+|-unboost|p1b: Salamence|atk|1
+|turn|1
+|
+|t:|1798690451
+|switch|p1a: Basculegion|Basculegion, L50, M|100/100
+|detailschange|p1b: Salamence|Salamence-Mega, L50, F
+|-mega|p1b: Salamence|Salamence|Salamencite
+|move|p2b: Raichu|Fake Out|p1a: Basculegion
+|-immune|p1a: Basculegion
+|move|p1b: Salamence|Draco Meteor|p2b: Raichu|[miss]
+|-miss|p1b: Salamence|p2b: Raichu
+|move|p2a: Tauros-Paldea-Blaze|Close Combat|p1a: Basculegion
+|-immune|p1a: Basculegion
+|
+|upkeep
+|turn|2
+|
+|t:|1798690470
+|move|p2b: Raichu|Protect|p2b: Raichu
+|-singleturn|p2b: Raichu|Protect
+|move|p1a: Basculegion|Wave Crash|p2b: Raichu
+|-activate|p2b: Raichu|move: Protect
+|move|p1b: Salamence|Hyper Voice|p2a: Tauros-Paldea-Blaze|[spread] p2a
+|-activate|p2b: Raichu|move: Protect
+|-supereffective|p2a: Tauros-Paldea-Blaze|1
+|-damage|p2a: Tauros-Paldea-Blaze|42/100
+|move|p2a: Tauros-Paldea-Blaze|Stone Edge|p1b: Salamence
+|-supereffective|p1b: Salamence|1
+|-damage|p1b: Salamence|66/100
+|
+|upkeep
+|turn|3
+|
+|t:|1798690483
+|switch|p2b: Indeedee-F|Indeedee-F, L50, F|100/100
+|-fieldstart|move: Psychic Terrain|[from] ability: Psychic Surge|[of] p2b: Indeedee-F
+|move|p1a: Basculegion|Wave Crash|p2b: Indeedee-F
+|-damage|p2b: Indeedee-F|34/100
+|-damage|p1a: Basculegion|83/100|[from] item: Rocky Helmet|[of] p2b: Indeedee-F
+|-damage|p1a: Basculegion|64/100|[from] Recoil
+|move|p1b: Salamence|Hyper Voice|p2a: Tauros-Paldea-Blaze|[spread] p2a,p2b
+|-supereffective|p2a: Tauros-Paldea-Blaze|1
+|-damage|p2a: Tauros-Paldea-Blaze|0 fnt
+|-damage|p2b: Indeedee-F|0 fnt
+|faint|p2a: Tauros-Paldea-Blaze
+|faint|p2b: Indeedee-F
+|
+|upkeep
+|
+|t:|1798690494
+|switch|p2a: Raichu|Raichu, L50, M|100/100
+|switch|p2b: Sneasler|Sneasler, L50, F|100/100
+|-enditem|p2b: Sneasler|Psychic Seed
+|-boost|p2b: Sneasler|spd|1|[from] item: Psychic Seed
+|turn|4
+|
+|t:|1798690526
+|detailschange|p2a: Raichu|Raichu-Mega-Y, L50, M
+|-mega|p2a: Raichu|Raichu|Raichunite Y
+|move|p2a: Raichu|Fake Out|p1b: Salamence
+|-hint|Psychic Terrain doesn't affect airborne Pokémon.
+|-damage|p1b: Salamence|59/100
+|move|p2b: Sneasler|Throat Chop|p1a: Basculegion
+|-supereffective|p1a: Basculegion|1
+|-damage|p1a: Basculegion|5/100
+|-start|p1a: Basculegion|Throat Chop|[silent]
+|move|p1a: Basculegion|Wave Crash|p2b: Sneasler
+|-damage|p2b: Sneasler|0 fnt
+|faint|p2b: Sneasler
+|-damage|p1a: Basculegion|0 fnt|[from] Recoil
+|faint|p1a: Basculegion
+|cant|p1b: Salamence|flinch
+|
+|upkeep
+|
+|t:|1798690540
+|switch|p1a: Rillaboom|Rillaboom, L50, F|100/100
+|-fieldstart|move: Grassy Terrain|[from] ability: Grassy Surge|[of] p1a: Rillaboom
+|turn|5
+|
+|t:|1798690546
+|move|p2a: Raichu|Protect|p2a: Raichu
+|-singleturn|p2a: Raichu|Protect
+|move|p1b: Salamence|Draco Meteor|p2a: Raichu
+|-activate|p2a: Raichu|move: Protect
+|move|p1a: Rillaboom|Wood Hammer|p2a: Raichu
+|-activate|p2a: Raichu|move: Protect
+|
+|upkeep
+|turn|6
+|-message|p2 forfeited.
+|
+|win|p1
+

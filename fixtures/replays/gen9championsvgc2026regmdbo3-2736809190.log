@@ -1,0 +1,221 @@
+|t:|1798689630
+|gametype|doubles
+|player|p1|p1|swimmerf|1109
+|player|p2|p2|170|1146
+|gen|9
+|tier|[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)
+|rated|
+|rule|Species Clause: Limit one of each Pokemon
+|rule|Item Clause: Limit 1 of each item
+|clearpoke
+|poke|p1|Gengar, L50, F|
+|poke|p1|Hippowdon, L50, M|
+|poke|p1|Altaria, L50, F|
+|poke|p1|Incineroar, L50, M|
+|poke|p1|Rillaboom, L50, F|
+|poke|p1|Milotic, L50, M|
+|poke|p2|Tatsugiri-Droopy, L50, M|
+|poke|p2|Dondozo, L50, M|
+|poke|p2|Regieleki, L50|
+|poke|p2|Raichu, L50, F|
+|poke|p2|Ninetales-Alola, L50, F|
+|poke|p2|Regice, L50|
+|teampreview|4
+|showteam|p1|Gengar||Gengarite|CursedBody|Protect,ShadowBall,SludgeBomb,PerishSong|Modest||F|||50|]Hippowdon||Leftovers|SandStream|Protect,Yawn,HighHorsepower,StoneEdge|Careful||M|||50|]Altaria||HabanBerry|CloudNine|Protect,WillOWisp,PerishSong,IceBeam|Calm||F|||50|]Incineroar||Charcoal|Intimidate|Protect,PartingShot,FlareBlitz,FakeOut|Careful||M|||50|]Rillaboom||EjectButton|GrassySurge|FakeOut,GrassyGlide,WoodHammer,Protect|Adamant||F|||50|]Milotic||GrassySeed|Competitive|Protect,Coil,MuddyWater,Hypnosis|Calm||M|||50|
+|showteam|p2|Tatsugiri-Droopy||Tatsugirinite|Commander|DracoMeteor,MuddyWater,HydroPump,Protect|Modest||M|||50|]Dondozo||Leftovers|Unaware|WaveCrash,Earthquake,Avalanche,Protect|Adamant||M|||50|]Regieleki||Magnet|Transistor|VoltSwitch,Electroweb,Protect,RisingVoltage|Modest|||||50|]Raichu||RaichuniteX|LightningRod|FakeOut,Feint,VoltSwitch,VoltTackle|Jolly||F|||50|]Ninetales-Alola||LightClay|SnowWarning|Blizzard,AuroraVeil,Protect,Encore|Timid||F|||50|]Regice||WeaknessPolicy|IceBody|Blizzard,Thunderbolt,Protect,FocusBlast|Modest|||||50|
+|
+|t:|1798689655
+|teamsize|p1|4
+|teamsize|p2|4
+|start
+|switch|p1a: Gengar|Gengar, L50, F|100/100
+|switch|p1b: Hippowdon|Hippowdon, L50, M|100/100
+|switch|p2a: Regieleki|Regieleki, L50|100/100
+|switch|p2b: Raichu|Raichu, L50, F|100/100
+|-weather|Sandstorm|[from] ability: Sand Stream|[of] p1b: Hippowdon
+|turn|1
+|
+|t:|1798689708
+|switch|p2a: Dondozo|Dondozo, L50, M|100/100
+|switch|p2b: Tatsugiri-Droopy|Tatsugiri-Droopy, L50, M|100/100
+|-activate|p2b: Tatsugiri-Droopy|ability: Commander|[of] p2a: Dondozo
+|-boost|p2a: Dondozo|atk|2
+|-boost|p2a: Dondozo|spa|2
+|-boost|p2a: Dondozo|spe|2
+|-boost|p2a: Dondozo|def|2
+|-boost|p2a: Dondozo|spd|2
+|detailschange|p1a: Gengar|Gengar-Mega, L50, F
+|-mega|p1a: Gengar|Gengar|Gengarite
+|move|p1a: Gengar|Protect|p1a: Gengar
+|-singleturn|p1a: Gengar|Protect
+|move|p1b: Hippowdon|High Horsepower|p2a: Dondozo
+|-damage|p2a: Dondozo|87/100
+|
+|-weather|Sandstorm|[upkeep]
+|-damage|p1a: Gengar|94/100|[from] Sandstorm
+|-damage|p2a: Dondozo|81/100|[from] Sandstorm
+|-damage|p2b: Tatsugiri-Droopy|94/100|[from] Sandstorm
+|-heal|p2a: Dondozo|87/100|[from] item: Leftovers
+|upkeep
+|turn|2
+|
+|t:|1798689728
+|switch|p1b: Incineroar|Incineroar, L50, M|100/100
+|-ability|p1b: Incineroar|Intimidate|boost
+|-unboost|p2a: Dondozo|atk|1
+|-unboost|p2b: Tatsugiri-Droopy|atk|1
+|move|p1a: Gengar|Perish Song|p1a: Gengar
+|-start|p1a: Gengar|perish3|[silent]
+|-start|p1b: Incineroar|perish3|[silent]
+|-start|p2a: Dondozo|perish3|[silent]
+|-miss|p1a: Gengar|p2b: Tatsugiri-Droopy
+|-fieldactivate|move: Perish Song
+|move|p2a: Dondozo|Wave Crash|p1b: Incineroar
+|-supereffective|p1b: Incineroar|1
+|-damage|p1b: Incineroar|0 fnt
+|faint|p1b: Incineroar
+|-damage|p2a: Dondozo|58/100|[from] Recoil
+|
+|-weather|Sandstorm|[upkeep]
+|-damage|p1a: Gengar|88/100|[from] Sandstorm
+|-damage|p2a: Dondozo|52/100|[from] Sandstorm
+|-damage|p2b: Tatsugiri-Droopy|88/100|[from] Sandstorm
+|-heal|p2a: Dondozo|58/100|[from] item: Leftovers
+|-start|p1a: Gengar|perish3
+|-start|p2a: Dondozo|perish3
+|upkeep
+|
+|t:|1798689736
+|switch|p1b: Rillaboom|Rillaboom, L50, F|100/100
+|-fieldstart|move: Grassy Terrain|[from] ability: Grassy Surge|[of] p1b: Rillaboom
+|turn|3
+|
+|t:|1798689743
+|move|p2a: Dondozo|Protect|p2a: Dondozo
+|-singleturn|p2a: Dondozo|Protect
+|move|p1b: Rillaboom|Fake Out|p2a: Dondozo
+|-activate|p2a: Dondozo|move: Protect
+|move|p1a: Gengar|Sludge Bomb|p2a: Dondozo
+|-activate|p2a: Dondozo|move: Protect
+|
+|-weather|Sandstorm|[upkeep]
+|-damage|p1a: Gengar|82/100|[from] Sandstorm
+|-damage|p2a: Dondozo|52/100|[from] Sandstorm
+|-damage|p2b: Tatsugiri-Droopy|82/100|[from] Sandstorm
+|-damage|p1b: Rillaboom|94/100|[from] Sandstorm
+|-heal|p1a: Gengar|88/100|[from] Grassy Terrain
+|-heal|p2a: Dondozo|58/100|[from] Grassy Terrain
+|-heal|p2a: Dondozo|64/100|[from] item: Leftovers
+|-heal|p2b: Tatsugiri-Droopy|88/100|[from] Grassy Terrain
+|-heal|p1b: Rillaboom|100/100|[from] Grassy Terrain
+|-start|p1a: Gengar|perish2
+|-start|p2a: Dondozo|perish2
+|upkeep
+|turn|4
+|
+|t:|1798689768
+|move|p1a: Gengar|Protect|p1a: Gengar
+|-singleturn|p1a: Gengar|Protect
+|move|p1b: Rillaboom|Protect|p1b: Rillaboom
+|-singleturn|p1b: Rillaboom|Protect
+|move|p2a: Dondozo|Avalanche|p1b: Rillaboom
+|-activate|p1b: Rillaboom|move: Protect
+|
+|-weather|Sandstorm|[upkeep]
+|-damage|p1a: Gengar|82/100|[from] Sandstorm
+|-damage|p2a: Dondozo|58/100|[from] Sandstorm
+|-damage|p2b: Tatsugiri-Droopy|82/100|[from] Sandstorm
+|-damage|p1b: Rillaboom|94/100|[from] Sandstorm
+|-heal|p1a: Gengar|88/100|[from] Grassy Terrain
+|-heal|p2a: Dondozo|64/100|[from] Grassy Terrain
+|-heal|p2a: Dondozo|71/100|[from] item: Leftovers
+|-heal|p2b: Tatsugiri-Droopy|88/100|[from] Grassy Terrain
+|-heal|p1b: Rillaboom|100/100|[from] Grassy Terrain
+|-start|p1a: Gengar|perish1
+|-start|p2a: Dondozo|perish1
+|upkeep
+|turn|5
+|
+|t:|1798689774
+|switch|p1a: Hippowdon|Hippowdon, L50, M|100/100
+|move|p1b: Rillaboom|Wood Hammer|p2a: Dondozo
+|-supereffective|p2a: Dondozo|1
+|-damage|p2a: Dondozo|19/100
+|-damage|p1b: Rillaboom|81/100|[from] Recoil
+|move|p2a: Dondozo|Avalanche|p1b: Rillaboom
+|-supereffective|p1b: Rillaboom|1
+|-damage|p1b: Rillaboom|0 fnt
+|faint|p1b: Rillaboom
+|
+|-weather|none
+|-heal|p2a: Dondozo|25/100|[from] Grassy Terrain
+|-heal|p2a: Dondozo|32/100|[from] item: Leftovers
+|-heal|p2b: Tatsugiri-Droopy|94/100|[from] Grassy Terrain
+|-start|p2a: Dondozo|perish0
+|faint|p2a: Dondozo
+|upkeep
+|
+|t:|1798689795
+|switch|p1b: Gengar|Gengar-Mega, L50, F|88/100
+|switch|p2a: Raichu|Raichu, L50, F|100/100
+|turn|6
+|
+|t:|1798689830
+|detailschange|p2b: Tatsugiri-Droopy|Tatsugiri-Droopy-Mega, L50, M
+|-mega|p2b: Tatsugiri-Droopy|Tatsugiri|Tatsugirinite
+|-ability|p2b: Tatsugiri-Droopy|Special Order|boost
+|-boost|p2b: Tatsugiri-Droopy|spa|1
+|move|p2a: Raichu|Feint|p1a: Hippowdon
+|-damage|p1a: Hippowdon|95/100
+|move|p1b: Gengar|Sludge Bomb|p2b: Tatsugiri-Droopy
+|-damage|p2b: Tatsugiri-Droopy|42/100
+|move|p2b: Tatsugiri-Droopy|Muddy Water|p1a: Hippowdon|[spread] p1a
+|-miss|p2b: Tatsugiri-Droopy|p1b: Gengar
+|-supereffective|p1a: Hippowdon|1
+|-damage|p1a: Hippowdon|20/100r
+|move|p1a: Hippowdon|High Horsepower|p2a: Raichu|[miss]
+|-miss|p1a: Hippowdon|p2a: Raichu
+|
+|-heal|p1b: Gengar|94/100|[from] Grassy Terrain
+|-heal|p2b: Tatsugiri-Droopy|48/100|[from] Grassy Terrain
+|-heal|p1a: Hippowdon|26/100|[from] Grassy Terrain
+|-heal|p1a: Hippowdon|32/100|[from] item: Leftovers
+|upkeep
+|turn|7
+|
+|t:|1798689853
+|move|p2b: Tatsugiri-Droopy|Protect|p2b: Tatsugiri-Droopy
+|-singleturn|p2b: Tatsugiri-Droopy|Protect
+|move|p1b: Gengar|Sludge Bomb|p2b: Tatsugiri-Droopy
+|-activate|p2b: Tatsugiri-Droopy|move: Protect
+|move|p2a: Raichu|Volt Tackle|p1b: Gengar
+|-damage|p1b: Gengar|45/100
+|-damage|p2a: Raichu|84/100|[from] Recoil
+|move|p1a: Hippowdon|High Horsepower|p2a: Raichu
+|-supereffective|p2a: Raichu|1
+|-crit|p2a: Raichu
+|-damage|p2a: Raichu|0 fnt
+|faint|p2a: Raichu
+|
+|-heal|p1b: Gengar|51/100|[from] Grassy Terrain
+|-heal|p2b: Tatsugiri-Droopy|54/100|[from] Grassy Terrain
+|-heal|p1a: Hippowdon|38/100|[from] Grassy Terrain
+|-heal|p1a: Hippowdon|44/100|[from] item: Leftovers
+|-fieldend|move: Grassy Terrain
+|upkeep
+|
+|t:|1798689864
+|switch|p2a: Regieleki|Regieleki, L50|100/100
+|turn|8
+|
+|t:|1798689897
+|move|p2a: Regieleki|Volt Switch|p1b: Gengar
+|-damage|p1b: Gengar|0 fnt
+|faint|p1b: Gengar
+|move|p2b: Tatsugiri-Droopy|Muddy Water|p1a: Hippowdon
+|-supereffective|p1a: Hippowdon|1
+|-damage|p1a: Hippowdon|0 fnt
+|faint|p1a: Hippowdon
+|
+|win|p2
+

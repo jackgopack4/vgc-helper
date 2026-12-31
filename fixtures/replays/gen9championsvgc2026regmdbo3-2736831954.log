@@ -1,0 +1,131 @@
+|t:|1798694077
+|gametype|doubles
+|player|p1|p1|2|1146
+|player|p2|p2|cheren-masters|1143
+|gen|9
+|tier|[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)
+|rated|
+|rule|Species Clause: Limit one of each Pokemon
+|rule|Item Clause: Limit 1 of each item
+|clearpoke
+|poke|p1|Kingambit, L50, F|
+|poke|p1|Garchomp, L50, F|
+|poke|p1|Basculegion, L50, M|
+|poke|p1|Sneasler, L50, M|
+|poke|p1|Volcarona, L50, M|
+|poke|p1|Raichu, L50, M|
+|poke|p2|Metagross, L50|
+|poke|p2|Sneasler, L50, M|
+|poke|p2|Indeedee-F, L50, F|
+|poke|p2|Charizard, L50, M|
+|poke|p2|Regidrago, L50|
+|poke|p2|Whimsicott, L50, F|
+|teampreview|4
+|showteam|p1|Kingambit||LifeOrb|Defiant|SwordsDance,Protect,SuckerPunch,KowtowCleave|Adamant||F|||50|]Garchomp||GarchompiteZ|RoughSkin|Protect,EarthPower,PowerGem,DragonPulse|Modest||F|||50|]Basculegion||FocusSash|Adaptability|LastRespects,Liquidation,AquaJet,Protect|Jolly||M|||50|]Sneasler||WhiteHerb|Unburden|CloseCombat,DireClaw,FakeOut,Protect|Adamant||M|||50|]Volcarona||RockyHelmet|FlameBody|RagePowder,Tailwind,Overheat,StruggleBug|Timid||M|||50|]Raichu||RaichuniteY|LightningRod|FakeOut,ZapCannon,Protect,FocusBlast|Timid||M|||50|
+|showteam|p2|Metagross||Metagrossite|ClearBody|PsychicFangs,StompingTantrum,SteelRoller,Protect|Adamant|||||50|]Sneasler||PsychicSeed|Unburden|CloseCombat,DireClaw,RockTomb,Protect|Adamant||M|||50|]Indeedee-F||RockyHelmet|PsychicSurge|Psychic,FollowMe,HelpingHand,Protect|Bold||F|||50|]Charizard||CharizarditeY|Blaze|HeatWave,ScorchingSands,WeatherBall,Protect|Modest||M|||50|]Regidrago||LifeOrb|DragonsMaw|DragonEnergy,DracoMeteor,EarthPower,Protect|Timid|||||50|]Whimsicott||FocusSash|Prankster|Moonblast,Tailwind,Encore,Protect|Timid||F|||50|
+|
+|t:|1798694091
+|teamsize|p1|4
+|teamsize|p2|4
+|start
+|switch|p1a: Volcarona|Volcarona, L50, M|100/100
+|switch|p1b: Kingambit|Kingambit, L50, F|100/100
+|switch|p2a: Sneasler|Sneasler, L50, M|100/100
+|switch|p2b: Indeedee-F|Indeedee-F, L50, F|100/100
+|-fieldstart|move: Psychic Terrain|[from] ability: Psychic Surge|[of] p2b: Indeedee-F
+|-enditem|p2a: Sneasler|Psychic Seed
+|-boost|p2a: Sneasler|spd|1|[from] item: Psychic Seed
+|turn|1
+|
+|t:|1798694101
+|move|p2b: Indeedee-F|Protect|p2b: Indeedee-F
+|-singleturn|p2b: Indeedee-F|Protect
+|move|p1a: Volcarona|Rage Powder|p1a: Volcarona
+|-singleturn|p1a: Volcarona|move: Rage Powder
+|move|p2a: Sneasler|Close Combat|p1a: Volcarona
+|-resisted|p1a: Volcarona|1
+|-damage|p1a: Volcarona|60/100
+|-unboost|p2a: Sneasler|def|1
+|-unboost|p2a: Sneasler|spd|1
+|-damage|p2a: Sneasler|83/100|[from] item: Rocky Helmet|[of] p1a: Volcarona
+|move|p1b: Kingambit|Kowtow Cleave|p2b: Indeedee-F
+|-activate|p2b: Indeedee-F|move: Protect
+|
+|upkeep
+|turn|2
+|
+|t:|1798694117
+|switch|p2b: Whimsicott|Whimsicott, L50, F|100/100
+|move|p1a: Volcarona|Rage Powder|p1a: Volcarona
+|-singleturn|p1a: Volcarona|move: Rage Powder
+|move|p2a: Sneasler|Rock Tomb|p1a: Volcarona
+|-supereffective|p1a: Volcarona|2
+|-damage|p1a: Volcarona|0 fnt
+|faint|p1a: Volcarona
+|move|p1b: Kingambit|Kowtow Cleave|p2a: Sneasler
+|-resisted|p2a: Sneasler|1
+|-damage|p2a: Sneasler|0 fnt
+|faint|p2a: Sneasler
+|-damage|p1b: Kingambit|90/100|[from] item: Life Orb
+|
+|upkeep
+|
+|t:|1798694139
+|switch|p2a: Regidrago|Regidrago, L50|100/100
+|switch|p1a: Basculegion|Basculegion, L50, M|100/100
+|turn|3
+|
+|t:|1798694179
+|move|p2a: Regidrago|Protect|p2a: Regidrago
+|-singleturn|p2a: Regidrago|Protect
+|move|p2b: Whimsicott|Moonblast|p1b: Kingambit
+|-damage|p1b: Kingambit|57/100
+|move|p1a: Basculegion|Last Respects|p2b: Whimsicott
+|-damage|p2b: Whimsicott|11/100
+|move|p1b: Kingambit|Kowtow Cleave|p2b: Whimsicott
+|-resisted|p2b: Whimsicott|1
+|-crit|p2b: Whimsicott
+|-damage|p2b: Whimsicott|0 fnt
+|faint|p2b: Whimsicott
+|-damage|p1b: Kingambit|48/100|[from] item: Life Orb
+|
+|upkeep
+|
+|t:|1798694182
+|switch|p2b: Indeedee-F|Indeedee-F, L50, F|100/100
+|turn|4
+|
+|t:|1798694200
+|move|p2b: Indeedee-F|Follow Me|p2b: Indeedee-F
+|-singleturn|p2b: Indeedee-F|move: Follow Me
+|move|p2a: Regidrago|Dragon Energy|p1a: Basculegion|[spread] p1a,p1b
+|-resisted|p1b: Kingambit|1
+|-enditem|p1a: Basculegion|Focus Sash
+|-damage|p1a: Basculegion|1/100
+|-damage|p1b: Kingambit|4/100
+|-damage|p2a: Regidrago|90/100|[from] item: Life Orb
+|move|p1a: Basculegion|Last Respects|p2b: Indeedee-F
+|-immune|p2b: Indeedee-F
+|move|p1b: Kingambit|Kowtow Cleave|p2b: Indeedee-F
+|-supereffective|p2b: Indeedee-F|1
+|-damage|p2b: Indeedee-F|0 fnt
+|-damage|p1b: Kingambit|0 fnt|[from] item: Rocky Helmet|[of] p2b: Indeedee-F
+|faint|p2b: Indeedee-F
+|faint|p1b: Kingambit
+|
+|upkeep
+|
+|t:|1798694202
+|switch|p1b: Garchomp|Garchomp, L50, F|100/100
+|turn|5
+|
+|t:|1798694215
+|detailschange|p1b: Garchomp|Garchomp-Mega-Z, L50, F
+|-mega|p1b: Garchomp|Garchomp|Garchompite Z
+|move|p1b: Garchomp|Dragon Pulse|p2a: Regidrago
+|-supereffective|p2a: Regidrago|1
+|-damage|p2a: Regidrago|0 fnt
+|faint|p2a: Regidrago
+|
+|win|p1
+

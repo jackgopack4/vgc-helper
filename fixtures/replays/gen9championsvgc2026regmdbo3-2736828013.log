@@ -1,0 +1,145 @@
+|t:|1798693272
+|gametype|doubles
+|player|p1|p1|norman|1239
+|player|p2|p2|corbeau|1177
+|gen|9
+|tier|[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)
+|rated|
+|rule|Species Clause: Limit one of each Pokemon
+|rule|Item Clause: Limit 1 of each item
+|clearpoke
+|poke|p1|Salamence, L50, F|
+|poke|p1|Sneasler, L50, M|
+|poke|p1|Rillaboom, L50, F|
+|poke|p1|Primarina, L50, M|
+|poke|p1|Farigiraf, L50, M|
+|poke|p1|Heatran, L50, F|
+|poke|p2|Golisopod, L50, F|
+|poke|p2|Annihilape, L50, F|
+|poke|p2|Farigiraf, L50, F|
+|poke|p2|Charizard, L50, M|
+|poke|p2|Venusaur, L50, M|
+|poke|p2|Garchomp, L50, M|
+|teampreview|4
+|showteam|p1|Salamence||Salamencite|Intimidate|HyperVoice,DracoMeteor,Tailwind,Protect|Timid||F|||50|]Sneasler||WhiteHerb|Unburden|CloseCombat,DireClaw,RockTomb,Protect|Adamant||M|||50|]Rillaboom||AssaultVest|GrassySurge|WoodHammer,GrassyGlide,HighHorsepower,FakeOut|Adamant||F|||50|]Primarina||LifeOrb|LiquidVoice|HyperVoice,Moonblast,Haze,Protect|Modest||M|||50|]Farigiraf||SitrusBerry|ArmorTail|Psychic,ShadowBall,TrickRoom,Protect|Modest||M|||50|]Heatran||ShucaBerry|FlashFire|HeatWave,EarthPower,Substitute,Protect|Modest||F|||50|
+|showteam|p2|Golisopod||Golisopite|EmergencyExit|LeechLife,IronHead,SuckerPunch,Protect|Adamant||F|||50|]Annihilape||AssaultVest|Defiant|RageFist,PhantomForce,DrainPunch,IcePunch|Adamant||F|||50|]Farigiraf||SitrusBerry|ArmorTail|Protect,TrickRoom,Psychic,HelpingHand|Sassy||F|||50|]Charizard||CharizarditeY|Blaze|HeatWave,WeatherBall,AncientPower,Protect|Modest||M|||50|]Venusaur||FocusSash|Chlorophyll|SleepPowder,LeafStorm,SludgeBomb,Protect|Modest||M|||50|]Garchomp||LifeOrb|RoughSkin|RockSlide,DragonClaw,StompingTantrum,Protect|Jolly||M|||50|
+|
+|t:|1798693292
+|teamsize|p1|4
+|teamsize|p2|4
+|start
+|switch|p1a: Salamence|Salamence, L50, F|100/100
+|switch|p1b: Rillaboom|Rillaboom, L50, F|100/100
+|switch|p2a: Annihilape|Annihilape, L50, F|100/100
+|switch|p2b: Farigiraf|Farigiraf, L50, F|100/100
+|-ability|p1a: Salamence|Intimidate|boost
+|-unboost|p2a: Annihilape|atk|1
+|-ability|p2a: Annihilape|Defiant|boost
+|-boost|p2a: Annihilape|atk|2
+|-unboost|p2b: Farigiraf|atk|1
+|-fieldstart|move: Grassy Terrain|[from] ability: Grassy Surge|[of] p1b: Rillaboom
+|turn|1
+|
+|t:|1798693310
+|detailschange|p1a: Salamence|Salamence-Mega, L50, F
+|-mega|p1a: Salamence|Salamence|Salamencite
+|move|p1a: Salamence|Hyper Voice|p2b: Farigiraf|[spread] p2a,p2b
+|-supereffective|p2a: Annihilape|1
+|-damage|p2a: Annihilape|54/100
+|-damage|p2b: Farigiraf|68/100
+|move|p1b: Rillaboom|Wood Hammer|p2a: Annihilape
+|-crit|p2a: Annihilape
+|-damage|p2a: Annihilape|0 fnt
+|faint|p2a: Annihilape
+|-damage|p1b: Rillaboom|81/100|[from] Recoil
+|move|p2b: Farigiraf|Trick Room|p2b: Farigiraf
+|-fieldstart|move: Trick Room|[of] p2b: Farigiraf
+|
+|-heal|p2b: Farigiraf|74/100|[from] Grassy Terrain
+|-heal|p1b: Rillaboom|86/100|[from] Grassy Terrain
+|upkeep
+|
+|t:|1798693314
+|switch|p2a: Golisopod|Golisopod, L50, F|100/100
+|turn|2
+|
+|t:|1798693329
+|switch|p2b: Garchomp|Garchomp, L50, M|100/100
+|switch|p1b: Heatran|Heatran, L50, F|100/100
+|detailschange|p2a: Golisopod|Golisopod-Mega, L50, F
+|-mega|p2a: Golisopod|Golisopod|Golisopite
+|move|p2a: Golisopod|Iron Head|p1a: Salamence
+|-damage|p1a: Salamence|47/100
+|cant|p1a: Salamence|flinch
+|
+|upkeep
+|turn|3
+|
+|t:|1798693366
+|switch|p2a: Farigiraf|Farigiraf, L50, F|74/100
+|move|p1b: Heatran|Protect|p1b: Heatran
+|-singleturn|p1b: Heatran|Protect
+|move|p2b: Garchomp|Rock Slide|p1a: Salamence|[spread] p1a
+|-activate|p1b: Heatran|move: Protect
+|-supereffective|p1a: Salamence|1
+|-crit|p1a: Salamence
+|-damage|p1a: Salamence|0 fnt
+|faint|p1a: Salamence
+|-damage|p2b: Garchomp|90/100|[from] item: Life Orb
+|
+|-heal|p2a: Farigiraf|80/100|[from] Grassy Terrain
+|-heal|p2b: Garchomp|96/100|[from] Grassy Terrain
+|upkeep
+|
+|t:|1798693375
+|switch|p1a: Primarina|Primarina, L50, M|100/100
+|turn|4
+|
+|t:|1798693393
+|move|p2b: Garchomp|Protect|p2b: Garchomp
+|-singleturn|p2b: Garchomp|Protect
+|move|p1a: Primarina|Moonblast|p2b: Garchomp
+|-activate|p2b: Garchomp|move: Protect
+|move|p1b: Heatran|Substitute|p1b: Heatran
+|-start|p1b: Heatran|Substitute
+|-damage|p1b: Heatran|75/100
+|move|p2a: Farigiraf|Trick Room|p2a: Farigiraf
+|-fieldend|move: Trick Room
+|
+|-heal|p2b: Garchomp|100/100|[from] Grassy Terrain
+|-heal|p1b: Heatran|81/100|[from] Grassy Terrain
+|-heal|p2a: Farigiraf|86/100|[from] Grassy Terrain
+|upkeep
+|turn|5
+|
+|t:|1798693408
+|move|p2b: Garchomp|Rock Slide|p1a: Primarina|[spread] p1a,p1b
+|-activate|p1b: Heatran|move: Substitute|[damage]
+|-damage|p1a: Primarina|74/100
+|-damage|p2b: Garchomp|90/100|[from] item: Life Orb
+|move|p1b: Heatran|Heat Wave|p2b: Garchomp|[spread] p2b
+|-miss|p1b: Heatran|p2a: Farigiraf
+|-resisted|p2b: Garchomp|1
+|-damage|p2b: Garchomp|69/100
+|move|p1a: Primarina|Moonblast|p2b: Garchomp
+|-supereffective|p2b: Garchomp|1
+|-damage|p2b: Garchomp|0 fnt
+|faint|p2b: Garchomp
+|-damage|p1a: Primarina|64/100|[from] item: Life Orb
+|move|p2a: Farigiraf|Psychic|p1a: Primarina
+|-damage|p1a: Primarina|35/100
+|
+|-heal|p1b: Heatran|87/100|[from] Grassy Terrain
+|-heal|p1a: Primarina|42/100|[from] Grassy Terrain
+|-heal|p2a: Farigiraf|92/100|[from] Grassy Terrain
+|-fieldend|move: Grassy Terrain
+|upkeep
+|
+|t:|1798693416
+|switch|p2b: Golisopod|Golisopod-Mega, L50, F|100/100
+|turn|6
+|-message|p2 forfeited.
+|
+|win|p1
+|player|p2|p2
+

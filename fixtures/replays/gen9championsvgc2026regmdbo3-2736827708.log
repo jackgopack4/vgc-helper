@@ -1,0 +1,156 @@
+|t:|1798693212
+|gametype|doubles
+|player|p1|p1|170|1376
+|player|p2|p2|2|1323
+|gen|9
+|tier|[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)
+|rated|
+|rule|Species Clause: Limit one of each Pokemon
+|rule|Item Clause: Limit 1 of each item
+|clearpoke
+|poke|p1|Ninetales-Alola, L50, F|
+|poke|p1|Glimmora, L50, F|
+|poke|p1|Raichu, L50, M|
+|poke|p1|Kingambit, L50, M|
+|poke|p1|Ceruledge, L50, M|
+|poke|p1|Staraptor, L50, M|
+|poke|p2|Regidrago, L50|
+|poke|p2|Charizard, L50, F|
+|poke|p2|Gholdengo, L50|
+|poke|p2|Sneasler, L50, M|
+|poke|p2|Whimsicott, L50, F|
+|poke|p2|Rillaboom, L50, M|
+|teampreview|4
+|showteam|p1|Ninetales-Alola||NeverMeltIce|SnowWarning|Blizzard,FreezeDry,Encore,Protect|Timid||F|||50|]Glimmora||FocusSash|ToxicDebris|EarthPower,SludgeBomb,PowerGem,SpikyShield|Modest||F|||50|]Raichu||RaichuniteY|LightningRod|ZapCannon,FocusBlast,FakeOut,Protect|Timid||M|||50|]Kingambit||BlackGlasses|Defiant|SuckerPunch,IronHead,KowtowCleave,Protect|Adamant||M|||50|]Ceruledge||SitrusBerry|FlashFire|AllySwitch,BitterBlade,ShadowSneak,Protect|Adamant||M|||50|]Staraptor||Staraptite|Intimidate|CloseCombat,Tailwind,BraveBird,Protect|Jolly||M|||50|
+|showteam|p2|Regidrago||LifeOrb|DragonsMaw|DracoMeteor,EarthPower,DragonEnergy,Protect|Timid|||||50|]Charizard||CharizarditeY|Blaze|HeatWave,WeatherBall,ScorchingSands,Protect|Modest||F|||50|]Gholdengo||ChoiceSpecs|GoodasGold|MakeItRain,ShadowBall,PowerGem,Trick|Modest|||||50|]Sneasler||WhiteHerb|Unburden|CloseCombat,RockTomb,GunkShot,Protect|Adamant||M|||50|]Whimsicott||FocusSash|Prankster|Moonblast,Tailwind,Encore,Protect|Timid||F|||50|]Rillaboom||AssaultVest|GrassySurge|WoodHammer,HighHorsepower,GrassyGlide,FakeOut|Adamant||M|||50|
+|
+|t:|1798693221
+|teamsize|p1|4
+|teamsize|p2|4
+|start
+|switch|p1a: Kingambit|Kingambit, L50, M|100/100
+|switch|p1b: Ceruledge|Ceruledge, L50, M|100/100
+|switch|p2a: Charizard|Charizard, L50, F|100/100
+|switch|p2b: Whimsicott|Whimsicott, L50, F|100/100
+|turn|1
+|
+|t:|1798693235
+|switch|p2b: Regidrago|Regidrago, L50|100/100
+|move|p2a: Charizard|Protect|p2a: Charizard
+|-singleturn|p2a: Charizard|Protect
+|move|p1a: Kingambit|Protect|p1a: Kingambit
+|-singleturn|p1a: Kingambit|Protect
+|move|p1b: Ceruledge|Bitter Blade|p2a: Charizard
+|-activate|p2a: Charizard|move: Protect
+|
+|upkeep
+|turn|2
+|
+|t:|1798693242
+|switch|p2a: Sneasler|Sneasler, L50, M|100/100
+|move|p2b: Regidrago|Protect|p2b: Regidrago
+|-singleturn|p2b: Regidrago|Protect
+|move|p1b: Ceruledge|Protect|p1b: Ceruledge
+|-singleturn|p1b: Ceruledge|Protect
+|move|p1a: Kingambit|Sucker Punch||[still]
+|-fail|p1a: Kingambit
+|
+|upkeep
+|turn|3
+|
+|t:|1798693248
+|move|p1b: Ceruledge|Ally Switch|p1b: Ceruledge
+|swap|p1b: Ceruledge|0|[from] move: Ally Switch
+|move|p1b: Kingambit|Sucker Punch|p2b: Regidrago
+|-crit|p2b: Regidrago
+|-damage|p2b: Regidrago|17/100
+|move|p2a: Sneasler|Close Combat|p1b: Kingambit
+|-supereffective|p1b: Kingambit|2
+|-damage|p1b: Kingambit|0 fnt
+|-unboost|p2a: Sneasler|def|1
+|-unboost|p2a: Sneasler|spd|1
+|faint|p1b: Kingambit
+|-enditem|p2a: Sneasler|White Herb
+|-clearnegativeboost|p2a: Sneasler|[silent]
+|move|p2b: Regidrago|Draco Meteor|p1a: Ceruledge
+|-damage|p1a: Ceruledge|0 fnt
+|-unboost|p2b: Regidrago|spa|2
+|faint|p1a: Ceruledge
+|-damage|p2b: Regidrago|7/100|[from] item: Life Orb
+|
+|upkeep
+|
+|t:|1798693249
+|switch|p1a: Ninetales-Alola|Ninetales-Alola, L50, F|100/100
+|switch|p1b: Raichu|Raichu, L50, M|100/100
+|-weather|Snowscape|[from] ability: Snow Warning|[of] p1a: Ninetales-Alola
+|turn|4
+|
+|t:|1798693261
+|move|p1b: Raichu|Fake Out|p2a: Sneasler
+|-damage|p2a: Sneasler|87/100
+|cant|p2a: Sneasler|flinch
+|move|p1a: Ninetales-Alola|Blizzard|p2b: Regidrago|[spread] p2a,p2b
+|-supereffective|p2b: Regidrago|1
+|-damage|p2a: Sneasler|36/100
+|-damage|p2b: Regidrago|0 fnt
+|faint|p2b: Regidrago
+|
+|-weather|Snowscape|[upkeep]
+|upkeep
+|
+|t:|1798693272
+|switch|p2b: Whimsicott|Whimsicott, L50, F|100/100
+|turn|5
+|
+|t:|1798693295
+|move|p1b: Raichu|Protect|p1b: Raichu
+|-singleturn|p1b: Raichu|Protect
+|move|p2b: Whimsicott|Tailwind|p2b: Whimsicott
+|-sidestart|p2: p2|move: Tailwind
+|move|p2a: Sneasler|Close Combat|p1b: Raichu
+|-activate|p1b: Raichu|move: Protect
+|move|p1a: Ninetales-Alola|Blizzard|p2b: Whimsicott|[spread] p2a,p2b
+|-supereffective|p2b: Whimsicott|1
+|-damage|p2a: Sneasler|0 fnt
+|-enditem|p2b: Whimsicott|Focus Sash
+|-damage|p2b: Whimsicott|1/100
+|-status|p2b: Whimsicott|frz
+|faint|p2a: Sneasler
+|
+|-weather|Snowscape|[upkeep]
+|upkeep
+|
+|t:|1798693296
+|switch|p2a: Charizard|Charizard, L50, F|100/100
+|turn|6
+|
+|t:|1798693309
+|detailschange|p2a: Charizard|Charizard-Mega-Y, L50, F
+|-mega|p2a: Charizard|Charizard|Charizardite Y
+|-weather|SunnyDay|[from] ability: Drought|[of] p2a: Charizard
+|detailschange|p1b: Raichu|Raichu-Mega-Y, L50, M
+|-mega|p1b: Raichu|Raichu|Raichunite Y
+|move|p1b: Raichu|Protect||[still]
+|-fail|p1b: Raichu
+|cant|p2b: Whimsicott|frz
+|move|p2a: Charizard|Weather Ball|p1b: Raichu
+|-damage|p1b: Raichu|0 fnt
+|faint|p1b: Raichu
+|move|p1a: Ninetales-Alola|Blizzard|p2a: Charizard|[spread] 
+|-miss|p1a: Ninetales-Alola|p2a: Charizard
+|-miss|p1a: Ninetales-Alola|p2b: Whimsicott
+|
+|-weather|SunnyDay|[upkeep]
+|upkeep
+|turn|7
+|
+|t:|1798693328
+|cant|p2b: Whimsicott|frz
+|move|p2a: Charizard|Weather Ball|p1a: Ninetales-Alola
+|-supereffective|p1a: Ninetales-Alola|1
+|-damage|p1a: Ninetales-Alola|0 fnt
+|faint|p1a: Ninetales-Alola
+|
+|win|p2
+

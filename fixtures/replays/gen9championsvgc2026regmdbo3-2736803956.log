@@ -1,0 +1,109 @@
+|t:|1798688660
+|gametype|doubles
+|player|p1|p1|266|1291
+|player|p2|p2|101|1176
+|gen|9
+|tier|[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)
+|rated|
+|rule|Species Clause: Limit one of each Pokemon
+|rule|Item Clause: Limit 1 of each item
+|clearpoke
+|poke|p1|Conkeldurr, L50, M|
+|poke|p1|Basculegion, L50, M|
+|poke|p1|Armarouge, L50, F|
+|poke|p1|Indeedee-F, L50, F|
+|poke|p1|Metagross, L50|
+|poke|p1|Regidrago, L50, shiny|
+|poke|p2|Charizard, L50, M|
+|poke|p2|Venusaur, L50, M|
+|poke|p2|Garchomp, L50, M, shiny|
+|poke|p2|Incineroar, L50, M|
+|poke|p2|Sylveon, L50, F|
+|poke|p2|Farigiraf, L50, F|
+|teampreview|4
+|showteam|p1|Conkeldurr||AssaultVest|IronFist|MachPunch,DrainPunch,IcePunch,RockSlide|Adamant||M|||50|]Basculegion||SitrusBerry|Adaptability|LastRespects,WaveCrash,AquaJet,Protect|Adamant||M|||50|]Armarouge||LifeOrb|FlashFire|ArmorCannon,ExpandingForce,TrickRoom,WideGuard|Modest||F|||50|]Indeedee-F||RockyHelmet|PsychicSurge|Psychic,TrickRoom,HelpingHand,FollowMe|Bold||F|||50|]Metagross||Metagrossite|ClearBody|SteelRoller,PsychicFangs,StompingTantrum,Protect|Jolly|||||50|]Regidrago||ChoiceScarf|DragonsMaw|DragonEnergy,DracoMeteor,DragonPulse,EarthPower|Modest|||||50|
+|showteam|p2|Charizard||CharizarditeY|Blaze|WeatherBall,HeatWave,ScorchingSands,Protect|Modest||M|||50|]Venusaur||FocusSash|Chlorophyll|LeafStorm,SludgeBomb,SleepPowder,Protect|Modest||M|||50|]Garchomp||ChoiceScarf|RoughSkin|StompingTantrum,Earthquake,RockSlide,DragonClaw|Adamant||M|||50|]Incineroar||ChopleBerry|Intimidate|FlareBlitz,DarkestLariat,FakeOut,PartingShot|Adamant||M|||50|]Sylveon||FairyFeather|Pixilate|HyperVoice,Moonblast,Yawn,Detect|Modest||F|||50|]Farigiraf||SitrusBerry|ArmorTail|ExpandingForce,Thunderbolt,TrickRoom,HelpingHand|Quiet||F|||50|
+|
+|t:|1798688688
+|teamsize|p1|4
+|teamsize|p2|4
+|start
+|switch|p1a: Basculegion|Basculegion, L50, M|100/100
+|switch|p1b: Metagross|Metagross, L50|100/100
+|switch|p2a: Charizard|Charizard, L50, M|100/100
+|switch|p2b: Venusaur|Venusaur, L50, M|100/100
+|turn|1
+|
+|t:|1798688709
+|switch|p1b: Conkeldurr|Conkeldurr, L50, M|100/100
+|detailschange|p2a: Charizard|Charizard-Mega-Y, L50, M
+|-mega|p2a: Charizard|Charizard|Charizardite Y
+|-weather|SunnyDay|[from] ability: Drought|[of] p2a: Charizard
+|move|p1a: Basculegion|Protect|p1a: Basculegion
+|-singleturn|p1a: Basculegion|Protect
+|move|p2b: Venusaur|Sleep Powder|p1b: Conkeldurr
+|-status|p1b: Conkeldurr|slp|[from] move: Sleep Powder
+|move|p2a: Charizard|Heat Wave|p1b: Conkeldurr|[spread] p1b
+|-activate|p1a: Basculegion|move: Protect
+|-damage|p1b: Conkeldurr|54/100 slp
+|
+|-weather|SunnyDay|[upkeep]
+|upkeep
+|turn|2
+|
+|t:|1798688735
+|move|p1a: Basculegion|Aqua Jet|p2a: Charizard
+|-supereffective|p2a: Charizard|1
+|-damage|p2a: Charizard|73/100
+|move|p2b: Venusaur|Leaf Storm|p1a: Basculegion
+|-supereffective|p1a: Basculegion|1
+|-damage|p1a: Basculegion|0 fnt
+|-unboost|p2b: Venusaur|spa|2
+|faint|p1a: Basculegion
+|move|p2a: Charizard|Weather Ball|p1b: Conkeldurr
+|-damage|p1b: Conkeldurr|0 fnt
+|faint|p1b: Conkeldurr
+|
+|-weather|SunnyDay|[upkeep]
+|upkeep
+|
+|t:|1798688741
+|switch|p1a: Metagross|Metagross, L50|100/100
+|switch|p1b: Indeedee-F|Indeedee-F, L50, F|100/100
+|-fieldstart|move: Psychic Terrain|[from] ability: Psychic Surge|[of] p1b: Indeedee-F
+|turn|3
+|
+|t:|1798688755
+|move|p2a: Charizard|Protect|p2a: Charizard
+|-singleturn|p2a: Charizard|Protect
+|move|p1b: Indeedee-F|Follow Me|p1b: Indeedee-F
+|-singleturn|p1b: Indeedee-F|move: Follow Me
+|move|p2b: Venusaur|Sleep Powder|p1b: Indeedee-F
+|-status|p1b: Indeedee-F|slp|[from] move: Sleep Powder
+|move|p1a: Metagross|Psychic Fangs|p2b: Venusaur
+|-supereffective|p2b: Venusaur|1
+|-enditem|p2b: Venusaur|Focus Sash
+|-damage|p2b: Venusaur|1/100
+|
+|-weather|SunnyDay|[upkeep]
+|upkeep
+|turn|4
+|
+|t:|1798688776
+|cant|p1b: Indeedee-F|slp
+|move|p2b: Venusaur|Sleep Powder|p1a: Metagross
+|-status|p1a: Metagross|slp|[from] move: Sleep Powder
+|move|p2a: Charizard|Heat Wave|p1a: Metagross|[spread] p1a
+|-miss|p2a: Charizard|p1b: Indeedee-F
+|-supereffective|p1a: Metagross|1
+|-damage|p1a: Metagross|0 fnt
+|faint|p1a: Metagross
+|
+|-weather|SunnyDay|[upkeep]
+|upkeep
+|turn|5
+|-message|p1 forfeited.
+|
+|win|p2
+|player|p1|p1
+

@@ -1,0 +1,137 @@
+|t:|1798694313
+|gametype|doubles
+|player|p1|p1|steven|1182
+|player|p2|p2|170|1269
+|gen|9
+|tier|[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)
+|rated|
+|rule|Species Clause: Limit one of each Pokemon
+|rule|Item Clause: Limit 1 of each item
+|clearpoke
+|poke|p1|Blaziken, L50, F|
+|poke|p1|Kingambit, L50, F|
+|poke|p1|Farigiraf, L50, F|
+|poke|p1|Primarina, L50, M|
+|poke|p1|Regieleki, L50|
+|poke|p1|Metagross, L50|
+|poke|p2|Salamence, L50, M|
+|poke|p2|Heatran, L50, M|
+|poke|p2|Kingambit, L50, M|
+|poke|p2|Sneasler, L50, M|
+|poke|p2|Basculegion, L50, M|
+|poke|p2|Mimikyu, L50, M|
+|teampreview|4
+|showteam|p1|Blaziken||Blazikenite|SpeedBoost|FlareBlitz,CloseCombat,Coaching,Detect|Adamant||F|||50|]Kingambit||FocusSash|Defiant|KowtowCleave,IronHead,SuckerPunch,Protect|Adamant||F|||50|]Farigiraf||SitrusBerry|ArmorTail|TwinBeam,HelpingHand,TrickRoom,Protect|Sassy||F|||50|]Primarina||LifeOrb|LiquidVoice|HyperVoice,Moonblast,IceBeam,Protect|Modest||M|||50|]Regieleki||ChoiceSpecs|Transistor|Thunderbolt,Electroweb,VoltSwitch,Screech|Modest|||||50|]Metagross||Metagrossite|ClearBody|IronHead,PsychicFangs,StompingTantrum,Protect|Adamant|||||50|
+|showteam|p2|Salamence||Salamencite|Intimidate|Protect,HyperVoice,DracoMeteor,Tailwind|Timid||M|||50|]Heatran||ShucaBerry|FlashFire|Protect,HeatWave,MagmaStorm,EarthPower|Modest||M|||50|]Kingambit||BlackGlasses|Defiant|Protect,KowtowCleave,IronHead,SuckerPunch|Adamant||M|||50|]Sneasler||WhiteHerb|Unburden|Protect,CloseCombat,GunkShot,FakeOut|Adamant||M|||50|]Basculegion||FocusSash|Adaptability|Protect,WaveCrash,LastRespects,AquaJet|Adamant||M|||50|]Mimikyu||LifeOrb|Disguise|Protect,PlayRough,ShadowSneak,TrickRoom|Adamant||M|||50|
+|
+|t:|1798694355
+|teamsize|p1|4
+|teamsize|p2|4
+|start
+|switch|p1a: Regieleki|Regieleki, L50|100/100
+|switch|p1b: Farigiraf|Farigiraf, L50, F|100/100
+|switch|p2a: Mimikyu|Mimikyu, L50, M|100/100
+|switch|p2b: Heatran|Heatran, L50, M|100/100
+|turn|1
+|
+|t:|1798694384
+|move|p1a: Regieleki|Volt Switch|p2a: Mimikyu
+|-activate|p2a: Mimikyu|ability: Disguise
+|-damage|p2a: Mimikyu|100/100
+|detailschange|p2a: Mimikyu|Mimikyu-Busted, L50, M
+|-damage|p2a: Mimikyu|88/100|[from] pokemon: Mimikyu-Busted
+|
+|t:|1798694388
+|switch|p1a: Primarina|Primarina, L50, M|100/100|[from] Volt Switch
+|move|p2a: Mimikyu|Play Rough|p1a: Primarina
+|-damage|p1a: Primarina|39/100
+|-damage|p2a: Mimikyu|78/100|[from] item: Life Orb
+|move|p2b: Heatran|Heat Wave|p1b: Farigiraf|[spread] p1a,p1b
+|-resisted|p1a: Primarina|1
+|-damage|p1a: Primarina|21/100
+|-damage|p1b: Farigiraf|66/100
+|move|p1b: Farigiraf|Twin Beam|p2a: Mimikyu
+|-damage|p2a: Mimikyu|62/100
+|-damage|p2a: Mimikyu|45/100
+|-hitcount|p2a: Mimikyu|2
+|
+|upkeep
+|turn|2
+|
+|t:|1798694427
+|move|p1a: Primarina|Protect|p1a: Primarina
+|-singleturn|p1a: Primarina|Protect
+|move|p2a: Mimikyu|Play Rough|p1a: Primarina
+|-activate|p1a: Primarina|move: Protect
+|move|p2b: Heatran|Heat Wave|p1b: Farigiraf|[spread] p1b
+|-activate|p1a: Primarina|move: Protect
+|-damage|p1b: Farigiraf|36/100
+|-status|p1b: Farigiraf|brn
+|-enditem|p1b: Farigiraf|Sitrus Berry|[eat]
+|-heal|p1b: Farigiraf|61/100 brn|[from] item: Sitrus Berry
+|move|p1b: Farigiraf|Twin Beam|p2a: Mimikyu
+|-damage|p2a: Mimikyu|29/100
+|-damage|p2a: Mimikyu|13/100
+|-hitcount|p2a: Mimikyu|2
+|
+|-damage|p1b: Farigiraf|55/100 brn|[from] brn
+|upkeep
+|turn|3
+|
+|t:|1798694450
+|switch|p1a: Regieleki|Regieleki, L50|100/100
+|move|p2a: Mimikyu|Play Rough|p1a: Regieleki
+|-damage|p1a: Regieleki|21/100
+|-damage|p2a: Mimikyu|4/100|[from] item: Life Orb
+|move|p2b: Heatran|Heat Wave|p1b: Farigiraf|[spread] p1a,p1b
+|-damage|p1a: Regieleki|0 fnt
+|-damage|p1b: Farigiraf|24/100 brn
+|faint|p1a: Regieleki
+|move|p1b: Farigiraf|Trick Room|p1b: Farigiraf
+|-fieldstart|move: Trick Room|[of] p1b: Farigiraf
+|
+|-damage|p1b: Farigiraf|17/100 brn|[from] brn
+|upkeep
+|
+|t:|1798694453
+|switch|p1a: Primarina|Primarina, L50, M|21/100
+|turn|4
+|
+|t:|1798694480
+|move|p1b: Farigiraf|Helping Hand|p1a: Primarina
+|-singleturn|p1a: Primarina|Helping Hand|[of] p1b: Farigiraf
+|move|p2a: Mimikyu|Protect|p2a: Mimikyu
+|-singleturn|p2a: Mimikyu|Protect
+|move|p1a: Primarina|Hyper Voice|p2b: Heatran|[spread] p2b
+|-activate|p2a: Mimikyu|move: Protect
+|-supereffective|p2b: Heatran|1
+|-damage|p2b: Heatran|0 fnt
+|faint|p2b: Heatran
+|-damage|p1a: Primarina|12/100|[from] item: Life Orb
+|
+|-damage|p1b: Farigiraf|11/100 brn|[from] brn
+|upkeep
+|
+|t:|1798694498
+|switch|p2b: Kingambit|Kingambit, L50, M|100/100
+|turn|5
+|
+|t:|1798694519
+|switch|p2a: Salamence|Salamence, L50, M|100/100
+|-ability|p2a: Salamence|Intimidate|boost
+|-unboost|p1a: Primarina|atk|1
+|-unboost|p1b: Farigiraf|atk|1
+|move|p1b: Farigiraf|Helping Hand|p1a: Primarina
+|-singleturn|p1a: Primarina|Helping Hand|[of] p1b: Farigiraf
+|move|p2b: Kingambit|Kowtow Cleave|p1a: Primarina
+|-resisted|p1a: Primarina|1
+|-crit|p1a: Primarina
+|-damage|p1a: Primarina|0 fnt
+|faint|p1a: Primarina
+|
+|-damage|p1b: Farigiraf|5/100 brn|[from] brn
+|upkeep
+|-message|p1 forfeited the series.
+|
+|win|p2
+

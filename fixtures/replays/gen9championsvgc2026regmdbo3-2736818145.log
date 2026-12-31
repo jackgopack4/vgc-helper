@@ -1,0 +1,55 @@
+|t:|1798691343
+|gametype|doubles
+|player|p1|p1|firebreather|1326
+|player|p2|p2|cynthia-gen4|1310
+|gen|9
+|tier|[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)
+|rated|
+|rule|Species Clause: Limit one of each Pokemon
+|rule|Item Clause: Limit 1 of each item
+|clearpoke
+|poke|p1|Gengar, L50, M|
+|poke|p1|Incineroar, L50, F|
+|poke|p1|Rillaboom, L50, F|
+|poke|p1|Hippowdon, L50, F|
+|poke|p1|Sneasler, L50, M|
+|poke|p1|Kingambit, L50, M|
+|poke|p2|Tyranitar, L50, F|
+|poke|p2|Salamence, L50, M|
+|poke|p2|Excadrill, L50, F|
+|poke|p2|Sinistcha, L50|
+|poke|p2|Sneasler, L50, M|
+|poke|p2|Milotic, L50, F|
+|teampreview|4
+|showteam|p1|Gengar||Gengarite|CursedBody|Protect,ShadowBall,SludgeBomb,PerishSong|Modest||M|||50|]Incineroar||ChopleBerry|Intimidate|Protect,FlareBlitz,PartingShot,FakeOut|Sassy||F|||50|]Rillaboom||OccaBerry|GrassySurge|Protect,GrassyGlide,Uturn,FakeOut|Relaxed||F|||50|]Hippowdon||Leftovers|SandStream|Protect,HighHorsepower,StoneEdge,Yawn|Careful||F|||50|]Sneasler||GrassySeed|Unburden|Protect,CloseCombat,Acrobatics,RockSlide|Adamant||M|||50|]Kingambit||LifeOrb|Defiant|Protect,KowtowCleave,SuckerPunch,SwordsDance|Adamant||M|||50|
+|showteam|p2|Tyranitar||Tyranitarite|SandStream|RockSlide,KnockOff,DragonDance,Protect|Jolly||F|||50|]Salamence||Salamencite|Intimidate|HyperVoice,DracoMeteor,Tailwind,Protect|Timid||M|||50|]Excadrill||FocusSash|SandRush|HighHorsepower,IronHead,RockSlide,Protect|Adamant||F|||50|]Sinistcha||RockyHelmet|Hospitality|MatchaGotcha,RagePowder,Protect,StrengthSap|Bold|||||50|]Sneasler||AssaultVest|PoisonTouch|FakeOut,CloseCombat,GunkShot,RockTomb|Jolly||M|||50|]Milotic||SitrusBerry|Competitive|Scald,IceBeam,IcyWind,Protect|Calm||F|||50|
+|
+|t:|1798691384
+|teamsize|p1|4
+|teamsize|p2|4
+|start
+|switch|p1a: Rillaboom|Rillaboom, L50, F|100/100
+|switch|p1b: Sneasler|Sneasler, L50, M|100/100
+|switch|p2a: Milotic|Milotic, L50, F|100/100
+|switch|p2b: Sneasler|Sneasler, L50, M|100/100
+|-fieldstart|move: Grassy Terrain|[from] ability: Grassy Surge|[of] p1a: Rillaboom
+|-enditem|p1b: Sneasler|Grassy Seed
+|-boost|p1b: Sneasler|def|1|[from] item: Grassy Seed
+|turn|1
+|
+|t:|1798691415
+|switch|p2a: Sinistcha|Sinistcha, L50|100/100
+|switch|p1a: Gengar|Gengar, L50, M|100/100
+|move|p2b: Sneasler|Fake Out|p1a: Gengar
+|-immune|p1a: Gengar
+|move|p1b: Sneasler|Acrobatics|p2b: Sneasler
+|-supereffective|p2b: Sneasler|1
+|-damage|p2b: Sneasler|0 fnt
+|faint|p2b: Sneasler
+|
+|upkeep
+|-message|p2 forfeited.
+|
+|win|p1
+|player|p2|p2
+

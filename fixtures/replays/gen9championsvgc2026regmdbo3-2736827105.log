@@ -1,0 +1,208 @@
+|t:|1798693088
+|gametype|doubles
+|player|p1|p1|sage|1250
+|player|p2|p2|drayden|1172
+|gen|9
+|tier|[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)
+|rated|
+|rule|Species Clause: Limit one of each Pokemon
+|rule|Item Clause: Limit 1 of each item
+|clearpoke
+|poke|p1|Gengar, L50, M, shiny|
+|poke|p1|Incineroar, L50, M|
+|poke|p1|Rillaboom, L50, F|
+|poke|p1|Sableye, L50, F|
+|poke|p1|Primarina, L50, M|
+|poke|p1|Snorlax, L50, F|
+|poke|p2|Armarouge, L50, F|
+|poke|p2|Sneasler, L50, F|
+|poke|p2|Milotic, L50, M|
+|poke|p2|Indeedee-F, L50, F|
+|poke|p2|Raichu, L50, M|
+|poke|p2|Froslass, L50, F|
+|teampreview|4
+|showteam|p1|Gengar||Gengarite|CursedBody|Protect,PerishSong,Disable,ShadowBall|Timid||M|||50|]Incineroar||LumBerry|Intimidate|Protect,FakeOut,DarkestLariat,PartingShot|Sassy||M|||50|]Rillaboom||AssaultVest|GrassySurge|FakeOut,GrassyGlide,HighHorsepower,Uturn|Relaxed||F|||50|]Sableye||FocusSash|Prankster|Detect,FakeOut,Encore,Disable|Impish||F|||50|]Primarina||SitrusBerry|Torrent|Protect,PerishSong,FlipTurn,Moonblast|Sassy||M|||50|]Snorlax||Leftovers|ThickFat|Protect,Yawn,Fissure,BodyPress|Relaxed||F|||50|
+|showteam|p2|Armarouge||LifeOrb|FlashFire|ExpandingForce,ArmorCannon,HeatWave,Protect|Modest||F|||50|]Sneasler||PsychicSeed|Unburden|CloseCombat,FakeOut,RockSlide,GunkShot|Adamant||F|||50|]Milotic||Leftovers|Competitive|MuddyWater,Coil,Recover,Hypnosis|Calm||M|||50|]Indeedee-F||RockyHelmet|PsychicSurge|Psychic,FollowMe,Sing,HelpingHand|Bold||F|||50|]Raichu||RaichuniteY|LightningRod|ZapCannon,FakeOut,FocusBlast,Protect|Timid||M|||50|]Froslass||Froslassite|CursedBody|Blizzard,ShadowBall,AuroraVeil,Protect|Modest||F|||50|
+|
+|t:|1798693118
+|teamsize|p1|4
+|teamsize|p2|4
+|start
+|switch|p1a: Gengar|Gengar, L50, M, shiny|100/100
+|switch|p1b: Sableye|Sableye, L50, F|100/100
+|switch|p2a: Armarouge|Armarouge, L50, F|100/100
+|switch|p2b: Indeedee-F|Indeedee-F, L50, F|100/100
+|-fieldstart|move: Psychic Terrain|[from] ability: Psychic Surge|[of] p2b: Indeedee-F
+|turn|1
+|
+|t:|1798693135
+|switch|p1b: Rillaboom|Rillaboom, L50, F|100/100
+|-fieldstart|move: Grassy Terrain|[from] ability: Grassy Surge|[of] p1b: Rillaboom
+|detailschange|p1a: Gengar|Gengar-Mega, L50, M, shiny
+|-mega|p1a: Gengar|Gengar|Gengarite
+|move|p2b: Indeedee-F|Helping Hand|p2a: Armarouge
+|-singleturn|p2a: Armarouge|Helping Hand|[of] p2b: Indeedee-F
+|move|p1a: Gengar|Protect|p1a: Gengar
+|-singleturn|p1a: Gengar|Protect
+|move|p2a: Armarouge|Armor Cannon|p1b: Rillaboom
+|-supereffective|p1b: Rillaboom|1
+|-damage|p1b: Rillaboom|0 fnt
+|-unboost|p2a: Armarouge|def|1
+|-unboost|p2a: Armarouge|spd|1
+|faint|p1b: Rillaboom
+|-damage|p2a: Armarouge|90/100|[from] item: Life Orb
+|
+|-heal|p2a: Armarouge|96/100|[from] Grassy Terrain
+|upkeep
+|
+|t:|1798693152
+|switch|p1b: Sableye|Sableye, L50, F|100/100
+|turn|2
+|
+|t:|1798693161
+|move|p1b: Sableye|Fake Out|p2a: Armarouge
+|-damage|p2a: Armarouge|86/100
+|move|p2b: Indeedee-F|Follow Me|p2b: Indeedee-F
+|-singleturn|p2b: Indeedee-F|move: Follow Me
+|move|p1a: Gengar|Perish Song|p1a: Gengar
+|-start|p1a: Gengar|perish3|[silent]
+|-start|p1b: Sableye|perish3|[silent]
+|-start|p2a: Armarouge|perish3|[silent]
+|-start|p2b: Indeedee-F|perish3|[silent]
+|-fieldactivate|move: Perish Song
+|cant|p2a: Armarouge|flinch
+|
+|-heal|p2a: Armarouge|92/100|[from] Grassy Terrain
+|-start|p1a: Gengar|perish3
+|-start|p2b: Indeedee-F|perish3
+|-start|p2a: Armarouge|perish3
+|-start|p1b: Sableye|perish3
+|upkeep
+|turn|3
+|
+|t:|1798693189
+|move|p1a: Gengar|Protect|p1a: Gengar
+|-singleturn|p1a: Gengar|Protect
+|move|p1b: Sableye|Disable|p2a: Armarouge
+|-start|p2a: Armarouge|Disable|Armor Cannon
+|move|p2b: Indeedee-F|Psychic|p1a: Gengar
+|-activate|p1a: Gengar|move: Protect
+|move|p2a: Armarouge|Expanding Force|p1a: Gengar
+|-activate|p1a: Gengar|move: Protect
+|
+|-heal|p2a: Armarouge|98/100|[from] Grassy Terrain
+|-start|p1a: Gengar|perish2
+|-start|p2b: Indeedee-F|perish2
+|-start|p2a: Armarouge|perish2
+|-start|p1b: Sableye|perish2
+|upkeep
+|turn|4
+|
+|t:|1798693237
+|move|p1b: Sableye|Disable|p2b: Indeedee-F
+|-start|p2b: Indeedee-F|Disable|Psychic
+|move|p1a: Gengar|Shadow Ball|p2a: Armarouge
+|-supereffective|p2a: Armarouge|1
+|-damage|p2a: Armarouge|0 fnt
+|faint|p2a: Armarouge
+|cant|p2b: Indeedee-F|Disable|Psychic
+|
+|-start|p1a: Gengar|perish1
+|-start|p2b: Indeedee-F|perish1
+|-start|p1b: Sableye|perish1
+|upkeep
+|
+|t:|1798693253
+|switch|p2a: Raichu|Raichu, L50, M|100/100
+|turn|5
+|
+|t:|1798693269
+|switch|p1b: Snorlax|Snorlax, L50, F|100/100
+|detailschange|p2a: Raichu|Raichu-Mega-Y, L50, M
+|-mega|p2a: Raichu|Raichu|Raichunite Y
+|move|p2b: Indeedee-F|Helping Hand|p2a: Raichu
+|-singleturn|p2a: Raichu|Helping Hand|[of] p2b: Indeedee-F
+|move|p2a: Raichu|Zap Cannon|p1a: Gengar
+|-damage|p1a: Gengar|2/100
+|-status|p1a: Gengar|par
+|move|p1a: Gengar|Shadow Ball|p2a: Raichu
+|-damage|p2a: Raichu|43/100
+|
+|-heal|p2a: Raichu|49/100|[from] Grassy Terrain
+|-heal|p1a: Gengar|8/100 par|[from] Grassy Terrain
+|-start|p2b: Indeedee-F|perish0
+|-start|p1a: Gengar|perish0
+|-fieldend|move: Grassy Terrain
+|upkeep
+|faint|p2b: Indeedee-F
+|faint|p1a: Gengar
+|
+|t:|1798693285
+|switch|p1a: Sableye|Sableye, L50, F|100/100
+|switch|p2b: Sneasler|Sneasler, L50, F|100/100
+|turn|6
+|
+|t:|1798693300
+|move|p2a: Raichu|Protect|p2a: Raichu
+|-singleturn|p2a: Raichu|Protect
+|move|p1a: Sableye|Fake Out|p2b: Sneasler
+|-damage|p2b: Sneasler|87/100
+|cant|p2b: Sneasler|flinch
+|move|p1b: Snorlax|Yawn|p2b: Sneasler
+|-start|p2b: Sneasler|move: Yawn|[of] p1b: Snorlax
+|
+|upkeep
+|turn|7
+|
+|t:|1798693314
+|move|p1a: Sableye|Detect|p1a: Sableye
+|-singleturn|p1a: Sableye|Protect
+|move|p1b: Snorlax|Protect|p1b: Snorlax
+|-singleturn|p1b: Snorlax|Protect
+|move|p2a: Raichu|Focus Blast|p1b: Snorlax
+|-activate|p1b: Snorlax|move: Protect
+|move|p2b: Sneasler|Close Combat|p1b: Snorlax
+|-activate|p1b: Snorlax|move: Protect
+|
+|-end|p2b: Sneasler|move: Yawn|[silent]
+|-status|p2b: Sneasler|slp
+|upkeep
+|turn|8
+|
+|t:|1798693331
+|move|p1a: Sableye|Disable|p2a: Raichu
+|-start|p2a: Raichu|Disable|Focus Blast
+|cant|p2a: Raichu|Disable|Focus Blast
+|cant|p2b: Sneasler|slp
+|move|p1b: Snorlax|Fissure|p2a: Raichu
+|-damage|p2a: Raichu|0 fnt
+|faint|p2a: Raichu
+|-ohko
+|
+|upkeep
+|turn|9
+|
+|t:|1798693344
+|move|p1a: Sableye|Disable|p2b: Sneasler
+|-start|p2b: Sneasler|Disable|Close Combat
+|cant|p2b: Sneasler|slp
+|move|p1b: Snorlax|Fissure|p2b: Sneasler|[miss]
+|-miss|p1b: Snorlax|p2b: Sneasler
+|
+|upkeep
+|turn|10
+|
+|t:|1798693354
+|move|p1a: Sableye|Encore|p2b: Sneasler
+|-start|p2b: Sneasler|Encore
+|-curestatus|p2b: Sneasler|slp|[msg]
+|cant|p2b: Sneasler|Disable|Close Combat
+|move|p1b: Snorlax|Fissure|p2b: Sneasler|[miss]
+|-miss|p1b: Snorlax|p2b: Sneasler
+|
+|upkeep
+|turn|11
+|-message|p2 forfeited.
+|
+|win|p1
+

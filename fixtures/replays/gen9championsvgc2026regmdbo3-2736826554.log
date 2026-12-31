@@ -1,0 +1,137 @@
+|t:|1798692977
+|gametype|doubles
+|player|p1|p1|170|1599
+|player|p2|p2|265|1824
+|gen|9
+|tier|[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)
+|rated|
+|rule|Species Clause: Limit one of each Pokemon
+|rule|Item Clause: Limit 1 of each item
+|clearpoke
+|poke|p1|Floette-Eternal, L50, F|
+|poke|p1|Charizard, L50, M|
+|poke|p1|Kingambit, L50, M|
+|poke|p1|Basculegion, L50, M|
+|poke|p1|Whimsicott, L50, M|
+|poke|p1|Garchomp, L50, M|
+|poke|p2|Ninetales-Alola, L50, F|
+|poke|p2|Glimmora, L50, M|
+|poke|p2|Raichu, L50, M|
+|poke|p2|Kingambit, L50, M|
+|poke|p2|Ceruledge, L50, M|
+|poke|p2|Staraptor, L50, M|
+|teampreview|4
+|showteam|p1|Floette-Eternal||Floettite|FlowerVeil|Moonblast,DazzlingGleam,LightofRuin,Protect|Modest||F|||50|]Charizard||CharizarditeY|Blaze|HeatWave,WeatherBall,AncientPower,Protect|Timid||M|||50|]Kingambit||OccaBerry|Defiant|KowtowCleave,SuckerPunch,IronHead,LowKick|Adamant||M|||50|]Basculegion||LifeOrb|Adaptability|WaveCrash,LastRespects,AquaJet,Protect|Adamant||M|||50|]Whimsicott||FocusSash|Prankster|Moonblast,Tailwind,Encore,Protect|Timid||M|||50|]Garchomp||SitrusBerry|RoughSkin|DragonClaw,Earthquake,RockSlide,Protect|Jolly||M|||50|
+|showteam|p2|Ninetales-Alola||NeverMeltIce|SnowWarning|Blizzard,FreezeDry,Encore,Protect|Modest||F|||50|]Glimmora||FocusSash|ToxicDebris|EarthPower,SludgeBomb,PowerGem,SpikyShield|Modest||M|||50|]Raichu||RaichuniteY|LightningRod|ZapCannon,FocusBlast,FakeOut,Protect|Timid||M|||50|]Kingambit||BlackGlasses|Defiant|SuckerPunch,IronHead,KowtowCleave,Protect|Adamant||M|||50|]Ceruledge||SitrusBerry|FlashFire|AllySwitch,BitterBlade,ShadowSneak,Protect|Adamant||M|||50|]Staraptor||Staraptite|Intimidate|CloseCombat,Tailwind,BraveBird,Protect|Jolly||M|||50|
+|
+|t:|1798692985
+|teamsize|p1|4
+|teamsize|p2|4
+|start
+|switch|p1a: Floette-Eternal|Floette-Eternal, L50, F|100/100
+|switch|p1b: Whimsicott|Whimsicott, L50, M|100/100
+|switch|p2a: Glimmora|Glimmora, L50, M|100/100
+|switch|p2b: Ceruledge|Ceruledge, L50, M|100/100
+|turn|1
+|
+|t:|1798692987
+|detailschange|p1a: Floette-Eternal|Floette-Mega, L50, F
+|-mega|p1a: Floette-Eternal|Floette|Floettite
+|-ability|p1a: Floette-Eternal|Fairy Aura
+|move|p1b: Whimsicott|Moonblast|p2a: Glimmora
+|-resisted|p2a: Glimmora|1
+|-damage|p2a: Glimmora|73/100
+|move|p1a: Floette-Eternal|Light of Ruin|p2a: Glimmora
+|-resisted|p2a: Glimmora|1
+|-damage|p2a: Glimmora|3/100
+|-damage|p1a: Floette-Eternal|59/100|[from] Recoil
+|move|p2a: Glimmora|Sludge Bomb|p1a: Floette-Eternal
+|-supereffective|p1a: Floette-Eternal|1
+|-damage|p1a: Floette-Eternal|0 fnt
+|faint|p1a: Floette-Eternal
+|move|p2b: Ceruledge|Bitter Blade|p1b: Whimsicott
+|-supereffective|p1b: Whimsicott|1
+|-enditem|p1b: Whimsicott|Focus Sash
+|-damage|p1b: Whimsicott|1/100
+|
+|upkeep
+|
+|t:|1798692988
+|switch|p1a: Kingambit|Kingambit, L50, M|100/100
+|turn|2
+|
+|t:|1798692990
+|move|p1b: Whimsicott|Protect|p1b: Whimsicott
+|-singleturn|p1b: Whimsicott|Protect
+|move|p2b: Ceruledge|Shadow Sneak|p1b: Whimsicott
+|-activate|p1b: Whimsicott|move: Protect
+|move|p2a: Glimmora|Earth Power|p1a: Kingambit
+|-supereffective|p1a: Kingambit|1
+|-damage|p1a: Kingambit|27/100
+|move|p1a: Kingambit|Kowtow Cleave|p2b: Ceruledge
+|-supereffective|p2b: Ceruledge|1
+|-damage|p2b: Ceruledge|0 fnt
+|faint|p2b: Ceruledge
+|
+|upkeep
+|
+|t:|1798692993
+|switch|p2b: Staraptor|Staraptor, L50, M|100/100
+|-ability|p2b: Staraptor|Intimidate|boost
+|-unboost|p1a: Kingambit|atk|1
+|-ability|p1a: Kingambit|Defiant|boost
+|-boost|p1a: Kingambit|atk|2
+|-unboost|p1b: Whimsicott|atk|1
+|turn|3
+|
+|t:|1798692995
+|detailschange|p2b: Staraptor|Staraptor-Mega, L50, M
+|-mega|p2b: Staraptor|Staraptor|Staraptite
+|move|p1a: Kingambit|Sucker Punch|p2b: Staraptor
+|-resisted|p2b: Staraptor|1
+|-damage|p2b: Staraptor|70/100
+|move|p1b: Whimsicott|Moonblast|p2b: Staraptor
+|-supereffective|p2b: Staraptor|1
+|-damage|p2b: Staraptor|0 fnt
+|faint|p2b: Staraptor
+|move|p2a: Glimmora|Earth Power|p1a: Kingambit
+|-supereffective|p1a: Kingambit|1
+|-damage|p1a: Kingambit|0 fnt
+|faint|p1a: Kingambit
+|
+|upkeep
+|
+|t:|1798692996
+|switch|p2b: Kingambit|Kingambit, L50, M|100/100
+|switch|p1a: Basculegion|Basculegion, L50, M|100/100
+|turn|4
+|
+|t:|1798693001
+|move|p1b: Whimsicott|Moonblast|p2b: Kingambit
+|-damage|p2b: Kingambit|67/100
+|-unboost|p2b: Kingambit|spa|1
+|-ability|p2b: Kingambit|Defiant|boost
+|-boost|p2b: Kingambit|atk|2
+|move|p1a: Basculegion|Wave Crash|p2b: Kingambit
+|-damage|p2b: Kingambit|0 fnt
+|faint|p2b: Kingambit
+|-damage|p1a: Basculegion|76/100|[from] Recoil
+|-damage|p1a: Basculegion|67/100|[from] item: Life Orb
+|move|p2a: Glimmora|Power Gem|p1b: Whimsicott
+|-damage|p1b: Whimsicott|0 fnt
+|faint|p1b: Whimsicott
+|
+|upkeep
+|turn|5
+|
+|t:|1798693003
+|move|p1a: Basculegion|Aqua Jet|p2a: Glimmora
+|-supereffective|p2a: Glimmora|1
+|-damage|p2a: Glimmora|0 fnt
+|-activate|p2a: Glimmora|ability: Toxic Debris
+|-sidestart|p1: p1|move: Toxic Spikes
+|faint|p2a: Glimmora
+|-damage|p1a: Basculegion|57/100|[from] item: Life Orb
+|
+|win|p1
+

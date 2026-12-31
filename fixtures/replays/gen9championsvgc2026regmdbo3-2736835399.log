@@ -1,0 +1,226 @@
+|t:|1798694789
+|gametype|doubles
+|player|p1|p1|hilbert|1183
+|player|p2|p2|corbeau|1179
+|gen|9
+|tier|[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)
+|rated|
+|rule|Species Clause: Limit one of each Pokemon
+|rule|Item Clause: Limit 1 of each item
+|clearpoke
+|poke|p1|Sneasler, L50, F|
+|poke|p1|Tsareena, L50, F, shiny|
+|poke|p1|Basculegion, L50, M|
+|poke|p1|Ninetales-Alola, L50, F|
+|poke|p1|Raichu, L50, M|
+|poke|p1|Incineroar, L50, F|
+|poke|p2|Golisopod, L50, F|
+|poke|p2|Annihilape, L50, M|
+|poke|p2|Farigiraf, L50, F|
+|poke|p2|Charizard, L50, F|
+|poke|p2|Venusaur, L50, F|
+|poke|p2|Garchomp, L50, F|
+|teampreview|4
+|showteam|p1|Sneasler||WhiteHerb|Unburden|CloseCombat,DireClaw,FakeOut,Protect|Jolly||F|||50|]Tsareena||Leftovers|QueenlyMajesty|LowKick,Protect,SeedBomb,Uturn|Jolly||F|||50|]Basculegion||ChoiceScarf|Adaptability|WaveCrash,LastRespects,AquaJet,FlipTurn|Jolly||M|||50|]Ninetales-Alola||LightClay|SnowWarning|FreezeDry,Moonblast,AuroraVeil,Protect|Timid||F|||50|]Raichu||RaichuniteY|LightningRod|ZapCannon,FocusBlast,FakeOut,Protect|Timid||M|||50|]Incineroar||ChopleBerry|Intimidate|FakeOut,PartingShot,DarkestLariat,FlareBlitz|Careful||F|||50|
+|showteam|p2|Golisopod||Golisopite|EmergencyExit|LeechLife,IronHead,SuckerPunch,Protect|Adamant||F|||50|]Annihilape||AssaultVest|Defiant|RageFist,PhantomForce,DrainPunch,IcePunch|Brave||M|||50|]Farigiraf||SitrusBerry|ArmorTail|Protect,TrickRoom,Psychic,HelpingHand|Sassy||F|||50|]Charizard||CharizarditeY|Blaze|HeatWave,WeatherBall,AncientPower,Protect|Modest||F|||50|]Venusaur||FocusSash|Chlorophyll|SleepPowder,LeafStorm,SludgeBomb,Protect|Timid||F|||50|]Garchomp||LifeOrb|RoughSkin|RockSlide,DragonClaw,StompingTantrum,Protect|Jolly||F|||50|
+|
+|t:|1798694828
+|teamsize|p1|4
+|teamsize|p2|4
+|start
+|switch|p1a: Tsareena|Tsareena, L50, F, shiny|100/100
+|switch|p1b: Basculegion|Basculegion, L50, M|100/100
+|switch|p2a: Annihilape|Annihilape, L50, M|100/100
+|switch|p2b: Golisopod|Golisopod, L50, F|100/100
+|turn|1
+|
+|t:|1798694870
+|detailschange|p2b: Golisopod|Golisopod-Mega, L50, F
+|-mega|p2b: Golisopod|Golisopod|Golisopite
+|move|p1a: Tsareena|Protect|p1a: Tsareena
+|-singleturn|p1a: Tsareena|Protect
+|move|p1b: Basculegion|Flip Turn|p2b: Golisopod
+|-damage|p2b: Golisopod|79/100
+|
+|t:|1798694876
+|switch|p1b: Raichu|Raichu, L50, M|100/100|[from] Flip Turn
+|move|p2a: Annihilape|Rage Fist|p1b: Raichu
+|-damage|p1b: Raichu|52/100
+|move|p2b: Golisopod|Leech Life|p1a: Tsareena
+|-activate|p1a: Tsareena|move: Protect
+|
+|upkeep
+|turn|2
+|
+|t:|1798694902
+|switch|p2a: Garchomp|Garchomp, L50, F|100/100
+|detailschange|p1b: Raichu|Raichu-Mega-Y, L50, M
+|-mega|p1b: Raichu|Raichu|Raichunite Y
+|move|p2b: Golisopod|Protect|p2b: Golisopod
+|-singleturn|p2b: Golisopod|Protect
+|move|p1b: Raichu|Zap Cannon|p2a: Garchomp
+|-immune|p2a: Garchomp
+|move|p1a: Tsareena|U-turn|p2b: Golisopod
+|-activate|p2b: Golisopod|move: Protect
+|
+|upkeep
+|turn|3
+|
+|t:|1798694919
+|switch|p1b: Incineroar|Incineroar, L50, F|100/100
+|-ability|p1b: Incineroar|Intimidate|boost
+|-unboost|p2a: Garchomp|atk|1
+|-unboost|p2b: Golisopod|atk|1
+|move|p2a: Garchomp|Dragon Claw|p1b: Incineroar
+|-damage|p1b: Incineroar|69/100
+|-damage|p2a: Garchomp|90/100|[from] item: Life Orb
+|move|p1a: Tsareena|U-turn|p2b: Golisopod
+|-resisted|p2b: Golisopod|1
+|-damage|p2b: Golisopod|71/100
+|
+|t:|1798694929
+|switch|p1a: Basculegion|Basculegion, L50, M|100/100|[from] U-turn
+|move|p2b: Golisopod|Leech Life|p1a: Basculegion
+|-resisted|p1a: Basculegion|1
+|-damage|p1a: Basculegion|77/100
+|-heal|p2b: Golisopod|84/100|[from] drain|[of] p1a: Basculegion
+|
+|upkeep
+|turn|4
+|
+|t:|1798694963
+|switch|p1b: Tsareena|Tsareena, L50, F, shiny|100/100
+|switch|p2b: Farigiraf|Farigiraf, L50, F|100/100
+|move|p1a: Basculegion|Flip Turn|p2a: Garchomp
+|-damage|p2a: Garchomp|55/100
+|-damage|p1a: Basculegion|65/100|[from] ability: Rough Skin|[of] p2a: Garchomp
+|
+|t:|1798694971
+|switch|p1a: Incineroar|Incineroar, L50, F|69/100|[from] Flip Turn
+|-ability|p1a: Incineroar|Intimidate|boost
+|-unboost|p2a: Garchomp|atk|1
+|-unboost|p2b: Farigiraf|atk|1
+|move|p2a: Garchomp|Stomping Tantrum|p1b: Tsareena
+|-resisted|p1b: Tsareena|1
+|-damage|p1b: Tsareena|85/100
+|-damage|p2a: Garchomp|46/100|[from] item: Life Orb
+|
+|-heal|p1b: Tsareena|91/100|[from] item: Leftovers
+|upkeep
+|turn|5
+|
+|t:|1798694994
+|switch|p2a: Annihilape|Annihilape, L50, M|100/100
+|move|p1b: Tsareena|U-turn|p2b: Farigiraf
+|-supereffective|p2b: Farigiraf|1
+|-damage|p2b: Farigiraf|61/100
+|
+|t:|1798695008
+|switch|p1b: Raichu|Raichu-Mega-Y, L50, M|52/100|[from] U-turn
+|move|p1a: Incineroar|Darkest Lariat|p2b: Farigiraf
+|-supereffective|p2b: Farigiraf|1
+|-damage|p2b: Farigiraf|5/100
+|-enditem|p2b: Farigiraf|Sitrus Berry|[eat]
+|-heal|p2b: Farigiraf|30/100|[from] item: Sitrus Berry
+|move|p2b: Farigiraf|Trick Room|p2b: Farigiraf
+|-fieldstart|move: Trick Room|[of] p2b: Farigiraf
+|
+|upkeep
+|turn|6
+|
+|t:|1798695029
+|move|p1b: Raichu|Protect|p1b: Raichu
+|-singleturn|p1b: Raichu|Protect
+|move|p2b: Farigiraf|Psychic|p1a: Incineroar
+|-immune|p1a: Incineroar
+|move|p1a: Incineroar|Darkest Lariat|p2b: Farigiraf
+|-supereffective|p2b: Farigiraf|1
+|-damage|p2b: Farigiraf|0 fnt
+|faint|p2b: Farigiraf
+|move|p2a: Annihilape|Phantom Force||[still]
+|-prepare|p2a: Annihilape|Phantom Force
+|
+|upkeep
+|
+|t:|1798695037
+|switch|p2b: Garchomp|Garchomp, L50, F|46/100
+|turn|7
+|
+|t:|1798695056
+|switch|p1b: Tsareena|Tsareena, L50, F, shiny|91/100
+|move|p1a: Incineroar|Parting Shot|p2b: Garchomp
+|-unboost|p2b: Garchomp|atk|1
+|-unboost|p2b: Garchomp|spa|1
+|
+|t:|1798695062
+|switch|p1a: Basculegion|Basculegion, L50, M|65/100|[from] Parting Shot
+|move|p2a: Annihilape|Phantom Force|p1b: Tsareena|[from] lockedmove
+|-damage|p1b: Tsareena|36/100
+|move|p2b: Garchomp|Stomping Tantrum|p1a: Basculegion
+|-damage|p1a: Basculegion|27/100
+|-damage|p2b: Garchomp|36/100|[from] item: Life Orb
+|
+|-heal|p1b: Tsareena|42/100|[from] item: Leftovers
+|upkeep
+|turn|8
+|
+|t:|1798695096
+|switch|p1b: Incineroar|Incineroar, L50, F|69/100
+|-ability|p1b: Incineroar|Intimidate|boost
+|-unboost|p2a: Annihilape|atk|1
+|-ability|p2a: Annihilape|Defiant|boost
+|-boost|p2a: Annihilape|atk|2
+|-unboost|p2b: Garchomp|atk|1
+|switch|p2b: Golisopod|Golisopod-Mega, L50, F|84/100
+|move|p1a: Basculegion|Aqua Jet|p2b: Golisopod
+|-damage|p2b: Golisopod|67/100
+|move|p2a: Annihilape|Rage Fist|p1a: Basculegion
+|-supereffective|p1a: Basculegion|1
+|-damage|p1a: Basculegion|0 fnt
+|faint|p1a: Basculegion
+|
+|upkeep
+|
+|t:|1798695141
+|switch|p1a: Tsareena|Tsareena, L50, F, shiny|42/100
+|turn|9
+|
+|t:|1798695150
+|move|p1a: Tsareena|Protect|p1a: Tsareena
+|-singleturn|p1a: Tsareena|Protect
+|move|p1b: Incineroar|Fake Out|p2b: Golisopod
+|-resisted|p2b: Golisopod|1
+|-damage|p2b: Golisopod|64/100
+|cant|p2b: Golisopod|flinch
+|move|p2a: Annihilape|Drain Punch|p1b: Incineroar
+|-supereffective|p1b: Incineroar|1
+|-enditem|p1b: Incineroar|Chople Berry|[eat]
+|-enditem|p1b: Incineroar|Chople Berry|[weaken]
+|-damage|p1b: Incineroar|18/100
+|
+|-heal|p1a: Tsareena|48/100|[from] item: Leftovers
+|-fieldend|move: Trick Room
+|upkeep
+|turn|10
+|
+|t:|1798695190
+|move|p1a: Tsareena|U-turn|p2b: Golisopod
+|-resisted|p2b: Golisopod|1
+|-damage|p2b: Golisopod|56/100
+|
+|t:|1798695193
+|switch|p1a: Raichu|Raichu-Mega-Y, L50, M|52/100|[from] U-turn
+|move|p2a: Annihilape|Drain Punch|p1b: Incineroar
+|-supereffective|p1b: Incineroar|1
+|-damage|p1b: Incineroar|0 fnt
+|faint|p1b: Incineroar
+|move|p2b: Golisopod|Leech Life|p1a: Raichu
+|-damage|p1a: Raichu|0 fnt
+|-heal|p2b: Golisopod|80/100|[from] drain|[of] p1a: Raichu
+|faint|p1a: Raichu
+|
+|upkeep
+|-message|p1 forfeited the series.
+|
+|win|p2
+

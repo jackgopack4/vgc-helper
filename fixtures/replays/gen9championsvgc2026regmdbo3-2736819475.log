@@ -1,0 +1,73 @@
+|t:|1798691597
+|gametype|doubles
+|player|p1|p1|cynthia-gen4|1291
+|player|p2|p2|miku-ground|1289
+|gen|9
+|tier|[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)
+|rated|
+|rule|Species Clause: Limit one of each Pokemon
+|rule|Item Clause: Limit 1 of each item
+|clearpoke
+|poke|p1|Tyranitar, L50, M|
+|poke|p1|Salamence, L50, F|
+|poke|p1|Excadrill, L50, M|
+|poke|p1|Sinistcha, L50|
+|poke|p1|Sneasler, L50, F|
+|poke|p1|Milotic, L50, M|
+|poke|p2|Regidrago, L50|
+|poke|p2|Whimsicott, L50, F|
+|poke|p2|Heatran, L50, F|
+|poke|p2|Gengar, L50, F|
+|poke|p2|Sneasler, L50, M|
+|poke|p2|Rillaboom, L50, M|
+|teampreview|4
+|showteam|p1|Tyranitar||Tyranitarite|SandStream|RockSlide,KnockOff,DragonDance,Protect|Jolly||M|||50|]Salamence||Salamencite|Intimidate|HyperVoice,DracoMeteor,Tailwind,Protect|Timid||F|||50|]Excadrill||FocusSash|SandRush|HighHorsepower,IronHead,RockSlide,Protect|Adamant||M|||50|]Sinistcha||RockyHelmet|Hospitality|MatchaGotcha,RagePowder,Protect,StrengthSap|Bold|||||50|]Sneasler||AssaultVest|PoisonTouch|FakeOut,CloseCombat,GunkShot,RockTomb|Jolly||F|||50|]Milotic||SitrusBerry|Competitive|Scald,IceBeam,IcyWind,Protect|Calm||M|||50|
+|showteam|p2|Regidrago||DragonFang|DragonsMaw|DragonEnergy,DracoMeteor,Protect,EarthPower|Modest|||||50|]Whimsicott||FocusSash|Prankster|Tailwind,Moonblast,Protect,Encore|Timid||F|||50|]Heatran||LifeOrb|FlashFire|HeatWave,EarthPower,Protect,FlashCannon|Modest||F|||50|]Gengar||Gengarite|CursedBody|Disable,ShadowBall,SludgeBomb,Protect|Timid||F|||50|]Sneasler||WhiteHerb|Unburden|CloseCombat,DireClaw,Protect,FakeOut|Jolly||M|||50|]Rillaboom||AssaultVest|GrassySurge|WoodHammer,HighHorsepower,GrassyGlide,FakeOut|Adamant||M|||50|
+|
+|t:|1798691619
+|teamsize|p1|4
+|teamsize|p2|4
+|start
+|switch|p1a: Sneasler|Sneasler, L50, F|100/100
+|switch|p1b: Salamence|Salamence, L50, F|100/100
+|switch|p2a: Sneasler|Sneasler, L50, M|100/100
+|switch|p2b: Whimsicott|Whimsicott, L50, F|100/100
+|-ability|p1b: Salamence|Intimidate|boost
+|-unboost|p2a: Sneasler|atk|1
+|-unboost|p2b: Whimsicott|atk|1
+|-enditem|p2a: Sneasler|White Herb
+|-clearnegativeboost|p2a: Sneasler|[silent]
+|turn|1
+|
+|t:|1798691656
+|detailschange|p1b: Salamence|Salamence-Mega, L50, F
+|-mega|p1b: Salamence|Salamence|Salamencite
+|move|p2a: Sneasler|Fake Out|p1b: Salamence
+|-damage|p1b: Salamence|89/100
+|move|p2b: Whimsicott|Tailwind|p2b: Whimsicott
+|-sidestart|p2: p2|move: Tailwind
+|move|p1a: Sneasler|Rock Tomb|p2b: Whimsicott
+|-damage|p2b: Whimsicott|71/100
+|-unboost|p2b: Whimsicott|spe|1
+|cant|p1b: Salamence|flinch
+|
+|upkeep
+|turn|2
+|
+|t:|1798691677
+|move|p2a: Sneasler|Dire Claw|p1b: Salamence
+|-damage|p1b: Salamence|57/100
+|-status|p1b: Salamence|slp
+|move|p2b: Whimsicott|Moonblast|p1b: Salamence
+|-supereffective|p1b: Salamence|1
+|-damage|p1b: Salamence|0 fnt
+|faint|p1b: Salamence
+|move|p1a: Sneasler|Gunk Shot|p2b: Whimsicott|[miss]
+|-miss|p1a: Sneasler|p2b: Whimsicott
+|
+|upkeep
+|-message|p1 forfeited.
+|
+|win|p2
+|player|p1|p1
+

@@ -1,0 +1,70 @@
+|t:|1798690956
+|gametype|doubles
+|player|p1|p1|169|1166
+|player|p2|p2|sage|1200
+|gen|9
+|tier|[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)
+|rated|
+|rule|Species Clause: Limit one of each Pokemon
+|rule|Item Clause: Limit 1 of each item
+|clearpoke
+|poke|p1|Basculegion, L50, M|
+|poke|p1|Heatran, L50, M|
+|poke|p1|Kingambit, L50, F|
+|poke|p1|Rillaboom, L50, M|
+|poke|p1|Salamence, L50, F|
+|poke|p1|Sneasler, L50, M|
+|poke|p2|Gengar, L50, M, shiny|
+|poke|p2|Incineroar, L50, F|
+|poke|p2|Rillaboom, L50, M|
+|poke|p2|Sableye, L50, M|
+|poke|p2|Primarina, L50, M|
+|poke|p2|Snorlax, L50, F|
+|teampreview|4
+|showteam|p1|Basculegion||ChoiceScarf|Adaptability|WaveCrash,LastRespects,FlipTurn,AquaJet|Jolly||M|||50|]Heatran||ShucaBerry|FlashFire|MagmaStorm,EarthPower,Substitute,Protect|Modest||M|||50|]Kingambit||LifeOrb|Defiant|SuckerPunch,KowtowCleave,SwordsDance,Protect|Adamant||F|||50|]Rillaboom||AssaultVest|GrassySurge|WoodHammer,HighHorsepower,GrassyGlide,FakeOut|Adamant||M|||50|]Salamence||Salamencite|Intimidate|DracoMeteor,HyperVoice,Tailwind,Protect|Timid||F|||50|]Sneasler||WhiteHerb|Unburden|CloseCombat,DireClaw,FakeOut,Protect|Adamant||M|||50|
+|showteam|p2|Gengar||Gengarite|CursedBody|Protect,PerishSong,Disable,ShadowBall|Timid||M|||50|]Incineroar||LumBerry|Intimidate|Protect,FakeOut,DarkestLariat,PartingShot|Sassy||F|||50|]Rillaboom||AssaultVest|GrassySurge|FakeOut,GrassyGlide,HighHorsepower,Uturn|Relaxed||M|||50|]Sableye||FocusSash|Prankster|Detect,FakeOut,Encore,Disable|Impish||M|||50|]Primarina||SitrusBerry|Torrent|Protect,PerishSong,FlipTurn,Moonblast|Sassy||M|||50|]Snorlax||Leftovers|ThickFat|Protect,Yawn,Fissure,BodyPress|Relaxed||F|||50|
+|
+|t:|1798691067
+|teamsize|p1|4
+|teamsize|p2|4
+|start
+|switch|p1a: Rillaboom|Rillaboom, L50, M|100/100
+|switch|p1b: Salamence|Salamence, L50, F|100/100
+|switch|p2a: Gengar|Gengar, L50, M, shiny|100/100
+|switch|p2b: Sableye|Sableye, L50, M|100/100
+|-ability|p1b: Salamence|Intimidate|boost
+|-unboost|p2a: Gengar|atk|1
+|-unboost|p2b: Sableye|atk|1
+|-fieldstart|move: Grassy Terrain|[from] ability: Grassy Surge|[of] p1a: Rillaboom
+|turn|1
+|
+|t:|1798691097
+|detailschange|p2a: Gengar|Gengar-Mega, L50, M, shiny
+|-mega|p2a: Gengar|Gengar|Gengarite
+|detailschange|p1b: Salamence|Salamence-Mega, L50, F
+|-mega|p1b: Salamence|Salamence|Salamencite
+|move|p2b: Sableye|Fake Out|p1b: Salamence
+|-damage|p1b: Salamence|95/100
+|move|p2a: Gengar|Perish Song|p2a: Gengar
+|-start|p1a: Rillaboom|perish3|[silent]
+|-start|p1b: Salamence|perish3|[silent]
+|-start|p2a: Gengar|perish3|[silent]
+|-start|p2b: Sableye|perish3|[silent]
+|-fieldactivate|move: Perish Song
+|cant|p1b: Salamence|flinch
+|move|p1a: Rillaboom|Wood Hammer|p2b: Sableye
+|-damage|p2b: Sableye|23/100
+|-damage|p1a: Rillaboom|78/100|[from] Recoil
+|
+|-heal|p1a: Rillaboom|84/100|[from] Grassy Terrain
+|-heal|p2b: Sableye|29/100|[from] Grassy Terrain
+|-start|p2a: Gengar|perish3
+|-start|p1b: Salamence|perish3
+|-start|p1a: Rillaboom|perish3
+|-start|p2b: Sableye|perish3
+|upkeep
+|turn|2
+|-message|p1 forfeited.
+|
+|win|p2
+

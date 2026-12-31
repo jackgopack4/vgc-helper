@@ -1,0 +1,105 @@
+|t:|1798688879
+|gametype|doubles
+|player|p1|p1|169|1091
+|player|p2|p2|hiker-gen4|1180
+|gen|9
+|tier|[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)
+|rated|
+|rule|Species Clause: Limit one of each Pokemon
+|rule|Item Clause: Limit 1 of each item
+|clearpoke
+|poke|p1|Archaludon, L50, M|
+|poke|p1|Raichu, L50, M|
+|poke|p1|Sneasler, L50, M|
+|poke|p1|Sinistcha-Masterpiece, L50|
+|poke|p1|Grimmsnarl, L50, M|
+|poke|p1|Pelipper, L50, M|
+|poke|p2|Charizard, L50, F, shiny|
+|poke|p2|Venusaur, L50, M, shiny|
+|poke|p2|Sylveon, L50, M|
+|poke|p2|Farigiraf, L50, F|
+|poke|p2|Mudsdale, L50, M, shiny|
+|poke|p2|Kangaskhan, L50, F|
+|teampreview|4
+|showteam|p1|Archaludon||AssaultVest|Stamina|FlashCannon,DragonPulse,ElectroShot,Thunderbolt|Modest||M|||50|]Raichu||RaichuniteX|LightningRod|VoltTackle,BrickBreak,FakeOut,Feint|Jolly||M|||50|]Sneasler||ElectricSeed|Unburden|CloseCombat,DireClaw,SwordsDance,Protect|Jolly||M|||50|]Sinistcha-Masterpiece||RockyHelmet|Hospitality|MatchaGotcha,RagePowder,LifeDew,TrickRoom|Bold|||||50|]Grimmsnarl||LightClay|Prankster|SpiritBreak,LightScreen,Reflect,PartingShot|Careful||M|||50|]Pelipper||FocusSash|Drizzle|WeatherBall,Hurricane,Tailwind,Protect|Modest||M|||50|
+|showteam|p2|Charizard||CharizarditeY|Blaze|HeatWave,ScorchingSands,WeatherBall,Protect|Modest||F|||50|]Venusaur||FocusSash|Chlorophyll|LeafStorm,SludgeBomb,SleepPowder,Protect|Timid||M|||50|]Sylveon||ChoiceSpecs|Pixilate|HyperVoice,Moonblast,HyperBeam,MysticalFire|Modest||M|||50|]Farigiraf||SitrusBerry|ArmorTail|TwinBeam,HelpingHand,TrickRoom,Protect|Modest||F|||50|]Mudsdale||AssaultVest|InnerFocus|HighHorsepower,RockSlide,HeavySlam,LowKick|Brave||M|||50|]Kangaskhan||Kangaskhanite|Scrappy|FakeOut,DoubleEdge,HammerArm,SuckerPunch|Adamant||F|||50|
+|
+|t:|1798688892
+|teamsize|p1|4
+|teamsize|p2|4
+|start
+|switch|p1a: Sneasler|Sneasler, L50, M|100/100
+|switch|p1b: Pelipper|Pelipper, L50, M|100/100
+|switch|p2a: Farigiraf|Farigiraf, L50, F|100/100
+|switch|p2b: Kangaskhan|Kangaskhan, L50, F|100/100
+|-weather|RainDance|[from] ability: Drizzle|[of] p1b: Pelipper
+|turn|1
+|
+|t:|1798688919
+|switch|p1a: Archaludon|Archaludon, L50, M|100/100
+|detailschange|p2b: Kangaskhan|Kangaskhan-Mega, L50, F
+|-mega|p2b: Kangaskhan|Kangaskhan|Kangaskhanite
+|move|p2a: Farigiraf|Helping Hand|p2b: Kangaskhan
+|-singleturn|p2b: Kangaskhan|Helping Hand|[of] p2a: Farigiraf
+|move|p2b: Kangaskhan|Double-Edge|p1b: Pelipper
+|-enditem|p1b: Pelipper|Focus Sash
+|-damage|p1b: Pelipper|1/100
+|-damage|p1b: Pelipper|0 fnt
+|faint|p1b: Pelipper
+|-hitcount|p1: Pelipper|2
+|-damage|p2b: Kangaskhan|78/100|[from] Recoil
+|
+|-weather|RainDance|[upkeep]
+|upkeep
+|
+|t:|1798688936
+|switch|p1b: Sneasler|Sneasler, L50, M|100/100
+|turn|2
+|
+|t:|1798688941
+|switch|p2b: Mudsdale|Mudsdale, L50, M, shiny|100/100
+|move|p1b: Sneasler|Protect|p1b: Sneasler
+|-singleturn|p1b: Sneasler|Protect
+|move|p1a: Archaludon|Electro Shot||[still]
+|-prepare|p1a: Archaludon|Electro Shot
+|-boost|p1a: Archaludon|spa|1
+|-anim|p1a: Archaludon|Electro Shot|p2a: Farigiraf
+|-damage|p2a: Farigiraf|42/100
+|-enditem|p2a: Farigiraf|Sitrus Berry|[eat]
+|-heal|p2a: Farigiraf|67/100|[from] item: Sitrus Berry
+|move|p2a: Farigiraf|Trick Room|p2a: Farigiraf
+|-fieldstart|move: Trick Room|[of] p2a: Farigiraf
+|
+|-weather|RainDance|[upkeep]
+|upkeep
+|turn|3
+|
+|t:|1798688963
+|move|p2b: Mudsdale|High Horsepower|p1a: Archaludon
+|-supereffective|p1a: Archaludon|1
+|-damage|p1a: Archaludon|26/100
+|-ability|p1a: Archaludon|Stamina|boost
+|-boost|p1a: Archaludon|def|1
+|move|p2a: Farigiraf|Twin Beam|p1b: Sneasler
+|-supereffective|p1b: Sneasler|2
+|-damage|p1b: Sneasler|22/100
+|-supereffective|p1b: Sneasler|2
+|-damage|p1b: Sneasler|0 fnt
+|faint|p1b: Sneasler
+|-hitcount|p1: Sneasler|2
+|move|p1a: Archaludon|Electro Shot||[still]
+|-prepare|p1a: Archaludon|Electro Shot
+|-boost|p1a: Archaludon|spa|1
+|-anim|p1a: Archaludon|Electro Shot|p2a: Farigiraf
+|-damage|p2a: Farigiraf|0 fnt
+|faint|p2a: Farigiraf
+|
+|-weather|RainDance|[upkeep]
+|upkeep
+|-message|p1 forfeited.
+|
+|win|p2
+|player|p1|p1
+|player|p2|p2
+|player|p2|p2|hiker-gen4|
+

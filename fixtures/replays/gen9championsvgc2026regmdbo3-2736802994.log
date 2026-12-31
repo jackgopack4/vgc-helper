@@ -1,0 +1,194 @@
+|t:|1798688481
+|gametype|doubles
+|player|p1|p1|swimmerf|1074
+|player|p2|p2|furisodegirl-black|1154
+|gen|9
+|tier|[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)
+|rated|
+|rule|Species Clause: Limit one of each Pokemon
+|rule|Item Clause: Limit 1 of each item
+|clearpoke
+|poke|p1|Gengar, L50, M|
+|poke|p1|Hippowdon, L50, M|
+|poke|p1|Altaria, L50, M|
+|poke|p1|Incineroar, L50, M|
+|poke|p1|Rillaboom, L50, F|
+|poke|p1|Milotic, L50, F|
+|poke|p2|Regieleki, L50|
+|poke|p2|Golisopod, L50, F, shiny|
+|poke|p2|Basculegion, L50, M|
+|poke|p2|Archaludon, L50, F, shiny|
+|poke|p2|Pelipper, L50, M, shiny|
+|poke|p2|Farigiraf, L50, F, shiny|
+|teampreview|4
+|showteam|p1|Gengar||Gengarite|CursedBody|Protect,ShadowBall,SludgeBomb,PerishSong|Modest||M|||50|]Hippowdon||Leftovers|SandStream|Protect,Yawn,HighHorsepower,StoneEdge|Careful||M|||50|]Altaria||HabanBerry|CloudNine|Protect,WillOWisp,PerishSong,IceBeam|Calm||M|||50|]Incineroar||Charcoal|Intimidate|Protect,PartingShot,FlareBlitz,FakeOut|Careful||M|||50|]Rillaboom||EjectButton|GrassySurge|FakeOut,GrassyGlide,WoodHammer,Protect|Adamant||F|||50|]Milotic||GrassySeed|Competitive|Protect,Coil,MuddyWater,Hypnosis|Calm||F|||50|
+|showteam|p2|Regieleki||FocusSash|Transistor|Electroweb,VoltSwitch,Thunderbolt,Protect|Timid|||||50|]Golisopod||Golisopite|EmergencyExit|IronHead,LeechLife,SuckerPunch,Protect|Adamant||F|||50|]Basculegion||ChoiceBand|SwiftSwim|WaveCrash,LastRespects,AquaJet,FlipTurn|Adamant||M|||50|]Archaludon||AssaultVest|Stamina|ElectroShot,DragonPulse,AuraSphere,Snarl|Bold||F|||50|]Pelipper||DampRock|Drizzle|Protect,WideGuard,Hurricane,WeatherBall|Bold||M|||50|]Farigiraf||SitrusBerry|ArmorTail|Psychic,HelpingHand,TrickRoom,Protect|Bold||F|||50|
+|
+|t:|1798688537
+|teamsize|p1|4
+|teamsize|p2|4
+|start
+|switch|p1a: Gengar|Gengar, L50, M|100/100
+|switch|p1b: Rillaboom|Rillaboom, L50, F|100/100
+|switch|p2a: Regieleki|Regieleki, L50|100/100
+|switch|p2b: Pelipper|Pelipper, L50, M, shiny|100/100
+|-fieldstart|move: Grassy Terrain|[from] ability: Grassy Surge|[of] p1b: Rillaboom
+|-weather|RainDance|[from] ability: Drizzle|[of] p2b: Pelipper
+|turn|1
+|
+|t:|1798688561
+|switch|p2b: Farigiraf|Farigiraf, L50, F, shiny|100/100
+|detailschange|p1a: Gengar|Gengar-Mega, L50, M
+|-mega|p1a: Gengar|Gengar|Gengarite
+|move|p1b: Rillaboom|Fake Out||[still]
+|cant|p2b: Farigiraf|ability: Armor Tail|Fake Out|[of] p1b: Rillaboom
+|move|p2a: Regieleki|Volt Switch|p1a: Gengar
+|-damage|p1a: Gengar|47/100
+|
+|t:|1798688569
+|switch|p2a: Pelipper|Pelipper, L50, M, shiny|100/100|[from] Volt Switch
+|move|p1a: Gengar|Perish Song|p1a: Gengar
+|-start|p1a: Gengar|perish3|[silent]
+|-start|p1b: Rillaboom|perish3|[silent]
+|-start|p2a: Pelipper|perish3|[silent]
+|-start|p2b: Farigiraf|perish3|[silent]
+|-fieldactivate|move: Perish Song
+|
+|-weather|RainDance|[upkeep]
+|-heal|p1a: Gengar|52/100|[from] Grassy Terrain
+|-start|p1a: Gengar|perish3
+|-start|p1b: Rillaboom|perish3
+|-start|p2a: Pelipper|perish3
+|-start|p2b: Farigiraf|perish3
+|upkeep
+|turn|2
+|
+|t:|1798688598
+|move|p1a: Gengar|Protect|p1a: Gengar
+|-singleturn|p1a: Gengar|Protect
+|move|p1b: Rillaboom|Protect|p1b: Rillaboom
+|-singleturn|p1b: Rillaboom|Protect
+|move|p2a: Pelipper|Hurricane|p1b: Rillaboom
+|-activate|p1b: Rillaboom|move: Protect
+|move|p2b: Farigiraf|Psychic|p1a: Gengar
+|-activate|p1a: Gengar|move: Protect
+|
+|-weather|RainDance|[upkeep]
+|-heal|p1a: Gengar|58/100|[from] Grassy Terrain
+|-start|p1a: Gengar|perish2
+|-start|p1b: Rillaboom|perish2
+|-start|p2a: Pelipper|perish2
+|-start|p2b: Farigiraf|perish2
+|upkeep
+|turn|3
+|
+|t:|1798688651
+|switch|p1a: Incineroar|Incineroar, L50, M|100/100
+|-ability|p1a: Incineroar|Intimidate|boost
+|-unboost|p2a: Pelipper|atk|1
+|-unboost|p2b: Farigiraf|atk|1
+|move|p2b: Farigiraf|Helping Hand|p2a: Pelipper
+|-singleturn|p2a: Pelipper|Helping Hand|[of] p2b: Farigiraf
+|move|p1b: Rillaboom|Wood Hammer|p2a: Pelipper
+|-damage|p2a: Pelipper|32/100
+|-damage|p1b: Rillaboom|82/100|[from] Recoil
+|move|p2a: Pelipper|Weather Ball|p1a: Incineroar
+|-supereffective|p1a: Incineroar|1
+|-damage|p1a: Incineroar|0 fnt
+|faint|p1a: Incineroar
+|
+|-weather|RainDance|[upkeep]
+|-heal|p1b: Rillaboom|87/100|[from] Grassy Terrain
+|-start|p1b: Rillaboom|perish1
+|-start|p2a: Pelipper|perish1
+|-start|p2b: Farigiraf|perish1
+|upkeep
+|
+|t:|1798688663
+|switch|p1a: Gengar|Gengar-Mega, L50, M|58/100
+|turn|4
+|
+|t:|1798688693
+|switch|p1b: Altaria|Altaria, L50, M|100/100
+|-ability|p1b: Altaria|Cloud Nine
+|move|p1a: Gengar|Protect|p1a: Gengar
+|-singleturn|p1a: Gengar|Protect
+|move|p2a: Pelipper|Hurricane|p1b: Altaria
+|-damage|p1b: Altaria|70/100
+|move|p2b: Farigiraf|Psychic|p1a: Gengar
+|-activate|p1a: Gengar|move: Protect
+|
+|-weather|RainDance|[upkeep]
+|-heal|p1a: Gengar|64/100|[from] Grassy Terrain
+|-start|p2a: Pelipper|perish0
+|-start|p2b: Farigiraf|perish0
+|faint|p2a: Pelipper
+|faint|p2b: Farigiraf
+|upkeep
+|
+|t:|1798688720
+|switch|p2a: Regieleki|Regieleki, L50|100/100
+|switch|p2b: Basculegion|Basculegion, L50, M|100/100
+|turn|5
+|
+|t:|1798688773
+|move|p2a: Regieleki|Electroweb|p1a: Gengar|[spread] p1a,p1b
+|-damage|p1a: Gengar|35/100
+|-damage|p1b: Altaria|52/100
+|-unboost|p1a: Gengar|spe|1
+|-unboost|p1b: Altaria|spe|1
+|move|p1a: Gengar|Perish Song|p1a: Gengar
+|-start|p1a: Gengar|perish3|[silent]
+|-start|p1b: Altaria|perish3|[silent]
+|-start|p2a: Regieleki|perish3|[silent]
+|-start|p2b: Basculegion|perish3|[silent]
+|-fieldactivate|move: Perish Song
+|move|p2b: Basculegion|Last Respects|p1a: Gengar
+|-supereffective|p1a: Gengar|1
+|-damage|p1a: Gengar|0 fnt
+|faint|p1a: Gengar
+|move|p1b: Altaria|Will-O-Wisp|p2b: Basculegion
+|-status|p2b: Basculegion|brn
+|
+|-weather|RainDance|[upkeep]
+|-damage|p2b: Basculegion|93/100 brn|[from] brn
+|-start|p2a: Regieleki|perish3
+|-start|p2b: Basculegion|perish3
+|-start|p1b: Altaria|perish3
+|-fieldend|move: Grassy Terrain
+|upkeep
+|
+|t:|1798688776
+|switch|p1a: Rillaboom|Rillaboom, L50, F|87/100
+|-fieldstart|move: Grassy Terrain|[from] ability: Grassy Surge|[of] p1a: Rillaboom
+|turn|6
+|
+|t:|1798688798
+|move|p2a: Regieleki|Protect|p2a: Regieleki
+|-singleturn|p2a: Regieleki|Protect
+|move|p1b: Altaria|Protect|p1b: Altaria
+|-singleturn|p1b: Altaria|Protect
+|move|p1a: Rillaboom|Grassy Glide|p2b: Basculegion
+|-supereffective|p2b: Basculegion|1
+|-crit|p2b: Basculegion
+|-damage|p2b: Basculegion|0 fnt
+|faint|p2b: Basculegion
+|
+|-weather|RainDance|[upkeep]
+|-heal|p1a: Rillaboom|93/100|[from] Grassy Terrain
+|-start|p2a: Regieleki|perish2
+|-start|p1b: Altaria|perish2
+|upkeep
+|turn|7
+|
+|t:|1798688820
+|move|p1a: Rillaboom|Grassy Glide|p2a: Regieleki
+|-damage|p2a: Regieleki|17/100
+|move|p2a: Regieleki|Thunderbolt|p1b: Altaria
+|-damage|p1b: Altaria|12/100
+|move|p1b: Altaria|Ice Beam|p2a: Regieleki
+|-damage|p2a: Regieleki|0 fnt
+|faint|p2a: Regieleki
+|
+|win|p1
+

@@ -1,0 +1,146 @@
+|t:|1798688431
+|gametype|doubles
+|player|p1|p1|bruno|1197
+|player|p2|p2|169|1245
+|gen|9
+|tier|[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)
+|rated|
+|rule|Species Clause: Limit one of each Pokemon
+|rule|Item Clause: Limit 1 of each item
+|clearpoke
+|poke|p1|Basculegion, L50, M|
+|poke|p1|Kingambit, L50, M|
+|poke|p1|Indeedee-F, L50, F|
+|poke|p1|Raichu, L50, F|
+|poke|p1|Regidrago, L50|
+|poke|p1|Glimmora, L50, F|
+|poke|p2|Sneasler, L50, M|
+|poke|p2|Regidrago, L50|
+|poke|p2|Basculegion, L50, M|
+|poke|p2|Kingambit, L50, F|
+|poke|p2|Incineroar, L50, M|
+|poke|p2|Golisopod, L50, F|
+|teampreview|4
+|showteam|p1|Basculegion||SitrusBerry|Adaptability|WaveCrash,LastRespects,AquaJet,Protect|Adamant||M|||50|]Kingambit||BlackGlasses|Defiant|KowtowCleave,IronHead,SuckerPunch,Protect|Adamant||M|||50|]Indeedee-F||RockyHelmet|PsychicSurge|FollowMe,HelpingHand,Psychic,TrickRoom|Relaxed||F|||50|]Raichu||RaichuniteY|LightningRod|FakeOut,ZapCannon,FocusBlast,Protect|Timid||F|||50|]Regidrago||ChoiceScarf|DragonsMaw|DragonEnergy,DracoMeteor,DragonPulse,EarthPower|Timid|||||50|]Glimmora||Glimmoranite|ToxicDebris|PowerGem,SludgeBomb,EarthPower,SpikyShield|Timid||F|||50|
+|showteam|p2|Sneasler||WhiteHerb|Unburden|RockTomb,GunkShot,CloseCombat,Protect|Jolly||M|||50|]Regidrago||ChoiceScarf|DragonsMaw|DragonEnergy,DracoMeteor,DragonPulse,EarthPower|Modest|||||50|]Basculegion||FocusSash|Adaptability|Liquidation,LastRespects,AquaJet,Protect|Jolly||M|||50|]Kingambit||LifeOrb|Defiant|KowtowCleave,SuckerPunch,SwordsDance,Protect|Adamant||F|||50|]Incineroar||SitrusBerry|Intimidate|FakeOut,FlareBlitz,PartingShot,Snarl|Careful||M|||50|]Golisopod||Golisopite|EmergencyExit|SwordsDance,LeechLife,SuckerPunch,Protect|Adamant||F|||50|
+|
+|t:|1798688450
+|teamsize|p1|4
+|teamsize|p2|4
+|start
+|switch|p1a: Raichu|Raichu, L50, F|100/100
+|switch|p1b: Regidrago|Regidrago, L50|100/100
+|switch|p2a: Golisopod|Golisopod, L50, F|100/100
+|switch|p2b: Regidrago|Regidrago, L50|100/100
+|turn|1
+|
+|t:|1798688470
+|switch|p2b: Kingambit|Kingambit, L50, F|100/100
+|detailschange|p1a: Raichu|Raichu-Mega-Y, L50, F
+|-mega|p1a: Raichu|Raichu|Raichunite Y
+|detailschange|p2a: Golisopod|Golisopod-Mega, L50, F
+|-mega|p2a: Golisopod|Golisopod|Golisopite
+|move|p2a: Golisopod|Protect|p2a: Golisopod
+|-singleturn|p2a: Golisopod|Protect
+|move|p1b: Regidrago|Dragon Energy|p2b: Kingambit|[spread] p2b
+|-activate|p2a: Golisopod|move: Protect
+|-resisted|p2b: Kingambit|1
+|-damage|p2b: Kingambit|65/100
+|move|p1a: Raichu|Focus Blast|p2b: Kingambit
+|-supereffective|p2b: Kingambit|2
+|-damage|p2b: Kingambit|0 fnt
+|faint|p2b: Kingambit
+|
+|upkeep
+|
+|t:|1798688503
+|switch|p2b: Regidrago|Regidrago, L50|100/100
+|turn|2
+|
+|t:|1798688520
+|move|p2a: Golisopod|Sucker Punch|p1b: Regidrago
+|-damage|p1b: Regidrago|58/100
+|move|p1b: Regidrago|Dragon Energy|p2a: Golisopod|[spread] p2a,p2b
+|-resisted|p2a: Golisopod|1
+|-supereffective|p2b: Regidrago|1
+|-damage|p2a: Golisopod|83/100
+|-damage|p2b: Regidrago|1/100
+|move|p1a: Raichu|Focus Blast|p2b: Regidrago
+|-damage|p2b: Regidrago|0 fnt
+|faint|p2b: Regidrago
+|
+|upkeep
+|
+|t:|1798688566
+|switch|p2b: Basculegion|Basculegion, L50, M|100/100
+|turn|3
+|
+|t:|1798688585
+|move|p2b: Basculegion|Protect|p2b: Basculegion
+|-singleturn|p2b: Basculegion|Protect
+|move|p1b: Regidrago|Dragon Energy|p2a: Golisopod|[spread] p2a
+|-activate|p2b: Basculegion|move: Protect
+|-resisted|p2a: Golisopod|1
+|-damage|p2a: Golisopod|65/100
+|move|p1a: Raichu|Zap Cannon|p2b: Basculegion
+|-activate|p2b: Basculegion|move: Protect
+|move|p2a: Golisopod|Leech Life|p1a: Raichu
+|-damage|p1a: Raichu|0 fnt
+|-heal|p2a: Golisopod|100/100|[from] drain|[of] p1a: Raichu
+|faint|p1a: Raichu
+|
+|upkeep
+|
+|t:|1798688627
+|switch|p1a: Indeedee-F|Indeedee-F, L50, F|100/100
+|-fieldstart|move: Psychic Terrain|[from] ability: Psychic Surge|[of] p1a: Indeedee-F
+|turn|4
+|
+|t:|1798688642
+|move|p1a: Indeedee-F|Follow Me|p1a: Indeedee-F
+|-singleturn|p1a: Indeedee-F|move: Follow Me
+|move|p1b: Regidrago|Dragon Energy|p2a: Golisopod|[spread] p2a,p2b
+|-resisted|p2a: Golisopod|1
+|-damage|p2a: Golisopod|82/100
+|-damage|p2b: Basculegion|49/100
+|move|p2b: Basculegion|Last Respects|p1a: Indeedee-F
+|-immune|p1a: Indeedee-F
+|move|p2a: Golisopod|Leech Life|p1a: Indeedee-F
+|-supereffective|p1a: Indeedee-F|1
+|-damage|p1a: Indeedee-F|0 fnt
+|-heal|p2a: Golisopod|100/100|[from] drain|[of] p1a: Indeedee-F
+|-damage|p2a: Golisopod|83/100|[from] item: Rocky Helmet|[of] p1a: Indeedee-F
+|faint|p1a: Indeedee-F
+|
+|upkeep
+|
+|t:|1798688655
+|switch|p1a: Basculegion|Basculegion, L50, M|100/100
+|turn|5
+|
+|t:|1798688681
+|move|p2b: Basculegion|Protect|p2b: Basculegion
+|-singleturn|p2b: Basculegion|Protect
+|move|p1b: Regidrago|Dragon Energy|p2b: Basculegion|[spread] p2a
+|-activate|p2b: Basculegion|move: Protect
+|-resisted|p2a: Golisopod|1
+|-damage|p2a: Golisopod|65/100
+|move|p1a: Basculegion|Last Respects|p2a: Golisopod
+|-damage|p2a: Golisopod|1/100
+|move|p2a: Golisopod|Leech Life|p1b: Regidrago
+|-damage|p1b: Regidrago|0 fnt
+|-heal|p2a: Golisopod|46/100|[from] drain|[of] p1b: Regidrago
+|faint|p1b: Regidrago
+|
+|upkeep
+|turn|6
+|
+|t:|1798688722
+|move|p2b: Basculegion|Last Respects|p1a: Basculegion
+|-supereffective|p1a: Basculegion|1
+|-damage|p1a: Basculegion|0 fnt
+|faint|p1a: Basculegion
+|
+|win|p2
+|player|p1|p1
+

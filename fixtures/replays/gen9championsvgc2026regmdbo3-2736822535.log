@@ -1,0 +1,210 @@
+|t:|1798692185
+|gametype|doubles
+|player|p1|p1|kieran-masters|1174
+|player|p2|p2|2|1174
+|gen|9
+|tier|[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)
+|rated|
+|rule|Species Clause: Limit one of each Pokemon
+|rule|Item Clause: Limit 1 of each item
+|clearpoke
+|poke|p1|Sylveon, L50, M, shiny|
+|poke|p1|Excadrill, L50, F, shiny|
+|poke|p1|Tyranitar, L50, M|
+|poke|p1|Latios, L50, M|
+|poke|p1|Sneasler, L50, M|
+|poke|p1|Rillaboom, L50, F|
+|poke|p2|Golisopod, L50, F, shiny|
+|poke|p2|Camerupt, L50, M, shiny|
+|poke|p2|Indeedee-F, L50, F, shiny|
+|poke|p2|Hatterene, L50, F, shiny|
+|poke|p2|Sinistcha, L50, shiny|
+|poke|p2|Regieleki, L50|
+|teampreview|4
+|showteam|p1|Sylveon||ChoiceSpecs|Pixilate|HyperVoice,HyperBeam,MysticalFire,ShadowBall|Modest||M|||50|]Excadrill||FocusSash|SandRush|Protect,IronHead,HighHorsepower,RockSlide|Adamant||F|||50|]Tyranitar||Tyranitarite|SandStream|RockSlide,KnockOff,Protect,DragonDance|Jolly||M|||50|]Latios||Latiosite|Levitate|DracoMeteor,LusterPurge,Protect,MysticalFire|Timid||M|||50|]Sneasler||GrassySeed|Unburden|FakeOut,CloseCombat,GunkShot,Protect|Adamant||M|||50|]Rillaboom||AssaultVest|GrassySurge|GrassyGlide,WoodHammer,FakeOut,HighHorsepower|Adamant||F|||50|
+|showteam|p2|Golisopod||Golisopite|EmergencyExit|LeechLife,IronHead,Protect,BulkUp|Sassy||F|||50|]Camerupt||Cameruptite|SolidRock|HeatWave,EarthPower,AncientPower,Protect|Quiet||M|||50|]Indeedee-F||PsychicSeed|PsychicSurge|FollowMe,BatonPass,Psychic,TrickRoom|Relaxed||F|||50|]Hatterene||LifeOrb|MagicBounce|DazzlingGleam,ExpandingForce,TrickRoom,Protect|Quiet||F|||50|]Sinistcha||KasibBerry|Heatproof|MatchaGotcha,ShadowBall,NastyPlot,TrickRoom|Quiet|||||50|]Regieleki||LightClay|Transistor|VoltSwitch,RainDance,Reflect,LightScreen|Timid|||||50|
+|
+|t:|1798692215
+|teamsize|p1|4
+|teamsize|p2|4
+|start
+|switch|p1a: Sylveon|Sylveon, L50, M, shiny|100/100
+|switch|p1b: Tyranitar|Tyranitar, L50, M|100/100
+|switch|p2a: Regieleki|Regieleki, L50|100/100
+|switch|p2b: Indeedee-F|Indeedee-F, L50, F, shiny|100/100
+|-weather|Sandstorm|[from] ability: Sand Stream|[of] p1b: Tyranitar
+|-fieldstart|move: Psychic Terrain|[from] ability: Psychic Surge|[of] p2b: Indeedee-F
+|-enditem|p2b: Indeedee-F|Psychic Seed
+|-boost|p2b: Indeedee-F|spd|1|[from] item: Psychic Seed
+|turn|1
+|
+|t:|1798692231
+|detailschange|p1b: Tyranitar|Tyranitar-Mega, L50, M
+|-mega|p1b: Tyranitar|Tyranitar|Tyranitarite
+|move|p2a: Regieleki|Reflect|p2a: Regieleki
+|-sidestart|p2: p2|Reflect
+|move|p1b: Tyranitar|Knock Off|p2b: Indeedee-F
+|-supereffective|p2b: Indeedee-F|1
+|-damage|p2b: Indeedee-F|49/100
+|move|p2b: Indeedee-F|Baton Pass|p2b: Indeedee-F
+|
+|t:|1798692239
+|switch|p2b: Golisopod|Golisopod, L50, F, shiny|100/100|[from] Baton Pass
+|move|p1a: Sylveon|Hyper Beam|p2b: Golisopod
+|-damage|p2b: Golisopod|33/100
+|-mustrecharge|p1a: Sylveon
+|-activate|p2b: Golisopod|ability: Emergency Exit
+|
+|t:|1798692242
+|switch|p2b: Sinistcha|Sinistcha, L50, shiny|100/100
+|
+|-weather|Sandstorm|[upkeep]
+|-damage|p2a: Regieleki|94/100|[from] Sandstorm
+|-damage|p1a: Sylveon|93/100|[from] Sandstorm
+|-damage|p2b: Sinistcha|93/100|[from] Sandstorm
+|upkeep
+|turn|2
+|
+|t:|1798692263
+|move|p2a: Regieleki|Light Screen|p2a: Regieleki
+|-sidestart|p2: p2|move: Light Screen
+|move|p1b: Tyranitar|Knock Off|p2b: Sinistcha
+|-supereffective|p2b: Sinistcha|1
+|-damage|p2b: Sinistcha|19/100
+|-enditem|p2b: Sinistcha|Kasib Berry|[from] move: Knock Off|[of] p1b: Tyranitar
+|cant|p1a: Sylveon|recharge
+|move|p2b: Sinistcha|Trick Room|p2b: Sinistcha
+|-fieldstart|move: Trick Room|[of] p2b: Sinistcha
+|
+|-weather|Sandstorm|[upkeep]
+|-damage|p2b: Sinistcha|12/100|[from] Sandstorm
+|-damage|p1a: Sylveon|87/100|[from] Sandstorm
+|-damage|p2a: Regieleki|88/100|[from] Sandstorm
+|upkeep
+|turn|3
+|
+|t:|1798692277
+|move|p2b: Sinistcha|Nasty Plot|p2b: Sinistcha
+|-boost|p2b: Sinistcha|spa|2
+|move|p1a: Sylveon|Hyper Beam|p2a: Regieleki
+|-damage|p2a: Regieleki|0 fnt
+|-mustrecharge|p1a: Sylveon
+|faint|p2a: Regieleki
+|move|p1b: Tyranitar|Knock Off|p2b: Sinistcha
+|-supereffective|p2b: Sinistcha|1
+|-damage|p2b: Sinistcha|0 fnt
+|faint|p2b: Sinistcha
+|
+|-weather|Sandstorm|[upkeep]
+|-damage|p1a: Sylveon|81/100|[from] Sandstorm
+|upkeep
+|
+|t:|1798692279
+|switch|p2b: Indeedee-F|Indeedee-F, L50, F, shiny|49/100
+|switch|p2a: Golisopod|Golisopod, L50, F, shiny|33/100
+|turn|4
+|
+|t:|1798692311
+|detailschange|p2a: Golisopod|Golisopod-Mega, L50, F, shiny
+|-mega|p2a: Golisopod|Golisopod|Golisopite
+|move|p2a: Golisopod|Iron Head|p1a: Sylveon
+|-supereffective|p1a: Sylveon|1
+|-damage|p1a: Sylveon|0 fnt
+|faint|p1a: Sylveon
+|move|p2b: Indeedee-F|Psychic|p1b: Tyranitar
+|-immune|p1b: Tyranitar
+|move|p1b: Tyranitar|Knock Off|p2b: Indeedee-F
+|-supereffective|p2b: Indeedee-F|1
+|-damage|p2b: Indeedee-F|0 fnt
+|faint|p2b: Indeedee-F
+|
+|-weather|Sandstorm|[upkeep]
+|upkeep
+|
+|t:|1798692321
+|switch|p1a: Excadrill|Excadrill, L50, F, shiny|100/100
+|turn|5
+|
+|t:|1798692333
+|move|p1b: Tyranitar|Protect|p1b: Tyranitar
+|-singleturn|p1b: Tyranitar|Protect
+|move|p1a: Excadrill|Protect|p1a: Excadrill
+|-singleturn|p1a: Excadrill|Protect
+|move|p2a: Golisopod|Bulk Up|p2a: Golisopod
+|-boost|p2a: Golisopod|atk|1
+|-boost|p2a: Golisopod|def|1
+|
+|-weather|none
+|-fieldend|move: Psychic Terrain
+|upkeep
+|turn|6
+|
+|t:|1798692346
+|move|p2a: Golisopod|Leech Life|p1b: Tyranitar
+|-supereffective|p1b: Tyranitar|1
+|-damage|p1b: Tyranitar|6/100
+|-heal|p2a: Golisopod|83/100|[from] drain|[of] p1b: Tyranitar
+|move|p1b: Tyranitar|Knock Off|p2a: Golisopod
+|-damage|p2a: Golisopod|73/100
+|move|p1a: Excadrill|High Horsepower|p2a: Golisopod
+|-damage|p2a: Golisopod|58/100
+|
+|-fieldend|move: Trick Room
+|upkeep
+|turn|7
+|
+|t:|1798692371
+|move|p1a: Excadrill|Rock Slide|p2a: Golisopod
+|-damage|p2a: Golisopod|50/100g
+|move|p1b: Tyranitar|Dragon Dance|p1b: Tyranitar
+|-boost|p1b: Tyranitar|atk|1
+|-boost|p1b: Tyranitar|spe|1
+|move|p2a: Golisopod|Leech Life|p1a: Excadrill
+|-resisted|p1a: Excadrill|1
+|-damage|p1a: Excadrill|46/100
+|-heal|p2a: Golisopod|77/100|[from] drain|[of] p1a: Excadrill
+|
+|upkeep
+|turn|8
+|
+|t:|1798692385
+|move|p1b: Tyranitar|Protect|p1b: Tyranitar
+|-singleturn|p1b: Tyranitar|Protect
+|move|p1a: Excadrill|Protect|p1a: Excadrill
+|-singleturn|p1a: Excadrill|Protect
+|move|p2a: Golisopod|Bulk Up|p2a: Golisopod
+|-boost|p2a: Golisopod|atk|1
+|-boost|p2a: Golisopod|def|1
+|
+|-sideend|p2: p2|Reflect
+|upkeep
+|turn|9
+|
+|t:|1798692393
+|move|p1b: Tyranitar|Rock Slide|p2a: Golisopod
+|-damage|p2a: Golisopod|58/100
+|move|p1a: Excadrill|Rock Slide|p2a: Golisopod
+|-damage|p2a: Golisopod|49/100
+|move|p2a: Golisopod|Leech Life|p1a: Excadrill
+|-resisted|p1a: Excadrill|1
+|-damage|p1a: Excadrill|0 fnt
+|-heal|p2a: Golisopod|73/100|[from] drain|[of] p1a: Excadrill
+|faint|p1a: Excadrill
+|
+|-sideend|p2: p2|move: Light Screen
+|upkeep
+|
+|t:|1798692401
+|switch|p1a: Latios|Latios, L50, M|100/100
+|turn|10
+|
+|t:|1798692405
+|move|p1b: Tyranitar|Rock Slide|p2a: Golisopod
+|-damage|p2a: Golisopod|53/100
+|move|p1a: Latios|Mystical Fire|p2a: Golisopod
+|-supereffective|p2a: Golisopod|2
+|-damage|p2a: Golisopod|0 fnt
+|faint|p2a: Golisopod
+|
+|win|p1
+

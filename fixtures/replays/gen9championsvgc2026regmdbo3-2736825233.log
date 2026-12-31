@@ -1,0 +1,198 @@
+|t:|1798692715
+|gametype|doubles
+|player|p1|p1|102|1591
+|player|p2|p2|170|1592
+|gen|9
+|tier|[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)
+|rated|
+|rule|Species Clause: Limit one of each Pokemon
+|rule|Item Clause: Limit 1 of each item
+|clearpoke
+|poke|p1|Ninetales-Alola, L50, F|
+|poke|p1|Basculegion, L50, M|
+|poke|p1|Regidrago, L50|
+|poke|p1|Kingambit, L50, F|
+|poke|p1|Ceruledge, L50, F|
+|poke|p1|Staraptor, L50, M|
+|poke|p2|Floette-Eternal, L50, F|
+|poke|p2|Charizard, L50, M|
+|poke|p2|Kingambit, L50, F|
+|poke|p2|Basculegion, L50, M|
+|poke|p2|Whimsicott, L50, F|
+|poke|p2|Garchomp, L50, M|
+|teampreview|4
+|showteam|p1|Ninetales-Alola||NeverMeltIce|SnowWarning|Blizzard,FreezeDry,Encore,Protect|Timid||F|||50|]Basculegion||FocusSash|Adaptability|Protect,LastRespects,AquaJet,Liquidation|Jolly||M|||50|]Regidrago||ChoiceScarf|DragonsMaw|DragonEnergy,DracoMeteor,EarthPower,DragonPulse|Timid|||||50|]Kingambit||BlackGlasses|Defiant|SuckerPunch,IronHead,KowtowCleave,Protect|Adamant||F|||50|]Ceruledge||SitrusBerry|FlashFire|AllySwitch,BitterBlade,ShadowSneak,Protect|Adamant||F|||50|]Staraptor||Staraptite|Intimidate|CloseCombat,Tailwind,BraveBird,Protect|Jolly||M|||50|
+|showteam|p2|Floette-Eternal||Floettite|FlowerVeil|Moonblast,DazzlingGleam,LightofRuin,Protect|Modest||F|||50|]Charizard||CharizarditeY|Blaze|HeatWave,WeatherBall,AncientPower,Protect|Timid||M|||50|]Kingambit||OccaBerry|Defiant|KowtowCleave,SuckerPunch,IronHead,LowKick|Adamant||F|||50|]Basculegion||LifeOrb|Adaptability|WaveCrash,LastRespects,AquaJet,Protect|Adamant||M|||50|]Whimsicott||FocusSash|Prankster|Moonblast,Tailwind,Encore,Protect|Timid||F|||50|]Garchomp||SitrusBerry|RoughSkin|DragonClaw,Earthquake,RockSlide,Protect|Jolly||M|||50|
+|
+|t:|1798692724
+|teamsize|p1|4
+|teamsize|p2|4
+|start
+|switch|p1a: Basculegion|Basculegion, L50, M|100/100
+|switch|p1b: Ceruledge|Ceruledge, L50, F|100/100
+|switch|p2a: Floette-Eternal|Floette-Eternal, L50, F|100/100
+|switch|p2b: Whimsicott|Whimsicott, L50, F|100/100
+|turn|1
+|
+|t:|1798692727
+|switch|p2a: Kingambit|Kingambit, L50, F|100/100
+|move|p1a: Basculegion|Protect|p1a: Basculegion
+|-singleturn|p1a: Basculegion|Protect
+|move|p2b: Whimsicott|Tailwind|p2b: Whimsicott
+|-sidestart|p2: p2|move: Tailwind
+|move|p1b: Ceruledge|Bitter Blade|p2b: Whimsicott
+|-supereffective|p2b: Whimsicott|1
+|-enditem|p2b: Whimsicott|Focus Sash
+|-damage|p2b: Whimsicott|1/100
+|
+|upkeep
+|turn|2
+|
+|t:|1798692729
+|move|p1b: Ceruledge|Protect|p1b: Ceruledge
+|-singleturn|p1b: Ceruledge|Protect
+|move|p2b: Whimsicott|Encore|p1a: Basculegion
+|-start|p1a: Basculegion|Encore
+|move|p1a: Basculegion|Protect||[still]
+|-fail|p1a: Basculegion
+|move|p2a: Kingambit|Kowtow Cleave|p1b: Ceruledge
+|-activate|p1b: Ceruledge|move: Protect
+|
+|upkeep
+|turn|3
+|
+|t:|1798692731
+|switch|p1a: Kingambit|Kingambit, L50, F|100/100
+|move|p2b: Whimsicott|Encore|p1b: Ceruledge
+|-start|p1b: Ceruledge|Encore
+|move|p1b: Ceruledge|Protect||[still]
+|-fail|p1b: Ceruledge
+|move|p2a: Kingambit|Kowtow Cleave|p1a: Kingambit
+|-resisted|p1a: Kingambit|1
+|-crit|p1a: Kingambit
+|-damage|p1a: Kingambit|72/100
+|
+|upkeep
+|turn|4
+|
+|t:|1798692734
+|switch|p1a: Basculegion|Basculegion, L50, M|100/100
+|move|p2b: Whimsicott|Protect|p2b: Whimsicott
+|-singleturn|p2b: Whimsicott|Protect
+|move|p1b: Ceruledge|Protect|p1b: Ceruledge
+|-singleturn|p1b: Ceruledge|Protect
+|move|p2a: Kingambit|Kowtow Cleave|p1b: Ceruledge
+|-activate|p1b: Ceruledge|move: Protect
+|
+|-sideend|p2: p2|move: Tailwind
+|upkeep
+|turn|5
+|
+|t:|1798692737
+|switch|p1b: Kingambit|Kingambit, L50, F|72/100
+|move|p2b: Whimsicott|Tailwind|p2b: Whimsicott
+|-sidestart|p2: p2|move: Tailwind
+|move|p1a: Basculegion|Aqua Jet|p2b: Whimsicott
+|-resisted|p2b: Whimsicott|1
+|-damage|p2b: Whimsicott|0 fnt
+|faint|p2b: Whimsicott
+|move|p2a: Kingambit|Kowtow Cleave|p1b: Kingambit
+|-resisted|p1b: Kingambit|1
+|-damage|p1b: Kingambit|53/100
+|
+|upkeep
+|
+|t:|1798692738
+|switch|p2b: Floette-Eternal|Floette-Eternal, L50, F|100/100
+|turn|6
+|
+|t:|1798692740
+|move|p2b: Floette-Eternal|Protect|p2b: Floette-Eternal
+|-singleturn|p2b: Floette-Eternal|Protect
+|move|p1a: Basculegion|Protect|p1a: Basculegion
+|-singleturn|p1a: Basculegion|Protect
+|move|p1b: Kingambit|Protect|p1b: Kingambit
+|-singleturn|p1b: Kingambit|Protect
+|move|p2a: Kingambit|Kowtow Cleave|p1a: Basculegion
+|-activate|p1a: Basculegion|move: Protect
+|
+|upkeep
+|turn|7
+|
+|t:|1798692742
+|switch|p1b: Ceruledge|Ceruledge, L50, F|100/100
+|detailschange|p2b: Floette-Eternal|Floette-Mega, L50, F
+|-mega|p2b: Floette-Eternal|Floette|Floettite
+|-ability|p2b: Floette-Eternal|Fairy Aura
+|move|p1a: Basculegion|Aqua Jet|p2b: Floette-Eternal
+|-damage|p2b: Floette-Eternal|68/100
+|move|p2b: Floette-Eternal|Moonblast|p1a: Basculegion
+|-damage|p1a: Basculegion|16/100
+|move|p2a: Kingambit|Low Kick|p1b: Ceruledge
+|-immune|p1b: Ceruledge
+|
+|upkeep
+|turn|8
+|
+|t:|1798692745
+|move|p2b: Floette-Eternal|Protect|p2b: Floette-Eternal
+|-singleturn|p2b: Floette-Eternal|Protect
+|move|p1a: Basculegion|Protect|p1a: Basculegion
+|-singleturn|p1a: Basculegion|Protect
+|move|p1b: Ceruledge|Protect|p1b: Ceruledge
+|-singleturn|p1b: Ceruledge|Protect
+|move|p2a: Kingambit|Kowtow Cleave|p1b: Ceruledge
+|-activate|p1b: Ceruledge|move: Protect
+|
+|-sideend|p2: p2|move: Tailwind
+|upkeep
+|turn|9
+|
+|t:|1798692747
+|move|p1a: Basculegion|Aqua Jet|p2b: Floette-Eternal
+|-damage|p2b: Floette-Eternal|38/100
+|move|p2b: Floette-Eternal|Dazzling Gleam|p1b: Ceruledge|[spread] p1a,p1b
+|-resisted|p1b: Ceruledge|1
+|-damage|p1a: Basculegion|0 fnt
+|-damage|p1b: Ceruledge|78/100
+|faint|p1a: Basculegion
+|move|p1b: Ceruledge|Bitter Blade|p2b: Floette-Eternal
+|-damage|p2b: Floette-Eternal|0 fnt
+|-heal|p1b: Ceruledge|95/100|[from] drain|[of] p2b: Floette-Eternal
+|faint|p2b: Floette-Eternal
+|move|p2a: Kingambit|Kowtow Cleave|p1b: Ceruledge
+|-supereffective|p1b: Ceruledge|1
+|-damage|p1b: Ceruledge|0 fnt
+|faint|p1b: Ceruledge
+|
+|upkeep
+|
+|t:|1798692748
+|switch|p2b: Basculegion|Basculegion, L50, M|100/100
+|switch|p1a: Staraptor|Staraptor, L50, M|100/100
+|switch|p1b: Kingambit|Kingambit, L50, F|53/100
+|-ability|p1a: Staraptor|Intimidate|boost
+|-unboost|p2a: Kingambit|atk|1
+|-ability|p2a: Kingambit|Defiant|boost
+|-boost|p2a: Kingambit|atk|2
+|-unboost|p2b: Basculegion|atk|1
+|turn|10
+|
+|t:|1798692752
+|detailschange|p1a: Staraptor|Staraptor-Mega, L50, M
+|-mega|p1a: Staraptor|Staraptor|Staraptite
+|move|p1b: Kingambit|Sucker Punch|p2b: Basculegion
+|-supereffective|p2b: Basculegion|1
+|-damage|p2b: Basculegion|0 fnt
+|faint|p2b: Basculegion
+|move|p2a: Kingambit|Sucker Punch||[still]
+|-fail|p2a: Kingambit
+|move|p1a: Staraptor|Close Combat|p2a: Kingambit
+|-supereffective|p2a: Kingambit|2
+|-damage|p2a: Kingambit|0 fnt
+|-boost|p1a: Staraptor|def|1
+|-boost|p1a: Staraptor|spd|1
+|faint|p2a: Kingambit
+|
+|win|p1
+

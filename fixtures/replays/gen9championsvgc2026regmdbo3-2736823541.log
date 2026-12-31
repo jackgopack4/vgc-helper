@@ -1,0 +1,170 @@
+|t:|1798692381
+|gametype|doubles
+|player|p1|p1|169|1175
+|player|p2|p2|102|1217
+|gen|9
+|tier|[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)
+|rated|
+|rule|Species Clause: Limit one of each Pokemon
+|rule|Item Clause: Limit 1 of each item
+|clearpoke
+|poke|p1|Pelipper, L50, F|
+|poke|p1|Rillaboom, L50, M|
+|poke|p1|Sneasler, L50, F|
+|poke|p1|Froslass, L50, F|
+|poke|p1|Regieleki, L50|
+|poke|p1|Golisopod, L50, F|
+|poke|p2|Gengar, L50, M|
+|poke|p2|Dragonite, L50, F|
+|poke|p2|Rillaboom, L50, M|
+|poke|p2|Sneasler, L50, M|
+|poke|p2|Kingambit, L50, M|
+|poke|p2|Basculegion, L50, M|
+|teampreview|4
+|showteam|p1|Pelipper||DampRock|Drizzle|Protect,Tailwind,WeatherBall,Hurricane|Bold||F|||50|]Rillaboom||AssaultVest|GrassySurge|FakeOut,GrassyGlide,WoodHammer,HighHorsepower|Adamant||M|||50|]Sneasler||GrassySeed|Unburden|FakeOut,Protect,CloseCombat,GunkShot|Adamant||F|||50|]Froslass||Froslassite|CursedBody|Blizzard,ShadowBall,AuroraVeil,Protect|Timid||F|||50|]Regieleki||Magnet|Transistor|Protect,Electroweb,Thunderbolt,VoltSwitch|Modest|||||50|]Golisopod||Golisopite|EmergencyExit|Protect,CloseCombat,FirstImpression,IronHead|Adamant||F|||50|
+|showteam|p2|Gengar||Gengarite|CursedBody|ShadowBall,SludgeBomb,IcyWind,Protect|Timid||M|||50|]Dragonite||Dragoninite|Multiscale|DragonPulse,Flamethrower,Tailwind,Protect|Modest||F|||50|]Rillaboom||LifeOrb|GrassySurge|GrassyGlide,WoodHammer,HighHorsepower,FakeOut|Adamant||M|||50|]Sneasler||AssaultVest|PoisonTouch|CloseCombat,DireClaw,RockTomb,FakeOut|Jolly||M|||50|]Kingambit||ChopleBerry|Defiant|KowtowCleave,SuckerPunch,LowKick,Protect|Adamant||M|||50|]Basculegion||FocusSash|Adaptability|Liquidation,LastRespects,AquaJet,Protect|Jolly||M|||50|
+|
+|t:|1798692389
+|teamsize|p1|4
+|teamsize|p2|4
+|start
+|switch|p1a: Froslass|Froslass, L50, F|100/100
+|switch|p1b: Regieleki|Regieleki, L50|100/100
+|switch|p2a: Dragonite|Dragonite, L50, F|100/100
+|switch|p2b: Rillaboom|Rillaboom, L50, M|100/100
+|-fieldstart|move: Grassy Terrain|[from] ability: Grassy Surge|[of] p2b: Rillaboom
+|turn|1
+|
+|t:|1798692395
+|detailschange|p1a: Froslass|Froslass-Mega, L50, F
+|-mega|p1a: Froslass|Froslass|Froslassite
+|-weather|Snowscape|[from] ability: Snow Warning|[of] p1a: Froslass
+|detailschange|p2a: Dragonite|Dragonite-Mega, L50, F
+|-mega|p2a: Dragonite|Dragonite|Dragoninite
+|move|p2b: Rillaboom|Fake Out|p1b: Regieleki
+|-damage|p1b: Regieleki|67/100
+|-damage|p2b: Rillaboom|90/100|[from] item: Life Orb
+|cant|p1b: Regieleki|flinch
+|move|p1a: Froslass|Blizzard|p2b: Rillaboom|[spread] p2a,p2b
+|-supereffective|p2a: Dragonite|2
+|-crit|p2a: Dragonite
+|-supereffective|p2b: Rillaboom|1
+|-damage|p2a: Dragonite|0 fnt
+|-damage|p2b: Rillaboom|0 fnt
+|faint|p2a: Dragonite
+|faint|p2b: Rillaboom
+|
+|-weather|Snowscape|[upkeep]
+|-heal|p1b: Regieleki|73/100|[from] Grassy Terrain
+|upkeep
+|
+|t:|1798692395
+|switch|p2a: Kingambit|Kingambit, L50, M|100/100
+|switch|p2b: Basculegion|Basculegion, L50, M|100/100
+|turn|2
+|
+|t:|1798692406
+|move|p2b: Basculegion|Protect|p2b: Basculegion
+|-singleturn|p2b: Basculegion|Protect
+|move|p1b: Regieleki|Volt Switch|p2b: Basculegion
+|-activate|p2b: Basculegion|move: Protect
+|move|p1a: Froslass|Aurora Veil|p1a: Froslass
+|-sidestart|p1: p1|move: Aurora Veil
+|move|p2a: Kingambit|Kowtow Cleave|p1a: Froslass
+|-supereffective|p1a: Froslass|1
+|-damage|p1a: Froslass|26/100
+|
+|-weather|Snowscape|[upkeep]
+|-heal|p1b: Regieleki|79/100|[from] Grassy Terrain
+|-heal|p1a: Froslass|32/100|[from] Grassy Terrain
+|upkeep
+|turn|3
+|
+|t:|1798692413
+|move|p2a: Kingambit|Sucker Punch|p1a: Froslass
+|-supereffective|p1a: Froslass|1
+|-damage|p1a: Froslass|0 fnt
+|faint|p1a: Froslass
+|move|p1b: Regieleki|Thunderbolt|p2b: Basculegion
+|-supereffective|p2b: Basculegion|1
+|-enditem|p2b: Basculegion|Focus Sash
+|-damage|p2b: Basculegion|1/100
+|move|p2b: Basculegion|Last Respects|p1b: Regieleki
+|-damage|p1b: Regieleki|0 fnt
+|faint|p1b: Regieleki
+|
+|-weather|Snowscape|[upkeep]
+|-heal|p2b: Basculegion|6/100|[from] Grassy Terrain
+|upkeep
+|
+|t:|1798692415
+|switch|p1b: Sneasler|Sneasler, L50, F|100/100
+|switch|p1a: Rillaboom|Rillaboom, L50, M|100/100
+|-enditem|p1b: Sneasler|Grassy Seed
+|-boost|p1b: Sneasler|def|1|[from] item: Grassy Seed
+|turn|4
+|
+|t:|1798692423
+|move|p2b: Basculegion|Protect|p2b: Basculegion
+|-singleturn|p2b: Basculegion|Protect
+|move|p2a: Kingambit|Protect|p2a: Kingambit
+|-singleturn|p2a: Kingambit|Protect
+|move|p1a: Rillaboom|Grassy Glide|p2b: Basculegion
+|-activate|p2b: Basculegion|move: Protect
+|move|p1b: Sneasler|Close Combat|p2a: Kingambit
+|-activate|p2a: Kingambit|move: Protect
+|
+|-weather|Snowscape|[upkeep]
+|-heal|p2b: Basculegion|12/100|[from] Grassy Terrain
+|upkeep
+|turn|5
+|
+|t:|1798692427
+|move|p2b: Basculegion|Aqua Jet|p1a: Rillaboom
+|-resisted|p1a: Rillaboom|1
+|-damage|p1a: Rillaboom|90/100
+|move|p1a: Rillaboom|Grassy Glide|p2b: Basculegion
+|-supereffective|p2b: Basculegion|1
+|-damage|p2b: Basculegion|0 fnt
+|faint|p2b: Basculegion
+|move|p1b: Sneasler|Close Combat|p2a: Kingambit
+|-supereffective|p2a: Kingambit|2
+|-enditem|p2a: Kingambit|Chople Berry|[eat]
+|-enditem|p2a: Kingambit|Chople Berry|[weaken]
+|-damage|p2a: Kingambit|4/100
+|-unboost|p1b: Sneasler|def|1
+|-unboost|p1b: Sneasler|spd|1
+|move|p2a: Kingambit|Kowtow Cleave|p1a: Rillaboom
+|-damage|p1a: Rillaboom|58/100
+|
+|-weather|none
+|-heal|p1a: Rillaboom|64/100|[from] Grassy Terrain
+|-heal|p2a: Kingambit|10/100|[from] Grassy Terrain
+|-fieldend|move: Grassy Terrain
+|upkeep
+|turn|6
+|
+|t:|1798692432
+|move|p2a: Kingambit|Protect|p2a: Kingambit
+|-singleturn|p2a: Kingambit|Protect
+|move|p1b: Sneasler|Close Combat|p2a: Kingambit
+|-activate|p2a: Kingambit|move: Protect
+|move|p1a: Rillaboom|Wood Hammer|p2a: Kingambit
+|-activate|p2a: Kingambit|move: Protect
+|
+|-sideend|p1: p1|move: Aurora Veil
+|upkeep
+|turn|7
+|
+|t:|1798692435
+|move|p2a: Kingambit|Sucker Punch|p1a: Rillaboom
+|-damage|p1a: Rillaboom|24/100
+|move|p1b: Sneasler|Close Combat|p2a: Kingambit
+|-supereffective|p2a: Kingambit|2
+|-damage|p2a: Kingambit|0 fnt
+|-unboost|p1b: Sneasler|def|1
+|-unboost|p1b: Sneasler|spd|1
+|faint|p2a: Kingambit
+|
+|win|p1
+

@@ -1,0 +1,85 @@
+|t:|1798689886
+|gametype|doubles
+|player|p1|p1|drayden|1155
+|player|p2|p2|169|1143
+|gen|9
+|tier|[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)
+|rated|
+|rule|Species Clause: Limit one of each Pokemon
+|rule|Item Clause: Limit 1 of each item
+|clearpoke
+|poke|p1|Gardevoir, L50, M|
+|poke|p1|Tauros-Paldea-Blaze, L50, M|
+|poke|p1|Armarouge, L50, F|
+|poke|p1|Sneasler, L50, M|
+|poke|p1|Indeedee-F, L50, F|
+|poke|p1|Raichu, L50, M|
+|poke|p2|Zangoose, L50, F|
+|poke|p2|Regieleki, L50|
+|poke|p2|Tatsugiri, L50, F|
+|poke|p2|Dondozo, L50, M|
+|poke|p2|Whimsicott, L50, M|
+|poke|p2|Lucario, L50, M|
+|teampreview|4
+|showteam|p1|Gardevoir||Gardevoirite|Telepathy|HyperVoice,ExpandingForce,Thunderbolt,Protect|Modest||M|||50|]Tauros-Paldea-Blaze||AssaultVest|Intimidate|RagingBull,StoneEdge,HighHorsepower,CloseCombat|Adamant||M|||50|]Armarouge||FocusSash|FlashFire|ExpandingForce,ArmorCannon,WideGuard,TrickRoom|Modest||F|||50|]Sneasler||PsychicSeed|Unburden|Protect,CloseCombat,ThroatChop,DireClaw|Jolly||M|||50|]Indeedee-F||RockyHelmet|PsychicSurge|FollowMe,Psychic,HelpingHand,TrickRoom|Bold||F|||50|]Raichu||RaichuniteY|LightningRod|FakeOut,ZapCannon,Protect,FocusBlast|Timid||M|||50|
+|showteam|p2|Zangoose||ToxicOrb|ToxicBoost|FakeOut,Facade,KnockOff,Protect|Jolly||F|||50|]Regieleki||ChoiceSpecs|Transistor|VoltSwitch,Electroweb,Thunderbolt,Thunder|Modest|||||50|]Tatsugiri||Tatsugirinite|Commander|MuddyWater,IcyWind,DracoMeteor,Protect|Timid||F|||50|]Dondozo||Leftovers|Oblivious|OrderUp,Earthquake,WaveCrash,Protect|Adamant||M|||50|]Whimsicott||FocusSash|Prankster|Tailwind,Moonblast,Encore,Protect|Timid||M|||50|]Lucario||Lucarionite|InnerFocus|CloseCombat,MeteorMash,Detect,BulletPunch|Jolly||M|||50|
+|
+|t:|1798689895
+|teamsize|p1|4
+|teamsize|p2|4
+|start
+|switch|p1a: Raichu|Raichu, L50, M|100/100
+|switch|p1b: Sneasler|Sneasler, L50, M|100/100
+|switch|p2a: Regieleki|Regieleki, L50|100/100
+|switch|p2b: Lucario|Lucario, L50, M|100/100
+|turn|1
+|
+|t:|1798689903
+|switch|p2a: Dondozo|Dondozo, L50, M|100/100
+|switch|p2b: Tatsugiri|Tatsugiri, L50, F|100/100
+|-activate|p2b: Tatsugiri|ability: Commander|[of] p2a: Dondozo
+|-boost|p2a: Dondozo|atk|2
+|-boost|p2a: Dondozo|spa|2
+|-boost|p2a: Dondozo|spe|2
+|-boost|p2a: Dondozo|def|2
+|-boost|p2a: Dondozo|spd|2
+|detailschange|p1a: Raichu|Raichu-Mega-Y, L50, M
+|-mega|p1a: Raichu|Raichu|Raichunite Y
+|move|p1a: Raichu|Zap Cannon|p2a: Dondozo
+|-supereffective|p2a: Dondozo|1
+|-damage|p2a: Dondozo|52/100
+|-status|p2a: Dondozo|par
+|move|p1b: Sneasler|Close Combat|p2a: Dondozo
+|-damage|p2a: Dondozo|34/100 par
+|-unboost|p1b: Sneasler|def|1
+|-unboost|p1b: Sneasler|spd|1
+|
+|-heal|p2a: Dondozo|40/100 par|[from] item: Leftovers
+|upkeep
+|turn|2
+|
+|t:|1798689929
+|switch|p1b: Indeedee-F|Indeedee-F, L50, F|100/100
+|-fieldstart|move: Psychic Terrain|[from] ability: Psychic Surge|[of] p1b: Indeedee-F
+|move|p2a: Dondozo|Protect|p2a: Dondozo
+|-singleturn|p2a: Dondozo|Protect
+|move|p1a: Raichu|Zap Cannon|p2a: Dondozo
+|-activate|p2a: Dondozo|move: Protect
+|
+|-heal|p2a: Dondozo|47/100 par|[from] item: Leftovers
+|upkeep
+|turn|3
+|
+|t:|1798689938
+|move|p1b: Indeedee-F|Helping Hand|p1a: Raichu
+|-singleturn|p1a: Raichu|Helping Hand|[of] p1b: Indeedee-F
+|move|p1a: Raichu|Zap Cannon|p2a: Dondozo
+|-supereffective|p2a: Dondozo|1
+|-damage|p2a: Dondozo|0 fnt
+|faint|p2a: Dondozo
+|
+|upkeep
+|-message|p2 forfeited the series.
+|
+|win|p1
+

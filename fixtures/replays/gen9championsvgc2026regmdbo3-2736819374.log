@@ -1,0 +1,212 @@
+|t:|1798691577
+|gametype|doubles
+|player|p1|p1|266|1048
+|player|p2|p2|101|1141
+|gen|9
+|tier|[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)
+|rated|
+|rule|Species Clause: Limit one of each Pokemon
+|rule|Item Clause: Limit 1 of each item
+|clearpoke
+|poke|p1|Sylveon, L50, F|
+|poke|p1|Kingambit, L50, F|
+|poke|p1|Sneasler, L50, F|
+|poke|p1|Salamence, L50, M|
+|poke|p1|Raichu, L50, F|
+|poke|p1|Basculegion, L50, M|
+|poke|p2|Incineroar, L50, M|
+|poke|p2|Rillaboom, L50, F|
+|poke|p2|Basculegion, L50, M|
+|poke|p2|Sneasler, L50, F|
+|poke|p2|Floette-Eternal, L50, F|
+|poke|p2|Garchomp, L50, F|
+|teampreview|4
+|showteam|p1|Sylveon||FairyFeather|Pixilate|HyperVoice,Yawn,QuickAttack,Protect|Modest||F|||50|]Kingambit||LifeOrb|Defiant|SuckerPunch,KowtowCleave,SwordsDance,Protect|Adamant||F|||50|]Sneasler||WhiteHerb|Unburden|CloseCombat,FakeOut,GunkShot,Protect|Adamant||F|||50|]Salamence||Salamencite|Intimidate|HyperVoice,DracoMeteor,Protect,Tailwind|Timid||M|||50|]Raichu||RaichuniteY|LightningRod|FakeOut,ZapCannon,FocusBlast,Protect|Timid||F|||50|]Basculegion||FocusSash|Adaptability|Liquidation,LastRespects,AquaJet,Protect|Adamant||M|||50|
+|showteam|p2|Incineroar||SitrusBerry|Intimidate|FakeOut,FlareBlitz,ThroatChop,PartingShot|Careful||M|||50|]Rillaboom||AssaultVest|GrassySurge|FakeOut,WoodHammer,GrassyGlide,HighHorsepower|Adamant||F|||50|]Basculegion||ChoiceScarf|Adaptability|WaveCrash,LastRespects,FlipTurn,AquaJet|Jolly||M|||50|]Sneasler||WhiteHerb|Unburden|Protect,FakeOut,CloseCombat,GunkShot|Adamant||F|||50|]Floette-Eternal||Floettite|FlowerVeil|Protect,DazzlingGleam,DrainingKiss,CalmMind|Bold||F|||50|]Garchomp||GarchompiteZ|RoughSkin|Protect,DragonPulse,EarthPower,PowerGem|Modest||F|||50|
+|
+|t:|1798691635
+|teamsize|p1|4
+|teamsize|p2|4
+|start
+|switch|p1a: Salamence|Salamence, L50, M|100/100
+|switch|p1b: Kingambit|Kingambit, L50, F|100/100
+|switch|p2a: Rillaboom|Rillaboom, L50, F|100/100
+|switch|p2b: Basculegion|Basculegion, L50, M|100/100
+|-ability|p1a: Salamence|Intimidate|boost
+|-unboost|p2a: Rillaboom|atk|1
+|-unboost|p2b: Basculegion|atk|1
+|-fieldstart|move: Grassy Terrain|[from] ability: Grassy Surge|[of] p2a: Rillaboom
+|turn|1
+|
+|t:|1798691656
+|detailschange|p1a: Salamence|Salamence-Mega, L50, M
+|-mega|p1a: Salamence|Salamence|Salamencite
+|move|p2a: Rillaboom|Fake Out|p1b: Kingambit
+|-resisted|p1b: Kingambit|1
+|-damage|p1b: Kingambit|96/100
+|cant|p1b: Kingambit|flinch
+|move|p2b: Basculegion|Flip Turn|p1a: Salamence
+|-resisted|p1a: Salamence|1
+|-crit|p1a: Salamence
+|-damage|p1a: Salamence|77/100
+|
+|t:|1798691664
+|switch|p2b: Floette-Eternal|Floette-Eternal, L50, F|100/100|[from] Flip Turn
+|move|p1a: Salamence|Tailwind|p1a: Salamence
+|-sidestart|p1: p1|move: Tailwind
+|
+|-heal|p1b: Kingambit|100/100|[from] Grassy Terrain
+|upkeep
+|turn|2
+|
+|t:|1798691708
+|detailschange|p2b: Floette-Eternal|Floette-Mega, L50, F
+|-mega|p2b: Floette-Eternal|Floette|Floettite
+|-ability|p2b: Floette-Eternal|Fairy Aura
+|move|p1a: Salamence|Hyper Voice|p2b: Floette-Eternal|[spread] p2a,p2b
+|-supereffective|p2a: Rillaboom|1
+|-damage|p2a: Rillaboom|44/100
+|-damage|p2b: Floette-Eternal|70/100
+|move|p1b: Kingambit|Swords Dance|p1b: Kingambit
+|-boost|p1b: Kingambit|atk|2
+|move|p2b: Floette-Eternal|Draining Kiss|p1a: Salamence
+|-supereffective|p1a: Salamence|1
+|-damage|p1a: Salamence|0 fnt
+|-heal|p2b: Floette-Eternal|100/100|[from] drain|[of] p1a: Salamence
+|faint|p1a: Salamence
+|move|p2a: Rillaboom|High Horsepower|p1b: Kingambit
+|-supereffective|p1b: Kingambit|1
+|-damage|p1b: Kingambit|68/100
+|
+|-heal|p1b: Kingambit|73/100|[from] Grassy Terrain
+|-heal|p2a: Rillaboom|50/100g|[from] Grassy Terrain
+|upkeep
+|
+|t:|1798691725
+|switch|p1a: Raichu|Raichu, L50, F|100/100
+|turn|3
+|
+|t:|1798691774
+|move|p2b: Floette-Eternal|Protect|p2b: Floette-Eternal
+|-singleturn|p2b: Floette-Eternal|Protect
+|move|p1a: Raichu|Fake Out|p2b: Floette-Eternal
+|-activate|p2b: Floette-Eternal|move: Protect
+|move|p2a: Rillaboom|Grassy Glide|p1a: Raichu
+|-damage|p1a: Raichu|64/100
+|move|p1b: Kingambit|Swords Dance|p1b: Kingambit
+|-boost|p1b: Kingambit|atk|2
+|
+|-heal|p1a: Raichu|70/100|[from] Grassy Terrain
+|-heal|p1b: Kingambit|79/100|[from] Grassy Terrain
+|-heal|p2a: Rillaboom|56/100|[from] Grassy Terrain
+|upkeep
+|turn|4
+|
+|t:|1798691792
+|switch|p2b: Basculegion|Basculegion, L50, M|100/100
+|move|p1b: Kingambit|Sucker Punch|p2a: Rillaboom
+|-damage|p2a: Rillaboom|0 fnt
+|faint|p2a: Rillaboom
+|-damage|p1b: Kingambit|70/100|[from] item: Life Orb
+|move|p1a: Raichu|Zap Cannon|p2b: Basculegion|[miss]
+|-miss|p1a: Raichu|p2b: Basculegion
+|
+|-heal|p1a: Raichu|76/100|[from] Grassy Terrain
+|-heal|p1b: Kingambit|75/100|[from] Grassy Terrain
+|-sideend|p1: p1|move: Tailwind
+|upkeep
+|
+|t:|1798691803
+|switch|p2a: Sneasler|Sneasler, L50, F|100/100
+|turn|5
+|
+|t:|1798691828
+|move|p2a: Sneasler|Fake Out|p1b: Kingambit
+|-resisted|p1b: Kingambit|1
+|-damage|p1b: Kingambit|70/100
+|move|p2b: Basculegion|Aqua Jet|p1a: Raichu
+|-damage|p1a: Raichu|40/100
+|cant|p1b: Kingambit|flinch
+|move|p1a: Raichu|Zap Cannon|p2a: Sneasler
+|-damage|p2a: Sneasler|51/100
+|-status|p2a: Sneasler|par
+|
+|-heal|p1a: Raichu|46/100|[from] Grassy Terrain
+|-heal|p2a: Sneasler|57/100 par|[from] Grassy Terrain
+|-heal|p1b: Kingambit|76/100|[from] Grassy Terrain
+|-fieldend|move: Grassy Terrain
+|upkeep
+|turn|6
+|
+|t:|1798691852
+|move|p2b: Basculegion|Aqua Jet|p1a: Raichu
+|-damage|p1a: Raichu|8/100
+|move|p1b: Kingambit|Sucker Punch||[still]
+|-fail|p1b: Kingambit
+|move|p1a: Raichu|Zap Cannon|p2a: Sneasler
+|-damage|p2a: Sneasler|2/100 par
+|move|p2a: Sneasler|Close Combat|p1b: Kingambit
+|-supereffective|p1b: Kingambit|2
+|-damage|p1b: Kingambit|0 fnt
+|-unboost|p2a: Sneasler|def|1
+|-unboost|p2a: Sneasler|spd|1
+|faint|p1b: Kingambit
+|-enditem|p2a: Sneasler|White Herb
+|-clearnegativeboost|p2a: Sneasler|[silent]
+|
+|upkeep
+|
+|t:|1798691866
+|switch|p1b: Basculegion|Basculegion, L50, M|100/100
+|turn|7
+|
+|t:|1798691883
+|switch|p2b: Floette-Eternal|Floette-Mega, L50, F|100/100
+|-ability|p2b: Floette-Eternal|Fairy Aura
+|move|p1b: Basculegion|Protect|p1b: Basculegion
+|-singleturn|p1b: Basculegion|Protect
+|cant|p2a: Sneasler|par
+|move|p1a: Raichu|Zap Cannon|p2b: Floette-Eternal|[miss]
+|-miss|p1a: Raichu|p2b: Floette-Eternal
+|
+|upkeep
+|turn|8
+|
+|t:|1798691905
+|move|p2a: Sneasler|Close Combat|p1a: Raichu
+|-damage|p1a: Raichu|0 fnt
+|-unboost|p2a: Sneasler|def|1
+|-unboost|p2a: Sneasler|spd|1
+|faint|p1a: Raichu
+|move|p1b: Basculegion|Last Respects|p2b: Floette-Eternal
+|-damage|p2b: Floette-Eternal|0 fnt
+|faint|p2b: Floette-Eternal
+|
+|upkeep
+|
+|t:|1798691913
+|switch|p2b: Basculegion|Basculegion, L50, M|100/100
+|turn|9
+|
+|t:|1798691922
+|move|p2b: Basculegion|Last Respects|p1b: Basculegion
+|-supereffective|p1b: Basculegion|1
+|-enditem|p1b: Basculegion|Focus Sash
+|-damage|p1b: Basculegion|1/100
+|move|p2a: Sneasler|Gunk Shot|p1b: Basculegion|[miss]
+|-miss|p2a: Sneasler|p1b: Basculegion
+|move|p1b: Basculegion|Last Respects|p2b: Basculegion
+|-supereffective|p2b: Basculegion|1
+|-damage|p2b: Basculegion|0 fnt
+|faint|p2b: Basculegion
+|
+|upkeep
+|turn|10
+|
+|t:|1798691940
+|move|p1b: Basculegion|Aqua Jet|p2a: Sneasler
+|-damage|p2a: Sneasler|0 fnt
+|faint|p2a: Sneasler
+|
+|win|p1
+
