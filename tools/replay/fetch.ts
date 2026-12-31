@@ -1,7 +1,7 @@
 /**
  * Replay fetch and anonymize (M8 S3, plan Decision 7). It is written and unit-tested with an injected `fetch`; S3 never runs it on the network.
  * For each replay id it gets `https://replay.pokemonshowdown.com/<id>.log`, drops the chat and lobby lines, replaces the two player names
- * with `p1` and `p2`, writes the log and adds a row to `index.json`. Player names are kept only as a 12-character sha256 key, for the split.
+ * with `p1` and `p2` and every nickname with its species, writes the log and adds a row to `index.json`. Player names are kept only as a 12-character sha256 key, for the split.
  * A downloaded log is untrusted data: nothing here runs it.
  */
 import {createHash} from 'node:crypto';
@@ -11,12 +11,12 @@ import {join} from 'node:path';
 export const REPLAY_HOST = 'https://replay.pokemonshowdown.com';
 /** Lines that carry chat, lobby or free text: dropped before a log is stored. */
 const DROPPED = new Set(['c', 'c:', 'j', 'l', 'raw', 'html', 'uhtml', 'uhtmlchange', 'inactive', 'inactiveoff']);
-/** Lines that can quote a player name in free text: the name is replaced there. */
-const NAMED = new Set(['player', 'win', '-message']);
+/** Lines whose text can quote a name inside a longer string. `''` is a plain `||text` line ("... is ready for game 2."). */
+const FREE_TEXT = new Set(['-message', '-hint', '']);
 
 export interface SearchRow {id: string; format?: string; uploadtime?: number; rating?: number | null}
 export interface IndexRow {
-  id: string; format: string; date?: string; rating?: number; url: string;
+  id: string; format: string; date?: string; rating?: number;
   playerKeys: [string, string]; split: 'fit' | 'holdout'; showteam: boolean;
 }
 export type FetchFn = (url: string) => Promise<{ok: boolean; status: number; text(): Promise<string>; json?(): Promise<unknown>}>;
@@ -27,7 +27,29 @@ export const playerKey = (name: string): string =>
 
 export interface Anonymized {log: string; keys: [string, string]; showteam: boolean; format: string}
 
-/** Replace the player names and drop the chat and lobby lines. Never throws; a log with no `|player|` lines keeps empty keys. */
+/** `p1a: Nick`, `p1: Nick` or the same after `[of] `. */
+const IDENT = /^(\[of\] )?(p[1-4])([a-d])?: (.*)$/;
+
+/** Nickname to species for each side, from the switch lines (`switch|p1a: Nick|Species, L50, M|HP`). The first species seen wins. */
+function nicknames(lines: readonly string[]): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const l of lines) {
+    const p = l.split('|');
+    if (p[1] !== 'switch' && p[1] !== 'drag' && p[1] !== 'replace') continue;
+    const m = IDENT.exec(p[2] ?? '');
+    const species = (p[3] ?? '').split(',')[0].trim();
+    if (!m || !species) continue;
+    const key = `${m[2]}:${m[4]}`;
+    if (!out.has(key)) out.set(key, species);
+  }
+  return out;
+}
+
+/** Empty the nickname field of each packed set (`Nick|Species|...]...`). With no species field the name is the species, so it stays. */
+const scrubTeam = (packed: string): string =>
+  packed.split(']').map(set => { const f = set.split('|'); if (f.length > 1 && f[1]) f[0] = ''; return f.join('|'); }).join(']');
+
+/** Replace the player names and nicknames and drop the chat and lobby lines. Never throws; a log with no `|player|` lines keeps empty keys. */
 export function anonymize(log: string): Anonymized {
   const names: {p1: string; p2: string} = {p1: '', p2: ''};
   let format = '';
@@ -39,23 +61,52 @@ export function anonymize(log: string): Anonymized {
     if (p[1] === 'tier') format = p[2] ?? '';
     if (p[1] === 'showteam') showteam = true;
   }
+  const nicks = nicknames(lines);
+  const playerOf = (name: string) => (['p1', 'p2'] as const).find(who => names[who] === name);
+
+  const field = (kind: string, value: string, index: number): string => {
+    const m = IDENT.exec(value);
+    if (m) {
+      const [, of = '', side, slot = '', name] = m;
+      // A position letter means a Pokémon. Without one, the text after `pN:` is a side's player name or a benched mon's nickname.
+      const who = slot ? undefined : playerOf(name);
+      const species = nicks.get(`${side}:${name}`);
+      const sideLine = (kind === '-sidestart' || kind === '-sideend') && index === 2;
+      if (who && (sideLine || !species)) return `${of}${side}: ${who}`;
+      return species ? `${of}${side}${slot}: ${species}` : value;
+    }
+    return playerOf(value) ?? value;
+  };
+
+  const freeText = (value: string): string => {
+    let t = value;
+    for (const who of ['p1', 'p2'] as const) if (names[who]) t = t.split(names[who]).join(who);
+    for (const [key, species] of nicks) {
+      const nick = key.slice(key.indexOf(':') + 1);
+      if (nick !== species) t = t.split(nick).join(species);
+    }
+    return t;
+  };
+
   const out: string[] = [];
   for (const l of lines) {
     const p = l.split('|');
     const kind = p[1] ?? '';
     if (DROPPED.has(kind)) continue;
-    if (NAMED.has(kind)) {
-      let t = l;
-      if (kind === 'player' && (p[2] === 'p1' || p[2] === 'p2')) {
-        p[3] = p[2];
-        t = p.join('|');
-      } else {
-        for (const who of ['p1', 'p2'] as const) if (names[who]) t = t.split(names[who]).join(who);
-      }
-      out.push(t);
+    if (p.length < 3) { out.push(l); continue; }
+    if (kind === 'player' && (p[2] === 'p1' || p[2] === 'p2')) {
+      p[3] = p[2];
+      // A custom avatar is named after the account (`#name`).
+      if (p[4]?.startsWith('#')) p[4] = '';
+    } else if (kind === 'showteam') {
+      out.push(`|showteam|${p[2]}|${scrubTeam(p.slice(3).join('|'))}`);
       continue;
+    } else if (FREE_TEXT.has(kind)) {
+      for (let i = 2; i < p.length; i++) p[i] = IDENT.test(p[i]) ? field(kind, p[i], i) : freeText(p[i]);
+    } else if (kind !== 'tier') {
+      for (let i = 2; i < p.length; i++) p[i] = field(kind, p[i], i);
     }
-    out.push(l);
+    out.push(p.join('|'));
   }
   return {log: out.join('\n'), keys: [names.p1 ? playerKey(names.p1) : '', names.p2 ? playerKey(names.p2) : ''], showteam, format};
 }
@@ -113,7 +164,7 @@ export async function fetchReplays(rows: readonly SearchRow[], outDir: string, f
       writeFileSync(join(outDir, `${r.id}.log`), `${a.log}\n`);
       done.push({
         id: r.id, format: a.format || r.format || '', ...(r.uploadtime ? {date: new Date(r.uploadtime * 1000).toISOString().slice(0, 10)} : {}),
-        ...(typeof r.rating === 'number' ? {rating: r.rating} : {}), url, playerKeys: a.keys, showteam: a.showteam,
+        ...(typeof r.rating === 'number' ? {rating: r.rating} : {}), playerKeys: a.keys, showteam: a.showteam,
       });
     } catch (e) {
       failed.push({id: r.id, reason: e instanceof Error ? e.message : String(e)});

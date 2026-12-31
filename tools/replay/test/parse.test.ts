@@ -124,11 +124,12 @@ describe('rows of the log-line table', () => {
     expect(hw.species).toBe('Charizard-Mega-Y');
     expect(hw.target).toBeUndefined();
   });
-  it('move: a called or forced move gives a MoveUsed but no observed action', () => {
-    const t = turn(effects, 1);
-    expect(of(view(effects, 'p1', 1), 'MoveUsed').some(e => e.move === 'Outrage')).toBe(true);
-    expect(t.actions.p2.find(a => a.move === 'Outrage')?.choice).toBe(false);
-    expect(t.observed.p2.slots[1]).toBeUndefined();
+  it('move: a locked move is the slot choice, a called move gives a MoveUsed but no observed action', () => {
+    expect(turn(effects, 1).observed.p2.slots[1]).toMatchObject({kind: 'move', move: 'Outrage'});
+    const called = parseReplay(EFFECTS.replace('|[from]lockedmove', '|[from] move: Sleep Talk'));
+    expect(of(view(called, 'p1', 1), 'MoveUsed').some(e => e.move === 'Outrage')).toBe(true);
+    expect(turn(called, 1).actions.p2.find(a => a.move === 'Outrage')?.choice).toBe(false);
+    expect(turn(called, 1).observed.p2.slots[1]).toBeUndefined();
   });
   it('move: [still] with -prepare gives a twoturn volatile, and the move is the choice', () => {
     const v = of(view(effects, 'p1', 1), 'VolatileChanged').find(e => e.volatile === 'twoturn')!;
@@ -234,9 +235,9 @@ describe('rows of the log-line table', () => {
     ]);
     expect(i[1].swapped).toBeUndefined();
   });
-  it('-ability: a reveal, but not a copied ability', () => {
+  it('-ability: a reveal, and both mons for a Trace line', () => {
     const a = of(view(effects, 'p1'), 'AbilityRevealed').map(e => [e.species, e.ability]);
-    expect(a).toEqual([['Incineroar', 'Intimidate'], ['Dragonite', 'Multiscale']]);
+    expect(a).toEqual([['Incineroar', 'Intimidate'], ['Dragonite', 'Multiscale'], ['Charizard', 'Trace'], ['Incineroar', 'Intimidate']]);
   });
   it('detailschange, -mega and -formechange: FormeChanged, and -mega sets the mega flag on the observed move', () => {
     const f = of(view(doubles, 'p1', 1), 'FormeChanged');
@@ -245,13 +246,13 @@ describe('rows of the log-line table', () => {
     expect(turn(doubles, 1).observed.p1.slots[0]).toMatchObject({kind: 'move', move: 'Heat Wave', mega: true});
     expect(turn(doubles, 3).observed.p1.slots[0]).toMatchObject({move: 'Protect', mega: false});
   });
-  it('turn: TurnEnded closes every turn from 1, residual changes before it carry from, none at the end of the log', () => {
+  it('turn: TurnEnded closes every turn from 1 at upkeep, residual changes before it carry from', () => {
     const t1 = view(doubles, 'p1', 1);
     expect(t1[t1.length - 1].type).toBe('TurnEnded');
     expect(view(doubles, 'p1', 0).some(e => e.type === 'TurnEnded')).toBe(false);
-    expect(view(doubles, 'p1', 3).some(e => e.type === 'TurnEnded')).toBe(false);
+    expect(of(view(doubles, 'p1', 3), 'TurnEnded')).toHaveLength(1);
     expect(of(view(doubles, 'p1', 2), 'HpChanged').find(e => e.species === 'Charizard-Mega-Y' && e.hpPct === 65)?.from).toBe('item: Life Orb');
-    expect(of(view(effects, 'p1'), 'TurnEnded')).toHaveLength(1);
+    expect(of(view(effects, 'p1'), 'TurnEnded')).toHaveLength(2);
   });
   it('win and tie', () => {
     expect(doubles.winner).toBe('p1');

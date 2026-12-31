@@ -1,6 +1,6 @@
 import type {BattleEvent} from '../events';
 import {canonicalName, lookupItem, lookupMove, lookupSpecies} from '../dex';
-import {heldItem, isMegaForme} from './select';
+import {heldItem, isMegaForme, megaAbility} from './select';
 import {castformForme, formeAfterMove, formeAfterSwitchOut, formeFamily, hungerSwitched} from '../data/formes';
 import {toId} from '../format';
 import {normalizeTerrain, normalizeWeather} from '../calc/build';
@@ -289,14 +289,20 @@ export function apply(state: BattleState, ev: BattleEvent): ApplyResult {
       const moved = patchMon(state, ev.side, a.idx, {
         ...(vols === a.mon.volatiles ? {} : {volatiles: vols}),
         revealed: {...a.mon.revealed, moves}, lastMove: move, lastTarget: foeSlotOf(state, ev.side, ev.target),
-        allySwitchStreak: id === 'allyswitch' ? (a.mon.lastMove && toId(a.mon.lastMove) === 'allyswitch' ? (a.mon.allySwitchStreak ?? 0) + 1 : 1) : 0,
+        allySwitchStreak: id === 'allyswitch' && ev.failed !== true ? (a.mon.lastMove && toId(a.mon.lastMove) === 'allyswitch' ? (a.mon.allySwitchStreak ?? 0) + 1 : 1) : 0,
         usedProtectThisTurn: isProtect || a.mon.usedProtectThisTurn,
         movedThisTurn: true,
         protectFailed: isProtect && ev.failed === true ? true : a.mon.protectFailed,
         ...withForm(a.mon, ev.species),
         ...formAfterMove(a.mon, ev.species, move),
       });
-      return done({...moved, lastAction: {side: ev.side, idx: a.idx, move}});
+      let next = moved;
+      if (id === 'allyswitch' && ev.failed !== true) {
+        const swapped = swapPartner(moved, ev.side, a.idx);
+        if (swapped) next = swapped;
+        else warn('AllySwitchNoPartner', `${a.mon.species} (${ev.side}) has no partner to switch places with`);
+      }
+      return done({...next, lastAction: {side: ev.side, idx: a.idx, move}});
     }
 
     case 'HpChanged': {
@@ -395,7 +401,8 @@ export function apply(state: BattleState, ev: BattleEvent): ApplyResult {
       const ability = canonicalName('ability', ev.ability) ?? ev.ability;
       if (!canonicalName('ability', ev.ability)) warn('UnknownEntity', `ability "${ev.ability}" is not in Champions data`);
       const known = a.mon.set?.ability ?? a.mon.sheet?.ability;
-      if (known && toId(known) !== toId(ability)) warn('AbilityMismatch', `${a.mon.species} is listed with ${known}, not ${ability}`);
+      // A Mega Evolved Pokémon has its Mega forme's ability, whatever the sheet lists for the base forme.
+      if (known && toId(known) !== toId(ability) && !isMegaAbility(a.mon.form ?? a.mon.species, ability)) warn('AbilityMismatch', `${a.mon.species} is listed with ${known}, not ${ability}`);
       return done(patchMon(a.state, ev.side, a.idx, {revealed: {...a.mon.revealed, ability}}));
     }
 
@@ -518,6 +525,23 @@ export function apply(state: BattleState, ev: BattleEvent): ApplyResult {
       return done(syncCastform({...state, turn: state.turn + 1, field, lastAction: undefined, sides: {me: tick(state.sides.me, 'me'), opp: tick(state.sides.opp, 'opp')}}));
     }
   }
+}
+
+const isMegaAbility = (forme: string, ability: string): boolean => {
+  const own = megaAbility(forme);
+  return own !== undefined && toId(own) === toId(ability);
+};
+
+/** Ally Switch: the user and its partner trade positions. Undefined when there is no partner on the field. */
+function swapPartner(state: BattleState, side: SideId, idx: number): BattleState | undefined {
+  const s = state.sides[side];
+  const slot = s.team[idx].slot;
+  if (slot !== 0 && slot !== 1) return undefined;
+  const other = (1 - slot) as 0 | 1;
+  const partner = s.actives[other];
+  if (partner === null || s.team[partner].fainted) return undefined;
+  const actives: [number | null, number | null] = [s.actives[1], s.actives[0]];
+  return patchSide(patchMon(patchMon(state, side, idx, {slot: other}), side, partner, {slot}), side, {actives});
 }
 
 /** End-of-turn counters of a mon on the field. */

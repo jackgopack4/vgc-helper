@@ -1,7 +1,7 @@
 import {describe, it, expect} from 'vitest';
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
-import {createSession, parseArgs, turnOptions} from '../index';
+import {createFeeder, createSession, parseArgs, turnOptions} from '../index';
 
 const paste = readFileSync(resolve(__dirname, '../../../fixtures/pastes/valid-regmd.txt'), 'utf8');
 const OPP = 'Garchomp, Incineroar, Dragonite, Charizard, Staraptor, Kingambit';
@@ -130,5 +130,15 @@ describe('CLI session (scripted)', () => {
       expect(send('advise').join('\n')).toMatch(/advice for turn 1/);
       expect(problems(log)).toEqual([]);
     }
+  });
+});
+
+describe('paste terminator', () => {
+  it('/end closes a team paste; end alone stays the end-turn command', () => {
+    const s = createSession({profile: 'cli', json: false, cold: false});
+    const feed = createFeeder(s);
+    for (const l of ['team', ...paste.split('\n'), 'end']) expect(feed(l)).toEqual([]);
+    expect(s.state).toBeUndefined();
+    expect(feed('/end').join('\n')).toMatch(/team loaded/);
   });
 });

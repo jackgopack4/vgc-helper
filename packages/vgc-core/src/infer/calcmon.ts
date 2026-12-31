@@ -1,6 +1,6 @@
 import {bulkFor, spToRecord} from '../data/usage';
 import type {CalcMon} from '../calc/types';
-import {faintedCount} from '../state/select';
+import {faintedCount, megaAbility} from '../state/select';
 import type {BattleState, MonState} from '../state/types';
 import {formeFamily} from '../data/formes';
 import {moveCategory} from './rules';
@@ -16,9 +16,10 @@ const liveParts = (m: MonState) => ({hpPct: m.hpPct, status: m.status, boosts: m
  */
 export function oppAttacker(state: BattleState, idx: number, cand: Candidate, form?: string): CalcMon {
   const m = state.sides.opp.team[idx];
+  const species = form ?? m.form ?? cand.baseForme;
   return {
-    species: form ?? m.form ?? cand.baseForme, nature: cand.nature, statPoints: spToRecord(cand.sp),
-    item: m.revealed.itemConsumed ? undefined : cand.item, ability: cand.ability, ...liveParts(m),
+    species, nature: cand.nature, statPoints: spToRecord(cand.sp),
+    item: m.revealed.itemConsumed ? undefined : cand.item, ability: megaAbility(species) ?? cand.ability, ...liveParts(m),
     alliesFainted: faintedCount(state, 'opp'),
   };
 }
@@ -35,7 +36,7 @@ export function oppDefender(state: BattleState, idx: number, category: 'Physical
   const item = m.revealed.item ?? m.sheet?.item ?? cand?.item;
   return {
     species, nature: bulk.nature, statPoints: bulk.statPoints,
-    item: m.revealed.itemConsumed ? undefined : item, ability: m.revealed.ability ?? m.sheet?.ability ?? cand?.ability, ...liveParts(m),
+    item: m.revealed.itemConsumed ? undefined : item, ability: megaAbility(species) ?? m.revealed.ability ?? m.sheet?.ability ?? cand?.ability, ...liveParts(m),
   };
 }
 

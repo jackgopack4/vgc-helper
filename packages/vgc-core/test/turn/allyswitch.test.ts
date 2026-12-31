@@ -12,7 +12,7 @@ const KING = mk('Kingambit', 'Adamant', [32, 32, 0, 0, 0, 0], {moves: ['Sucker P
 const OPP = ['Incineroar', 'Rillaboom', 'Garchomp', 'Gholdengo'];
 
 describe('Ally Switch (M7c C7)', () => {
-  const world = (events: Record<string, unknown>[] = []) => scenario({me: [SNEAS, KING, SNEAS, KING], opp: OPP, events});
+  const world = (events: Record<string, unknown>[] = [], me = [SNEAS, KING, SNEAS, KING]) => scenario({me, opp: OPP, events});
   const hits = (s: ReturnType<typeof world>, my: ReturnType<typeof mv>) =>
     resolvePair(ctxOf(s), joint(my, pass(1)), [oppMove(s, 0, 'Knock Off', FOE0), oppPass(1)]).taken;
 
@@ -33,13 +33,14 @@ describe('Ally Switch (M7c C7)', () => {
     };
     // The damage on the partner, over the damage when the swap always works (the two mons take different damage per hit).
     const full = hits(world(), mv(0, 'Ally Switch', SELF))[1];
-    const share = (n: number) => hits(world(used(n)), mv(0, 'Ally Switch', SELF))[1] / full;
+    // Each earlier use swapped the pair, so an odd count starts in the other order to leave Sneasler in slot 0.
+    const share = (n: number) => hits(world(used(n), n % 2 ? [KING, SNEAS, KING, SNEAS] : undefined), mv(0, 'Ally Switch', SELF))[1] / full;
     expect(share(0)).toBeCloseTo(1, 6);
     expect(share(1)).toBeCloseTo(1 / 3, 2);
     expect(share(2)).toBeCloseTo(1 / 9, 2);
     // A different move in between starts the count again.
     const reset = [...used(1), {type: 'MoveUsed', side: 'me', species: 'Sneasler', move: 'Close Combat'}, {type: 'TurnEnded'}];
-    expect(hits(world(reset), mv(0, 'Ally Switch', SELF))[1] / full).toBeCloseTo(1, 6);
+    expect(hits(world(reset, [KING, SNEAS, KING, SNEAS]), mv(0, 'Ally Switch', SELF))[1] / full).toBeCloseTo(1, 6);
   });
   it('cov:ally-switch a spread move is not redirected, and a one-mon side cannot swap', () => {
     const s = world();

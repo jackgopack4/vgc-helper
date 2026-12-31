@@ -64,8 +64,8 @@ const other = (p: Player): Player => (p === 'p1' ? 'p2' : 'p1');
 /** Lines the table in the plan ignores (S3). `t:` is the timestamp line `|t:|123`. */
 const IGNORED = new Set([
   '', 'c', 'c:', 'j', 'l', 'raw', 'html', 'uhtml', 'uhtmlchange', 'inactive', 'inactiveoff', 't:', 'gametype', 'gen', 'rule', 'clearpoke',
-  'teampreview', 'start', 'upkeep', '-crit', '-supereffective', '-resisted', '-immune', '-miss', '-hitcount', '-notarget', '-anim', '-hint',
-  '-message', '-center', '-activate', '-singleturn', 'rated', 'teamsize', 'bigerror', 'n', 'b', 'B', 'J', 'L', 'N', 'chat', 'debug',
+  'teampreview', 'start', '-crit', '-supereffective', '-resisted', '-miss', '-hitcount', '-notarget', '-anim', '-hint',
+  '-message', '-center', '-fieldactivate', '-singleturn', 'rated', 'teamsize', 'bigerror', 'n', 'b', 'B', 'J', 'L', 'N', 'chat', 'debug',
 ]);
 
 /** `-weather` names are condition ids (data/conditions.ts: raindance 506, sunnyday 580, sandstorm 655, hail 685, snowscape 721, primordialsea 539, desolateland 617, deltastream 745). */
@@ -107,7 +107,7 @@ export function parseHp(s: string | undefined): {pct: number; status?: string; f
   return {pct, status: m[3], fainted: m[3] === 'fnt'};
 }
 
-interface MonInfo {species: string; boosts: Record<Stat, number>; status: string | null}
+interface MonInfo {species: string; boosts: Record<Stat, number>; status: string | null; fainted?: boolean}
 const newInfo = (species: string): MonInfo => ({species, boosts: {atk: 0, def: 0, spa: 0, spd: 0, spe: 0}, status: null});
 
 interface TurnBuilder {
@@ -116,7 +116,10 @@ interface TurnBuilder {
   choice: {p1: [ObservedMine?, ObservedMine?]; p2: [ObservedMine?, ObservedMine?]};
   expected: {p1: number; p2: number};
   unreliable: boolean; anyMove: boolean; afterUpkeep: boolean;
+  /** For each current position, the position that mon had when the turn started (Ally Switch moves it). Choices are keyed by the start. */
+  origin: {p1: [0 | 1, 0 | 1]; p2: [0 | 1, 0 | 1]};
 }
+const startOrigin = (): TurnBuilder['origin'] => ({p1: [0, 1], p2: [0, 1]});
 
 export function parseReplay(log: string, opts: ParseOptions = {}): ParsedReplay {
   const rule: SpRule = opts.spRule ?? 'usage';
@@ -157,7 +160,7 @@ export function parseReplay(log: string, opts: ParseOptions = {}): ParsedReplay 
 
   let cur: TurnBuilder = {
     n: 0, p1View: [], p2View: [], actions: {p1: [], p2: []}, choice: {p1: [], p2: []}, expected: {p1: 0, p2: 0},
-    unreliable: false, anyMove: false, afterUpkeep: false,
+    unreliable: false, anyMove: false, afterUpkeep: false, origin: startOrigin(),
   };
 
   const sideOf = (view: Player) => (p: Player): SideId => (p === view ? 'me' : 'opp');
@@ -262,7 +265,7 @@ export function parseReplay(log: string, opts: ParseOptions = {}): ParsedReplay 
   const startTurn = (n: number) => {
     const expected = {p1: 0, p2: 0};
     for (const p of ['p1', 'p2'] as const) expected[p] = slotMon[p].filter(Boolean).length;
-    cur = {n, p1View: [], p2View: [], actions: {p1: [], p2: []}, choice: {p1: [], p2: []}, expected, unreliable: false, anyMove: false, afterUpkeep: false};
+    cur = {n, p1View: [], p2View: [], actions: {p1: [], p2: []}, choice: {p1: [], p2: []}, expected, unreliable: false, anyMove: false, afterUpkeep: false, origin: startOrigin()};
   };
 
   /** Where a move goes, from the mover's side. Unknown stays undefined, which matches any target. SIM-PROTOCOL.md:239 (`move|POKEMON|MOVE|TARGET`). */
@@ -301,6 +304,8 @@ export function parseReplay(log: string, opts: ParseOptions = {}): ParsedReplay 
     const m = /^(item|ability): (.+)$/.exec(from ?? '');
     if (!m) return;
     const i = info(owner);
+    // The core takes no events for a fainted mon (Toxic Debris activates on the hit that knocks its holder out).
+    if (i.fainted) return;
     if (m[1] === 'item') {
       const item = canon('item', m[2]);
       emit(s => ({type: 'ItemRevealed', side: s(owner.player), species: i.species, item}));
@@ -341,6 +346,29 @@ export function parseReplay(log: string, opts: ParseOptions = {}): ParsedReplay 
     emit(s => ({type: 'VolatileChanged', side: s(id.player), species: i.species, volatile: kind, value}));
   };
 
+  /** The mon that set a weather or terrain: `[of]`, else whoever acted last. */
+  const setterOf = (ofTag: string | undefined): {player: Player; species: string} | undefined => {
+    const of = parseIdent(ofTag);
+    const key = of ? keyOf(of) : lastActor;
+    const i = key ? infos.get(key) : undefined;
+    return key && i ? {player: key.slice(0, 2) as Player, species: i.species} : undefined;
+  };
+
+  /** An Ally Switch is held until the next line says whether it worked (`swap`) or not. */
+  let allySwitch: {player: Player; species: string; move: string} | null = null;
+  const flushAllySwitch = (failed: boolean) => {
+    if (!allySwitch) return;
+    const {player, species, move} = allySwitch;
+    allySwitch = null;
+    emit(s => ({type: 'MoveUsed', side: s(player), species, move, ...(failed ? {failed: true} : {})}));
+  };
+  /** `|swap|POKEMON|POSITION|[from] move: Ally Switch`: the two positions of that side trade places. */
+  const swapSlots = (p: Player) => {
+    slotMon[p] = [slotMon[p][1], slotMon[p][0]];
+    megaPending[p] = [megaPending[p][1], megaPending[p][0]];
+    cur.origin[p] = [cur.origin[p][1], cur.origin[p][0]];
+  };
+
   // ---- the line loop ----
   const lines = log.split(/\r?\n/);
   for (let idx = 0; idx < lines.length; idx++) {
@@ -358,6 +386,12 @@ export function parseReplay(log: string, opts: ParseOptions = {}): ParsedReplay 
       else a.push(p);
     }
 
+    if (allySwitch && !['-anim', '-hint', '-message', 't:', 'c', 'c:', 'j', 'l', ''].includes(kind)) {
+      if (kind === 'swap') flushAllySwitch(false);
+      else if (kind === '-fail') flushAllySwitch(true);
+      else { warn('AllySwitchUnresolved', `no swap or fail line after Ally Switch`); flushAllySwitch(true); }
+    }
+
     if (kind === '-fail') {
       const id = parseIdent(a[0]);
       if (lastMove && id && keyOf(id) === lastMove.key && (STALL_MOVES.has(moveId(lastMove.move)) || GUARD_MOVES.has(moveId(lastMove.move)))) {
@@ -369,7 +403,12 @@ export function parseReplay(log: string, opts: ParseOptions = {}): ParsedReplay 
     // a held move is only open to the line right after it (the minor lines in between do not close it)
     if (!['-anim', '-hint', '-message', 't:', 'c', 'c:', 'j', 'l', ''].includes(kind)) lastMove = null;
 
-    if (kind === 'upkeep') { cur.afterUpkeep = true; continue; }
+    // The turn ends here; faint refills come after `upkeep` and before the next `turn` line.
+    if (kind === 'upkeep') {
+      if (cur.n >= 1 && !cur.afterUpkeep) emit(() => ({type: 'TurnEnded'}));
+      cur.afterUpkeep = true;
+      continue;
+    }
     if (IGNORED.has(kind) || kind.startsWith('t:')) continue;
 
     switch (kind) {
@@ -406,9 +445,9 @@ export function parseReplay(log: string, opts: ParseOptions = {}): ParsedReplay 
         if (isChoice) {
           const to = teamIndex(id.player, species);
           if (to === undefined) warn('UnknownTeamMember', `${species} is not in ${id.player}'s team`);
-          cur.choice[id.player][slot] = {kind: 'switch', ...(to === undefined ? {} : {to})};
+          cur.choice[id.player][cur.origin[id.player][slot]] = {kind: 'switch', ...(to === undefined ? {} : {to})};
         }
-        cur.actions[id.player].push({slot, species, kind: 'switch', to: species, choice: isChoice});
+        cur.actions[id.player].push({slot: cur.origin[id.player][slot], species, kind: 'switch', to: species, choice: isChoice});
         if (cur.n === 0) leads[id.player][slot] = species;
         emit(s => ({type: 'SwitchedIn', side: s(id.player), species, slot, ...(replaces ? {replaces} : {})}));
         const hp = parseHp(a[2]);
@@ -430,19 +469,22 @@ export function parseReplay(log: string, opts: ParseOptions = {}): ParsedReplay 
         lastActor = key;
         cur.anyMove = true;
         const spread = tags.spread !== undefined;
-        const tinfo = tid && !spread && toId(tid.nick) !== toId(id.nick) ? info(tid) : undefined;
-        const evs = emit(s => ({
+        const tinfo = tid && !spread && keyOf(tid) !== key ? info(tid) : undefined;
+        const held = moveId(move) === 'allyswitch';
+        const evs = held ? [] : emit(s => ({
           type: 'MoveUsed', side: s(id.player), species: i.species, move, ...(tinfo ? {target: tinfo.species} : {}),
         }));
+        if (held) allySwitch = {player: id.player, species: i.species, move};
         lastMove = {events: evs, key, move};
         lastMoveOf.set(key, move);
-        const choice = !tags.from;
+        // A locked move (second turn of a two-turn move, Outrage) is the only move the mon could pick, so it is the slot's choice.
+        const choice = !tags.from || tags.from === 'lockedmove';
         const mega = megaPending[id.player][slot];
-        cur.actions[id.player].push({slot, species: i.species, kind: 'move', move, ...(tinfo ? {target: tinfo.species} : {}), choice, ...(mega && choice ? {mega: true} : {})});
+        cur.actions[id.player].push({slot: cur.origin[id.player][slot], species: i.species, kind: 'move', move, ...(tinfo ? {target: tinfo.species} : {}), choice, ...(mega && choice ? {mega: true} : {})});
         if (choice && cur.n >= 1) {
           let target = targetRef(id, move, tid);
           if (spread && target?.kind === 'foe') target = {kind: 'spreadFoes'};
-          cur.choice[id.player][slot] = {kind: 'move', move, ...(target ? {target} : {}), mega};
+          cur.choice[id.player][cur.origin[id.player][slot]] = {kind: 'move', move, ...(target ? {target} : {}), mega};
         }
         if (choice) megaPending[id.player][slot] = false;
         break;
@@ -451,7 +493,7 @@ export function parseReplay(log: string, opts: ParseOptions = {}): ParsedReplay 
         // `cant|POKEMON|REASON|MOVE`, SIM-PROTOCOL.md:298: no event, the slot's action is not observed
         const id = parseIdent(a[0]);
         if (!id) { warn('BadIdent', `cannot read ${a[0]}`); break; }
-        cur.actions[id.player].push({slot: id.slot ?? 0, species: info(id).species, kind: 'cant', reason: a[1], choice: false});
+        cur.actions[id.player].push({slot: cur.origin[id.player][id.slot ?? 0], species: info(id).species, kind: 'cant', reason: a[1], choice: false});
         break;
       }
       case '-prepare': {
@@ -470,6 +512,7 @@ export function parseReplay(log: string, opts: ParseOptions = {}): ParsedReplay 
         const hp = parseHp(a[1]);
         if (!hp) { warn('BadHp', `cannot read HP "${a[1] ?? ''}"`); break; }
         const i = info(id);
+        if (hp.fainted) i.fainted = true;
         const from = tags.from;
         emit(s => ({type: 'HpChanged', side: s(id.player), species: i.species, hpPct: hp.pct, ...(from ? {from} : {})}));
         // A `-damage` effect's `[of]` is the holder of the item or ability (Rough Skin, Rocky Helmet); a heal's is the attacker, so its owner is the healed mon.
@@ -483,6 +526,7 @@ export function parseReplay(log: string, opts: ParseOptions = {}): ParsedReplay 
         if (!id) { warn('BadIdent', `cannot read ${a[0]}`); break; }
         const i = info(id);
         const slot = id.slot ?? 0;
+        i.fainted = true;
         if (slotMon[id.player][slot] === keyOf(id)) slotMon[id.player][slot] = null;
         emit(s => ({type: 'Fainted', side: s(id.player), species: i.species}));
         break;
@@ -581,21 +625,20 @@ export function parseReplay(log: string, opts: ParseOptions = {}): ParsedReplay 
         if (id === 'none') { emit(() => ({type: 'FieldChanged', kind: 'weather', value: 'none'})); break; }
         const name = WEATHER[id];
         if (!name) { warn('UnmodeledWeather', `weather "${a[0] ?? ''}"`); break; }
-        const of = parseIdent(tags.of);
-        const byKey = of ? keyOf(of) : lastActor;
-        const byInfo = byKey ? infos.get(byKey) : undefined;
-        const byPlayer = byKey?.slice(0, 2) as Player | undefined;
-        emit(s => ({
-          type: 'FieldChanged', kind: 'weather', value: name,
-          ...(byInfo && byPlayer ? {by: {side: s(byPlayer), species: byInfo.species}} : {}),
-        }));
+        const by = setterOf(tags.of);
+        emit(s => ({type: 'FieldChanged', kind: 'weather', value: name, ...(by ? {by: {side: s(by.player), species: by.species}} : {})}));
         break;
       }
       case '-fieldstart': case '-fieldend': {
         // `-fieldstart|CONDITION`, SIM-PROTOCOL.md:427 / 433
         const on = kind === '-fieldstart';
         const eid = toId((a[0] ?? '').replace(/^move: /, ''));
-        if (TERRAIN[eid]) { const value = on ? TERRAIN[eid] : 'none'; emit(() => ({type: 'FieldChanged', kind: 'terrain', value})); break; }
+        if (TERRAIN[eid]) {
+          const value = on ? TERRAIN[eid] : 'none';
+          const by = on ? setterOf(tags.of) : undefined;
+          emit(s => ({type: 'FieldChanged', kind: 'terrain', value, ...(by ? {by: {side: s(by.player), species: by.species}} : {})}));
+          break;
+        }
         const fk = ROOMS[eid];
         if (!fk) { warn('UnmodeledField', `field effect "${a[0] ?? ''}"`); break; }
         emit(() => ({type: 'FieldChanged', kind: fk, value: on}));
@@ -643,13 +686,41 @@ export function parseReplay(log: string, opts: ParseOptions = {}): ParsedReplay 
         break;
       }
       case '-ability': {
-        // `-ability|POKEMON|ABILITY|tags`, SIM-PROTOCOL.md:512. A `[from]` ability line (Trace, Mummy) shows a copied ability, not the mon's own.
+        // `-ability|POKEMON|ABILITY|tags`, SIM-PROTOCOL.md:512. With `[from] ability:` (Trace) the holder has the `[from]` ability and
+        // the `[of]` mon has ABILITY. Other `[from]` lines (Role Play) show a copied ability and reveal nothing.
         const id = parseIdent(a[0]);
         if (!id) { warn('BadIdent', `cannot read ${a[0]}`); break; }
-        if (tags.from) break;
-        const i = info(id);
-        const ability = canon('ability', a[1] ?? '');
-        emit(s => ({type: 'AbilityRevealed', side: s(id.player), species: i.species, ability}));
+        const of = parseIdent(tags.of);
+        if (tags.from) {
+          if (!tags.from.startsWith('ability: ')) break;
+          reveal(id, tags.from);
+          if (of) reveal(of, `ability: ${a[1] ?? ''}`);
+          break;
+        }
+        reveal(id, `ability: ${a[1] ?? ''}`);
+        break;
+      }
+      case '-immune': {
+        // `-immune|POKEMON|[from] ability: X`: the immune mon owns the ability
+        const id = parseIdent(a[0]);
+        if (id && tags.from?.startsWith('ability: ')) reveal(id, tags.from);
+        break;
+      }
+      case '-activate': {
+        const id = parseIdent(a[0]);
+        if (id && a[1]?.startsWith('ability: ')) reveal(id, a[1]);
+        break;
+      }
+      case '-block': {
+        // `-block|POKEMON|EFFECT|[of] HOLDER` (data/abilities.ts flowerveil): the holder is `[of]`
+        const id = parseIdent(tags.of) ?? parseIdent(a[0]);
+        if (id && a[1]?.startsWith('ability: ')) reveal(id, a[1]);
+        break;
+      }
+      case 'swap': {
+        const id = parseIdent(a[0]);
+        if (!id) { warn('BadIdent', `cannot read ${a[0]}`); break; }
+        swapSlots(id.player);
         break;
       }
       case '-mega': {
@@ -679,10 +750,10 @@ export function parseReplay(log: string, opts: ParseOptions = {}): ParsedReplay 
         break;
       }
       case 'turn': {
-        // `turn|NUMBER`, battle.ts:1819. The turn that ends here gets its TurnEnded.
+        // `turn|NUMBER`, battle.ts:1819. A turn that had no `upkeep` line gets its TurnEnded here.
         ensureInit();
         const n = Number(a[0]);
-        if (cur.n >= 1) emit(() => ({type: 'TurnEnded'}));
+        if (cur.n >= 1 && !cur.afterUpkeep) emit(() => ({type: 'TurnEnded'}));
         closeTurn();
         startTurn(Number.isFinite(n) ? n : cur.n + 1);
         break;
@@ -702,6 +773,7 @@ export function parseReplay(log: string, opts: ParseOptions = {}): ParsedReplay 
     }
   }
   ensureInit();
+  if (allySwitch) { warn('AllySwitchUnresolved', 'the log ends after Ally Switch'); flushAllySwitch(true); }
   closeTurn();
   return {id: opts.id ?? '', format, players, winner, sheets, preview, leads, turns, warnings};
 }

@@ -189,21 +189,34 @@ function adviceLines(s: BattleState, a: SearchResult, ms: number, o: CliOptions)
   return lines;
 }
 
+/** Ends a multi-line paste. It is not `end`, which is the end-turn command. */
+export const PASTE_END = '/end';
+
+/** Collect a "team" or "oppsheet" paste up to `/end` and pass every other line straight to the session. */
+export function createFeeder(session: Session): (line: string) => string[] {
+  let buf: string[] | undefined;
+  return line => {
+    if (buf) {
+      if (line.trim().toLowerCase() !== PASTE_END) { buf.push(line); return []; }
+      const text = buf.join('\n');
+      buf = undefined;
+      return session.handle(text);
+    }
+    if (/^(team|oppsheet)\s*$/i.test(line.trim())) { buf = [line.trim()]; return []; }
+    return session.handle(line);
+  };
+}
+
 async function main(argv: string[]): Promise<number> {
   const {opts, error} = parseArgs(argv);
   if (error) { console.error(error); return 2; }
   const session = createSession(opts);
   const rl = createInterface({input: process.stdin, output: process.stdout, terminal: false, prompt: opts.json ? '' : 'vgc> '});
   if (!opts.json && process.stdin.isTTY) rl.prompt();
-  // Multi-line input: a "team" or "oppsheet" paste runs until a line that says "end".
-  let buf: string[] | undefined;
+  const feed = createFeeder(session);
   for await (const line of rl) {
-    if (buf) {
-      if (line.trim().toLowerCase() === 'end') { for (const l of session.handle(buf.join('\n'))) console.log(l); buf = undefined; }
-      else buf.push(line);
-    } else if (/^(team|oppsheet)\s*$/i.test(line.trim())) buf = [line.trim()];
-    else if (line.trim().toLowerCase() === 'quit' || line.trim().toLowerCase() === 'exit') break;
-    else for (const l of session.handle(line)) console.log(l);
+    if (line.trim().toLowerCase() === 'quit' || line.trim().toLowerCase() === 'exit') break;
+    for (const l of feed(line)) console.log(l);
     if (!opts.json && process.stdin.isTTY) rl.prompt();
   }
   return 0;

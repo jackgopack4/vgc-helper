@@ -10,7 +10,7 @@ const LOG = [
   '|showteam|p1|abc', '|switch|p1a: Zard|Charizard, L50, M|100/100', '|-message|bobby forfeited.', '|win|Alice Smith',
 ].join('\n');
 
-const row = (id: string, k1: string, k2: string): Omit<IndexRow, 'split'> => ({id, format: 'f', url: id, playerKeys: [k1, k2], showteam: true});
+const row = (id: string, k1: string, k2: string): Omit<IndexRow, 'split'> => ({id, format: 'f', playerKeys: [k1, k2], showteam: true});
 
 describe('anonymize', () => {
   it('replaces the names and drops chat and lobby lines', () => {
@@ -21,7 +21,7 @@ describe('anonymize', () => {
     expect(a.log).toContain('|win|p1');
     expect(a.log).toContain('|-message|p2 forfeited.');
     for (const k of ['c', 'j', 'l', 'raw', 'html', 'uhtml', 'inactive']) expect(a.log).not.toContain(`|${k}|`);
-    expect(a.log).toContain('|switch|p1a: Zard|Charizard, L50, M|100/100');
+    expect(a.log).toContain('|switch|p1a: Charizard|Charizard, L50, M|100/100');
     expect(a.showteam).toBe(true);
     expect(a.format).toBe('[Gen 9 Champions] VGC 2026 Reg M-D');
   });
@@ -83,7 +83,7 @@ describe('fetchReplays (injected fetch, no network)', () => {
     const idx = JSON.parse(readFileSync(join(dir, 'index.json'), 'utf8')) as {rows: IndexRow[]};
     expect(idx.rows).toEqual([{
       id: 'gen9championsvgc2026regmd-1', format: '[Gen 9 Champions] VGC 2026 Reg M-D', date: '2026-01-01', rating: 1700,
-      url: 'https://replay.pokemonshowdown.com/gen9championsvgc2026regmd-1.log', playerKeys: [playerKey('Alice Smith'), playerKey('bobby')],
+      playerKeys: [playerKey('Alice Smith'), playerKey('bobby')],
       split: 'fit', showteam: true,
     }]);
   });

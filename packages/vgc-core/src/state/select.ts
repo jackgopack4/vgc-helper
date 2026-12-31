@@ -33,6 +33,12 @@ export function toFieldState(state: BattleState): FieldState {
 /** A Mega forme name ('Charizard-Mega-Y', 'Kangaskhan-Mega'). */
 export const isMegaForme = (f: string | undefined): f is string => !!f && /-Mega(-[XYZ])?$/.test(f);
 
+/** The one ability of a Mega forme. Undefined for any other forme. */
+export function megaAbility(forme: string | undefined): string | undefined {
+  if (!isMegaForme(forme)) return undefined;
+  return (lookupSpecies(forme) as {abilities?: Record<string, string>} | undefined)?.abilities?.[0];
+}
+
 /** The forme the Pokémon is in now: `form` when it differs from the team name, else `species`. */
 export const currentForme = (mon: MonState): string => mon.form ?? mon.species;
 

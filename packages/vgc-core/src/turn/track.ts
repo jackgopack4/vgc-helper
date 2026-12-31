@@ -53,7 +53,8 @@ function record(state: BattleState, ev: BattleEvent, p: Pending): Pending {
   if (ev.type === 'SwitchedIn' && ev.side === 'opp' && ev.replaces) {
     const from = findMon(state, 'opp', ev.replaces);
     const slot = p.actives.indexOf(from);
-    if (from < 0 || slot < 0 || p.obs[slot]) return p;
+    // A replacement for a fainted Pokémon is a refill, not the choice of this turn.
+    if (from < 0 || slot < 0 || p.obs[slot] || state.sides.opp.team[from].fainted) return p;
     const to = findMon(state, 'opp', ev.species);
     if (to < 0) return p;
     const obs: Pending['obs'] = [p.obs[0], p.obs[1]];
