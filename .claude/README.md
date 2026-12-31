@@ -23,6 +23,7 @@ Planning documents for the VGC Battle Helper, kept here for reference. Plans liv
 | `plans/m8-batch3.md` | M8 batch 3: S8 `advanced` decision, S9 results and handoff |
 | `plans/m8-results.md` | M8 results: limit ranking, decisions, departures, handed to M9 |
 | `plans/stepped-search.md` | Stepped search on SPECS: Lens stop checks, step API, Lens driver |
+| `handoffs/stepped-search-phase1-handoff.md` | Stepped search phase 1: the turn job, unit costs, departures, what phase 2 needs |
 
 ## Handoffs
 
