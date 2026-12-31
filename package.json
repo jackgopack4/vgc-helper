@@ -11,6 +11,7 @@
     "cli": "tsx tools/cli/index.ts",
     "data:build": "tsx tools/data-build/index.ts",
     "eval:replays": "tsx tools/cli/eval-replays.ts",
+    "replays:fetch": "tsx tools/replay/fetch.ts",
     "extract:sim": "tsx tools/extract-sim-data.ts",
     "coverage:report": "tsx tools/coverage-report.ts"
   },

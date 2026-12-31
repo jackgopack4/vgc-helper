@@ -2,7 +2,7 @@ import {describe, it, expect} from 'vitest';
 import {mkdtempSync, readFileSync, readdirSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {anonymize, assignSplit, fetchReplays, playerKey, searchReplays, validId, type FetchFn, type IndexRow} from '../fetch';
+import {anonymize, assignSplit, fetchReplays, parseFetchArgs, playerKey, rankRows, runFetch, searchReplays, throttle, validId, type FetchFn, type IndexRow, type SearchRow} from '../fetch';
 
 const LOG = [
   '|j|☆alice', '|player|p1|Alice Smith|1|1500', '|player|p2|bobby|2|1480', '|tier|[Gen 9 Champions] VGC 2026 Reg M-D',
@@ -10,7 +10,19 @@ const LOG = [
   '|showteam|p1|abc', '|switch|p1a: Zard|Charizard, L50, M|100/100', '|-message|bobby forfeited.', '|win|Alice Smith',
 ].join('\n');
 
-const row = (id: string, k1: string, k2: string): Omit<IndexRow, 'split'> => ({id, format: 'f', playerKeys: [k1, k2], showteam: true});
+/** Synthetic, hand-written lines: the smallest log the tool accepts. */
+const game = (p1: string, p2: string, extra: string[] = []) => {
+  const team = 'Incineroar||SitrusBerry|Intimidate|FakeOut,Protect|Adamant|||||50|]Torkoal||Charcoal|Drought|Protect,Eruption|Quiet|||||50|';
+  return [
+    `|player|p1|${p1}|1|1500`, `|player|p2|${p2}|2|1480`, '|tier|[Gen 9 Champions] VGC 2026 Reg M-D',
+    `|showteam|p1|${team}`, `|showteam|p2|${team}`, '|start',
+    '|switch|p1a: Incineroar|Incineroar, L50, M|100/100', '|switch|p1b: Torkoal|Torkoal, L50, M|100/100',
+    '|switch|p2a: Incineroar|Incineroar, L50, M|100/100', '|switch|p2b: Torkoal|Torkoal, L50, M|100/100',
+    '|turn|1', ...extra, `|win|${p1}`,
+  ].join('\n');
+};
+
+const row = (id: string, k1: string, k2: string): Omit<IndexRow, 'split'> => ({id, format: 'f', url: '', playerKeys: [k1, k2], showteam: true});
 
 describe('anonymize', () => {
   it('replaces the names and drops chat and lobby lines', () => {
@@ -63,18 +75,21 @@ describe('assignSplit', () => {
   it('handles no rows', () => { expect(assignSplit([])).toEqual([]); });
 });
 
+const make = (map: Record<string, string>, seen: string[] = []): FetchFn => async url => {
+  seen.push(url);
+  const id = /\/([^/]+)\.log$/.exec(url)?.[1] ?? '';
+  return id in map ? {ok: true, status: 200, text: async () => map[id]} : {ok: false, status: 404, text: async () => ''};
+};
+const tmp = () => mkdtempSync(join(tmpdir(), 'replay-'));
+const json = (body: unknown) => ({ok: true, status: 200, text: async () => '', json: async () => body});
+
 describe('fetchReplays (injected fetch, no network)', () => {
-  const make = (map: Record<string, string>, seen: string[]): FetchFn => async url => {
-    seen.push(url);
-    const id = /\/([^/]+)\.log$/.exec(url)?.[1] ?? '';
-    return id in map ? {ok: true, status: 200, text: async () => map[id]} : {ok: false, status: 404, text: async () => ''};
-  };
   it('writes the anonymized log and an index row, and reports a failed id', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'replay-'));
+    const dir = tmp();
     const seen: string[] = [];
     const r = await fetchReplays(
       [{id: 'gen9championsvgc2026regmd-1', uploadtime: 1767225600, rating: 1700}, {id: 'gen9championsvgc2026regmd-2'}, {id: 'bad/../id'}],
-      dir, make({'gen9championsvgc2026regmd-1': LOG}, seen),
+      dir, make({'gen9championsvgc2026regmd-1': game('Alice Smith', 'bobby')}, seen),
     );
     expect(seen).toEqual(['https://replay.pokemonshowdown.com/gen9championsvgc2026regmd-1.log', 'https://replay.pokemonshowdown.com/gen9championsvgc2026regmd-2.log']);
     expect(r.failed).toEqual([{id: 'gen9championsvgc2026regmd-2', reason: 'HTTP 404'}, {id: 'bad/../id', reason: 'bad id'}]);
@@ -83,32 +98,100 @@ describe('fetchReplays (injected fetch, no network)', () => {
     const idx = JSON.parse(readFileSync(join(dir, 'index.json'), 'utf8')) as {rows: IndexRow[]};
     expect(idx.rows).toEqual([{
       id: 'gen9championsvgc2026regmd-1', format: '[Gen 9 Champions] VGC 2026 Reg M-D', date: '2026-01-01', rating: 1700,
-      playerKeys: [playerKey('Alice Smith'), playerKey('bobby')],
+      url: 'https://replay.pokemonshowdown.com/gen9championsvgc2026regmd-1.log', playerKeys: [playerKey('Alice Smith'), playerKey('bobby')],
       split: 'fit', showteam: true,
     }]);
   });
   it('a throwing fetch is a failed id, not a throw', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'replay-'));
-    const r = await fetchReplays([{id: 'x-1'}], dir, async () => { throw new Error('offline'); });
+    const r = await fetchReplays([{id: 'x-1'}], tmp(), async () => { throw new Error('offline'); });
     expect(r.failed).toEqual([{id: 'x-1', reason: 'offline'}]);
     expect(r.rows).toEqual([]);
   });
+  it('drops a log with no showteam or no result', async () => {
+    const good = game('a', 'b');
+    const dir = tmp();
+    const r = await fetchReplays([{id: 'x-1'}, {id: 'x-2'}], dir,
+      make({'x-1': good.split('\n').filter(l => !l.startsWith('|showteam')).join('\n'), 'x-2': good.replace('|win|a', '')}));
+    expect(r.failed).toEqual([{id: 'x-1', reason: 'no showteam'}, {id: 'x-2', reason: 'the log stops before a result'}]);
+    expect(readdirSync(dir)).toEqual(['index.json']);
+  });
+  it('caps a player before fetching when the search row names the players, and after when it does not', async () => {
+    const map = {'x-1': game('Ann', 'b'), 'x-2': game('Ann', 'c'), 'x-3': game('Ann', 'd')};
+    const seen: string[] = [];
+    const named = await fetchReplays([{id: 'x-1', players: ['Ann', 'b']}, {id: 'x-2', players: ['ann', 'c']}, {id: 'x-3', players: ['Ann', 'd']}], tmp(), make(map, seen), {perPlayer: 2});
+    expect([named.rows.length, named.capped, seen.length]).toEqual([2, 1, 2]);
+    const bare = await fetchReplays([{id: 'x-1'}, {id: 'x-2'}, {id: 'x-3'}], tmp(), make(map), {perPlayer: 2});
+    expect([bare.rows.length, bare.capped]).toEqual([2, 1]);
+  });
+  it('stops at count, and a dropped log does not use the count', async () => {
+    const seen: string[] = [];
+    const r = await fetchReplays([{id: 'x-0'}, {id: 'x-1'}, {id: 'x-2'}], tmp(), make({'x-1': game('a', 'b'), 'x-2': game('c', 'd')}, seen), {count: 1});
+    expect(r.rows.map(x => x.id)).toEqual(['x-1']);
+    expect(seen).toHaveLength(2);
+  });
+  it('counts what the written logs contain', async () => {
+    const extra = ['|-weather|SunnyDay', '|-fieldstart|move: Trick Room', '|-sidestart|p1: a|move: Tailwind'];
+    const r = await fetchReplays([{id: 'x-1'}], tmp(), make({'x-1': game('a', 'b', extra)}));
+    expect(r.coverage).toEqual({mega: 0, trickRoom: 1, tailwind: 1, weather: 1, winners: {p1: 1, p2: 0, tie: 0}});
+  });
 });
 
-describe('searchReplays and validId', () => {
-  it('reads search rows and drops rows with no id', async () => {
+describe('searchReplays', () => {
+  const rows = (from: number, n: number) => Array.from({length: n}, (_, i) => ({id: `r-${from + i}`, uploadtime: 10000 - from - i, rating: 1500}));
+  it('pages with before= from row 50, drops the shared row and stops on a short page', async () => {
     const seen: string[] = [];
-    const f: FetchFn = async url => {
-      seen.push(url);
-      return {ok: true, status: 200, text: async () => '', json: async () => [{id: 'a-1', format: 'f', uploadtime: 5, rating: 1650}, {nope: 1}, {id: 'a-2'}]};
-    };
-    expect(await searchReplays('gen9 vgc', f)).toEqual([
-      {id: 'a-1', format: 'f', uploadtime: 5, rating: 1650}, {id: 'a-2', format: undefined, uploadtime: undefined, rating: null},
+    const r = await searchReplays('gen9 vgc', async url => { seen.push(url); return json(seen.length === 1 ? rows(0, 51) : rows(50, 3)); });
+    expect(seen).toEqual([
+      'https://replay.pokemonshowdown.com/search.json?format=gen9%20vgc',
+      'https://replay.pokemonshowdown.com/search.json?format=gen9%20vgc&before=9951',
     ]);
-    expect(seen).toEqual(['https://replay.pokemonshowdown.com/search.json?format=gen9%20vgc&page=1']);
-    expect(await searchReplays('x', async () => ({ok: false, status: 500, text: async () => ''}))).toEqual([]);
-    expect(await searchReplays('x', async () => ({ok: true, status: 200, text: async () => '', json: async () => ({})}))).toEqual([]);
+    expect(r.rows).toHaveLength(53);
+    expect(new Set(r.rows.map(x => x.id)).size).toBe(53);
   });
+  it('stops at maxPages', async () => {
+    let n = 0;
+    await searchReplays('f', async () => json(rows(50 * n++, 51)), 3);
+    expect(n).toBe(3);
+  });
+  it('reports a failed page and keeps the rows before it', async () => {
+    let n = 0;
+    const r = await searchReplays('f', async () => (n++ ? {ok: false, status: 500, text: async () => ''} : json(rows(0, 51))));
+    expect([r.rows.length, r.error]).toEqual([51, 'HTTP 500']);
+    expect((await searchReplays('f', async () => json({}))).error).toBe('not a list');
+  });
+  it('reads rows and drops rows with no id', async () => {
+    const r = await searchReplays('f', async () => json([{id: 'a-1', format: 'f', uploadtime: 5, rating: 1650, players: ['x', 'y']}, {nope: 1}, null]));
+    expect(r.rows).toEqual([{id: 'a-1', format: 'f', uploadtime: 5, rating: 1650, players: ['x', 'y']}]);
+  });
+  it('ranks rated rows only, highest first', () => {
+    const list: SearchRow[] = [{id: 'a', rating: 1500}, {id: 'b', rating: null}, {id: 'c', rating: 1800}, {id: 'd'}];
+    expect(rankRows(list).map(x => x.id)).toEqual(['c', 'a']);
+  });
+});
+
+describe('the command', () => {
+  it('reads arguments and refuses bad ones', () => {
+    expect(parseFetchArgs([])).toEqual({format: 'gen9championsvgc2026regmdbo3', count: 40, out: 'fixtures/replays', maxPages: 10, ids: []});
+    expect(parseFetchArgs(['--count', '5', 'x-1'])).toMatchObject({count: 5, ids: ['x-1']});
+    for (const bad of [['--count', '0'], ['--count'], ['--nope', '1']]) expect(typeof parseFetchArgs(bad)).toBe('string');
+  });
+  it('searches, writes and prints a summary without player names', async () => {
+    const out: string[] = [];
+    const logs = make({'x-1': game('Ann', 'Bo')});
+    const code = await runFetch(['--out', tmp()], async url => (url.includes('search.json') ? json([{id: 'x-1', rating: 1600, players: ['Ann', 'Bo']}]) : logs(url)), l => out.push(l));
+    expect(code).toBe(0);
+    expect(out.join('\n')).toContain('written: 1 logs');
+    expect(out.join('\n')).not.toMatch(/Ann|Bo\b/);
+  });
+  it('waits between requests and runs one at a time', async () => {
+    const order: string[] = [];
+    const f = throttle(async url => { order.push(url); return json([]); }, 500, async ms => { order.push(`wait ${ms}`); });
+    await Promise.all([f('a'), f('b'), f('c')]);
+    expect(order).toEqual(['a', 'wait 500', 'b', 'wait 500', 'c']);
+  });
+});
+
+describe('validId', () => {
   it('accepts a plain id and refuses a path', () => {
     expect(validId('gen9championsvgc2026regmd-2345')).toBe(true);
     for (const bad of ['', '../x', 'a/b', 'a b', 'a.log', 'x'.repeat(90)]) expect(validId(bad)).toBe(false);
