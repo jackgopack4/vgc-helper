@@ -1,9 +1,10 @@
 import {compareOrder, effectiveSpeed, movePriority} from '../../calc/speed';
 import {fieldKey} from '../../calc/damage';
 import type {CalcMon, FieldState} from '../../calc/types';
-import {toFieldState, toMyCalcMon} from '../../state/select';
+import {toMyCalcMon} from '../../state/select';
 import {oppAttacker} from '../calcmon';
 import {setMon, warn, type Ctx} from '../ctx';
+import {inferField} from '../field';
 import {softUpdate} from '../normalize';
 import type {TurnMove} from '../types';
 
@@ -35,9 +36,11 @@ export function speedEvidence(c: Ctx, L: TurnMove): void {
   if (c.applyWarnings.some(w => w.code === 'MoveNotInSet')) return;
   const earlier = c.inf.turn.moves.filter(e => e.side !== L.side && !e.requeued?.some(r => r.side === L.side && r.idx === L.idx));
   if (!earlier.length) return;
-  const field = toFieldState(c.before);
+  const field = inferField(c.before);
   const tr = !!field.trickRoom;
   const team = c.before.sides;
+  // Priority is fixed when the turn starts, so HP lost since then does not remove Gale Wings.
+  const atStart = (m: CalcMon, t: TurnMove): CalcMon => ({...m, hpPct: c.inf.turn.notFull?.includes(`${t.side}:${t.idx}`) ? 99 : 100});
   for (const E of earlier) {
     const opp = L.side === 'opp' ? L : E;
     const me = L.side === 'me' ? L : E;
@@ -49,11 +52,11 @@ export function speedEvidence(c: Ctx, L: TurnMove): void {
     let myCalc: CalcMon;
     try { myCalc = toMyCalcMon(myMon); } catch { continue; }
     try {
-      const myMover = {priority: movePriority(myCalc, me.move, field), speed: speedOf(myCalc, field, 'me')};
+      const myMover = {priority: movePriority(atStart(myCalc, me), me.move, field), speed: speedOf(myCalc, field, 'me')};
       const oppFirst = E.side === 'opp';
       const like = mon.candidates.map(cand => {
         const oc = oppAttacker(c.before, opp.idx, cand);
-        const o = compareOrder({priority: movePriority(oc, opp.move, field), speed: speedOf(oc, field, 'opp')}, myMover, tr);
+        const o = compareOrder({priority: movePriority(atStart(oc, opp), opp.move, field), speed: speedOf(oc, field, 'opp')}, myMover, tr);
         if (o === 'tie') return 0.5;
         return (o === 'a') === oppFirst ? 1 : c.cfg.orderEpsilon;
       });

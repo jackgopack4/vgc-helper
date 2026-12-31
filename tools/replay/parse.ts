@@ -64,7 +64,7 @@ const other = (p: Player): Player => (p === 'p1' ? 'p2' : 'p1');
 /** Lines the table in the plan ignores (S3). `t:` is the timestamp line `|t:|123`. */
 const IGNORED = new Set([
   '', 'c', 'c:', 'j', 'l', 'raw', 'html', 'uhtml', 'uhtmlchange', 'inactive', 'inactiveoff', 't:', 'gametype', 'gen', 'rule', 'clearpoke',
-  'teampreview', 'start', '-crit', '-supereffective', '-resisted', '-miss', '-hitcount', '-notarget', '-anim', '-hint',
+  'teampreview', 'start', '-supereffective', '-resisted', '-miss', '-hitcount', '-notarget', '-anim', '-hint',
   '-message', '-center', '-fieldactivate', '-singleturn', 'rated', 'teamsize', 'bigerror', 'n', 'b', 'B', 'J', 'L', 'N', 'chat', 'debug',
 ]);
 
@@ -125,6 +125,8 @@ export function parseReplay(log: string, opts: ParseOptions = {}): ParsedReplay 
   const rule: SpRule = opts.spRule ?? 'usage';
   const warnings: ReplayWarning[] = [];
   let ln = 0;
+  /** Pokémon with a `-crit` line whose damage has not come yet. */
+  const crits = new Set<string>();
   const warn = (code: string, message: string) => { warnings.push({code, line: ln, message}); };
 
   const players = {p1: '', p2: ''};
@@ -505,6 +507,12 @@ export function parseReplay(log: string, opts: ParseOptions = {}): ParsedReplay 
         emit(s => ({type: 'VolatileChanged', side: s(id.player), species: i.species, volatile: 'twoturn', value: move}));
         break;
       }
+      case '-crit': {
+        // `-crit|POKEMON`: the next move damage on this Pokémon is a critical hit
+        const id = parseIdent(a[0]);
+        if (id) crits.add(keyOf(id));
+        break;
+      }
       case '-damage': case '-heal': case '-sethp': {
         // `-damage|POKEMON|HP STATUS`, SIM-PROTOCOL.md:341; `-heal` 349; `-sethp` 353
         const id = parseIdent(a[0]);
@@ -514,7 +522,8 @@ export function parseReplay(log: string, opts: ParseOptions = {}): ParsedReplay 
         const i = info(id);
         if (hp.fainted) i.fainted = true;
         const from = tags.from;
-        emit(s => ({type: 'HpChanged', side: s(id.player), species: i.species, hpPct: hp.pct, ...(from ? {from} : {})}));
+        const crit = kind === '-damage' && !from && crits.delete(keyOf(id));
+        emit(s => ({type: 'HpChanged', side: s(id.player), species: i.species, hpPct: hp.pct, ...(from ? {from} : {}), ...(crit ? {crit} : {})}));
         // A `-damage` effect's `[of]` is the holder of the item or ability (Rough Skin, Rocky Helmet); a heal's is the attacker, so its owner is the healed mon.
         const of = kind === '-damage' ? parseIdent(tags.of) : undefined;
         reveal(of ?? id, from);

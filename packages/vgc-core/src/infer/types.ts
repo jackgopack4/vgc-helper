@@ -92,7 +92,14 @@ export interface ArmedTrigger {
 export interface InferenceState {
   /** Index-aligned with state.sides.opp.team. */
   opp: MonInference[];
-  turn: {n: number; moves: TurnMove[]};
+  turn: {
+    n: number;
+    moves: TurnMove[];
+    /** `side:idx` of the Pokémon below full HP when the first move of the turn happened (Gale Wings). */
+    notFull?: string[];
+    /** Pokémon that got Helping Hand this turn. */
+    helped?: {side: SideId; idx: number}[];
+  };
   /** Opponent team index that Mega Evolved; undefined until it happens. */
   megaUsed?: number;
   pending?: PendingHit;

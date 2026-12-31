@@ -30,9 +30,9 @@ const share = (rolls: readonly number[], ok: (r: number) => boolean) => rolls.fi
 /** Observed damage window plus a KO flag, in the unit of the rolls it is compared with. */
 interface Window { lo: number; hi: number; ko: boolean; koFloor: number }
 
-function likelihood(c: Ctx, w: Window, rolls: readonly number[], critRolls: readonly number[]): number {
+function likelihood(c: Ctx, w: Window, rolls: readonly number[], critRolls: readonly number[], crit?: boolean): number {
   const ok = (r: number) => (w.ko ? r >= w.koFloor : r >= w.lo && r <= w.hi);
-  const rate = c.cfg.critRate;
+  const rate = crit === undefined ? c.cfg.critRate : crit ? 1 : 0;
   return Math.max(c.cfg.damageFloor, (1 - rate) * share(rolls, ok) + rate * share(critRolls, ok));
 }
 
@@ -89,11 +89,11 @@ function dealtToMe(c: Ctx, p: Pending, t: number, prev: number, hpAfter: number,
     if (exact) {
       const s = slack / 100 * maxHp;
       const w: Window = {lo: prevPts - ev.hp! - s, hi: prevPts - ev.hp! + s, ko: ev.hp === 0, koFloor: prevPts};
-      return likelihood(c, w, r.rolls, rc.rolls);
+      return likelihood(c, w, r.rolls, rc.rolls, ev.crit);
     }
     const pct = (x: number) => x / maxHp * 100;
     const w: Window = {lo: bLo - aHi - slack, hi: bHi - aLo + slack, ko: hpAfter <= 0, koFloor: bLo};
-    return likelihood(c, w, r.rolls.map(pct), rc.rolls.map(pct));
+    return likelihood(c, w, r.rolls.map(pct), rc.rolls.map(pct), ev.crit);
   });
   if (like.every(x => x === like[0])) return;
   const r = softUpdate(mon, like, ev.confidence, c.cfg, p.attackerIdx);
@@ -110,7 +110,7 @@ function takenByOpp(c: Ctx, p: Pending, t: number, cat: 'Physical' | 'Special', 
   const observedMax = prev - hpAfter + (prev - bLo) + (aHi - hpAfter) + slack;
   const like = mon.candidates.map(cand => {
     const def = {...oppDefender(c.before, t, cat, cand), hpPct: prev};
-    const r = calcDamage(p.attackerCalc!, p.move, def, p.field, {attackerSide: 'me', targets: p.targetCount});
+    const r = calcDamage(p.attackerCalc!, p.move, def, p.field, {attackerSide: 'me', targets: p.targetCount, isCrit: ev.crit});
     const minPct = r.rolls[0] / r.defenderMaxHp * 100;
     return observedMax < minPct ? 0.05 : 1;
   });

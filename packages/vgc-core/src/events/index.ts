@@ -23,6 +23,8 @@ export interface HpChanged extends Base {
   hp?: number;
   /** The cause, when the change did not come from a move hit (weather, Leech Seed, hazards, an item). Damage evidence and the Disguise check skip it. */
   from?: string;
+  /** The hit was a critical hit. Absent: not known. */
+  crit?: boolean;
 }
 export interface StatusChanged extends Base { type: 'StatusChanged'; side: SideId; species: string; status: 'brn' | 'par' | 'psn' | 'tox' | 'slp' | 'frz' | null }
 export interface StatChanged extends Base { type: 'StatChanged'; side: SideId; species: string; stat: 'atk' | 'def' | 'spa' | 'spd' | 'spe'; delta: number }

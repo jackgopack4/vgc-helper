@@ -1,12 +1,13 @@
 import {canonicalName, lookupMove} from '../dex';
 import type {BattleEvent} from '../events';
 import {findMon} from '../state/reducer';
-import {faintedCount, toFieldState, toMyCalcMon} from '../state/select';
+import {faintedCount, toMyCalcMon} from '../state/select';
 import type {BattleState, MonState, StateIssue} from '../state/types';
 import type {SideId, Warning} from '../types';
 import {buildMonInference} from './candidates';
 import {INFER_CONFIG, withConfig, type InferConfig} from './config';
 import {sameId, type Ctx} from './ctx';
+import {inferField} from './field';
 import {damageEvidence} from './evidence/damage';
 import {speedEvidence} from './evidence/speed';
 import {armTriggers, isMegaForme, megaDelayEvidence, onAbilityRevealed, onItemRevealed, onMegaEvolved, onOppMove, onOppSwitchIn, resolveArmed} from './evidence/reveal';
@@ -48,6 +49,9 @@ function seedFromReveals(mon: MonInference, m: MonState): MonInference {
   return out;
 }
 
+const notFullActives = (s: BattleState): string[] => (['me', 'opp'] as const).flatMap(side =>
+  s.sides[side].actives.flatMap(i => (i !== null && s.sides[side].team[i].hpPct < 100 ? [`${side}:${i}`] : [])));
+
 function makePending(c: Ctx, ev: Extract<BattleEvent, {type: 'MoveUsed'}>): PendingHit | undefined {
   const side: SideId = ev.side;
   const aIdx = findMon(c.before, side, ev.species);
@@ -70,10 +74,12 @@ function makePending(c: Ctx, ev: Extract<BattleEvent, {type: 'MoveUsed'}>): Pend
   const attacker = c.before.sides[side].team[aIdx];
   let attackerCalc;
   if (side === 'me') { try { attackerCalc = toMyCalcMon(attacker, {alliesFainted: faintedCount(c.before, 'me')}); } catch { attackerCalc = undefined; } }
+  const field = inferField(c.before);
+  if (c.inf.turn.helped?.some(h => h.side === side && h.idx === aIdx)) field.sides = {...field.sides, [side]: {...field.sides?.[side], helpingHand: true}};
   return {
     attackerSide: side, attackerIdx: aIdx, move, targets, targetCount: actives.length >= 2 ? 2 : 1, ambiguous,
     hpBefore: Object.fromEntries(targets.map(t => [t, def.team[t].hpPct])), attackerLive: live(attacker), attackerCalc,
-    field: toFieldState(c.before), used: [],
+    field, used: [],
   };
 }
 
@@ -119,6 +125,12 @@ export function updateInference(before: BattleState, after: BattleState, ev: Bat
       const idx = findMon(after, ev.side, ev.species);
       if (idx >= 0) speedEvidence(c, {side: ev.side, idx, move: canonicalName('move', ev.move) ?? ev.move, confidence: ev.confidence});
       if (ev.side === 'opp') onOppMove(c, ev);
+      if (!c.inf.turn.moves.length) c.inf = {...c.inf, turn: {...c.inf.turn, notFull: notFullActives(before)}};
+      if (idx >= 0 && !ev.failed && sameId(ev.move, 'Helping Hand')) {
+        const named = ev.target ? findMon(before, ev.side, ev.target) : -1;
+        const ally = named >= 0 ? named : before.sides[ev.side].actives.find((i): i is number => i !== null && i !== idx);
+        if (ally !== undefined) c.inf = {...c.inf, turn: {...c.inf.turn, helped: [...(c.inf.turn.helped ?? []), {side: ev.side, idx: ally}]}};
+      }
       if (idx >= 0) c.inf = {...c.inf, turn: {...c.inf.turn, moves: [...c.inf.turn.moves, {side: ev.side, idx, move: canonicalName('move', ev.move) ?? ev.move, confidence: ev.confidence}]}};
       const p = makePending(c, ev);
       if (p) c.inf = {...c.inf, pending: p};

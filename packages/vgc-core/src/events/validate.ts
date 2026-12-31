@@ -60,6 +60,7 @@ export function validateEvent(input: unknown): ValidationResult {
       if (!isNum(e.hpPct) || e.hpPct < 0 || e.hpPct > 100) errors.push('hpPct must be 0..100');
       if (e.hp !== undefined && (!isNum(e.hp) || e.hp < 0)) errors.push('hp must be a number >= 0');
       if (e.from !== undefined && !isStr(e.from)) errors.push('from must be a non-empty string');
+      if (e.crit !== undefined && typeof e.crit !== 'boolean') errors.push('crit must be a boolean');
       break;
     case 'StatusChanged':
       side(); species();
