@@ -217,3 +217,62 @@ Intervals are 95% seeded bootstrap over replays.
 **`imprison-perish-trap` (4.6%).** Imprison is modelled. The open part is that Perish Song counts only Shadow Tag and an empty bench as trapped. Proposed fix: also read Arena Trap (grounded mons) and Magnet Pull (Steel types) in the trapped test. Most exposed turns have neither ability, so the real share is far lower than this figure.
 
 Rebuild: `npx tsx tools/cli/limit-rank.ts --eval tools/cli/out/eval-<id>.json`.
+
+## S7 weight fit
+
+Objective: log-likelihood of the real joint under softmax(EV / τ) over `ranked`, maximized on the fit split (32 replays, both sides); 18 replays are held out. A partial turn counts every joint it matches. Top-1 and top-3 are over fully observed turns. The winner side is the headline.
+
+### Group 1: linear value weights (`npx tsx tools/fit/group1.ts`)
+
+Cache of run `base-m1pro`, 667 turns (both sides); left out: 3 unmatched, 50 with no observed action.
+Machine: Apple M1 Pro. Load 2.2 s; one rescore pass 0.55 s; search 31 s (2 sweeps).
+
+| parameter | default | fitted | grid |
+| --- | --- | --- | --- |
+| ko | 40 | 57 | 10, 20, 28, 40, 57, 80, 120 |
+| stage (scale on the per-stat weights) | 1 | 3 | 0, 0.25, 0.5, 1, 1.5, 2, 3, 4.5, 6, 9 |
+| tailwind | 12 | 96 | 3, 6, 12, 24, 48, 96, 192 |
+| trickRoom | 15 | 30 | 4, 7.5, 15, 30, 60 |
+| status | 1 | 0.5 | 0, 0.25, 0.5, 1, 2, 4 |
+| τ (fitted on the fit split) | 44.8 | 50.2 | 41 values, 2 to 200 |
+
+Rescored (the joint set and the opponent mix are those of the default run):
+
+| weights | split | side | turns | mean log-likelihood | top-1 | top-3 |
+| --- | --- | --- | --- | --- | --- | --- |
+| default | fit | winner | 206 | -2.8471 | 21.8% | 38.2% |
+| default | fit | loser | 186 | -2.9925 | 19.3% | 34.7% |
+| default | held | winner | 142 | -3.0752 | 17.2% | 36.1% |
+| default | held | loser | 133 | -2.6591 | 23.5% | 46.9% |
+| fitted | fit | winner | 206 | -2.8191 | 21.2% | 39.4% |
+| fitted | fit | loser | 186 | -2.9785 | 20.0% | 36.0% |
+| fitted | held | winner | 142 | -3.1208 | 18.0% | 34.4% |
+| fitted | held | loser | 133 | -2.6444 | 23.5% | 42.9% |
+
+| held-out side | change in mean log-likelihood [95% bootstrap over replays] |
+| --- | --- |
+| winner | -0.0456 [-0.1798, +0.0709] |
+| loser | +0.0147 [-0.0841, +0.0985] |
+| both | -0.0164 [-0.1139, +0.0650] |
+
+| parameter | value: fit mean log-likelihood |
+| --- | --- |
+| ko | 10: -2.9345, 20: -2.9151, 28: -2.9045, 40: -2.8968, 57: -2.8947, 80: -2.9006, 120: -2.9183 |
+| stage | 0: -2.9104, 0.25: -2.9076, 0.5: -2.9051, 1: -2.9008, 1.5: -2.8976, 2: -2.8955, 3: -2.8947, 4.5: -2.9023, 6: -2.9205, 9: -2.9781 |
+| tailwind | 3: -2.9076, 6: -2.9066, 12: -2.9048, 24: -2.9015, 48: -2.8963, 96: -2.8947, 192: -2.9235 |
+| trickRoom | 4: -2.9042, 7.5: -2.9022, 15: -2.8985, 30: -2.8947, 60: -2.9037 |
+| status | 0: -2.8990, 0.25: -2.8964, 0.5: -2.8947, 1: -2.8949, 2: -2.9134, 4: -2.9893 |
+
+Full `advise` run on the held-out split with the fitted weights (35 s on Apple M1 Pro), next to the rescore prediction. τ is the fit-split τ.
+Left out of the full run: 1 unmatched, 12 with no observed action.
+
+| weights | split | side | turns | mean log-likelihood | top-1 | top-3 |
+| --- | --- | --- | --- | --- | --- | --- |
+| rescore prediction | held | winner | 142 | -3.1208 | 18.0% | 34.4% |
+| rescore prediction | held | loser | 133 | -2.6444 | 23.5% | 42.9% |
+| full run | held | winner | 142 | -3.1270 | 16.4% | 33.6% |
+| full run | held | loser | 133 | -2.6541 | 22.4% | 42.9% |
+
+Full run against the default on the same turns: -0.0243 [-0.1252, +0.0637] (both sides), -0.0518 [-0.2004, +0.0784] (winner).
+
+Result: the fit-split likelihood improves but the held-out winner-side likelihood and top-3 drop, so no group 1 default changes. `stage` and `tailwind` optima are far from the defaults on a flat objective (see the last table).

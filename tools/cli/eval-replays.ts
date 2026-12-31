@@ -14,6 +14,7 @@ import {
   advise, clearCalcCache, initBattle, legalActions, matchJoint, observe, oppPolicy, selectPreview, TURN_CONFIG,
   type BattleEvent, type BattleState, type JointAction, type Level, type ObservedMine, type PokemonSet, type TurnOptions,
 } from '../../packages/vgc-core/src';
+import {resolveTurnConfig} from '../../packages/vgc-core/src/turn/config';
 import {LEVELS, type LevelTracker, type OppJointProb, type SearchResult} from '../../packages/vgc-core/src/turn/types';
 import {levelLikelihood, obsMatches, observedInList} from '../../packages/vgc-core/src/turn/levels';
 import {STALL_MOVES, moveId} from '../../packages/vgc-core/src/turn/movedata';
@@ -21,7 +22,7 @@ import {parseReplay, warningCounts, type ParsedReplay, type Player} from '../rep
 import type {SpRule} from '../replay/statpoints';
 import {bootstrapRate, mean, median, type Count, type Rate} from './eval-stats';
 
-const OPTS: TurnOptions = {infer: {hpRounding: 'floor'}};
+export const OPTS: TurnOptions = {infer: {hpRounding: 'floor'}};
 const PLAYERS: readonly Player[] = ['p1', 'p2'];
 const other = (p: Player): Player => (p === 'p1' ? 'p2' : 'p1');
 const plain = (s: string): string => s.replace(/-Mega(-[XYZ])?$/, '');
@@ -163,8 +164,9 @@ function levelScores(pending: LevelTracker['pending']): Partial<Record<Level, Le
 const legalMoveIds = (actions: readonly {kind: string; move?: string}[]): string[] =>
   [...new Set(actions.flatMap(a => (a.kind === 'move' && a.move ? [moveId(a.move)] : [])))].sort();
 
-/** Score one replay from one side. Needs open team sheets. */
-export function evaluateSide(r: ParsedReplay, side: Player, hooks: EvalHooks = {}): SideRecord {
+/** Score one replay from one side. Needs open team sheets. `opts` lets the S7 fit run the engine with other weights. */
+export function evaluateSide(r: ParsedReplay, side: Player, hooks: EvalHooks = {}, opts: TurnOptions = OPTS): SideRecord {
+  const cfg = resolveTurnConfig(opts).config;
   const now = hooks.now ?? (() => 0);
   const rec: SideRecord = {replay: r.id, side, winner: r.winner === side, turns: [], warnings: {}};
   const warn = (code: string) => { rec.warnings[code] = (rec.warnings[code] ?? 0) + 1; };
@@ -175,7 +177,7 @@ export function evaluateSide(r: ParsedReplay, side: Player, hooks: EvalHooks = {
   let state = initBattle({me: sets});
   const view = side === 'p1' ? 'p1View' : 'p2View';
   const fold = (ev: BattleEvent): boolean => {
-    const x = observe(state, ev, OPTS);
+    const x = observe(state, ev, opts);
     if (!x.ok) { rec.foldError = `${x.error.code}: ${x.error.message}`; return false; }
     for (const w of x.warnings) warn(w.code);
     state = x.state;
@@ -200,7 +202,7 @@ export function evaluateSide(r: ParsedReplay, side: Player, hooks: EvalHooks = {
     else {
       clearCalcCache();
       const t0 = now();
-      const result = advise(state, {...OPTS, keepOutcomes: true});
+      const result = advise(state, {...opts, keepOutcomes: true});
       tr.adviseMs = now() - t0;
       tr.calcs = result.stats.calcComputed;
       tr.truncated = result.stats.truncated;
@@ -219,8 +221,8 @@ export function evaluateSide(r: ParsedReplay, side: Player, hooks: EvalHooks = {
         hooks.keep?.(tr, result.outcomes!);
       }
       if (!tr.skipped || tr.skipped === 'no-action') {
-        const oppActions = LEVELS.filter(l => TURN_CONFIG.levels[l].implemented)
-          .flatMap(l => oppPolicy(state, l).full.flatMap(e => e.joint.actions));
+        const oppActions = LEVELS.filter(l => cfg.levels[l].implemented)
+          .flatMap(l => oppPolicy(state, l, cfg).full.flatMap(e => e.joint.actions));
         tr.oppLegalMoves = legalMoveIds(oppActions);
       }
     }
@@ -321,13 +323,15 @@ export function summarize(sides: readonly SideRecord[], parserWarnings: Record<s
 export interface Sensitivity {replays: string[]; turns: number; changed: number}
 
 /** How often the engine's first choice differs between the two stat-point rules for "me" (Decision 4). */
-export function sensitivity(base: readonly SideRecord[], logs: ReadonlyMap<string, string>, ids: readonly string[], rule: SpRule = 'archetype'): Sensitivity {
+export function sensitivity(
+  base: readonly SideRecord[], logs: ReadonlyMap<string, string>, ids: readonly string[], rule: SpRule = 'archetype', opts: TurnOptions = OPTS,
+): Sensitivity {
   let turns = 0, changed = 0;
   for (const id of ids) {
     const r = parseReplay(logs.get(id)!, {id, spRule: rule});
     for (const side of PLAYERS) {
       const was = new Map(base.filter(s => s.replay === id && s.side === side).flatMap(s => s.turns).map(t => [t.turn, t.topKey]));
-      for (const t of evaluateSide(r, side).turns) {
+      for (const t of evaluateSide(r, side, {}, opts).turns) {
         const before = was.get(t.turn);
         if (before === undefined || t.topKey === undefined) continue;
         turns++;
