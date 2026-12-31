@@ -24,12 +24,12 @@ export const TURN_CONFIG: TurnConfig = {
   prior: {beginner: 0.16, intermediate: 0.64, advanced: 0.2},
   mode: {kind: 'posterior'},
   posterior: {likelihoodFloor: 0.01, levelFloor: 0.02},
-  // `stage` is the M7b A5 weight. `cure` is three times its M7b A5 values, fitted in M8 S7f (PHASE1-RESULTS.md).
+  // `stage` and `cure` are the M7b A5 weights. The M8 fit of `cure` was not applied: held-out top-3 dropped with it.
   value: {
     hp: 1, ko: 40, field: 1, tailwind: 12, trickRoom: 15, status: 1,
     stage: {atk: 6, spa: 6, def: 4, spd: 4, spe: 5},
-    cure: {brn: 45, par: 30, psn: 24, tox: 36, slp: 75, frz: 75},
-    // M7b A11. The M8 fit gave 0 on too little evidence to apply.
+    cure: {brn: 15, par: 10, psn: 8, tox: 12, slp: 25, frz: 25},
+    // M7b A11: M8 fits this.
     itemLoss: 8,
     // M7c C8: M8 fits these. 1.0: each live bench mon is expected to enter once. 15: a Sash is worth about a free hit, so about
     // a third of a KO. 0.3: an active mon switches out and back in about one game in three. 12: a screen cuts damage by a third
