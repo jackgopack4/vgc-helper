@@ -6,6 +6,7 @@
     - !<own> c6dbe412-d55d-4101-a013-fa82da25319c
     - !<own> 041f09b3-0fb4-4410-9f16-f4d7427acf2d
     - !<own> 130ff643-52b1-45db-858a-effae9536064
+    - !<own> 98d083cc-b453-4852-9621-6ddf2e905261
   layers: !<Layers/267ee9a7-aff2-4f9d-9a49-f71214747d03>
     userLayers:
       []
@@ -241,7 +242,7 @@
   PrefabRemaps:
     []
   Name: VgcDiag
-  Enabled: true
+  Enabled: false
   Layers: 1
   LocalTransform: !<TransformEntity>
     Position: {x: 0.000000, y: 0.000000, z: 0.000000}
@@ -400,6 +401,22 @@
     - !<own> 34378915-b14d-4e3a-a436-f1896933dc4f
   Components:
     []
+- !<ScriptComponent/764dd5c0-952d-40a5-a9c8-7da64374ba8b>
+  PrefabRemaps:
+    []
+  Name: VgcProbe
+  Enabled: true
+  ScriptAsset: !<reference> afbe9ab3-a6a1-42a8-85fd-85c348b4df7e
+  ScriptInputsDefault:
+    {}
+  ScriptTypesDefault:
+    {}
+  ScriptInputs:
+    "":
+      cameraObject: !<reference.SceneObject> 00000000-0000-0065-0000-000000000064
+  ScriptTypes:
+    "":
+      {}
 - !<ScriptComponent/8a65ccf6-2ae0-4f4d-ba95-3dd08d05bd29>
   PrefabRemaps:
     []
@@ -443,6 +460,21 @@
     []
   Components:
     - !<own> 6f01ae07-21ce-41ed-a942-ac2017894088
+- !<SceneObject/98d083cc-b453-4852-9621-6ddf2e905261>
+  PrefabRemaps:
+    []
+  Name: VgcProbe
+  Enabled: false
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 764dd5c0-952d-40a5-a9c8-7da64374ba8b
 - !<ScriptComponent/c556912a-e820-4070-8974-985cd6fa6212>
   PrefabRemaps:
     []
