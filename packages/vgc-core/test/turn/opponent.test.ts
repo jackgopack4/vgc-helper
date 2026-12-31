@@ -1,8 +1,10 @@
 import {describe, expect, it} from 'vitest';
-import {oppPolicy} from '../../src/turn/opponent';
+import {oppPolicy, policyPrefetch, runPrefetch, topOf} from '../../src/turn/opponent';
+import {DamageTable} from '../../src/turn/table';
+import {withTopCandidates} from '../../src/turn/view';
 import {TURN_CONFIG, withTurnConfig} from '../../src/turn/config';
 import type {BattleState} from '../../src';
-import {mkSet, mySets, scenario} from './helpers';
+import {mkSet, mySets, run, scenario} from './helpers';
 
 const OPP = ['Garchomp', 'Rillaboom', 'Incineroar', 'Sneasler'];
 const sum = (xs: {p: number}[]) => xs.reduce((a, b) => a + b.p, 0);
@@ -93,4 +95,48 @@ describe('opponent policy (M7 step 6)', () => {
     expect(a.full).toEqual(b.full);
     expect(a.top).toEqual(b.top);
   });
+});
+
+describe('policy pieces for the stepped search', () => {
+  const FLY = [{type: 'MoveUsed', side: 'opp', species: 'Garchomp', move: 'Fly', target: 'Gardevoir'}, {type: 'TurnEnded'}];
+  const CASES: Record<string, () => BattleState> = {
+    'Mega holder, Fake Out lead': () => scenario({opp: OPP, oppLead: [2, 1]}),
+    'spread moves': () => scenario({opp: OPP}),
+    Encore: () => scenario({opp: OPP, events: [{type: 'VolatileChanged', side: 'opp', species: 'Garchomp', volatile: 'encore', value: 'Earthquake'}]}),
+    'charged move': () => run(scenario({opp: OPP}), ...FLY),
+  };
+
+  it('topOf is the slice oppPolicy takes, renormalized', () => {
+    const s = scenario({opp: OPP});
+    const full = oppPolicy(s, 'intermediate').full;
+    for (const k of [0, 1, 3, 8, 10000]) {
+      const cfg = withTurnConfig({search: {oppTopK: k}}).config;
+      const top = topOf(full, k);
+      expect(top).toEqual(oppPolicy(s, 'intermediate', cfg).top);
+      expect(top.length).toBe(Math.min(full.length, Math.max(1, k)));
+      expect(sum(top)).toBeCloseTo(1, 9);
+      expect(top[0].p).toBeCloseTo(full[0].p / sum(full.slice(0, top.length)), 12);
+    }
+  });
+
+  it('the charged-move case is charging', () => {
+    expect(CASES['charged move']().sides.opp.team[0].volatiles?.charging).toMatchObject({move: 'Fly'});
+  });
+
+  for (const [name, make] of Object.entries(CASES)) {
+    for (const level of ['beginner', 'intermediate'] as const) {
+      it(`after every prefetch task, oppPolicy adds no table entry: ${name}, ${level}`, () => {
+        const view = withTopCandidates(make(), TURN_CONFIG.search.candidateMass, TURN_CONFIG.search.maxCandidates);
+        const table = new DamageTable(view, TURN_CONFIG);
+        const tasks = policyPrefetch(view, level, TURN_CONFIG, table);
+        expect(table.entries).toBe(0);
+        expect(tasks.length).toBeGreaterThan(0);
+        for (const t of tasks) runPrefetch(table, t);
+        const filled = table.entries;
+        const pol = oppPolicy(view, level, TURN_CONFIG, table);
+        expect(table.entries).toBe(filled);
+        expect(pol.full).toEqual(oppPolicy(view, level, TURN_CONFIG, new DamageTable(view, TURN_CONFIG)).full);
+      });
+    }
+  }
 });

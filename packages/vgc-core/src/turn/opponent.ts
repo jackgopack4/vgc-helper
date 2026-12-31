@@ -273,6 +273,63 @@ function jointTerm(x: Ctx, a: OppActionInfo, b: OppActionInfo): number {
   return t;
 }
 
+/** The first `k` entries (at least one) of a full distribution, renormalized. */
+export function topOf(full: readonly OppJointProb[], k: number): OppJointProb[] {
+  const head = full.slice(0, Math.max(1, k));
+  const hs = head.reduce((a, b) => a + b.p, 0) || 1;
+  return head.map(e => ({joint: e.joint, p: e.p / hs}));
+}
+
+/** One DamageTable call, to be made ahead of the code that reads it. */
+export interface PrefetchTask {kind: 'opp' | 'mine' | 'oppAlly'; args: unknown[]}
+
+export function runPrefetch(table: DamageTable, t: PrefetchTask): void {
+  (table[t.kind] as (...args: unknown[]) => unknown).apply(table, t.args);
+}
+
+const NO_DAMAGE: DamageSummary = {meanPct: 0, minPct: 0, maxPct: 0, koProb: 0, warnings: []};
+
+/**
+ * A stand-in for `table` that lists the calls made on it and calculates nothing. The code that reads the table runs
+ * against it, so the list cannot differ from what that code asks for. Each distinct call is listed once.
+ */
+export function recordingTable(table: DamageTable, tasks: PrefetchTask[]): DamageTable {
+  const seen = new Set<string>();
+  const record = (kind: PrefetchTask['kind']) => (...args: unknown[]): DamageSummary => {
+    const key = `${kind}${JSON.stringify(args)}`;
+    if (!seen.has(key)) { seen.add(key); tasks.push({kind, args}); }
+    return NO_DAMAGE;
+  };
+  return {baseField: table.baseField, opp: record('opp'), mine: record('mine'), oppAlly: record('oppAlly')} as unknown as DamageTable;
+}
+
+/**
+ * Every DamageTable call `oppPolicy(view, level, cfg, table)` makes: the hits `listActions` builds, and the `threatKO`
+ * and `flinchValue` queries under the conditions of `slotPolicy` and `scoreMove`. A call missed or added here changes
+ * only speed, never a result, because the table memo is keyed by its inputs.
+ */
+export function policyPrefetch(view: BattleState, level: Level, cfg: TurnConfig, table: DamageTable): PrefetchTask[] {
+  const tasks: PrefetchTask[] = [];
+  const c = cfg.levels[level];
+  const x: Ctx = {state: view, cfg, c, table: recordingTable(table, tasks), order: orderCtx(view, cfg, table.baseField)};
+  for (const slot of SLOTS) {
+    const {infos} = listActions(x, slot);
+    const first = infos.find(i => i.action.kind !== 'pass');
+    if (!first) continue;
+    const idx = (first.action as {idx: number}).idx;
+    const protect = infos.some(i => i.kind === 'protect');
+    const switches = infos.some(i => i.kind === 'switch');
+    if ((protect && c.features.protectThreat) || (switches && c.features.switchThreat)) threatKO(x, idx);
+    if (!c.features.fakeOut) continue;
+    for (const i of infos) {
+      const a = i.action;
+      if (i.kind !== 'move' || a.kind !== 'move' || moveId(a.move) !== 'fakeout' || a.target.kind === 'ally' || moveCategory(a.move) === 'Status') continue;
+      for (const h of i.hits) flinchValue(x, h.myIdx);
+    }
+  }
+  return tasks;
+}
+
 export interface OppPolicy {
   /** Every joint, p descending then key ascending. Sums to 1. */
   full: OppJointProb[];
@@ -305,10 +362,7 @@ export function oppPolicy(state: BattleState, level: Level, cfg: TurnConfig = TU
   const tot = ws.reduce((a, b) => a + b, 0) || 1;
   const rows = raw.map((r, k) => ({r, p: ws[k] / tot})).sort((a, b) => b.p - a.p || (a.r.joint.key < b.r.joint.key ? -1 : a.r.joint.key > b.r.joint.key ? 1 : 0));
   const full = rows.map(({r, p}) => ({joint: r.joint, p}));
-  const k = Math.max(1, cfg.search.oppTopK);
-  const head = full.slice(0, k);
-  const hs = head.reduce((a, b) => a + b.p, 0) || 1;
   const info = new Map<string, [OppActionInfo, OppActionInfo]>();
   for (const {r} of rows) info.set(r.joint.key, r.infos);
-  return {full, top: head.map(e => ({joint: e.joint, p: e.p / hs})), info};
+  return {full, top: topOf(full, cfg.search.oppTopK), info};
 }
