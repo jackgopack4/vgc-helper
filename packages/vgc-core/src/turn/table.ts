@@ -20,13 +20,15 @@ export interface TableOpts {
   boost?: Boost;
   /** The defender has lost its item (Knock Off earlier this turn, M7c C12c). */
   noItem?: boolean;
+  /** The defender has used Roost this turn (M7c C12e). */
+  roost?: boolean;
 }
 export interface MineOpts extends Omit<TableOpts, 'myForm'> {
   /** My attacker Mega Evolves this turn. */
   mega?: boolean;
 }
 
-const itemKey = (o: {noItem?: boolean}): string => (o.noItem ? '|ni' : '');
+const itemKey = (o: {noItem?: boolean; roost?: boolean}): string => (o.noItem ? '|ni' : '') + (o.roost ? '|rs' : '');
 const boostKey = (b: Boost | undefined): string => (b && (b.atk || b.spa || b.def || b.spd) ? `|b${b.atk ?? 0},${b.spa ?? 0},${b.def ?? 0},${b.spd ?? 0}` : '');
 
 const sideWith = (f: FieldState, side: 'me' | 'opp', hh: boolean | undefined): FieldState => {
@@ -61,7 +63,7 @@ export class DamageTable {
     const field = sideWith(o.field ?? this.baseField, 'opp', o.hh);
     const key = `o${i}|${moveId(move)}|m${myIdx}${o.myForm ? '/' + o.myForm : ''}|${o.targets ?? 1}|${o.hh ? 1 : 0}|${fieldKey(field)}${boostKey(o.boost)}${itemKey(o)}`;
     return this.get(key, () => expectedDamage(this.state, {side: 'opp', idx: i}, move, {side: 'me', idx: myIdx}, {
-      targets: o.targets ?? 1, field, forms: this.cfg.view, myForm: o.myForm, boost: o.boost, noItem: o.noItem,
+      targets: o.targets ?? 1, field, forms: this.cfg.view, myForm: o.myForm, boost: o.boost, noItem: o.noItem, roost: o.roost,
     }));
   }
 
@@ -72,7 +74,7 @@ export class DamageTable {
     const key = `m${j}${form ? '/' + form : ''}|${moveId(move)}|o${oppIdx}|${o.targets ?? 1}|${o.hh ? 1 : 0}|${fieldKey(field)}${boostKey(o.boost)}${itemKey(o)}`;
     return this.get(key, () => {
       const one = (t: number) => expectedDamage(this.state, {side: 'me', idx: j}, move, {side: 'opp', idx: t}, {
-        targets: o.targets ?? 1, field, forms: this.cfg.view, myForm: form, boost: o.boost, noItem: o.noItem,
+        targets: o.targets ?? 1, field, forms: this.cfg.view, myForm: form, boost: o.boost, noItem: o.noItem, roost: o.roost,
       });
       if (oppIdx !== 'unknown') return one(oppIdx);
       const unseen = this.unseen();

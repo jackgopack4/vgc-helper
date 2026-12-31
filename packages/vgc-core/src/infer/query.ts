@@ -70,6 +70,8 @@ export interface QueryOpts {
   boost?: Boost;
   /** The defender has lost its item (Knock Off earlier this turn, M7c C12c). */
   noItem?: boolean;
+  /** The defender has used Roost this turn, so its Flying type is off (M7c C12e). */
+  roost?: boolean;
 }
 export interface Boost {atk?: number; spa?: number; def?: number; spd?: number}
 export interface DamageSummary {
@@ -121,7 +123,7 @@ export function expectedDamage(state: BattleState, attacker: MonRef, move: strin
   };
   const run = (a0: CalcMon, d0: CalcMon): Stats => {
     const a = shifted(a0, ['atk', 'spa']), d1 = shifted(d0, ['def', 'spd']);
-    const d = opts.noItem ? {...d1, item: undefined} : d1;
+    const d = opts.noItem || opts.roost ? {...d1, ...(opts.noItem ? {item: undefined} : {}), ...(opts.roost ? {roosted: true} : {})} : d1;
     const r = calcDamage(a, move, d, field, {attackerSide: attacker.side, targets: opts.targets, isCrit: opts.isCrit});
     const hp = Math.max(1, Math.ceil(r.defenderMaxHp * (d.hpPct ?? 100) / 100));
     const pcts = r.rolls.map(x => x / r.defenderMaxHp * 100);

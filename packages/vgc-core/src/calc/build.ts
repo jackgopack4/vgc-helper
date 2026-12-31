@@ -45,6 +45,15 @@ export function makePokemon(mon: CalcMon): Pokemon {
     teraType: mon.teraType as any,
     alliesFainted: mon.alliesFainted,
   } as any);
+  if (mon.roosted) {
+    const t = (p.types as readonly string[]).filter(x => x !== 'Flying');
+    // `clone` rebuilds the Pokemon with `extend(true, {}, species, species)`, which merges arrays by index, so a one-type list needs a
+    // neutral second type ('???') to replace Flying; a pure Flying type becomes Normal (`sim/pokemon.ts:2166`).
+    const types = t.length === 0 ? ['Normal'] : t.length === 1 ? [t[0], '???'] : t;
+    // The calc clones a Pokemon from `species` (pokemon.js `clone`), so the override goes on both.
+    (p as unknown as {types: string[]; species: object}).species = {...p.species, types};
+    (p as unknown as {types: string[]}).types = types;
+  }
   const pct = mon.hpPct ?? 100;
   if (pct < 100) {
     const max = p.maxHP();

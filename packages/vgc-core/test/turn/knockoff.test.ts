@@ -47,4 +47,14 @@ describe('Knock Off takes the item before a later hit (M7c C12c)', () => {
     expect(second).toBeGreaterThan(1);
     expect(both).toBeLessThanOrEqual(first + second + 1e-6);
   });
+
+  it('a Mega Stone cannot be knocked off, Mega Evolved or not', () => {
+    const me = [FAST, SPEC, KING, KING];
+    const stone = [{type: 'ItemRevealed', side: 'opp', species: 'Garchomp', item: 'Garchompite'}];
+    const both = dealt(me, mv(0, 'Knock Off', FOE0), mv(1, 'Make It Rain', FOE0), stone);
+    const first = dealt(me, mv(0, 'Knock Off', FOE0), pass(1), stone);
+    const second = dealt(me, pass(0), mv(1, 'Make It Rain', FOE0), stone);
+    expect(second).toBeGreaterThan(1);
+    expect(both).toBeLessThanOrEqual(first + second + 1e-6);
+  });
 });

@@ -20,6 +20,8 @@ export interface CalcMon {
   abilityOn?: boolean;
   /** Item was used up (turns Unburden on). */
   itemConsumed?: boolean;
+  /** Roost this turn: the Flying type is off (a pure Flying type is Normal). Set by the turn resolver (M7c C12e). */
+  roosted?: boolean;
   teraType?: string;
   /** Fainted allies of this Pokémon. The calc reads it for Supreme Overlord; Last Respects power is set from it in `makeMove`. */
   alliesFainted?: number;

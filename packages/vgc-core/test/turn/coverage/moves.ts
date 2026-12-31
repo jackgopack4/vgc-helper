@@ -148,14 +148,13 @@ for (const id of Object.keys(SELF_STAGE)) SELF_EFFECTS[id] = E('handled', 'the u
 const LEGAL = new Set<string>(MOVE_IDS);
 const NOTE: Record<string, string> = {
   charge: 'the +1 Special Defense is valued; the Electric boost on the next move is not',
-  roost: 'heals half of max HP at the end of the turn; the loss of the Flying type for the turn is not modelled',
 };
 for (const id of Object.keys(SELF_BOOSTS)) {
   if (!LEGAL.has(id) || id === 'tidyup') continue;
   SELF_EFFECTS[id] = E(NOTE[id] ? 'partial' : 'handled', NOTE[id] ?? 'stat stages for the user x P(it acts), valued with the stage weights; Contrary flips them', {where: 'turn/selffx#SELF_BOOSTS', test: 'cov:setup'});
 }
 for (const id of Object.keys(HEAL_SHARE)) {
-  if (LEGAL.has(id)) SELF_EFFECTS[id] = E(NOTE[id] ? 'partial' : 'handled', NOTE[id] ?? 'heals half of the user\'s max HP at the end of the turn, capped at full', {where: 'turn/selffx#HEAL_SHARE', test: 'cov:recover', ...(id === 'roost' ? {limit: 'lim:roost-flying'} : {})});
+  if (LEGAL.has(id)) SELF_EFFECTS[id] = E(NOTE[id] ? 'partial' : 'handled', NOTE[id] ?? (id === 'roost' ? 'heals half of max HP at the end of the turn, capped at full; a hit that lands after Roost works sees the user without Flying (pure Flying is Normal; Air Balloon and Levitate still give Ground immunity); a Roost at full HP fails and keeps Flying (cov:roost)' : 'heals half of the user\'s max HP at the end of the turn, capped at full'), {where: 'turn/selffx#HEAL_SHARE', test: 'cov:recover'});
 }
 for (const id of WEATHER_HEAL) {
   if (LEGAL.has(id)) SELF_EFFECTS[id] = E('handled', 'heals 2/3 of max HP in sun, 1/4 in rain, sand or snow, else 1/2', {where: 'turn/selffx#weatherHeal', test: 'cov:recover'});

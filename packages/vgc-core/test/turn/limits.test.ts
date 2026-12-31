@@ -63,13 +63,6 @@ describe('limits that the registry states (M7c C12a)', () => {
     expect(run(mv(0, 'Encore', FOE0))).toBeCloseTo(run(pass(0)), 6);
   });
 
-  it('lim:roost-flying a Ground hit after Roost still does nothing to the Flying type', () => {
-    const user = mkSet('Charizard', 'Timid', [0, 0, 0, 32, 0, 32], {moves: ['Roost', 'Protect']});
-    const s = scenario({me: [user, KING, KING, KING], opp: OPP, oppLead: [2, 1], events: [{type: 'HpChanged', side: 'me', species: 'Charizard', hpPct: 50}]});
-    const o = resolvePair(ctxOf(s), joint(mv(0, 'Roost', SELF), pass(1)), [oppMove(s, 0, 'Earth Power', {kind: 'foe', slot: 0}), oppPass(1)]);
-    expect(o.taken[0]).toBeCloseTo(0, 6);
-  });
-
   it('lim:status-this-turn a faster Will-O-Wisp does not boost a Guts holder, and paralysis does not reorder the turn', () => {
     // Guts: the burn neither halves the hit (Champions scripts.ts:460-464) nor raises it; the resolver leaves it as it was.
     const guts = [{type: 'AbilityRevealed', side: 'opp', species: 'Conkeldurr', ability: 'Guts'}];

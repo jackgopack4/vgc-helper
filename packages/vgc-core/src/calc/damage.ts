@@ -16,7 +16,7 @@ export function clearCalcCache(): void { cache.clear(); }
 const monKey = (m: CalcMon) =>
   [toId(m.species), m.level ?? '', toId(m.item ?? ''), toId(m.ability ?? ''), m.nature ?? '',
     m.statPoints ? JSON.stringify(m.statPoints) : '', m.hpPct ?? 100, m.status ?? '',
-    m.boosts ? JSON.stringify(m.boosts) : '', m.abilityOn ? 1 : 0, m.teraType ?? '', m.alliesFainted ?? ''].join('|');
+    m.boosts ? JSON.stringify(m.boosts) : '', m.abilityOn ? 1 : 0, m.teraType ?? '', m.alliesFainted ?? '', m.roosted ? 'R' : ''].join('|');
 
 const sideKey = (s: FieldState['sides'], id: 'me' | 'opp') => {
   const e = s?.[id];

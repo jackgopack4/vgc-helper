@@ -9,7 +9,7 @@ Gap gate: no `gap`, no `deferred` without `agreed`, and no `partial` that values
 |---|---|---|---|---|---|---|---|---|
 | ability | 46 | 67 | 8 | 96 | 11 | 0 | 132 | 228 |
 | item | 43 | 113 | 2 | 19 | 1 | 0 | 44 | 178 |
-| move | 118 | 175 | 109 | 133 | 0 | 0 | 244 | 535 |
+| move | 118 | 176 | 108 | 133 | 0 | 0 | 244 | 535 |
 | condition | 0 | 27 | 9 | 2 | 0 | 0 | 1 | 38 |
 | species | 0 | 92 | 7 | 10 | 0 | 0 | 0 | 109 |
 
@@ -290,7 +290,7 @@ Entries at or above the gate that are a gap, a deferred without `agreed`, or a p
 | species | Zoroark | unmeasured | gap | M8+ | Illusion shows the last team member; not modelled |
 | species | Zoroark-Hisui | unmeasured | gap | M8+ | Illusion shows the last team member; not modelled |
 
-## Partial and deferred (135)
+## Partial and deferred (134)
 
 | kind | id | weight | cover | closes in | note |
 |---|---|---|---|---|---|
@@ -309,7 +309,6 @@ Entries at or above the gate that are a gap, a deferred without `agreed`, or a p
 | move | ancientpower | 0.0138 | partial |  | damage in the calc; the 10% all-stat boost secondary is ignored on purpose (below the 30% line) |
 | move | flipturn | 0.0118 | partial |  | user leaves after a landed hit and later hits go to the replacement, as for U-turn (a foe's replacement is an unknown mon) |
 | move | voltswitch | 0.0114 | partial |  | user leaves after a landed hit and later hits go to the replacement, as for U-turn (a foe's replacement is an unknown mon) |
-| move | roost | 0.0100 | partial |  | heals half of max HP at the end of the turn; the loss of the Flying type for the turn is not modelled |
 | move | liquidation | 0.0099 | partial |  | secondary stat drop on the target: chance x P(lands) x P(it has not moved); Attack and Special Attack drops weaken its later hits; other drops are valued as stage points and do not change the later hits of the turn (a Defense or Special Defense drop does not raise them); evasion drops are ignored; Serene Grace and Shield Dust answered |
 | move | sleeppowder | 0.0093 | partial |  | valued as a status in HP points (value.cure, value.leechSeed for Leech Seed) for later turns; Poison and Steel resist Toxic and Grass resists Leech Seed; a Sleep, Thunder Wave or Will-O-Wisp (and a secondary par, slp or brn) that lands before a slower target acts also cuts that target's damage this turn: sleep adds to forcedP, paralysis loses 1/8 of the moves, burn halves a Physical hit (not Facade). The mid-turn Speed drop from paralysis does not reorder the rest of the turn, Guts is not boosted, Safeguard is not read and Yawn is excluded |
 | move | willowisp | 0.0084 | partial |  | valued as a status in HP points (value.cure, value.leechSeed for Leech Seed) for later turns; Poison and Steel resist Toxic and Grass resists Leech Seed; a Sleep, Thunder Wave or Will-O-Wisp (and a secondary par, slp or brn) that lands before a slower target acts also cuts that target's damage this turn: sleep adds to forcedP, paralysis loses 1/8 of the moves, burn halves a Physical hit (not Facade). The mid-turn Speed drop from paralysis does not reorder the rest of the turn, Guts is not boosted, Safeguard is not read and Yawn is excluded |

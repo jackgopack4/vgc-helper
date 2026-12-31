@@ -100,6 +100,8 @@ interface Actor {
   /** P(priority above 0), counting the holder's ability (Prankster, Gale Wings). */
   pPos: number;
 }
+/** Variants of the defender for one extra calc: its item gone (Knock Off, C12c), or Roost used (C12e). */
+interface Alt {noItem?: boolean; roost?: boolean}
 /** `entry`: HP% the hazards take on arrival, already out of `hp`; `pre` is the HP before them (M7c C8). */
 interface Occ {idx: number | 'unknown'; hp: number; entry?: number; pre?: number}
 /** `rep`: the hit lands on the replacement of a slot whose occupant leaves mid-turn (M7b A6). */
@@ -770,12 +772,12 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
   for (const g of actors.me) if (g.idx >= 0 && (g.kind === 'protect' || g.kind === 'wide' || g.kind === 'quick') && lastMover(g)) flags.protectFailsLast[g.slot] = true;
   const allHits = new Map<Actor, Hit[]>();
 
-  const dmgWith = (h: Hit, boost: Boost | undefined, friendGuard: boolean, idxOverride?: number, screen?: 'reflect' | 'lightScreen', chg?: FieldPatch, noItem?: boolean): DamageSummary => {
+  const dmgWith = (h: Hit, boost: Boost | undefined, friendGuard: boolean, idxOverride?: number, screen?: 'reflect' | 'lightScreen', chg?: FieldPatch, alt?: Alt): DamageSummary => {
     const X = h.X;
     if (idxOverride === undefined && h.rep && !h.ally) {
       const mix = leaverAt(h.tSide, h.tSlot)?.mix;
       if (mix && mix.length > 1) {
-        const parts = mix.map(i => dmgWith(h, boost, friendGuard, i, screen, chg, noItem));
+        const parts = mix.map(i => dmgWith(h, boost, friendGuard, i, screen, chg, alt));
         const avg = (f: (d: DamageSummary) => number) => parts.reduce((t, d) => t + f(d), 0) / parts.length;
         return {meanPct: avg(d => d.meanPct), minPct: Math.min(...parts.map(d => d.minPct)), maxPct: Math.max(...parts.map(d => d.maxPct)), koProb: avg(d => d.koProb), hpRatio: parts[0].hpRatio, warnings: parts[0].warnings};
       }
@@ -801,8 +803,8 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
       const base = fx ?? order.field;
       fx = {...base, sides: {...base.sides, [h.tSide]: {...base.sides?.[h.tSide], [screen]: true}}};
     }
-    if (X.side === 'me') return table.mine(X.idx, X.move!, o.idx, {targets: n, hh: helped(X), field: fx, mega: X.mega, boost, noItem});
-    return table.opp(X.idx, X.move!, o.idx as number, {targets: n, hh: helped(X), field: fx, boost, noItem, myForm: o.idx === actors.me[h.tSlot].idx ? myFormOf(h.tSlot) : undefined});
+    if (X.side === 'me') return table.mine(X.idx, X.move!, o.idx, {targets: n, hh: helped(X), field: fx, mega: X.mega, boost, ...alt});
+    return table.opp(X.idx, X.move!, o.idx as number, {targets: n, hh: helped(X), field: fx, boost, ...alt, myForm: o.idx === actors.me[h.tSlot].idx ? myFormOf(h.tSlot) : undefined});
   };
   /**
    * P(a screen that cuts this hit is set on the target's side before the hit lands, this turn): a setter on that side that
@@ -831,7 +833,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     };
   };
   /** Friend Guard on the target's partner cuts the damage to 0.75x; for an unknown partner the two results are mixed by P(Friend Guard). A screen set earlier this turn is mixed the same way. */
-  const dmg = (h: Hit, boost?: Boost, noItem?: boolean): DamageSummary => {
+  const dmg = (h: Hit, boost?: Boost, alt?: Alt): DamageSummary => {
     const P = actors[h.tSide][partner(h.tSlot)];
     const pf = h.ally || P.idx < 0 || state.sides[h.tSide].team[P.idx].fainted || P.kind === 'switch' ? 0 : abilityVs(h.X, h.tSide, P.idx, FRIEND_GUARD, P.mega);
     const ps = screenP(h);
@@ -842,7 +844,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
       for (const [ws, sc] of [[ps, true], [1 - ps, false]] as const) {
         for (const [wc, cg] of [[fc?.p ?? 0, fc?.patch], [1 - (fc?.p ?? 0), undefined]] as const) {
           const w = wf * ws * wc;
-          if (w > 1e-9 || (w > 0 && !parts.length)) parts.push([w, dmgWith(h, boost, fg, undefined, sc ? sk : undefined, cg, noItem)]);
+          if (w > 1e-9 || (w > 0 && !parts.length)) parts.push([w, dmgWith(h, boost, fg, undefined, sc ? sk : undefined, cg, alt)]);
         }
       }
     }
@@ -1055,18 +1057,40 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     const g = itemGone(h.X, h.tSide, h.tSlot);
     if (g < ctx.cfg.value.itemGoneMin) return d;
     const o = occ(h.tSide, h.tSlot);
-    const withItem = dmg(h), without = dmg(h, undefined, true);
+    const withItem = dmg(h), without = dmg(h, undefined, {noItem: true});
     if (!o || withItem.meanPct <= 1e-9) return d;
     const r = without.meanPct / withItem.meanPct;
     const [lo, hi] = hitInterval(d);
     return {...d, meanPct: d.meanPct * (1 - g + g * r), minPct: d.minPct * Math.min(1, r), maxPct: d.maxPct * Math.max(1, r),
       koProb: (1 - g) * d.koProb + g * sumUniformTail(o.hp, [lo * r, hi * r], [0, 0])};
   };
+  // ---- Roost removes the Flying type for the turn (M7c C12e) ----
+  // Showdown `data/moves.ts:15441-15461`: Roost heals 1/2 and its `roost` volatile filters Flying out of the user's types until the end of
+  // the turn (a pure Flying type is Normal, `sim/pokemon.ts:2166`). At full HP the heal fails (`sim/battle-actions.ts:1260-1267`) and
+  // `selfDrops` skips a failed target (`:1381-1382`), so the volatile is not added and the Flying type stays. Air Balloon and Levitate
+  // (`sim/pokemon.ts:2179-2182`) stay in the calc, so they still give the Ground immunity. The Champions mod has no Roost override.
+  /** P(the target of hit `h` has used Roost before `h` lands, and the Roost worked). */
+  const roostBefore = (h: Hit): number => {
+    if (h.ally || h.rep) return 0;
+    const R = actors[h.tSide][h.tSlot];
+    const o = occ(h.tSide, h.tSlot);
+    if (R === h.X || R.kind !== 'status' || R.id !== 'roost' || R.idx < 0 || !o || o.idx !== R.idx || !typesOf(h.tSide, R.idx).includes('Flying')) return 0;
+    if (state.sides[h.tSide].team[R.idx].hpPct >= 100) return 0;
+    return clamp01(tryEst(R) * before(R, h.X));
+  };
+  /** The hit as it lands on a mon that has Roosted: one cached calc, added as a difference so a 0-damage Ground hit can rise. */
+  const roostMixed = (d: DamageSummary, h: Hit): DamageSummary => {
+    const g = roostBefore(h);
+    if (g <= 1e-9) return d;
+    const a = dmg(h), b = dmg(h, undefined, {roost: true});
+    return {...d, meanPct: Math.max(0, d.meanPct + g * (b.meanPct - a.meanPct)), minPct: Math.min(d.minPct, b.minPct), maxPct: Math.max(d.maxPct, b.maxPct),
+      koProb: clamp01(d.koProb + g * (b.koProb - a.koProb))};
+  };
   const dmgMemo = new Map<Hit, DamageSummary>();
   const dmgOf = (h: Hit) => {
     let d = dmgMemo.get(h);
     if (!d) {
-      d = itemMixed(burned(blend(intimidated(h), h), h), h);
+      d = roostMixed(itemMixed(burned(blend(intimidated(h), h), h), h), h);
       // A mon that took hazard damage on arrival is lower than the table assumed: the KO chance reads the HP it has now (M7c C8).
       const o = h.ally ? undefined : occ(h.tSide, h.tSlot, h.rep);
       if (o?.entry) d = {...d, koProb: Math.max(d.koProb, sumUniformTail(o.hp, hitInterval(d), [0, 0]))};

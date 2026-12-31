@@ -53,7 +53,7 @@ export const REST_BLOCKERS: ReadonlySet<string> = new Set(['Insomnia', 'Vital Sp
 /** Coaching: the partner gets these (`boosts` with `target: adjacentAlly`, moves.ts:2593). */
 export const COACHING: StageDelta = {atk: 1, def: 1};
 
-/** Share of max HP a fixed heal gives (`heal: [1, 2]` in the data). Roost's loss of the Flying type for the turn is not modelled. */
+/** Share of max HP a fixed heal gives (`heal: [1, 2]` in the data). Roost's loss of the Flying type is in `resolve.ts` (`roostMixed`, M7c C12e). */
 export const HEAL_SHARE: Readonly<Record<string, number>> = {
   recover: 1 / 2, roost: 1 / 2, slackoff: 1 / 2, milkdrink: 1 / 2, 
 };
