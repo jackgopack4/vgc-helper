@@ -35,3 +35,7 @@ npm test
 - [PHASE0-RESULTS.md](PHASE0-RESULTS.md)
 - [PHASE1-RESULTS.md](PHASE1-RESULTS.md): replay evaluation
 - [COVERAGE.md](COVERAGE.md): which moves, abilities and items are modelled
+
+## License
+
+[PolyForm Noncommercial 1.0.0](LICENSE.md). Third-party code and data keep their own licenses: see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). Pokémon names belong to their owners; this license grants no rights to them.
