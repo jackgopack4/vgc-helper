@@ -16,6 +16,7 @@ npm test
 | command | does |
 | --- | --- |
 | `npm run cli` | interactive battle advisor. Flags: `--profile cli\|device`, `--level beginner\|intermediate\|worst`, `--view actual\|worst`, `--json`, `--cold` |
+| `npm run -s cli -- --cold < fixtures/cli/walkthrough.txt` | plays the scripted walkthrough battle |
 | `npm run eval:replays -- --run-id <id>` | scores the engine against the replay fixtures |
 | `npm run replays:fetch -- --count <n>` | downloads and anonymizes public replays |
 | `npm run data:build` | rebuilds the game data |

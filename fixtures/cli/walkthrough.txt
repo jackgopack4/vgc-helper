@@ -1,0 +1,103 @@
+team
+Whimsicott @ Focus Sash
+Ability: Prankster
+EVs: 2 HP / 32 SpA / 32 Spe
+Timid Nature
+- Moonblast
+- Tailwind
+- Protect
+- Encore
+
+Charizard-Mega-Y @ Charizardite Y
+Ability: Blaze
+EVs: 15 HP / 18 Def / 1 SpA / 32 Spe
+Modest Nature
+- Weather Ball
+- Heat Wave
+- Solar Beam
+- Protect
+
+Kingambit @ Chople Berry
+Ability: Defiant
+EVs: 32 HP / 32 Atk / 2 SpD
+Adamant Nature
+- Kowtow Cleave
+- Iron Head
+- Sucker Punch
+- Low Kick
+
+Sneasler @ White Herb
+Ability: Unburden
+EVs: 32 Atk / 2 SpD / 32 Spe
+Adamant Nature
+- Close Combat
+- Dire Claw
+- Fake Out
+- Protect
+
+Basculegion @ Mystic Water
+Ability: Adaptability
+EVs: 13 HP / 32 Atk / 4 Def / 3 SpD / 14 Spe
+Adamant Nature
+- Wave Crash
+- Last Respects
+- Aqua Jet
+- Protect
+
+Regidrago @ Dragon Fang
+Ability: Dragon's Maw
+Modest Nature
+- Dragon Energy
+- Dragon Pulse
+- Earth Power
+- Protect
+
+/end
+opp Garchomp, Incineroar, Dragonite, Charizard, Staraptor, Kingambit
+preview
+brought Whimsicott, Kingambit, Sneasler, Basculegion
+lead Whimsicott, Kingambit
+switch Garchomp in
+switch Incineroar in
+advise
+Incineroar used Fake Out on my Kingambit
+my Kingambit hp 90
+Whimsicott used Tailwind
+Garchomp used Dragon Claw on my Kingambit
+my Kingambit hp 60
+end turn
+advise
+Whimsicott used Moonblast on Garchomp
+Garchomp hp 35
+my Kingambit used Kowtow Cleave on Garchomp
+Garchomp fainted
+Incineroar used Flare Blitz on Whimsicott
+Whimsicott hp 20
+end turn
+undo
+end turn
+switch Dragonite in
+advise
+Whimsicott used Protect
+my Kingambit used Kowtow Cleave on Dragonite
+Dragonite hp 40
+Dragonite used Extreme Speed on my Kingambit
+my Kingambit hp 45
+end turn
+advise
+switch Sneasler in for Whimsicott
+my Kingambit used Sucker Punch on Dragonite
+Dragonite fainted
+end turn
+switch opp Charizard in
+advise
+Sneasler used Close Combat on Incineroar
+Incineroar fainted
+opp Charizard used Heat Wave
+my Kingambit fainted
+Sneasler hp 40
+end turn
+switch Basculegion in
+advise
+state
+quit

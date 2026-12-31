@@ -190,7 +190,7 @@ Addendum 2: `~/.claude/plans/m7c-fixes-and-hazards.md` (written 2026-12-30): rev
   - `beginner`: scores moves by damage and type effectiveness against the current actives only. No voluntary switches. Ignores my bench, Megas, terrain and speed control. High temperature.
   - `intermediate`: adds awareness of my four from preview (for example it avoids Fake Out when I can bring a Psychic Terrain setter). Uses situational Protect and values speed control. Does not predict switch-ins. Medium temperature.
   - `advanced`: depth 2 or more. It predicts my action, switches out of a faster OHKO threat, picks moves that hit the likely switch-in, and models partner Protect on a switch. Needs a forward model `simulateTurn(state, myJoint, oppJoint)` that returns next states (HP, KOs, switches) and beam pruning to about 8 actions per side per ply. **Not in Phase 1.** Keep the `LevelConfig` fields for it, but do not implement it yet.
-- **Level posterior.** Keep `P(level)` over the presets, starting from a configurable prior (default 0.4 / 0.4 / 0.2). After each observed opponent action, multiply each level's weight by the probability its policy gave that action, then renormalize. Advice is computed against the mixture of the level policies, weighted by the posterior. Allow overrides: a fixed level, and a `worstCase` mode that takes the minimum over levels. The CLI prints the posterior after each turn. If `advanced` is not implemented, its weight is zero and the other two are renormalized.
+- **Level posterior.** Keep `P(level)` over the presets, starting from a configurable prior (default 0.4 / 0.4 / 0.2; M8 changed it to 0.16 / 0.64 / 0.2). After each observed opponent action, multiply each level's weight by the probability its policy gave that action, then renormalize. Advice is computed against the mixture of the level policies, weighted by the posterior. Allow overrides: a fixed level, and a `worstCase` mode that takes the minimum over levels. The CLI prints the posterior after each turn. If `advanced` is not implemented, its weight is zero and the other two are renormalized.
 - `turn/search.ts`: depth-1 expectimax. For each of my joint actions, compute the expected value against the opponent distribution. Resolve speed order with M3. Use the calc cache, so damage is looked up, not recomputed. The value function is HP% difference + KO terms + field terms (Tailwind/TR turns), with weights in config.
 - Output: the top 3 joint actions, each with per-active `{action, target, koPct range}`, an expected value, and one risk note (for example "Loses to Wide Guard", "Outsped if Scarf").
 - Performance budget: under 250 ms per turn in Node on the laptop. Record the time in the Lens preview in M9. Log the number of calcs per turn.
@@ -216,9 +216,14 @@ Addendum 2: `~/.claude/plans/m7c-fixes-and-hazards.md` (written 2026-12-30): rev
 - Open gaps in the ability table: Magic Bounce, Friend Guard, Sturdy (partial), Commander (partial).
 - Known weaknesses: depth 1 has no future value, so double Protect scores 0 and wins in positions where every attack trades badly (seen on the 4v4 fixture). The two-holder bring-4 ranks third with base rows (0.3145 against 0.3159 for the best); weights are not tuned.
 - SPECS runtime check (ls-clad lens-api, 2026-12-29): target es2021 and the syntax in `src` are fine; no eval, Proxy or structuredClone. For M9: (1) calc cache keys use `JSON.stringify` on the hot path (rule JS/PF) and should become string concat; (2) `advise` is one blocking call (77 ms cold on laptop, device unmeasured), so run it from a deferred or chunked callback, not `onAwake`/`OnStartEvent` (`CC8`, `LC7`); (3) hot loops use `.map/.reduce/.flatMap` (rule `JS1`, MED).
-- Still open for M8: fit KO weight 40 and the level temperatures from replays; compare `view: 'actual'` with `'worst'`; measure the independence approximation; `advanced` level is not implemented (prior 0.5/0.5/0).
+- Settled by M8 (see `m8-results.md`). Was: still open for M8: fit KO weight 40 and the level temperatures from replays; compare `view: 'actual'` with `'worst'`; measure the independence approximation; `advanced` level is not implemented (prior 0.5/0.5/0).
 
-### M8 — CLI harness and replay evaluation
+### M8 — CLI harness and replay evaluation (DONE 2026-12-31)
+Plans and results: `m8-cli-replay-eval.md`, `m8-batch3.md`, `m8-results.md` and `PHASE1-RESULTS.md`. Result: on 50 replays the engine's top 3 holds the winner's action on 37.4% of fully observed turns, and the data calls for an `advanced` level (switches under threat).
+- Default changed: `beginner` temperature 25 to 50.
+- Default changed: `intermediate` temperature 12 to 40.
+- Default changed: level prior 0.4 / 0.4 / 0.2 to 0.16 / 0.64 / 0.2.
+
 - `tools/cli`: a Node REPL. Commands use the grammar Phase 2 voice will reuse:
   - `team <pokepaste-url|file>`, `opp Regidrago, Primarina, ...`, `oppsheet <file>` (open sheets only; a partial sheet with species, ability, item, moves and nature; stat point lines are ignored with a warning). Without `oppsheet`, the session runs in closed-sheet mode.
   - `preview` → bring-4 advice; `brought <a>, <b>, ...`; `lead <a> <b>`
@@ -228,6 +233,7 @@ Addendum 2: `~/.claude/plans/m7c-fixes-and-hazards.md` (written 2026-12-30): rev
 - `npm run eval:replays`: at each turn, ask the engine for the winner's side. Report how often the winner's action is in the top 1 and the top 3, and the team-preview agreement. This is a baseline number, not a pass/fail gate. Also report the agreement for each level preset and the final level posterior per replay. Use them to set each preset's temperature and the default prior.
 
 ### M9 — Bundle and Lens smoke test (CLAD)
+- Read "Handed to M9" in `m8-results.md` first.
 - `tools/build-bundle`: esbuild `packages/vgc-core/src/index.ts` + data JSON → `Default/Assets/Scripts/Core/vgc-core.bundle.js` (ES2021, minified, CommonJS `module.exports`). Write a matching `vgc-core.d.ts` beside it. Record the bundle size and the calc SHA in a header comment.
 - Load skills first, together in one message: `ls-clad:lens-studio-router`, `ls-clad:lens-api` (TS component patterns, `references/component-access-patterns.md`, and perf rule `LC4` on lazy `require()` for heavy modules) and `ls-clad:editor-api`.
 - Confirm with `QueryLensStudioKnowledgeBase` that a TS component can `require('./Core/vgc-core.bundle')` for a CommonJS JS file in `Assets/`. If not, use the Phase 0 IIFE + `globalThis.vgcCore` pattern.

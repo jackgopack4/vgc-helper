@@ -142,3 +142,30 @@ describe('paste terminator', () => {
     expect(feed('/end').join('\n')).toMatch(/team loaded/);
   });
 });
+
+describe('walkthrough script (M8 S9)', () => {
+  it('plays fixtures/cli/walkthrough.txt: six turns of advice, one undo, only the expected warnings', () => {
+    const s = createSession({profile: 'cli', json: false, cold: true});
+    const feed = createFeeder(s);
+    const script = readFileSync(resolve(__dirname, '../../../fixtures/cli/walkthrough.txt'), 'utf8').trimEnd().split('\n');
+    expect(script.at(-1)).toBe('quit');
+    const log = script.slice(0, -1).flatMap(feed);
+    const text = log.join('\n');
+
+    expect(text).toMatch(/bring-4 \(top 3, /);
+    const advice = [...text.matchAll(/advice for turn (\d) \(cli profile, cold\): (\d+) ms/g)];
+    expect(advice.map(m => Number(m[1]))).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(log.filter(l => l === 'undone')).toHaveLength(1);
+    expect(log.filter(l => l.startsWith('opponent level:')).length).toBeGreaterThanOrEqual(5);
+    expect(s.state!.turn).toBe(6);
+    const onField = s.state!.sides.me.actives.map(i => s.state!.sides.me.team[i!].species);
+    expect(onField).toEqual(['Sneasler', 'Basculegion']);
+
+    const expected = [
+      /^! Regidrago has no EVs line/, /^! the evidence contradicts every candidate/,
+      /^! opponent slot \d action is outside the modeled list/, /^! Charizard may have Drought/,
+    ];
+    expect(log.filter(l => l.startsWith('! ') && !expected.some(e => e.test(l)))).toEqual([]);
+    console.log(`[timing] walkthrough script, cold: advise ms = ${advice.map(m => m[2]).join(', ')}; machine-specific, not asserted`);
+  });
+});

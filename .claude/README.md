@@ -21,6 +21,7 @@ Planning documents for the VGC Battle Helper, kept here for reference. Plans liv
 | `plans/m8-batch1.md` | M8 batch 1: S6a, S7a, S5 |
 | `plans/m8-batch2.md` | M8 batch 2: S6b limit ranking, S7 weight fit |
 | `plans/m8-batch3.md` | M8 batch 3: S8 `advanced` decision, S9 results and handoff |
+| `plans/m8-results.md` | M8 results: limit ranking, decisions, departures, handed to M9 |
 
 ## Handoffs
 

@@ -1,6 +1,22 @@
 # Phase 1 replay evaluation
 
-## Baseline (run `baseline-2026-12-31`)
+## Summary
+
+Current numbers: run `final-m1pro`, 50 replays, 100 sides, 95% intervals. The winning player's turns are the headline.
+
+- Fully observed turns: top-1 17.6% [13.6%, 22.1%] (51/289), top-3 37.4% [31.8%, 42.9%] (108/289).
+- Weak: the fitted defaults moved top-1 from 19.7% to 17.6% and top-3 from 37.0% to 37.4%, with overlapping intervals.
+- Weak: the preview ranking predicts the real lead pair no better than a uniform guess (log-likelihood -2.70 against -2.708).
+- Opponent levels, mean log-likelihood and top-1: beginner -3.122 and 14.0%, intermediate -2.986 and 16.5%. Mean final posterior 0.20 and 0.80.
+- Defaults changed: beginner temperature 25 to 50, intermediate 12 to 40, prior 0.4 / 0.4 / 0.2 to 0.16 / 0.64 / 0.2.
+- `advanced`: a design is needed. Winning opponents' threatened mons switch more than the engine expects (+0.071 [+0.030, +0.112]). Not implemented.
+- Top limits by share of turns that are close calls with the limit in play (upper bounds): later-hit Defense drops 26.4%, unknown replacement 11.7%, pivot order 11.7%.
+- Cold `advise` on an Apple M1 Pro: 88 ms median, 428 ms maximum, 29 of 720 turns over 250 ms.
+- These results describe Showdown play, with guessed stat points for "me".
+
+## Baseline before the fitted defaults (run `baseline-2026-12-31`)
+
+This is the engine before S7f changed the level temperatures and prior. For the current numbers see "Baseline after the change".
 
 50 replays, 100 sides. Machine: Apple M4 Max, Node 24.14.1. Stat points for "me" are guessed. Intervals are 95% seeded bootstrap over replays.
 
@@ -702,3 +718,37 @@ None is a switch or a Protect, so no list fault. All 13 are other moves.
 | gen9championsvgc2026regmdbo3-2736829457 | p1 | 5 | Froslass | Blizzard | a spread move; the log names one target, and the listed spread action does not match it |
 | gen9championsvgc2026regmdbo3-2736830238 | p2 | 11 | Tyranitar | Rock Slide | a spread move; the log names one target, and the listed spread action does not match it |
 | gen9championsvgc2026regmdbo3-2736830238 | p2 | 12 | Tyranitar | Rock Slide | a spread move; the log names one target, and the listed spread action does not match it |
+
+## Final verification
+
+Base `56842ed`. Machine: Apple M1 Pro, Node 25.9.0. Final run `final-m1pro` (`--no-cache`).
+
+| check | result |
+| --- | --- |
+| `npm test`, more than 971 tests (this batch: more than 1178) | pass, 1194 tests in 108 files |
+| `npm run typecheck`, `npm run lint` | clean |
+| `npm run coverage:report` | 0 gate failures, no diff to `COVERAGE.md` |
+| CLI walkthrough (`fixtures/cli/walkthrough.txt`, piped, three runs) | plays: 3 bring-4 options, advice for turns 1 to 6, one undo, only the four expected kinds of warning |
+| each cold `advise` at 250 ms or less | **one of 18 over** on this machine (290 ms). The limit applies to an Apple M4 Max, which was not measured in this batch |
+| `eval:replays` on 10 or more replays | 50 replays; every number except timings is identical to run `fitted3-m1pro` |
+| a before-and-after row for each changed default | yes, under "Before and after" |
+| no change under `packages/vgc-core/src` or `fixtures/replays` | yes, the diff from the base is empty |
+
+Walkthrough advise times, cold, cli profile, Apple M1 Pro (load average 5 to 6 while they ran):
+
+| run | turn 1 | turn 2 | turn 3 | turn 4 | turn 5 | turn 6 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 244 | 205 | 200 | 156 | **290** | 46 |
+| 2 | 250 | 204 | 192 | 162 | 227 | 52 |
+| 3 | 242 | 201 | 197 | 172 | 242 | 48 |
+
+Final run: cold `advise` 88 ms median, 428 ms maximum, 29 of 720 turns (4.0%) over 250 ms; damage calcs 104 median, 681 maximum; no truncated search; no fold errors.
+
+| warning | count |
+| --- | --- |
+| `fold:InferenceContradiction` | 4 |
+| `fold:ObservedActionUnmodeled` | 9 |
+| `parser:UnknownLine` | 3 |
+| `parser:UnmodeledVolatile` | 2 |
+
+S8 counts 13 unlisted actions against these 9 warnings. The other 4 are on a game's last turn, which has no `TurnEnded` and so raises no warning.
