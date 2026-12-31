@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest';
 import {TURN_CONFIG, withTurnConfig} from '../../src/turn/config';
-import {effectiveLevels, levelLikelihood, updatePosterior} from '../../src/turn/levels';
+import {effectiveLevels, levelLikelihood, obsMatches, updatePosterior} from '../../src/turn/levels';
 import type {OppJointProb} from '../../src/turn/types';
 
 const cfg = TURN_CONFIG;
@@ -26,6 +26,18 @@ describe('levels (M7 step 9)', () => {
     const obs = {kind: 'move' as const, move: 'A'};
     expect(levelLikelihood(full, [obs, undefined])).toBeCloseTo(0.8, 12);
     expect(levelLikelihood(full, [obs, {kind: 'move', move: 'B'}])).toBeCloseTo(0.5, 12);
+  });
+
+  it('a spread move matches by name, also when the log names the one target it hit', () => {
+    for (const kind of ['spreadFoes', 'spreadAll'] as const) {
+      const spread = {kind: 'move' as const, slot: 0 as const, idx: 0, move: 'Rock Slide', target: {kind}};
+      expect(obsMatches(spread, {kind: 'move', move: 'Rock Slide', target: {kind: 'foe', slot: 1}})).toBe(true);
+      expect(obsMatches(spread, {kind: 'move', move: 'Rock Slide', target: {kind: 'ally'}})).toBe(true);
+      expect(obsMatches(spread, {kind: 'move', move: 'Heat Wave', target: {kind: 'foe', slot: 1}})).toBe(false);
+    }
+    const single = {kind: 'move' as const, slot: 0 as const, idx: 0, move: 'Dragon Claw', target: {kind: 'foe' as const, slot: 0 as const}};
+    expect(obsMatches(single, {kind: 'move', move: 'Dragon Claw', target: {kind: 'foe', slot: 1}})).toBe(false);
+    expect(obsMatches(single, {kind: 'move', move: 'Dragon Claw', target: {kind: 'ally'}})).toBe(false);
   });
 
   it('the floors hold and the sum is 1', () => {

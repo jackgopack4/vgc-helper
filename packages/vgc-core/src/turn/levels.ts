@@ -29,6 +29,8 @@ export function obsMatches(a: OppAction, o: ObservedOpp): boolean {
   if (a.kind !== 'move' || norm(a.move) !== norm(o.move)) return false;
   const t = o.target;
   if (!t || (t.kind !== 'foe' && t.kind !== 'ally')) return true;
+  // A spread move that reaches one mon is logged with that target.
+  if (a.target.kind === 'spreadFoes' || a.target.kind === 'spreadAll') return true;
   if (a.target.kind !== t.kind) return false;
   return t.kind !== 'foe' || a.target.kind !== 'foe' || a.target.slot === t.slot;
 }
