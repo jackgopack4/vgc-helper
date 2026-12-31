@@ -7,7 +7,7 @@ import {build} from 'esbuild';
 import {buildCases} from './cases';
 
 const root = resolve(__dirname, '../..');
-const out = resolve(process.argv[2] ?? join(root, '../Default/Assets/Scripts/Core'));
+const out = resolve(process.argv[2] ?? join(root, 'lens/Assets/Scripts/Core'));
 const bundle = join(out, 'vgc-core.bundle.js');
 /** The caps of the first answer. The Lens driver passes the same ones as `first` (stepped search plan, step 3.1). */
 const FIRST = {maxMyJoints: 60, oppTopK: 2, maxPairs: 120};

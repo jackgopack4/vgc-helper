@@ -19,7 +19,7 @@ The core stays pure: no clock, no timers. The caller owns the time budget.
 | 0 | Explain the Lens stops. Capture a device trace. | Lens (local, user wears the glasses) | A cause is found, or the stop rule in 0.4 fires. Then use section "If the cause is not found". |
 | 1 | Stepped search in the core. `advise` becomes a driver of the job. | `packages/vgc-core`, desktop | Equality tests pass for all step sizes on the replay positions. All gates pass. |
 | 2 | `observe` and team preview without long blocks. | `packages/vgc-core`, desktop, then device check | Equality tests pass. Device: no single step over the budget at p99, except a single pair (see Risks). |
-| 3 | Lens driver. | Lens project (not in git), `tools/build-bundle` | Device acceptance numbers in step 3.3. |
+| 3 | Lens driver. | Lens project (`lens/`), `tools/build-bundle` | Device acceptance numbers in step 3.3. |
 | 4 | Speed work, only if phase 3 numbers miss the targets. | core, from the device trace | The missed target is met. |
 
 Phase 1 and 2 need no device. They can start while phase 0 waits for the user.
@@ -82,7 +82,7 @@ Not verified: any device number not in the brief, the `resolve.ts` share of time
 
 ### 0.1 Diagnostic Lens script
 
-Add a script `VgcDiag.ts` to the Lens project. It does not draw. It logs one line per event with the prefix `[DIAG]`:
+Add a script `VgcDiag.ts` to the Lens project (`lens/`). It does not draw. It logs one line per event with the prefix `[DIAG]`:
 
 - Heartbeat once per second: `[DIAG] hb seq=<n> t=<getRealTimeNanos in ms> dt=<getDeltaTime in ms> maxdt=<max dt since last hb> cond=<condition> mem=<MB held by condition C4>`.
 - `OnPauseEvent`, `OnResumeEvent`, `TurnOffEvent`.
@@ -306,7 +306,7 @@ Done when (desktop): the tests pass and all gates pass. Device: one cold `observ
 
 ### 3.1 Driver
 
-In the Lens project (not in git), a script `VgcTurnDriver.ts`:
+In the Lens project (`lens/`), a script `VgcTurnDriver.ts`:
 
 - On each `UpdateEvent`: if a job runs, loop `job.step(1)` until `getRealTimeNanos` shows the frame budget used or the job is done.
 - When `provisionalReady` first becomes true, show the provisional answer with a "quick" mark.

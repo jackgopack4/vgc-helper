@@ -1,6 +1,6 @@
 # Lens Studio project
 
-The SPECS Lens. Open `Default.esproj` in Lens Studio 5.26.
+The SPECS Lens. Open `vgc-helper-lens.esproj` in Lens Studio 5.26.
 
 `Packages/` is not in the repo. Install these from the Lens Studio Asset Library: InteractionKit, UIKit, Icons, Motion.
 

@@ -108,7 +108,7 @@ vgc-helper/
   packages/vgc-core/      # Track A, Node + bundle target
   tools/cli/              # REPL harness
   tools/data-build/       # data bundle builder
-  lens/                   # this Lens Studio project (Default.esproj)
+  lens/                   # this Lens Studio project (vgc-helper-lens.esproj)
     Assets/Scripts/Core/vgc-core.bundle.js
     Assets/Scripts/{Setup,Voice,Turn,Vision}/...
 ```

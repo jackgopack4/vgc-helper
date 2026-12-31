@@ -13,7 +13,7 @@ metaInfo:
     []
   tags:
     []
-  lensName: Untitled
+  lensName: vgc-helper-lens
   lensDescriptors:
     - AI_MUTATED
   lensApplicableContext:
@@ -48,8 +48,8 @@ metaInfo:
     build: 0
   documentId: 304bd183-16e8-4640-a363-0a1b1300d34f
   originalDocumentId: f3d524c5-ac07-44a7-b03a-e07d591396ec
-  packageId: ""
-  packageVersion: ""
+  packageId: com.example.vgchelperlens
+  packageVersion: 0.0.1
   spkPrivilegeLevel: Generic
   gluboEnabled: false
 targetPlatform: Spectacles
