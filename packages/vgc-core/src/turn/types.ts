@@ -1,6 +1,6 @@
 import type {SearchOutcomes} from './rescore';
 import type {Warning} from '../types';
-import type {Slot} from '../state/types';
+import type {BattleState, Slot} from '../state/types';
 import type {InferConfig} from '../infer/config';
 
 export type Level = 'beginner' | 'intermediate' | 'advanced';
@@ -219,4 +219,40 @@ export interface SearchResult {
   warnings: TurnWarning[];
   /** Present only with `TurnOptions.keepOutcomes`. */
   outcomes?: SearchOutcomes;
+  /** A first answer from a smaller search. The full answer of the same job replaces it. */
+  provisional?: true;
+}
+
+/** Caps that may differ for the first answer. Every other cap equals the full search, so the two share pairs. */
+export interface FirstCaps {maxMyJoints?: number; oppTopK?: number; maxPairs?: number}
+
+export interface TurnJobOptions extends TurnOptions {
+  /** Absent: no provisional answer; the job gives only the full result. */
+  first?: FirstCaps;
+}
+
+export type TurnJobPhase = 'setup' | 'policy' | 'joints' | 'firstPairs' | 'firstAnswer' | 'fullPairs' | 'fullAnswer' | 'done';
+
+export interface TurnJobProgress {
+  /** The phase of the next unit. */
+  phase: TurnJobPhase;
+  /** Units run so far. */
+  units: number;
+  provisionalReady: boolean;
+  done: boolean;
+  /** Known after `joints`; 0 before. Unique pairs of the full search. */
+  pairsTotal: number;
+  pairsDone: number;
+}
+
+export interface TurnJob {
+  /** The input state, by reference. A shown answer is stale when the current state is a different object. */
+  readonly state: BattleState;
+  /** Run at most `maxUnits` units. `Infinity` runs to the end. NaN, negative or 0 runs nothing. Never throws on game input. */
+  step(maxUnits: number): TurnJobProgress;
+  progress(): TurnJobProgress;
+  /** The first answer, with `provisional: true`, or undefined before it is ready or when `first` is absent. */
+  provisional(): SearchResult | undefined;
+  /** The full answer, or undefined before `done`. */
+  result(): SearchResult | undefined;
 }
