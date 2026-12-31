@@ -268,6 +268,9 @@ export function parseReplay(log: string, opts: ParseOptions = {}): ParsedReplay 
     const expected = {p1: 0, p2: 0};
     for (const p of ['p1', 'p2'] as const) expected[p] = slotMon[p].filter(Boolean).length;
     cur = {n, p1View: [], p2View: [], actions: {p1: [], p2: []}, choice: {p1: [], p2: []}, expected, unreliable: false, anyMove: false, afterUpkeep: false, origin: startOrigin()};
+    // A Mega Evolution whose user did not move (flinch, KO) is not a choice of a later move in that slot.
+    megaPending.p1 = [false, false];
+    megaPending.p2 = [false, false];
   };
 
   /** Where a move goes, from the mover's side. Unknown stays undefined, which matches any target. SIM-PROTOCOL.md:239 (`move|POKEMON|MOVE|TARGET`). */
