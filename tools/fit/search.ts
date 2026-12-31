@@ -1,5 +1,6 @@
 /** Coarse-grid searches for the S7 fits. Pure. */
 import {TURN_CONFIG} from '../../packages/vgc-core/src/turn/config';
+import {PREVIEW_CONFIG, type PreviewConfigOverride} from '../../packages/vgc-core/src/preview/config';
 import type {ValueWeights} from '../../packages/vgc-core/src/turn/types';
 import type {RescoreWeights} from '../../packages/vgc-core/src/turn/rescore';
 
@@ -86,4 +87,24 @@ export const GROUP3: readonly Param[] = [
 export function group3Value(p: Point, base: ValueWeights): Partial<ValueWeights> {
   const {cure, ...rest} = p;
   return {...rest, cure: Object.fromEntries(Object.entries(base.cure).map(([k, v]) => [k, v * cure])) as ValueWeights['cure']};
+}
+
+const pv = PREVIEW_CONFIG;
+export const GROUP4_START: Point = {
+  usageBlend: pv.oppWeights.usageBlend, ...pv.weights, leadWeight: pv.leadWeight, backWeight: pv.backWeight,
+};
+export const GROUP4_GRIDS: Grids = {
+  usageBlend: [0, 0.25, 0.5, 0.75, 1],
+  // `coverage` stays at 1: the other term weights and the temperature are only fixed up to a common scale.
+  exposure: [0, 0.2, 0.4, 0.8, 1.6, 3.2],
+  speed: [0, 0.2, 0.4, 0.8, 1.6, 3.2, 6.4, 12.8],
+  synergy: [0, 0.2, 0.4, 0.8, 1.6, 3.2],
+  megaClash: [0, 0.25, 0.5, 1, 2],
+  leadWeight: [0, 0.5, 1, 2, 4],
+  backWeight: [0, 0.25, 0.5, 1, 2],
+};
+
+export function previewConfigOfPoint(p: Point): PreviewConfigOverride {
+  const {usageBlend, leadWeight, backWeight, ...weights} = p;
+  return {oppWeights: {usageBlend}, leadWeight, backWeight, weights};
 }

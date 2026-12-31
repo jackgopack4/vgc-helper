@@ -382,3 +382,45 @@ Notes:
 - No fixture turn offers a hazard or a Choice lock that changes an EV, so `hazardEntries`, `sashBreak`, `hazardActive` and `choiceLock` need more data.
 - `confusion` is still rising at 128, the top of its grid: its optimum is not bracketed on the fit split, and the gain from 8 is under 0.001. Treat it as not identified.
 - The fit-split gains are small (under 0.007 in mean log-likelihood for all of group 3 together).
+
+### Group 4: preview weights (`npx tsx tools/fit/group4.ts`)
+
+Objective: log-likelihood of the real lead pair under softmax(option score / τ) over every option (all bring-4s and lead pairs). The revealed bring is reported, not fitted. `coverage` is held at 1, because the term weights and τ are only fixed up to a common scale.
+
+100 sides. Machine: Apple M1 Pro. One full pass (matrices and ranking) 3.4 s; search 26 s, 3 sweeps.
+
+| parameter | default | fitted | grid |
+| --- | --- | --- | --- |
+| usageBlend | 0.5 | 0 | 0, 0.25, 0.5, 0.75, 1 |
+| exposure | 0.8 | 0 | 0, 0.2, 0.4, 0.8, 1.6, 3.2 |
+| speed | 0.4 | 3.2 | 0, 0.2, 0.4, 0.8, 1.6, 3.2, 6.4, 12.8 |
+| synergy | 0.4 | 0 | 0, 0.2, 0.4, 0.8, 1.6, 3.2 |
+| megaClash | 0.5 | 0.5 | 0, 0.25, 0.5, 1, 2 |
+| leadWeight | 1 | 1 | 0, 0.5, 1, 2, 4 |
+| backWeight | 0.5 | 0.5 | 0, 0.25, 0.5, 1, 2 |
+| τ (fitted on the fit split) | 1.00 | 1.00 | 61 values, 0.02 to 20 |
+
+| weights | split | side | sides | lead-pair log-likelihood | lead top-1 | lead top-3 | revealed bring in top option |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| default | fit | winner | 32 | -2.6956 | 9.4% | 12.5% | 69.8% |
+| default | fit | loser | 32 | -2.7104 | 6.3% | 12.5% | 72.4% |
+| default | fit | both | 64 | -2.7030 | 7.8% | 12.5% | 71.1% |
+| default | held | winner | 18 | -2.7145 | 11.1% | 22.2% | 77.3% |
+| default | held | loser | 18 | -2.7061 | 5.6% | 11.1% | 76.4% |
+| default | held | both | 36 | -2.7103 | 8.3% | 16.7% | 76.9% |
+| fitted | fit | winner | 32 | -2.6822 | 12.5% | 12.5% | 73.4% |
+| fitted | fit | loser | 32 | -2.5545 | 15.6% | 25.0% | 73.2% |
+| fitted | fit | both | 64 | -2.6183 | 14.1% | 18.8% | 73.3% |
+| fitted | held | winner | 18 | -2.5685 | 5.6% | 16.7% | 80.6% |
+| fitted | held | loser | 18 | -2.6330 | 11.1% | 22.2% | 76.4% |
+| fitted | held | both | 36 | -2.6007 | 8.3% | 19.4% | 78.5% |
+
+| held-out side | change in lead-pair log-likelihood [95%] | change in bring overlap, points [95%] |
+| --- | --- | --- |
+| winner | +0.1460 [-0.0911, +0.3829] | +3.2 [-8.3, +14.4] |
+| loser | +0.0731 [-0.1878, +0.3399] | +0.0 [-11.1, +9.7] |
+| both | +0.1096 [-0.0367, +0.2560] | +1.6 [-5.6, +8.6] |
+
+A uniform choice among the 15 lead pairs of six has log-likelihood -2.7081.
+
+Result: held-out likelihood improves on both sides (each interval includes 0), but the winner side's held-out lead top-3 drops (4 of 18 to 3 of 18), so no preview default changes. The default preview ranking puts the real lead pair no better than a uniform guess.
