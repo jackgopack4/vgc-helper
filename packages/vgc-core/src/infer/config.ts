@@ -56,7 +56,7 @@ export const INFER_CONFIG: InferConfig = {
   scarfSlowPenalty: 0.1,
   megaDelayLikelihood: 0.5,
   missedRevealLikelihood: 0.15,
-  hpTolerance: {cli: 1, voice: 2, tap: 2, vision: 0.5},
+  hpTolerance: {cli: 1, voice: 2, tap: 2, vision: 0.5, replay: 0.5},
   hpRounding: 'unknown',
   topSpreads: 6,
   topItems: 4,

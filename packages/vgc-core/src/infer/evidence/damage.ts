@@ -45,6 +45,7 @@ export function damageEvidence(c: Ctx): void {
   const ev = c.ev;
   const p = c.inf.pending;
   if (ev.type !== 'HpChanged' || !p || p.ambiguous) return;
+  if (ev.from) return; // residual or item damage, not the move's hit: leave the pending hit for the real drop
   const tSide = p.attackerSide === 'me' ? 'opp' : 'me';
   if (ev.side !== tSide) return;
   const t = findMon(c.before, tSide, ev.species);

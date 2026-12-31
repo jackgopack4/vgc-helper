@@ -1,6 +1,6 @@
 import type {OpponentSheet, SideId} from '../types';
 
-export type EventSource = 'cli' | 'voice' | 'vision' | 'tap';
+export type EventSource = 'cli' | 'voice' | 'vision' | 'tap' | 'replay';
 
 interface Base {
   source: EventSource;
@@ -17,7 +17,13 @@ export interface MoveUsed extends Base {
   /** The move failed ("But it failed!"). Matters for Protect: a failed Protect resets its chain. */
   failed?: boolean;
 }
-export interface HpChanged extends Base { type: 'HpChanged'; side: SideId; species: string; hpPct: number; /** Exact HP points, when the source shows them (my mons). */ hp?: number }
+export interface HpChanged extends Base {
+  type: 'HpChanged'; side: SideId; species: string; hpPct: number;
+  /** Exact HP points, when the source shows them (my mons). */
+  hp?: number;
+  /** The cause, when the change did not come from a move hit (weather, Leech Seed, hazards, an item). Damage evidence and the Disguise check skip it. */
+  from?: string;
+}
 export interface StatusChanged extends Base { type: 'StatusChanged'; side: SideId; species: string; status: 'brn' | 'par' | 'psn' | 'tox' | 'slp' | 'frz' | null }
 export interface StatChanged extends Base { type: 'StatChanged'; side: SideId; species: string; stat: 'atk' | 'def' | 'spa' | 'spd' | 'spe'; delta: number }
 export interface ItemRevealed extends Base { type: 'ItemRevealed'; side: SideId; species: string; item: string; consumed?: boolean; /** The mon holds this item after Trick or Switcheroo (not a reveal of its set item). */ swapped?: boolean }
@@ -41,12 +47,14 @@ export type VolatileKind = 'taunt' | 'encore' | 'disable' | 'confusion' | 'subst
  * charging a two-turn move and uses it next turn; the reducer also sets it from a `MoveUsed` of such a move, M7c C10). Confusion and leechseed take `true`.
  */
 export interface VolatileChanged extends Base { type: 'VolatileChanged'; side: SideId; species: string; volatile: VolatileKind; value: boolean | number | string }
+/** A mon changes forme outside a switch or a move: a Mega Evolution that was followed by a flinch or a faint before the move. */
+export interface FormeChanged extends Base { type: 'FormeChanged'; side: SideId; species: string; forme: string }
 export interface Fainted extends Base { type: 'Fainted'; side: SideId; species: string }
 export interface TurnEnded extends Base { type: 'TurnEnded' }
 
 export type BattleEvent =
   | OpponentTeamSeen | OpponentSheetSeen | BroughtRevealed | SwitchedIn | MoveUsed | HpChanged
-  | StatusChanged | StatChanged | VolatileChanged | ItemRevealed | AbilityRevealed | FieldChanged | Fainted | TurnEnded;
+  | StatusChanged | StatChanged | VolatileChanged | ItemRevealed | AbilityRevealed | FieldChanged | FormeChanged | Fainted | TurnEnded;
 
 export type EventType = BattleEvent['type'];
 export {validateEvent} from './validate';

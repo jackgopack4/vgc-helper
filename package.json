@@ -5,8 +5,8 @@
   "workspaces": ["packages/*", "tools/*"],
   "scripts": {
     "test": "vitest run",
-    "lint": "eslint packages/vgc-core/src",
-    "typecheck": "tsc -p packages/vgc-core --noEmit",
+    "lint": "eslint packages/vgc-core/src tools",
+    "typecheck": "tsc -p packages/vgc-core --noEmit && tsc -p tools --noEmit",
     "build:bundle": "node tools/build-bundle/build.mjs",
     "cli": "tsx tools/cli/index.ts",
     "data:build": "tsx tools/data-build/index.ts",

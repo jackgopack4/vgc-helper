@@ -305,7 +305,7 @@ export function apply(state: BattleState, ev: BattleEvent): ApplyResult {
       if (ev.hpPct <= 0) return done(faint(a.state, ev.side, a.idx));
       // Disguise: the first damaging hit breaks it (the Pokémon then takes a 1/8 chip and is Mimikyu-Busted).
       const la = a.state.lastAction;
-      const hit = la && la.side !== ev.side && ev.hpPct < a.mon.hpPct && !a.mon.usedProtectThisTurn
+      const hit = !ev.from && la && la.side !== ev.side && ev.hpPct < a.mon.hpPct && !a.mon.usedProtectThisTurn
         && ['Physical', 'Special'].includes(MOVE_CATEGORY(la.move) ?? '');
       const bust = hit && isDisguiseIntact(a.mon) ? {form: 'Mimikyu-Busted'} : {};
       return done(patchMon(a.state, ev.side, a.idx, {hpPct: ev.hpPct, ...bust}));
@@ -469,6 +469,12 @@ export function apply(state: BattleState, ev: BattleEvent): ApplyResult {
           break;
       }
       return done(syncCastform({...state, field}));
+    }
+
+    case 'FormeChanged': {
+      const a = actor(state, ev.side, ev.species, 'brought');
+      if (!isCtx(a)) return a;
+      return done(syncCastform(patchMon(a.state, ev.side, a.idx, withForm(a.mon, ev.forme))));
     }
 
     case 'Fainted': {

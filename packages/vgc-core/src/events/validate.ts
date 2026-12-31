@@ -2,7 +2,7 @@ import type {BattleEvent} from './index';
 
 export type ValidationResult = {ok: true; event: BattleEvent} | {ok: false; errors: string[]};
 
-const SOURCES = ['cli', 'voice', 'vision', 'tap'];
+const SOURCES = ['cli', 'voice', 'vision', 'tap', 'replay'];
 const SIDES = ['me', 'opp'];
 const STATUSES = ['brn', 'par', 'psn', 'tox', 'slp', 'frz'];
 const STATS = ['atk', 'def', 'spa', 'spd', 'spe'];
@@ -59,6 +59,7 @@ export function validateEvent(input: unknown): ValidationResult {
       side(); species();
       if (!isNum(e.hpPct) || e.hpPct < 0 || e.hpPct > 100) errors.push('hpPct must be 0..100');
       if (e.hp !== undefined && (!isNum(e.hp) || e.hp < 0)) errors.push('hp must be a number >= 0');
+      if (e.from !== undefined && !isStr(e.from)) errors.push('from must be a non-empty string');
       break;
     case 'StatusChanged':
       side(); species();
@@ -99,6 +100,10 @@ export function validateEvent(input: unknown): ValidationResult {
       } else if (typeof e.value !== 'boolean') errors.push(`${e.kind} value must be boolean`);
       if (SIDED_FIELD_KINDS.includes(e.kind as string) && !SIDES.includes(e.side as string)) errors.push(`${e.kind} requires side me|opp`);
       if (e.by !== undefined && !(typeof e.by === 'object' && e.by !== null && SIDES.includes((e.by as Record<string, unknown>).side as string) && isStr((e.by as Record<string, unknown>).species))) errors.push('by must be {side, species}');
+      break;
+    case 'FormeChanged':
+      side(); species();
+      if (!isStr(e.forme)) errors.push('forme must be a non-empty string');
       break;
     case 'Fainted':
       side(); species();
