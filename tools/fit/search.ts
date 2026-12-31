@@ -1,4 +1,5 @@
 /** Coarse-grid searches for the S7 fits. Pure. */
+import {TURN_CONFIG} from '../../packages/vgc-core/src/turn/config';
 import type {ValueWeights} from '../../packages/vgc-core/src/turn/types';
 import type {RescoreWeights} from '../../packages/vgc-core/src/turn/rescore';
 
@@ -47,4 +48,42 @@ export const GROUP1_GRIDS: Grids = {
 export function valueOfPoint(p: Point, base: ValueWeights): RescoreWeights {
   const stage = Object.fromEntries(Object.entries(base.stage).map(([k, v]) => [k, v * p.stage])) as ValueWeights['stage'];
   return {ko: p.ko, stage, tailwind: p.tailwind, trickRoom: p.trickRoom, status: p.status};
+}
+
+export interface Param {
+  name: string;
+  start: number;
+  grid: readonly number[];
+  /** Two values far from the start, to see which turns the weight reaches. */
+  probe: readonly [number, number];
+}
+
+const d = TURN_CONFIG.value;
+const param = (name: Exclude<keyof ValueWeights, 'stage' | 'cure'>, factors: readonly number[]): Param => {
+  const start = d[name];
+  return {name, start, grid: factors.map(f => f * start), probe: [0, 2 * start]};
+};
+const DOUBLING = [0, 0.25, 0.5, 1, 2, 4];
+
+/** The S7 group 3 weights. `cure` is one scale on its per-status weights. */
+export const GROUP3: readonly Param[] = [
+  param('itemLoss', DOUBLING),
+  {name: 'hazardEntries', start: d.hazardEntries, grid: [0, 0.5, 1, 1.5, 2, 3], probe: [0, 2]},
+  param('sashBreak', DOUBLING),
+  {name: 'hazardActive', start: d.hazardActive, grid: [0, 0.15, 0.3, 0.6, 1], probe: [0, 0.6]},
+  param('screen', [...DOUBLING, 8, 16]),
+  {name: 'screenHorizon', start: d.screenHorizon, grid: [1, 2, 3, 4, 5], probe: [0, 6]},
+  {name: 'delayed', start: d.delayed, grid: [0, 0.4, 0.6, 0.8, 1], probe: [0, 1.6]},
+  param('choiceLock', DOUBLING),
+  param('perish', [0, 0.25, 0.5, 1, 1.5, 2]),
+  param('perishSwitchCost', DOUBLING),
+  param('confusion', [...DOUBLING, 8, 16]),
+  {name: 'accDropEquiv', start: d.accDropEquiv, grid: [0, 0.25, 0.5, 0.75, 1, 1.5], probe: [0, 1.5]},
+  param('leechSeed', DOUBLING),
+  {name: 'cure', start: 1, grid: [0, 0.25, 0.5, 1, 2, 3, 4.5, 6, 9], probe: [0, 2]},
+];
+
+export function group3Value(p: Point, base: ValueWeights): Partial<ValueWeights> {
+  const {cure, ...rest} = p;
+  return {...rest, cure: Object.fromEntries(Object.entries(base.cure).map(([k, v]) => [k, v * cure])) as ValueWeights['cure']};
 }

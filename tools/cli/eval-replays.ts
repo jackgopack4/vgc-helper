@@ -77,7 +77,7 @@ export interface SideRecord {
 export interface EvalHooks {
   now?: () => number;
   /** Receives each advised turn's kept outcomes (the S7 and S6b cache). */
-  keep?: (rec: TurnRecord, outcomes: NonNullable<SearchResult['outcomes']>) => void;
+  keep?: (rec: TurnRecord, outcomes: NonNullable<SearchResult['outcomes']>, state: BattleState) => void;
 }
 
 /** The index in `sets` of a species from a switch line, which may name a Mega or another forme. */
@@ -89,7 +89,7 @@ function setIndex(sets: readonly PokemonSet[], species: string): number {
 }
 
 /** The mons of `side` that entered the field, as team indices, and the two leads. */
-function revealedBring(r: ParsedReplay, side: Player): {bring: number[]; leads: number[]} {
+export function revealedBring(r: ParsedReplay, side: Player): {bring: number[]; leads: number[]} {
   const sets = r.sheets![side].sets;
   const bring: number[] = [];
   for (const t of r.turns) {
@@ -218,7 +218,7 @@ export function evaluateSide(r: ParsedReplay, side: Player, hooks: EvalHooks = {
           const k = rankOf(state, result, obs.slots);
           if ('rank' in k) tr.rank = k.rank; else tr.unmatched = k.unmatched;
         }
-        hooks.keep?.(tr, result.outcomes!);
+        hooks.keep?.(tr, result.outcomes!, state);
       }
       if (!tr.skipped || tr.skipped === 'no-action') {
         const oppActions = LEVELS.filter(l => cfg.levels[l].implemented)

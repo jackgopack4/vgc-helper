@@ -325,3 +325,60 @@ Each term set to 0 one at a time at the default temperatures; the change is that
 | intermediate | overkill | 10 | held | -0.0602 [-0.0818, -0.0346] | -0.7 points |
 | intermediate | doubleProtect | 20 | fit | +0.0112 [-0.0027, +0.0254] | +0.3 points |
 | intermediate | doubleProtect | 20 | held | +0.0104 [-0.0099, +0.0346] | -0.4 points |
+
+### Group 3: hazard, item and status weights (`npx tsx tools/fit/group3.ts`, after group 1)
+
+Machine: Apple M1 Pro. One full pass over the fit split (cold, one process): 47 s. Exposure, search and checks: 144 distinct trials on 6 worker processes, 1597 s. 3 sweeps. Rerun on the default linear weights: 235 s.
+
+| parameter | exposure (fit turns where it changes any EV) | default | fitted | grid |
+| --- | --- | --- | --- | --- |
+| itemLoss | 6.4% | 8 | 0 | 0, 2, 4, 8, 16, 32 |
+| hazardEntries | 0.0% | 1 | needs more data | 0, 0.5, 1, 1.5, 2, 3 |
+| sashBreak | 0.0% | 15 | needs more data | 0, 3.75, 7.5, 15, 30, 60 |
+| hazardActive | 0.0% | 0.3 | needs more data | 0, 0.15, 0.3, 0.6, 1 |
+| screen | 4.3% | 12 | 96 | 0, 3, 6, 12, 24, 48, 96, 192 |
+| screenHorizon | 4.3% | 3 | 4 | 1, 2, 3, 4, 5 |
+| delayed | 7.7% | 0.8 | 0.6 | 0, 0.4, 0.6, 0.8, 1 |
+| choiceLock | 0.0% | 10 | needs more data | 0, 2.5, 5, 10, 20, 40 |
+| perish | 4.6% | 60 | 60 | 0, 15, 30, 60, 90, 120 |
+| perishSwitchCost | 8.9% | 10 | 5 | 0, 2.5, 5, 10, 20, 40 |
+| confusion | 6.1% | 8 | 128 | 0, 2, 4, 8, 16, 32, 64, 128 |
+| accDropEquiv | 0.8% | 0.75 | needs more data | 0, 0.25, 0.5, 0.75, 1, 1.5 |
+| leechSeed | 1.3% | 14 | needs more data | 0, 3.5, 7, 14, 28, 56 |
+| cure (scale on the per-status weights) | 79.1% | 1 | 3 | 0, 0.25, 0.5, 1, 2, 3, 4.5, 6, 9 |
+
+| weights | split | side | turns | mean log-likelihood | top-1 | top-3 | τ |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| group 3 defaults on group 1 weights | fit | winner | 206 | -2.8198 | 20.6% | 38.8% | 50.2 |
+| group 3 defaults on group 1 weights | fit | loser | 186 | -2.9744 | 20.0% | 36.7% | 50.2 |
+| group 3 defaults on group 1 weights | held | winner | 142 | -3.1270 | 16.4% | 33.6% | 50.2 |
+| group 3 defaults on group 1 weights | held | loser | 133 | -2.6541 | 22.4% | 42.9% | 50.2 |
+| group 3 fitted on group 1 weights | fit | winner | 206 | -2.8164 | 20.0% | 38.2% | 50.2 |
+| group 3 fitted on group 1 weights | fit | loser | 186 | -2.9666 | 20.0% | 36.0% | 50.2 |
+| group 3 fitted on group 1 weights | held | winner | 142 | -3.1147 | 15.6% | 33.6% | 50.2 |
+| group 3 fitted on group 1 weights | held | loser | 133 | -2.6590 | 22.4% | 42.9% | 50.2 |
+| all defaults | fit | winner | 206 | -2.8471 | 21.8% | 38.2% | 44.8 |
+| all defaults | fit | loser | 186 | -2.9925 | 19.3% | 34.7% | 44.8 |
+| all defaults | held | winner | 142 | -3.0752 | 17.2% | 36.1% | 44.8 |
+| all defaults | held | loser | 133 | -2.6591 | 23.5% | 46.9% | 44.8 |
+| group 3 fitted on default linear weights | fit | winner | 206 | -2.8412 | 21.8% | 38.2% | 44.8 |
+| group 3 fitted on default linear weights | fit | loser | 186 | -2.9925 | 18.7% | 36.0% | 44.8 |
+| group 3 fitted on default linear weights | held | winner | 142 | -3.0554 | 16.4% | 36.9% | 44.8 |
+| group 3 fitted on default linear weights | held | loser | 133 | -2.6634 | 23.5% | 44.9% | 44.8 |
+
+| held-out comparison | side | change in mean log-likelihood [95% bootstrap over replays] |
+| --- | --- | --- |
+| fitted vs default, on group 1 weights | winner | +0.0123 [-0.0002, +0.0331] |
+| fitted vs default, on group 1 weights | loser | -0.0048 [-0.0206, +0.0039] |
+| fitted vs default, on group 1 weights | both | +0.0040 [-0.0065, +0.0154] |
+| fitted vs default, on default linear weights | winner | +0.0198 [+0.0011, +0.0456] |
+| fitted vs default, on default linear weights | loser | -0.0043 [-0.0199, +0.0075] |
+| fitted vs default, on default linear weights | both | +0.0081 [-0.0039, +0.0220] |
+
+`itemGoneMin` set to 0 changes the top-1 of 1 of 392 fit turns on the group 1 weights and of 0 of 392 on the default weights.
+
+Notes:
+
+- No fixture turn offers a hazard or a Choice lock that changes an EV, so `hazardEntries`, `sashBreak`, `hazardActive` and `choiceLock` need more data.
+- `confusion` is still rising at 128, the top of its grid: its optimum is not bracketed on the fit split, and the gain from 8 is under 0.001. Treat it as not identified.
+- The fit-split gains are small (under 0.007 in mean log-likelihood for all of group 3 together).
