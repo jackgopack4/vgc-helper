@@ -2,12 +2,12 @@ import type {Warning} from '../types';
 import type {SearchCaps, TurnConfig, TurnConfigOverride, TurnOptions, TurnProfile, LevelConfig} from './types';
 
 const beginner: LevelConfig = {
-  implemented: true, temperature: 25, protectBase: 0.10, protectMax: 0.10, switchRate: 0,
+  implemented: true, temperature: 50, protectBase: 0.10, protectMax: 0.10, switchRate: 0,
   features: {damage: 1, ko: 20, typeEff: 10, protectThreat: 0, speedControl: 0, fakeOut: 0, statusBase: 10, focusFire: 0, overkill: 0, doubleProtect: 0},
   aware: {myMega: false, terrain: false, abilities: false},
 };
 const intermediate: LevelConfig = {
-  implemented: true, temperature: 12, protectBase: 0.08, protectMax: 0.60, switchRate: 0.05,
+  implemented: true, temperature: 40, protectBase: 0.08, protectMax: 0.60, switchRate: 0.05,
   features: {damage: 1, ko: 40, typeEff: 0, protectThreat: 0.35, speedControl: 1, fakeOut: 1, statusBase: 8, focusFire: 15, overkill: 10, doubleProtect: 20},
   aware: {myMega: true, terrain: true, abilities: true},
 };
@@ -20,23 +20,25 @@ const advanced: LevelConfig = {
 
 export const TURN_CONFIG: TurnConfig = {
   levels: {beginner, intermediate, advanced},
-  prior: {beginner: 0.4, intermediate: 0.4, advanced: 0.2},
+  // M8 S7f: the temperatures above and this prior are fitted to real opponent actions (PHASE1-RESULTS.md).
+  prior: {beginner: 0.16, intermediate: 0.64, advanced: 0.2},
   mode: {kind: 'posterior'},
   posterior: {likelihoodFloor: 0.01, levelFloor: 0.02},
-  // `stage` and `cure` are the M7b A5 weights; M8 fits them.
+  // `stage` is the M7b A5 weight. `cure` is three times its M7b A5 values, and `itemLoss`, `screen` and `screenHorizon` are
+  // fitted too (M8 S7f); the fit and its thin evidence are in PHASE1-RESULTS.md.
   value: {
     hp: 1, ko: 40, field: 1, tailwind: 12, trickRoom: 15, status: 1,
     stage: {atk: 6, spa: 6, def: 4, spd: 4, spe: 5},
-    cure: {brn: 15, par: 10, psn: 8, tox: 12, slp: 25, frz: 25},
-    // M7b A11: M8 fits this.
-    itemLoss: 8,
+    cure: {brn: 45, par: 30, psn: 24, tox: 36, slp: 75, frz: 75},
+    // M7b A11; 0 after the M8 fit.
+    itemLoss: 0,
     // M7c C8: M8 fits these. 1.0: each live bench mon is expected to enter once. 15: a Sash is worth about a free hit, so about
-    // a third of a KO. 0.3: an active mon switches out and back in about one game in three. 12: a screen cuts damage by a third
-    // for a few turns, the same size as Tailwind (12).
-    hazardEntries: 1, sashBreak: 15, hazardActive: 0.3, screen: 12,
-    // M7c C5: M8 fits these. 3: a screen lasts 5 turns and the battle is short, so about three later turns of benefit count.
+    // a third of a KO. 0.3: an active mon switches out and back in about one game in three. 96: the M8 fit of `screen`, on few
+    // turns (4% of them offer a screen).
+    hazardEntries: 1, sashBreak: 15, hazardActive: 0.3, screen: 96,
+    // M7c C5: M8 fits these. 4: the M8 fit of the later turns a screen still counts for, of the 5 it lasts.
     // 0.8: a Wish heal comes a turn late and its target may be gone or KO'd first.
-    screenHorizon: 3, delayed: 0.8,
+    screenHorizon: 4, delayed: 0.8,
     // M7c C6: M8 fits these. 10: a Choice lock costs about one wasted turn of a move. 60: a doomed mon is about a KO (40) plus a
     // third of its HP. 10: a forced switch costs a tempo, the same as a lock. 8: confusion hits itself a third of its turns for a few turns.
     // 0.75: (1 - 3/4) / (1 - 2/3), the damage lost at accuracy -1 over the damage lost at Attack -1.

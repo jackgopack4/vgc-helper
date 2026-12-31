@@ -57,3 +57,7 @@ Intervals are 95% seeded bootstrap over replays.
 **`imprison-perish-trap` (4.6%).** Imprison is modelled. The open part is that Perish Song counts only Shadow Tag and an empty bench as trapped. Proposed fix: also read Arena Trap (grounded mons) and Magnet Pull (Steel types) in the trapped test. Most exposed turns have neither ability, so the real share is far lower than this figure.
 
 Rebuild: `npx tsx tools/cli/limit-rank.ts --eval tools/cli/out/eval-<id>.json`.
+
+## S7 weight fit
+
+The fit tables, the changed defaults and the reruns are in `PHASE1-RESULTS.md`; the summary is in `.claude/handoffs/M8-batch2-handoff.md`.

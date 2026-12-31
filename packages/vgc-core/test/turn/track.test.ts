@@ -1,7 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import {undo} from '../../src';
 import {TURN_CONFIG} from '../../src/turn/config';
-import {describeLevels} from '../../src/turn/levels';
+import {describeLevels, effectiveLevels} from '../../src/turn/levels';
 import {observe, observeAll} from '../../src/turn/track';
 import {ev, mkSet, scenario} from './helpers';
 
@@ -14,6 +14,9 @@ const me = (species: string, move: string) => ev({type: 'MoveUsed', side: 'me', 
 const opp = (species: string, move: string, target?: string) => ev({type: 'MoveUsed', side: 'opp', species, move, ...(target ? {target} : {})});
 const end = () => ev({type: 'TurnEnded'});
 const turn = (...es: ReturnType<typeof ev>[]) => [me('Gardevoir', 'Protect'), ...es, end()];
+
+/** The posterior before any evidence. */
+const PRIOR = effectiveLevels(TURN_CONFIG.prior, TURN_CONFIG);
 
 describe('observe (M7 step 9)', () => {
   it('S6a: beginner-like play moves the posterior toward beginner', () => {
@@ -32,7 +35,7 @@ describe('observe (M7 step 9)', () => {
     ];
     const r = observeAll(start(), evs);
     expect(r.error).toBeUndefined();
-    expect(r.state.levels!.posterior.intermediate).toBeGreaterThan(0.5);
+    expect(r.state.levels!.posterior.intermediate).toBeGreaterThan(PRIOR.intermediate);
   });
 
   it('S6c: undo restores the earlier levels deep-equal', () => {
@@ -51,16 +54,16 @@ describe('observe (M7 step 9)', () => {
   });
 
   it('S6d: describeLevels uses the fixed format', () => {
-    expect(describeLevels(undefined, TURN_CONFIG)).toBe('opponent level: beginner 0.50 · intermediate 0.50 · advanced n/a (0 turns observed, 0 unmodeled)');
+    expect(describeLevels(undefined, TURN_CONFIG)).toBe('opponent level: beginner 0.20 · intermediate 0.80 · advanced n/a (0 turns observed, 0 unmodeled)');
     const r = observeAll(start(), turn(opp('Garchomp', 'Earthquake'), opp('Rillaboom', 'Fake Out', 'Gardevoir')));
     expect(describeLevels(r.state.levels, TURN_CONFIG)).toMatch(/^opponent level: beginner \d\.\d\d · intermediate \d\.\d\d · advanced n\/a \(1 turns observed, 0 unmodeled\)$/);
   });
 
   it('an unmodeled observation leaves the posterior unchanged and warns', () => {
-    const r = observeAll(start(), turn(opp('Garchomp', 'Dragon Claw'), opp('Rillaboom', 'Round')));
+    const r = observeAll(start(), turn(opp('Garchomp', 'Splash'), opp('Rillaboom', 'Round')));
     const t = r.state.levels!;
-    expect(t.posterior.beginner).toBeCloseTo(0.5, 9);
-    expect(t.history[0].unmodeled).toBeGreaterThan(0);
+    expect(t.posterior.beginner).toBeCloseTo(PRIOR.beginner, 9);
+    expect(t.history[0].unmodeled).toBe(2);
     expect(r.warnings.some(w => w.code === 'ObservedActionUnmodeled')).toBe(true);
   });
 
@@ -68,7 +71,7 @@ describe('observe (M7 step 9)', () => {
     const e0 = (e: Record<string, unknown>) => ({...ev(e), confidence: 0});
     const evs = [me('Gardevoir', 'Protect'), e0({type: 'MoveUsed', side: 'opp', species: 'Rillaboom', move: 'Fake Out', target: 'Gardevoir'}), end()];
     const r = observeAll(start(), evs);
-    expect(r.state.levels!.posterior.beginner).toBeCloseTo(0.5, 9);
+    expect(r.state.levels!.posterior.beginner).toBeCloseTo(PRIOR.beginner, 9);
   });
 
   it('observe returns the reducer error unchanged', () => {

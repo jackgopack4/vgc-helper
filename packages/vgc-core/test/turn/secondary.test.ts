@@ -1,6 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
+import {TURN_CONFIG, withTurnConfig} from '../../src/turn/config';
 import {resolvePair} from '../../src/turn/resolve';
 import {BREAKS_PROTECT, SCREEN_BREAKERS, SECONDARY, dropResponse, dropStages} from '../../src/turn/secondary';
 import {FOE0, FOE1, SELF, ctxOf, joint, mkSet, mv, oppMove, oppPass, pass, scenario} from './helpers';
@@ -26,6 +27,7 @@ const world = (lead: ReturnType<typeof mk>, opp: string[], events: Record<string
 const idle = (): [ReturnType<typeof oppPass>, ReturnType<typeof oppPass>] => [oppPass(0), oppPass(1)];
 const run = (s: ReturnType<typeof world>, a: ReturnType<typeof mv>, b = pass(1), o = idle()) => resolvePair(ctxOf(s), joint(a, b), o);
 const OPP = ['Rillaboom', 'Incineroar', 'Garchomp', 'Sneasler'];
+const CURE = TURN_CONFIG.value.cure;
 
 describe('data tables (M7b A11)', () => {
   const data = JSON.parse(readFileSync(join(__dirname, '../../data/sim-mechanics.json'), 'utf8')).moves as Record<string, {secondary?: {chance?: number; status?: string; volatileStatus?: string; boosts?: Record<string, number>; self?: unknown}[]; breaksProtect?: boolean}>;
@@ -92,19 +94,19 @@ describe('secondary status (M7b A11)', () => {
     return run(s, mv(0, move, FOE0)).statusValue;
   };
   it('cov:flamethrower 10% burn is worth 10% of the burn weight; Fire types and a Lum Berry holder are spared', () => {
-    expect(val('Flamethrower')).toBeCloseTo(0.1 * 15, 1);
+    expect(val('Flamethrower')).toBeCloseTo(0.1 * CURE.brn, 1);
     expect(val('Flamethrower', undefined, reveal('Incineroar', 'Blaze'), 'Incineroar')).toBeCloseTo(0, 6);
     expect(val('Flamethrower', undefined, reveal('Rillaboom', 'Overgrow', 'Lum Berry'))).toBeCloseTo(0, 6);
   });
   it('Serene Grace doubles a status chance', () => {
-    expect(val('Flamethrower', 'Serene Grace')).toBeCloseTo(0.2 * 15, 1);
+    expect(val('Flamethrower', 'Serene Grace')).toBeCloseTo(0.2 * CURE.brn, 1);
   });
   it('cov:zap-cannon 100% paralysis at 50% accuracy; Electric types are spared', () => {
-    expect(val('Zap Cannon')).toBeCloseTo(0.5 * 10, 1);
+    expect(val('Zap Cannon')).toBeCloseTo(0.5 * CURE.par, 1);
   });
   it('cov:dire-claw 30% for poison, paralysis or sleep, split three ways', () => {
     const s = world(FAST(), OPP, reveal('Rillaboom', 'Overgrow'));
-    expect(run(s, mv(0, 'Dire Claw', FOE0)).statusValue).toBeCloseTo(0.3 * (8 + 10 + 25) / 3, 1);
+    expect(run(s, mv(0, 'Dire Claw', FOE0)).statusValue).toBeCloseTo(0.3 * (CURE.psn + CURE.par + CURE.slp) / 3, 1);
   });
   it('a target that already has a status is not given another', () => {
     const s = world(SPEC(), OPP, [...reveal('Rillaboom', 'Overgrow'), {type: 'StatusChanged', side: 'opp', species: 'Rillaboom', status: 'par'}]);
@@ -140,7 +142,9 @@ describe('Knock Off, Throat Chop, Taunt, Feint, Brick Break, Yawn (M7b A11)', ()
   it('cov:knock-off removes the item: a flat value, and the Leftovers heal is gone', () => {
     const s = world(FAST(), OPP, reveal('Rillaboom', 'Overgrow'));
     const a = run(s, mv(0, 'Knock Off', FOE0));
-    expect(a.statusValue).toBeGreaterThan(7);
+    // The default `itemLoss` is 0 since the M8 fit, so the flat value is checked with the weight set.
+    const valued = resolvePair(ctxOf(s, withTurnConfig({value: {itemLoss: 8}}).config), joint(mv(0, 'Knock Off', FOE0), pass(1)), idle());
+    expect(valued.statusValue).toBeGreaterThan(7);
     const none = world(FAST(), OPP, reveal('Rillaboom', 'Overgrow', 'Leftovers'));
     const b = run(none, mv(0, 'Dragon Claw', FOE0));
     expect(a.eot!.opp[0]!).toBeLessThan(b.eot!.opp[0]!);

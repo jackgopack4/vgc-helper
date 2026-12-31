@@ -424,3 +424,166 @@ Objective: log-likelihood of the real lead pair under softmax(option score / τ)
 A uniform choice among the 15 lead pairs of six has log-likelihood -2.7081.
 
 Result: held-out likelihood improves on both sides (each interval includes 0), but the winner side's held-out lead top-3 drops (4 of 18 to 3 of 18), so no preview default changes. The default preview ranking puts the real lead pair no better than a uniform guess.
+
+## S7f: defaults changed (`npx tsx tools/fit/check.ts`)
+
+Rule, fixed before the held-out numbers were read:
+
+- One unit per default. The jointly fitted temperatures and prior are one unit, and so are `screen` with `screenHorizon`.
+- A weight whose optimum is not bracketed on the fit split is not applied (`confusion`).
+- A unit is applied when, on the held-out winner side, the log-likelihood it was fitted on improves and top-3 does not drop.
+- The units that pass must also pass together.
+
+Held-out split, full runs. Machine: Apple M1 Pro. 8 runs in 571 s. τ is fitted on the fit split for each.
+
+| weights | side | turn log-likelihood | top-1 | top-3 | opponent log-likelihood |
+| --- | --- | --- | --- | --- | --- |
+| defaults | winner | -3.0752 | 17.2% | 36.1% | -2.9875 |
+| defaults | loser | -2.6591 | 23.5% | 46.9% | -2.9335 |
+| defaults | both | -2.8740 | 20.0% | 40.9% | -2.9595 |
+| level temperatures and prior | winner | -3.0237 | 17.2% | 36.1% | -2.8372 |
+| level temperatures and prior | loser | -2.6641 | 22.4% | 48.0% | -2.9901 |
+| level temperatures and prior | both | -2.8498 | 19.5% | 41.4% | -2.9165 |
+| itemLoss | winner | -3.0751 | 17.2% | 36.1% | -2.9875 |
+| itemLoss | loser | -2.6600 | 23.5% | 46.9% | -2.9335 |
+| itemLoss | both | -2.8743 | 20.0% | 40.9% | -2.9595 |
+| screen and screenHorizon | winner | -3.0693 | 17.2% | 36.1% | -2.9875 |
+| screen and screenHorizon | loser | -2.6667 | 23.5% | 46.9% | -2.9335 |
+| screen and screenHorizon | both | -2.8746 | 20.0% | 40.9% | -2.9595 |
+| delayed | winner | -3.0752 | 17.2% | 36.1% | -2.9875 |
+| delayed | loser | -2.6591 | 23.5% | 46.9% | -2.9335 |
+| delayed | both | -2.8740 | 20.0% | 40.9% | -2.9595 |
+| perishSwitchCost | winner | -3.0752 | 17.2% | 36.1% | -2.9875 |
+| perishSwitchCost | loser | -2.6591 | 23.5% | 46.9% | -2.9335 |
+| perishSwitchCost | both | -2.8740 | 20.0% | 40.9% | -2.9595 |
+| cure | winner | -3.0638 | 16.4% | 36.9% | -2.9875 |
+| cure | loser | -2.6542 | 23.5% | 45.9% | -2.9335 |
+| cure | both | -2.8657 | 19.5% | 40.9% | -2.9595 |
+| together | winner | -3.0074 | 18.0% | 36.1% | -2.8372 |
+| together | loser | -2.6673 | 22.4% | 44.9% | -2.9901 |
+| together | both | -2.8429 | 20.0% | 40.0% | -2.9165 |
+
+| weights against the defaults | side | change in turn log-likelihood [95%] | change in opponent log-likelihood [95%] |
+| --- | --- | --- | --- |
+| level temperatures and prior | winner | +0.0515 [+0.0085, +0.0893] | +0.1503 [+0.0681, +0.2333] |
+| level temperatures and prior | loser | -0.0050 [-0.0424, +0.0361] | -0.0566 [-0.1369, +0.0280] |
+| level temperatures and prior | both | +0.0242 [-0.0047, +0.0497] | +0.0431 [-0.0101, +0.0951] |
+| itemLoss | winner | +0.0001 [-0.0004, +0.0007] | +0.0000 [+0.0000, +0.0000] |
+| itemLoss | loser | -0.0008 [-0.0025, +0.0000] | +0.0000 [+0.0000, +0.0000] |
+| itemLoss | both | -0.0004 [-0.0013, +0.0003] | +0.0000 [+0.0000, +0.0000] |
+| screen and screenHorizon | winner | +0.0059 [-0.0068, +0.0273] | +0.0000 [+0.0000, +0.0000] |
+| screen and screenHorizon | loser | -0.0076 [-0.0262, +0.0000] | +0.0000 [+0.0000, +0.0000] |
+| screen and screenHorizon | both | -0.0006 [-0.0125, +0.0123] | +0.0000 [+0.0000, +0.0000] |
+| delayed | winner | +0.0000 [+0.0000, +0.0000] | +0.0000 [+0.0000, +0.0000] |
+| delayed | loser | +0.0000 [+0.0000, +0.0000] | +0.0000 [+0.0000, +0.0000] |
+| delayed | both | +0.0000 [+0.0000, +0.0000] | +0.0000 [+0.0000, +0.0000] |
+| perishSwitchCost | winner | +0.0000 [+0.0000, +0.0000] | +0.0000 [+0.0000, +0.0000] |
+| perishSwitchCost | loser | +0.0000 [+0.0000, +0.0000] | +0.0000 [+0.0000, +0.0000] |
+| perishSwitchCost | both | +0.0000 [+0.0000, +0.0000] | +0.0000 [+0.0000, +0.0000] |
+| cure | winner | +0.0114 [+0.0024, +0.0231] | +0.0000 [+0.0000, +0.0000] |
+| cure | loser | +0.0050 [-0.0003, +0.0116] | +0.0000 [+0.0000, +0.0000] |
+| cure | both | +0.0083 [+0.0037, +0.0139] | +0.0000 [+0.0000, +0.0000] |
+| together | winner | +0.0678 [+0.0210, +0.1123] | +0.1503 [+0.0681, +0.2333] |
+| together | loser | -0.0082 [-0.0502, +0.0381] | -0.0566 [-0.1369, +0.0280] |
+| together | both | +0.0311 [-0.0003, +0.0612] | +0.0431 [-0.0101, +0.0951] |
+
+Passing units: level temperatures and prior, itemLoss, screen and screenHorizon, cure. Together they pass.
+
+### Before and after
+
+The interval is the held-out winner-side change for the unit alone, in the log-likelihood it was fitted on.
+
+| default | before | after | held-out change [95%] | note |
+| --- | --- | --- | --- | --- |
+| `levels.beginner.temperature` | 25 | 50 | +0.1503 [+0.0681, +0.2333] (with the next two) | loser side -0.0566, interval includes 0 |
+| `levels.intermediate.temperature` | 12 | 40 | as above | |
+| `prior` (beginner / intermediate / advanced) | 0.4 / 0.4 / 0.2 | 0.16 / 0.64 / 0.2 | as above | in use 0.2 / 0.8 |
+| `value.itemLoss` | 8 | 0 | +0.0001 [-0.0004, +0.0007] | **interval includes 0**; negative with both sides pooled (-0.0004) |
+| `value.screen` | 12 | 96 | +0.0059 [-0.0068, +0.0273] (with `screenHorizon`) | **interval includes 0**; negative pooled (-0.0006); 4% of turns |
+| `value.screenHorizon` | 3 | 4 | as above | |
+| `value.cure` (brn/par/psn/tox/slp/frz) | 15/10/8/12/25/25 | 45/30/24/36/75/75 | +0.0114 [+0.0024, +0.0231] | winner held-out top-1 17.2% to 16.4% |
+
+Not applied:
+
+| value | fitted | why |
+| --- | --- | --- |
+| group 1: `ko` 40, `stage` x1, `tailwind` 12, `trickRoom` 15, `status` 1 | 57, x3, 96, 30, 0.5 | held-out winner-side likelihood and top-3 drop |
+| `delayed` 0.8, `perishSwitchCost` 10 | 0.6, 5 | no held-out change |
+| `confusion` 8 | 128 | not bracketed on the fit split |
+| `perish` 60 | 60 | unchanged by the fit |
+| `hazardEntries`, `sashBreak`, `hazardActive`, `choiceLock`, `accDropEquiv`, `leechSeed` | | need more data (under 2% of fit turns) |
+| preview weights (`usageBlend` 0.5, `exposure` 0.8, `speed` 0.4, `synergy` 0.4) | 0, 0, 3.2, 0 | held-out winner-side lead top-3 drops |
+
+One behaviour change to know about: at the fitted temperatures the opponent is predicted more evenly, so some switches that answered a likely move are no longer advised. In the `search.test.ts` S5 position (Kingambit at 10% facing Garchomp), switching to Charizard falls from 9.9 EV, close behind double Protect, to -1.7 in posterior mode. That test now pins the old temperature.
+
+### Baseline after the change
+
+Run `fitted-m1pro`, Apple M1 Pro. The original run is the Baseline section above (run `baseline-2026-12-31`, Apple M4 Max); the same code on the Apple M1 Pro (run `base-m1pro`) reproduced its agreement numbers exactly.
+
+| measure | original | after |
+| --- | --- | --- |
+| winner, full turns, top-1 | 19.7% [15.4, 24.6] (57/289) | 18.3% [14.2, 23.0] (53/289) |
+| winner, full turns, top-3 | 37.0% [31.7, 42.2] (107/289) | 37.0% [31.7, 42.3] (107/289) |
+| loser, full turns, top-1 | 20.9% (52/249) | 22.1% (55/249) |
+| loser, full turns, top-3 | 39.4% (98/249) | 39.8% (99/249) |
+| winner, partial turns, top-1 / top-3 | 36.1% / 63.9% | 41.0% / 62.3% |
+| loser, partial turns, top-1 / top-3 | 42.3% / 60.6% | 32.4% / 49.3% |
+| real lead pair top 1 / top 3 | 8.0% / 14.0% | 8.0% / 14.0% |
+| level log-likelihood, beginner / intermediate | -3.181 / -3.102 | -3.122 / -2.986 |
+| mean final posterior, beginner / intermediate | 0.432 / 0.568 | 0.197 / 0.803 |
+| turns whose top-1 is a double Protect | 5.0% | 5.8% |
+| top-1 change with archetype stat points | 15.3% (11/72) | 11.1% (8/72) |
+| advise time, cold, median / max | 64 / 340 ms (Apple M4 Max); 95 / 642 ms (Apple M1 Pro) | 86 / 428 ms (Apple M1 Pro) |
+
+## S7 extra measures (`npx tsx tools/fit/extras.ts`, on the new defaults)
+
+Machine: Apple M1 Pro. 385 s. τ is fitted on the fit split for each row group.
+
+`view: 'actual'` against `view: 'worst'`, turn advice:
+
+| level | view | split | side | turns | turn log-likelihood | top-1 | top-3 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| posterior (overall) | worst | fit | winner | 206 | -2.8257 | 18.8% | 38.2% |
+| posterior (overall) | worst | fit | loser | 186 | -2.9977 | 22.0% | 36.7% |
+| posterior (overall) | worst | held | winner | 142 | -3.0074 | 18.0% | 36.1% |
+| posterior (overall) | worst | held | loser | 133 | -2.6673 | 22.4% | 44.9% |
+| posterior (overall) | actual | fit | winner | 206 | -2.8412 | 18.2% | 36.4% |
+| posterior (overall) | actual | fit | loser | 186 | -3.0189 | 22.7% | 36.7% |
+| posterior (overall) | actual | held | winner | 142 | -2.9815 | 17.2% | 37.7% |
+| posterior (overall) | actual | held | loser | 133 | -2.6638 | 21.4% | 45.9% |
+| beginner | worst | fit | winner | 206 | -2.8663 | 21.2% | 38.8% |
+| beginner | worst | fit | loser | 186 | -3.0068 | 19.3% | 35.3% |
+| beginner | worst | held | winner | 142 | -2.9918 | 19.7% | 36.1% |
+| beginner | worst | held | loser | 133 | -2.6969 | 22.4% | 45.9% |
+| beginner | actual | fit | winner | 206 | -2.8756 | 21.8% | 38.8% |
+| beginner | actual | fit | loser | 186 | -3.0282 | 20.0% | 36.7% |
+| beginner | actual | held | winner | 142 | -2.9633 | 18.0% | 36.1% |
+| beginner | actual | held | loser | 133 | -2.7205 | 22.4% | 45.9% |
+| intermediate | worst | fit | winner | 206 | -2.8408 | 18.8% | 38.8% |
+| intermediate | worst | fit | loser | 186 | -3.0125 | 20.7% | 36.0% |
+| intermediate | worst | held | winner | 142 | -3.0251 | 17.2% | 36.1% |
+| intermediate | worst | held | loser | 133 | -2.6770 | 22.4% | 43.9% |
+| intermediate | actual | fit | winner | 206 | -2.8577 | 18.2% | 36.4% |
+| intermediate | actual | fit | loser | 186 | -3.0323 | 21.3% | 36.7% |
+| intermediate | actual | held | winner | 142 | -3.0042 | 16.4% | 37.7% |
+| intermediate | actual | held | loser | 133 | -2.6667 | 22.4% | 45.9% |
+
+Opponent actions, both sides:
+
+| view | level | split | log-likelihood | top-1 |
+| --- | --- | --- | --- | --- |
+| worst | beginner | fit | -3.1522 | 14.5% |
+| worst | beginner | held | -3.0774 | 13.2% |
+| worst | intermediate | fit | -3.0335 | 16.0% |
+| worst | intermediate | held | -2.9180 | 17.3% |
+| actual | beginner | fit | -3.1517 | 14.2% |
+| actual | beginner | held | -3.0794 | 13.2% |
+| actual | intermediate | fit | -3.0208 | 16.3% |
+| actual | intermediate | held | -2.9154 | 18.4% |
+
+Top-1 change with archetype stat points:
+
+| weights | change |
+| --- | --- |
+| current defaults | 11.1% (8/72, 5 replays) |
+| every fitted value of groups 1 to 3 | 6.9% (5/72, 5 replays) |

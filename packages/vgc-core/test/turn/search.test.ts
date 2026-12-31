@@ -101,7 +101,9 @@ describe('advise: Mega and switches', () => {
   it('S5: a weak mon switches into a Ground immunity', () => {
     const C = mkSet('Charizard', 'Timid', [0, 0, 0, 32, 0, 32], {moves: ['Heat Wave', 'Protect']});
     const s = scenario({me: [K, G, S, C], opp: ['Garchomp', 'Rillaboom', 'Incineroar', 'Sneasler'], events: [{type: 'HpChanged', side: 'me', species: 'Kingambit', hpPct: 10}]});
-    const r = advise(s, {config: {mode: {kind: 'fixed', level: 'beginner'}}});
+    // Pinned at the pre-M8 temperature, which expects the Ground move often enough. The fitted 50 spreads the opponent's choices
+    // and the switch no longer beats staying (PHASE1-RESULTS.md, S7f).
+    const r = advise(s, {config: {mode: {kind: 'fixed', level: 'beginner'}, levels: {beginner: {temperature: 25}}}});
     const stay = best(r, /^m:(?!protect)[a-z]+:[a-z0-9]+\|/);
     const away = best(r, /^s:3\|/);
     expect(away).toBeGreaterThan(stay);

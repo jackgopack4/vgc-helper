@@ -1,6 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
+import {TURN_CONFIG} from '../../src/turn/config';
 import {resolvePair} from '../../src/turn/resolve';
 import {BREAKABLE_READ, REFLECTABLE} from '../../src/turn/abilityfx';
 import {FOE0, FOE1, SELF, ctxOf, joint, mkSet, mv, oppMove, oppPass, pass, scenario} from './helpers';
@@ -23,6 +24,7 @@ const world = (lead: ReturnType<typeof mk>, opp: string[], events: Record<string
 const idle = (): [ReturnType<typeof oppPass>, ReturnType<typeof oppPass>] => [oppPass(0), oppPass(1)];
 const run = (s: ReturnType<typeof world>, a: ReturnType<typeof mv>, b = pass(1), o = idle()) => resolvePair(ctxOf(s), joint(a, b), o);
 const FILLER = ['Rillaboom', 'Incineroar', 'Garchomp', 'Gholdengo'];
+const CURE = TURN_CONFIG.value.cure;
 
 describe('contact punishers (M7b A10)', () => {
   it('cov:rough-skin a contact attacker loses 1/8 of its max HP; a non-contact move and Long Reach lose nothing', () => {
@@ -35,13 +37,13 @@ describe('contact punishers (M7b A10)', () => {
   it('cov:long-reach the holder\'s moves make no contact, so no punisher reacts', () => {
     const o = ['Volcarona', 'Rillaboom', 'Incineroar', 'Gholdengo'];
     const s = world(K(), o, reveal('Volcarona', 'Flame Body'));
-    expect(run(s, mv(0, 'Iron Head', FOE0)).statusValue).toBeCloseTo(-0.3 * 15, 9);
+    expect(run(s, mv(0, 'Iron Head', FOE0)).statusValue).toBeCloseTo(-0.3 * CURE.brn, 9);
     expect(run(world(K('Long Reach'), o, reveal('Volcarona', 'Flame Body')), mv(0, 'Iron Head', FOE0)).statusValue).toBeCloseTo(0, 9);
   });
 
   it('cov:flame-body 30% burn on a contact attacker, valued with the cure weight; Fire types and non-contact moves are spared', () => {
     const s = world(K(), ['Volcarona', 'Rillaboom', 'Incineroar', 'Gholdengo'], reveal('Volcarona', 'Flame Body'));
-    expect(run(s, mv(0, 'Iron Head', FOE0)).statusValue).toBeCloseTo(-4.5, 9);
+    expect(run(s, mv(0, 'Iron Head', FOE0)).statusValue).toBeCloseTo(-0.3 * CURE.brn, 9);
     expect(run(s, mv(0, 'Rock Slide', FOE0)).statusValue).toBeCloseTo(0, 9);
     const fire = world(mk('Incineroar', 'Adamant', [0, 32, 0, 0, 0, 0], {moves: ['Flare Blitz']}), ['Volcarona', 'Rillaboom', 'Garchomp', 'Gholdengo'], reveal('Volcarona', 'Flame Body'));
     expect(run(fire, mv(0, 'Flare Blitz', FOE0)).statusValue).toBeCloseTo(0, 9);
@@ -49,26 +51,26 @@ describe('contact punishers (M7b A10)', () => {
 
   it('cov:static 30% paralysis on a contact attacker', () => {
     const s = world(K(), ['Raichu', 'Rillaboom', 'Incineroar', 'Gholdengo'], reveal('Raichu', 'Static'));
-    expect(run(s, mv(0, 'Iron Head', FOE0)).statusValue).toBeCloseTo(-3, 9);
+    expect(run(s, mv(0, 'Iron Head', FOE0)).statusValue).toBeCloseTo(-0.3 * CURE.par, 9);
   });
 
   it('cov:poison-point 30% poison on a contact attacker; Steel and Poison types are spared', () => {
     const o = ['Roserade', 'Rillaboom', 'Incineroar', 'Gholdengo'];
     const bas = world(mk('Basculegion', 'Adamant', [0, 32, 0, 0, 0, 0], {moves: ['Wave Crash', 'Aqua Jet']}), o, reveal('Roserade', 'Poison Point'));
-    expect(run(bas, mv(0, 'Aqua Jet', FOE0)).statusValue).toBeCloseTo(-0.3 * 8, 9);
+    expect(run(bas, mv(0, 'Aqua Jet', FOE0)).statusValue).toBeCloseTo(-0.3 * CURE.psn, 9);
     expect(run(world(K(), o, reveal('Roserade', 'Poison Point')), mv(0, 'Iron Head', FOE0)).statusValue).toBeCloseTo(0, 9);
   });
 
   it('cov:effect-spore sleep, poison or paralysis on a contact attacker; Grass types are spared', () => {
     const s = world(mk('Basculegion', 'Adamant', [0, 32, 0, 0, 0, 0], {moves: ['Aqua Jet']}), ['Vileplume', 'Rillaboom', 'Incineroar', 'Gholdengo'], reveal('Vileplume', 'Effect Spore'));
-    expect(run(s, mv(0, 'Aqua Jet', FOE0)).statusValue).toBeCloseTo(-(0.11 * 25 + 0.1 * 8 + 0.09 * 10), 9);
+    expect(run(s, mv(0, 'Aqua Jet', FOE0)).statusValue).toBeCloseTo(-(0.11 * CURE.slp + 0.1 * CURE.psn + 0.09 * CURE.par), 9);
   });
 
   it('cov:poison-touch a contact move of the holder poisons the target 30% of the time', () => {
     const sn = mk('Sneasler', 'Jolly', [0, 32, 0, 0, 0, 32], {ability: 'Poison Touch', moves: ['Fake Out', 'Close Combat']});
     const s = world(sn, ['Rillaboom', 'Incineroar', 'Garchomp', 'Gholdengo'], reveal('Rillaboom', 'Grassy Surge'));
     const o = run(s, mv(0, 'Fake Out', FOE0));
-    expect(o.statusValue).toBeCloseTo(0.3 * 8, 6);
+    expect(o.statusValue).toBeCloseTo(0.3 * CURE.psn, 6);
     expect(run(world(S, ['Rillaboom', 'Incineroar', 'Garchomp', 'Gholdengo'], reveal('Rillaboom', 'Grassy Surge')), mv(0, 'Fake Out', FOE0)).statusValue).toBeCloseTo(0, 9);
   });
 });
