@@ -61,3 +61,23 @@ Rebuild: `npx tsx tools/cli/limit-rank.ts --eval tools/cli/out/eval-<id>.json`.
 ## S7 weight fit
 
 The fit tables, the changed defaults and the reruns are in `PHASE1-RESULTS.md`; the summary is in `.claude/handoffs/M8-batch2-handoff.md`.
+
+## S8: the advanced level
+
+Verdict: **design needed**, from switches. Numbers and method are in `PHASE1-RESULTS.md` under "S8". `advanced` is not implemented.
+
+### Design
+
+**1. Evidence (switches, opponent won, pooled).** Threatened mons switched on 16.7% of slots (42/251), other mons on 9.1% (27/296). The engine expects 4.3% and 4.1%: its switch rate has no threat term. Timing contrast +0.071 [+0.030, +0.112]; fit +0.071, held out +0.068. Where the opponent lost it is +0.010 [-0.051, +0.063], so this is something winners do. The bars detect a doubling and can miss 1.5 times, and one feature was tested.
+
+**2. Stage 1, no search.** Do this first.
+- Add `features.switchThreat` to `LevelConfig`, and in `slotPolicy` (`turn/opponent.ts`) use `pSwitch = min(switchMax, switchRate + switchThreat * threatKO(x, idx))`. `threatKO` is already computed for Protect and the `DamageTable` memoizes it, so this adds no calcs for a mon that has Protect.
+- Fit `switchRate`, `switchThreat`, `protectBase`, `protectMax` and `protectThreat` together. Both kinds are off in their overall rate, and the engine overreacts to threats on Protect (34.9% expected against 20.3% seen).
+- Keep `protectMax + switchMax` under 1, so that moves keep a share.
+- No value is proposed from these 50 replays: they were used to find the effect. Fit on fresh ones.
+
+**3. Stage 2, depth 2.** `simulateTurn(state, myJoint, oppJoint)` as a forward model, with `depth: 2` and `beamWidth: 8` from `TURN_CONFIG.levels.advanced`. Over stage 1 it adds: predicting my action, hitting the likely switch-in, and a partner Protect on a switch.
+
+**4. Cost.** Today, on an Apple M1 Pro: 89 ms median and 440 ms maximum per cold `advise` over the 720 replay turns, with 104 damage calcs median (681 maximum) and 31 turns over 250 ms. A sample of 140 turns had 528 pairs median (1,704 maximum). A full beam (8 of my joints times 8 of theirs, each child searched as 8 by 8) adds 4,096 pair resolutions, about 8 times today's median, and up to 64 new damage tables. A linear guess is several hundred ms more, well over the 250 ms budget. A 3 by 3 first ply adds 576 pairs, about one more search. The calcs per child are the unknown. Measure them before building depth 2, and do not lower the search caps to pay for it.
+
+**5. Test it must pass.** Held-out opponent log-likelihood improves over stage 1 on replays that were not used here.

@@ -1,9 +1,9 @@
 /** Opponent-level scoring for S7 group 2: `observe` folds only, no `advise`. */
-import {initBattle, observe, updatePosterior, type BattleEvent, type TurnOptions} from '../../packages/vgc-core/src';
+import {initBattle, observe, updatePosterior, type BattleEvent, type BattleState, type TurnOptions} from '../../packages/vgc-core/src';
 import {resolveTurnConfig} from '../../packages/vgc-core/src/turn/config';
 import {effectiveLevels} from '../../packages/vgc-core/src/turn/levels';
 import type {LevelTracker, Posterior, TurnConfig} from '../../packages/vgc-core/src/turn/types';
-import {parseReplay, type ParsedReplay, type Player} from '../replay/parse';
+import {parseReplay, type ParsedReplay, type Player, type ReplayTurn} from '../replay/parse';
 import {levelScores, OPTS, type LevelScore} from '../cli/eval-replays';
 import type {Fixture, Split} from './lib';
 
@@ -22,8 +22,23 @@ export interface LevelTurn {
   closed: boolean;
 }
 
-/** The opponent turns of one side that carry evidence, in turn order. */
-export function levelTurns(r: ParsedReplay, side: Player, split: Split, opts: TurnOptions = OPTS): LevelTurn[] {
+/** One decided turn as the S8 measurement needs it. */
+export interface TurnSeen {
+  turn: ReplayTurn;
+  pending: NonNullable<LevelTracker['pending']>;
+  /** The state just before the event that first created `pending`: it holds the posterior from earlier turns. */
+  before: BattleState;
+  /** The state after the turn's events. */
+  after: BattleState;
+}
+
+/**
+ * The opponent turns of one side that carry evidence, in turn order. `onTurn` also receives the turns with no evidence,
+ * such as one whose only action is unlisted.
+ */
+export function levelTurns(
+  r: ParsedReplay, side: Player, split: Split, opts: TurnOptions = OPTS, onTurn?: (seen: TurnSeen) => void,
+): LevelTurn[] {
   if (!r.sheets) return [];
   const sets = r.sheets[side].sets;
   let state = initBattle({me: sets});
@@ -37,14 +52,18 @@ export function levelTurns(r: ParsedReplay, side: Player, split: Split, opts: Tu
   for (const t of r.turns) {
     const before = state.turn;
     let pending: LevelTracker['pending'];
+    let decision: BattleState | undefined;
     for (const ev of t.events[view]) {
       if (ev.type === 'TurnEnded') pending = state.levels?.pending;
+      const was = state;
       fold(ev);
       if (failed) return out;
+      if (!decision && state.levels?.pending?.turn === before && was.levels?.pending?.turn !== before) decision = was;
     }
     const closed = pending !== undefined;
     pending ??= state.levels?.pending;
     if (t.n === 0 || !pending || pending.turn !== before || t.unreliable) continue;
+    if (decision) onTurn?.({turn: t, pending, before: decision, after: state});
     const scores = levelScores(pending);
     if (scores.beginner || scores.intermediate) {
       out.push({replay: r.id, side, turn: t.n, winner: r.winner === side, split, scores, conf: pending.conf, closed});

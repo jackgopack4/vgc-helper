@@ -592,3 +592,113 @@ Top-1 change with archetype stat points:
 | --- | --- |
 | current defaults | 9.7% (7/72, 5 replays) |
 | every fitted value of groups 1 to 3 | 6.9% (5/72, 5 replays) |
+
+## S8: opponent switches and Protects (`npx tsx tools/fit/kinds.ts`)
+
+**Verdict: a design for `advanced` is needed, because of switches.** When the opponent won, its threatened mons switched 7 points more often than the engine's own pattern allows for (timing contrast +0.071 [+0.030, +0.112]). Protect needs no design. The bars detect a doubling and can miss an effect of 1.5 times, and only one feature was tested.
+
+50 replays, 100 sides, `observe` folds only, 3.0 s on an Apple M1 Pro. The bars are in `.claude/plans/m8-batch3.md` and were fixed before the first run. The headline group is the runs where "me" lost, so the opponent being predicted won. A mon is "threatened" when the best KO probability of my live actives' damaging moves on it is at least 0.5.
+
+| finding (headline group, pooled) | switch | Protect |
+| --- | --- | --- |
+| list fault (over 10% of observed actions unlisted) | no: 0 of 69 | no: 0 of 80 |
+| rate fault (at least 0.03, interval excluding 0) | **yes**: +0.084 [+0.054, +0.113], too rare | **yes**: -0.043 [-0.076, -0.010], too often |
+| timing contrast | +0.071 [+0.030, +0.112] | -0.149 [-0.212, -0.086] |
+| timing verdict | **design needed** | no design needed |
+
+- The switch contrast appears where the opponent won, in both splits (fit +0.071, held out +0.068). Where the opponent lost it is +0.010 [-0.051, +0.063].
+- The Protect contrast is below 0 with its whole interval: threatened mons do Protect more than others (20.3% against 14.0%), but the engine expects a far larger gap (34.9% against 9.4%).
+- All 127 observed switches happened before any move of their turn, so none was forced by an item or a move.
+
+### Observed slots
+
+| group | switch | Protect | other move | total |
+| --- | --- | --- | --- | --- |
+| headline (opponent won) | 69 | 80 | 475 | 624 |
+| other (opponent lost) | 58 | 97 | 384 | 539 |
+
+The counts match the plan's table.
+
+### Slots in each test
+
+| group | kind | slots | events | unlisted / observed | option closed | left out |
+| --- | --- | --- | --- | --- | --- | --- |
+| headline (opponent won) | switch | 547 | 69 | 0 / 69 | 125 | hidden, did not faint 15 |
+| headline (opponent won) | Protect | 533 | 80 | 0 / 80 | 134 | cant: frz 2, cant: slp 3, hidden, did not faint 15 |
+| other (opponent lost) | switch | 437 | 58 | 0 / 58 | 211 | hidden, did not faint 2 |
+| other (opponent lost) | Protect | 480 | 97 | 0 / 97 | 160 | cant: par 5, cant: slp 3, hidden, did not faint 2 |
+
+"Option closed": the engine gave the action no chance (no bench, or no Protect) and the mon did not do it.
+
+### Threatened against other slots
+
+Protect counts only slots with no Protect the turn before. `q` is the forecast with the rate error taken out.
+
+| group | kind | slots | real rate | engine mean P | mean q |
+| --- | --- | --- | --- | --- | --- |
+| headline (opponent won) | switch, threatened | 251 | 16.7% (42/251) | 4.3% | 12.9% |
+| headline (opponent won) | switch, other | 296 | 9.1% (27/296) | 4.1% | 12.4% |
+| headline (opponent won) | Protect, threatened | 207 | 20.3% (42/207) | 34.9% | 28.4% |
+| headline (opponent won) | Protect, other | 250 | 14.0% (35/250) | 9.4% | 7.3% |
+| other (opponent lost) | switch, threatened | 200 | 14.0% (28/200) | 4.3% | 13.5% |
+| other (opponent lost) | switch, other | 237 | 12.7% (30/237) | 4.2% | 13.1% |
+| other (opponent lost) | Protect, threatened | 191 | 26.2% (50/191) | 35.0% | 36.0% |
+| other (opponent lost) | Protect, other | 202 | 18.3% (37/202) | 8.7% | 9.1% |
+
+### Rate error and timing contrast
+
+Rate error is the mean of outcome minus forecast. The timing contrast is the mean of outcome minus `q` on threatened slots, minus the same on the others. Each split fits its own shift for `q`. Intervals are 95%, from 2,000 resamples of whole replays.
+
+| group | split | kind | rate error | timing contrast |
+| --- | --- | --- | --- | --- |
+| headline (opponent won) | pooled | switch | +0.084 [+0.054, +0.113] | +0.071 [+0.030, +0.112] |
+| headline (opponent won) | pooled | Protect | -0.043 [-0.076, -0.010] | -0.149 [-0.212, -0.086] |
+| headline (opponent won) | fit | switch | +0.098 [+0.059, +0.141] | +0.071 [+0.008, +0.128] |
+| headline (opponent won) | fit | Protect | -0.035 [-0.077, +0.013] | -0.115 [-0.180, -0.051] |
+| headline (opponent won) | held out | switch | +0.064 [+0.020, +0.106] | +0.068 [+0.006, +0.115] |
+| headline (opponent won) | held out | Protect | -0.056 [-0.106, -0.002] | -0.197 [-0.320, -0.082] |
+| other (opponent lost) | pooled | switch | +0.090 [+0.066, +0.116] | +0.010 [-0.051, +0.063] |
+| other (opponent lost) | pooled | Protect | +0.010 [-0.029, +0.050] | -0.190 [-0.283, -0.103] |
+| other (opponent lost) | fit | switch | +0.114 [+0.082, +0.147] | -0.014 [-0.099, +0.058] |
+| other (opponent lost) | fit | Protect | -0.032 [-0.068, +0.010] | -0.158 [-0.281, -0.040] |
+| other (opponent lost) | held out | switch | +0.053 [+0.018, +0.087] | +0.037 [-0.040, +0.122] |
+| other (opponent lost) | held out | Protect | +0.060 [-0.005, +0.128] | -0.229 [-0.381, -0.098] |
+
+### Level log-likelihood by kind of turn
+
+| group | turns with | level | turns | mean joint log-likelihood |
+| --- | --- | --- | --- | --- |
+| headline (opponent won) | a switch | beginner | 67 | -4.605 |
+| headline (opponent won) | a switch | intermediate | 67 | -4.214 |
+| headline (opponent won) | a Protect, no switch | beginner | 51 | -3.525 |
+| headline (opponent won) | a Protect, no switch | intermediate | 51 | -2.825 |
+| headline (opponent won) | neither | beginner | 229 | -2.489 |
+| headline (opponent won) | neither | intermediate | 229 | -2.625 |
+| other (opponent lost) | a switch | beginner | 57 | -4.605 |
+| other (opponent lost) | a switch | intermediate | 57 | -4.283 |
+| other (opponent lost) | a Protect, no switch | beginner | 83 | -3.423 |
+| other (opponent lost) | a Protect, no switch | intermediate | 83 | -2.596 |
+| other (opponent lost) | neither | beginner | 178 | -2.646 |
+| other (opponent lost) | neither | intermediate | 178 | -2.802 |
+
+This is the contract's raw number. It does not decide: turns picked by their outcome score low for any forecast of a rare event, and `beginner` (`switchRate` 0) and `intermediate` (a flat 0.05) are low on switch turns by construction.
+
+### Unlisted actions
+
+None is a switch or a Protect, so no list fault. All 13 are other moves.
+
+| replay | side | turn | mon | action | cause |
+| --- | --- | --- | --- | --- | --- |
+| gen9championsvgc2026regmdbo3-2736801094 | p2 | 3 | Farigiraf | Helping Hand | both teams have the target species, so the partner is read as my mon |
+| gen9championsvgc2026regmdbo3-2736809190 | p1 | 8 | Tatsugiri-Droopy | Muddy Water | a spread move; the log names one target, and the listed spread action does not match it |
+| gen9championsvgc2026regmdbo3-2736819071 | p1 | 7 | Excadrill | Rock Slide | a spread move; the log names one target, and the listed spread action does not match it |
+| gen9championsvgc2026regmdbo3-2736819071 | p2 | 10 | Salamence | Hyper Voice | a spread move; the log names one target, and the listed spread action does not match it |
+| gen9championsvgc2026regmdbo3-2736819071 | p2 | 10 | Excadrill | High Horsepower | a deliberate attack on its own partner, which is not enumerated |
+| gen9championsvgc2026regmdbo3-2736819071 | p2 | 11 | Salamence | Hyper Voice | a spread move; the log names one target, and the listed spread action does not match it |
+| gen9championsvgc2026regmdbo3-2736822535 | p2 | 7 | Excadrill | Rock Slide | a spread move; the log names one target, and the listed spread action does not match it |
+| gen9championsvgc2026regmdbo3-2736822535 | p2 | 9 | Excadrill | Rock Slide | a spread move; the log names one target, and the listed spread action does not match it |
+| gen9championsvgc2026regmdbo3-2736822535 | p2 | 9 | Tyranitar | Rock Slide | a spread move; the log names one target, and the listed spread action does not match it |
+| gen9championsvgc2026regmdbo3-2736822535 | p2 | 10 | Tyranitar | Rock Slide | a spread move; the log names one target, and the listed spread action does not match it |
+| gen9championsvgc2026regmdbo3-2736829457 | p1 | 5 | Froslass | Blizzard | a spread move; the log names one target, and the listed spread action does not match it |
+| gen9championsvgc2026regmdbo3-2736830238 | p2 | 11 | Tyranitar | Rock Slide | a spread move; the log names one target, and the listed spread action does not match it |
+| gen9championsvgc2026regmdbo3-2736830238 | p2 | 12 | Tyranitar | Rock Slide | a spread move; the log names one target, and the listed spread action does not match it |
