@@ -1,0 +1,25 @@
+# Plans and handoffs
+
+Planning documents for the VGC Battle Helper, kept here for reference. Plans live in `plans/`, implementer handoffs in `handoffs/`. Paths written as `~/.claude/plans/<name>` in older documents refer to `plans/<name>` here.
+
+## Plans
+
+| File | What it is |
+|---|---|
+| `plans/help-me-think-about-cozy-seahorse.md` | Component plan for the Specs Lens (overall product) |
+| `plans/please-help-me-write-graceful-wave.md` | Phase 1 master plan: `vgc-core` and CLI, milestones M1–M9 |
+| `plans/milestone-graph.svg` | Milestone dependency graph |
+| `plans/m5-opponent-inference.md` | M5: opponent set inference |
+| `plans/m6-preview-selector.md` | M6: team preview selector |
+| `plans/m7-turn-engine.md` | M7: turn engine |
+| `plans/m7b-interaction-coverage.md` | M7b: interaction coverage |
+| `plans/m7c-fixes-and-hazards.md` | M7c: fixes and hazards |
+| `plans/m7c-handoff-fixes.md` | M7c: handoff fixes |
+| `plans/m8-cli-replay-eval.md` | M8: CLI harness and replay evaluation (main contract) |
+| `plans/m8-s3b-fixes.md` | M8 S3b: fixes from the S0–S3 review |
+| `plans/m8-s4.md` | M8 S4: Encore order fix, fetch CLI, fixtures |
+| `plans/m8-batch1.md` | M8 batch 1: S6a, S7a, S5 |
+
+## Handoffs
+
+Implementer reports, one per step or batch, in `handoffs/`.
