@@ -19,6 +19,7 @@ Planning documents for the VGC Battle Helper, kept here for reference. Plans liv
 | `plans/m8-s3b-fixes.md` | M8 S3b: fixes from the S0–S3 review |
 | `plans/m8-s4.md` | M8 S4: Encore order fix, fetch CLI, fixtures |
 | `plans/m8-batch1.md` | M8 batch 1: S6a, S7a, S5 |
+| `plans/m8-batch2.md` | M8 batch 2: S6b limit ranking, S7 weight fit |
 
 ## Handoffs
 
