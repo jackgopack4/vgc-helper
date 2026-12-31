@@ -53,6 +53,7 @@ export function validateEvent(input: unknown): ValidationResult {
       side(); species();
       if (!isStr(e.move)) errors.push('move must be a non-empty string');
       if (e.target !== undefined && !isStr(e.target)) errors.push('target must be a string');
+      if (e.targetAlly !== undefined && typeof e.targetAlly !== 'boolean') errors.push('targetAlly must be a boolean');
       if (e.failed !== undefined && typeof e.failed !== 'boolean') errors.push('failed must be a boolean');
       break;
     case 'HpChanged':

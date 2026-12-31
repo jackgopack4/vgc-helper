@@ -478,6 +478,7 @@ export function parseReplay(log: string, opts: ParseOptions = {}): ParsedReplay 
         const held = moveId(move) === 'allyswitch';
         const evs = held ? [] : emit(s => ({
           type: 'MoveUsed', side: s(id.player), species: i.species, move, ...(tinfo ? {target: tinfo.species} : {}),
+          ...(tinfo && tid!.player === id.player ? {targetAlly: true} : {}),
         }));
         if (held) allySwitch = {player: id.player, species: i.species, move};
         lastMove = {events: evs, key, move};

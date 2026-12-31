@@ -14,6 +14,11 @@ export interface BroughtRevealed extends Base { type: 'BroughtRevealed'; side: S
 export interface SwitchedIn extends Base { type: 'SwitchedIn'; side: SideId; species: string; slot?: 0 | 1; replaces?: string }
 export interface MoveUsed extends Base {
   type: 'MoveUsed'; side: SideId; species: string; move: string; target?: string;
+  /**
+   * `target` is on the user's own side (its partner or itself). Set it whenever that is so: with the same species on both
+   * teams the name alone does not say which mon was meant.
+   */
+  targetAlly?: boolean;
   /** The move failed ("But it failed!"). Matters for Protect: a failed Protect resets its chain. */
   failed?: boolean;
 }

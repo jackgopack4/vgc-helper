@@ -134,6 +134,11 @@ describe('parseCommand: events', () => {
     expect(parseCommand('Garchomp used Earthquake on all', S).events[0]).not.toHaveProperty('target');
     expect(parseCommand('Whimsicott used Moonblast on foes', S).action).toMatchObject({target: {kind: 'spreadFoes'}});
   });
+  it('marks a target on the user\'s own side', () => {
+    expect(one('Incineroar used Helping Hand on ally')).toMatchObject({target: 'Garchomp', targetAlly: true});
+    expect(one('Whimsicott used Helping Hand on my Kingambit')).toMatchObject({target: 'Kingambit', targetAlly: true});
+    expect(one('Whimsicott used Moonblast on Garchomp')).not.toHaveProperty('targetAlly');
+  });
   it('a side prefix settles a name that is on both teams', () => {
     const r = parseCommand('my Kingambit used Sucker Punch on opp Incineroar', S);
     expect(r.warnings).toEqual([]);

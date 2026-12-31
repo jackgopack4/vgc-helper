@@ -316,6 +316,7 @@ function parseInner(text: string, state: BattleState | undefined, res: ParseResu
     guessed(moveText, mr);
 
     let target: string | undefined;
+    let targetAlly = false;
     let tref: TargetRef | undefined;
     if (targetText) {
       const t = targetText.toLowerCase();
@@ -325,11 +326,12 @@ function parseInner(text: string, state: BattleState | undefined, res: ParseResu
         tref = {kind: 'ally'};
         const sd = state!.sides[actor.side];
         const j = sd.actives.find(i => i !== null && i !== actor.idx);
-        if (j !== undefined && j !== null) target = sd.team[j].species;
+        if (j !== undefined && j !== null) { target = sd.team[j].species; targetAlly = true; }
       } else {
         const tm = monRef(targetText, other(actor.side));
         if (!tm) return;
         target = evName(tm);
+        targetAlly = tm.side === actor.side;
         if (tm.side === actor.side) tref = tm.idx === actor.idx ? {kind: 'self'} : {kind: 'ally'};
         else if (tm.mon.slot !== undefined) tref = {kind: 'foe', slot: tm.mon.slot};
       }
@@ -339,7 +341,7 @@ function parseInner(text: string, state: BattleState | undefined, res: ParseResu
       if (!f) return;
       res.events.push({...base, type: 'FormeChanged', side: actor.side, species: actor.mon.species, forme: f});
     }
-    res.events.push({...base, type: 'MoveUsed', side: actor.side, species: evName(actor), move: mr.name, ...(target ? {target} : {}), ...(failed ? {failed: true} : {})});
+    res.events.push({...base, type: 'MoveUsed', side: actor.side, species: evName(actor), move: mr.name, ...(target ? {target} : {}), ...(targetAlly ? {targetAlly} : {}), ...(failed ? {failed: true} : {})});
     if (actor.side === 'me') res.action = {kind: 'move', move: mr.name, ...(tref ? {target: tref} : {}), ...(megaFlag ? {mega: true} : {})};
     return;
   }

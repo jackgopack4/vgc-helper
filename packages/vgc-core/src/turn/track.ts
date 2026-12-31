@@ -23,10 +23,10 @@ function isActionEvent(state: BattleState, ev: BattleEvent): boolean {
   return i >= 0 && !state.sides[ev.side].team[i].fainted;
 }
 
-/** Resolve a move's target species to a target from the opponent's view. */
-function targetOf(state: BattleState, species: string | undefined, selfIdx: number): TargetRef | undefined {
+/** Resolve a move's target species to a target from the opponent's view. `ally`: the target is on the opponent's side. */
+function targetOf(state: BattleState, species: string | undefined, selfIdx: number, ally: boolean): TargetRef | undefined {
   if (!species) return undefined;
-  const mine = findMon(state, 'me', species);
+  const mine = ally ? -1 : findMon(state, 'me', species);
   if (mine >= 0) {
     const s = state.sides.me.actives.indexOf(mine);
     return s >= 0 ? {kind: 'foe', slot: s as Slot} : undefined;
@@ -43,9 +43,10 @@ function record(state: BattleState, ev: BattleEvent, p: Pending): Pending {
     const idx = findMon(state, 'opp', ev.species);
     const slot = p.actives.indexOf(idx);
     if (idx < 0 || slot < 0 || p.obs[slot]) return p;
-    const mine = ev.target ? findMon(state, 'me', ev.target) : -1;
+    const mine = ev.target && !ev.targetAlly ? findMon(state, 'me', ev.target) : -1;
     const targetIdx = ev.target ? (mine >= 0 ? mine : findMon(state, 'opp', ev.target)) : -1;
-    const o: ObservedOpp = {kind: 'move', move: ev.move, ...(targetIdx >= 0 ? {targetIdx} : {}), ...(targetOf(state, ev.target, idx) ? {target: targetOf(state, ev.target, idx)} : {})};
+    const target = targetOf(state, ev.target, idx, !!ev.targetAlly);
+    const o: ObservedOpp = {kind: 'move', move: ev.move, ...(targetIdx >= 0 ? {targetIdx} : {}), ...(target ? {target} : {})};
     const obs: Pending['obs'] = [p.obs[0], p.obs[1]];
     obs[slot] = o;
     return {...p, obs, conf};

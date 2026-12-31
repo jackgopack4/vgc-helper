@@ -328,14 +328,14 @@ export function apply(state: BattleState, ev: BattleEvent): ApplyResult {
         const cur = vols?.charging;
         if (cur && toId(cur.move) === id && cur.turns === 1) vols = tidy({...vols, charging: undefined});
         else if (!(cur && toId(cur.move) === id) && !(ch === 'unlessSun' && /sun/i.test(wx)) && !(ch === 'unlessRain' && /rain/i.test(wx))) {
-          const foe = ev.target === undefined ? -1 : findMon(state, ev.side === 'me' ? 'opp' : 'me', ev.target);
+          const foe = ev.target === undefined || ev.targetAlly ? -1 : findMon(state, ev.side === 'me' ? 'opp' : 'me', ev.target);
           const slot = foe < 0 ? undefined : state.sides[ev.side === 'me' ? 'opp' : 'me'].team[foe].slot;
           vols = {...vols, charging: {move, turns: 2, ...(slot === undefined ? {} : {target: slot})}};
         }
       }
       const moved = patchMon(state, ev.side, a.idx, {
         ...(vols === a.mon.volatiles ? {} : {volatiles: vols}),
-        revealed: {...a.mon.revealed, moves}, lastMove: move, lastTarget: foeSlotOf(state, ev.side, ev.target),
+        revealed: {...a.mon.revealed, moves}, lastMove: move, lastTarget: ev.targetAlly ? undefined : foeSlotOf(state, ev.side, ev.target),
         allySwitchStreak: id === 'allyswitch' && ev.failed !== true ? (a.mon.lastMove && toId(a.mon.lastMove) === 'allyswitch' ? (a.mon.allySwitchStreak ?? 0) + 1 : 1) : 0,
         usedProtectThisTurn: isProtect || a.mon.usedProtectThisTurn,
         movedThisTurn: true,

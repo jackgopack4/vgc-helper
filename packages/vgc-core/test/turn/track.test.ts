@@ -74,6 +74,21 @@ describe('observe (M7 step 9)', () => {
     expect(r.state.levels!.posterior.beginner).toBeCloseTo(PRIOR.beginner, 9);
   });
 
+  it('reads a move on the partner as such when both teams have that species', () => {
+    const mirror = () => scenario({me: [G, S, K, B], opp: ['Garchomp', 'Rillaboom', 'Incineroar', 'Sneasler'], oppLead: [0, 3]});
+    const hit = (targetAlly: boolean) => observeAll(mirror(), [
+      me('Gardevoir', 'Protect'),
+      ev({type: 'MoveUsed', side: 'opp', species: 'Garchomp', move: 'Dragon Claw', target: 'Sneasler', ...(targetAlly ? {targetAlly} : {})}),
+    ]).state;
+    const ally = hit(true), foe = hit(false);
+    expect(ally.levels!.pending!.obs[0]).toMatchObject({target: {kind: 'ally'}, targetIdx: 3});
+    expect(foe.levels!.pending!.obs[0]).toMatchObject({target: {kind: 'foe', slot: 1}, targetIdx: 1});
+    expect(ally.sides.opp.team[0].lastTarget).toBeUndefined();
+    expect(foe.sides.opp.team[0].lastTarget).toBe(1);
+    expect(ally.inference!.pending!.targets).toEqual([]);
+    expect(foe.inference!.pending!.targets).toEqual([1]);
+  });
+
   it('observe returns the reducer error unchanged', () => {
     const r = observe(start(), ev({type: 'MoveUsed', side: 'opp', species: 'Nobody', move: 'Tackle'}));
     expect(r.ok).toBe(false);

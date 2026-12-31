@@ -137,3 +137,14 @@ describe('F5 to F8', () => {
     expect(r.turns[1].observed.p1.complete).toBe('full');
   });
 });
+
+describe('a move on the partner', () => {
+  it('is marked on the event, also when the other side has the same species', () => {
+    const r = game('|move|p1b: Incineroar|Helping Hand|p1a: Sneasler', '|move|p1a: Sneasler|Close Combat|p2a: Incineroar', '|upkeep', '|turn|2');
+    for (const events of [r.turns[1].events.p1View, r.turns[1].events.p2View]) {
+      const moves = events.filter(e => e.type === 'MoveUsed');
+      expect(moves[0]).toMatchObject({move: 'Helping Hand', target: 'Sneasler', targetAlly: true});
+      expect(moves[1]).not.toHaveProperty('targetAlly');
+    }
+  });
+});

@@ -67,7 +67,8 @@ function makePending(c: Ctx, ev: Extract<BattleEvent, {type: 'MoveUsed'}>): Pend
   let ambiguous = false;
   if (target === 'allAdjacentFoes' || target === 'allAdjacent') targets = actives;
   else if (ev.target) {
-    const t = findMon(c.before, defSide, ev.target);
+    // A hit on the attacker's own side is not evidence about a foe, even when a foe has the same species.
+    const t = ev.targetAlly ? -1 : findMon(c.before, defSide, ev.target);
     if (t >= 0) targets = [t];
   } else if (actives.length === 1) targets = actives;
   else if (actives.length > 1) { targets = actives; ambiguous = true; }
