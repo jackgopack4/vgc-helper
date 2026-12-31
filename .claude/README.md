@@ -31,3 +31,5 @@ Implementer reports, one per step or batch, in `handoffs/`.
 `handoffs/upstream-calc-packaging-handoff.md` is different: a brief for a new session, for a pull request to `smogon/damage-calc`.
 
 `handoffs/stepped-search-handoff.md` is a brief for a planner session: a search that runs in steps on SPECS. `handoffs/search-tiers.ts.txt` is its comparison script.
+
+`handoffs/stepped-search-phase0-handoff.md` is the phase 0 report: the cause of the Lens stops, and the device traces.
