@@ -40,11 +40,19 @@ Confirmed by the user.
 - `itemLoss`, `screen`/`screenHorizon` and `cure` weights were fitted and then held back. This is settled.
 - The switch threat term is built and off. It missed its rule on fresh replays.
 - Turn advice on SPECS has two answers: a fast provisional one, then the full one. The move timer is 45 s.
+- While a search runs, the target is 30 frames per second, with 28 ms of search per frame.
+- First-answer caps: `{maxMyJoints: 60, oppTopK: 2, maxPairs: 120}`, passed by the Lens. Not a default change.
+- The first answer has a small "quick" mark until the full answer replaces it.
+- The Lens saves the battle after every input and restores it when it opens again.
+- Not needed now: `observe` reusing the search policy (plan step 2.1, point 3) and splitting `rank` (step 2.2, point 4). Each is one pause of 75 ms or less.
 
 ## Measured on SPECS
 
 - Taking the glasses off closes the Lens in about 22 to 29 s (5 of 5 runs). `TurnOffEvent` fires. The battle state is lost.
-- The diagnostic Lens ran at about 9 frames per second. In the C3 trace each frame's render call was followed by a wait of about 100 ms (p5 100.2, p50 100.3, p95 100.7), so this is a wait, not slow code. The cause of the wait is not known.
+- With nothing drawn, the Lens waits about 100 ms after each frame (about 9 frames per second). With a panel on screen it runs at about 45. Why it waits is not known.
+- `allowSuspend: true` did not keep the Lens open with the glasses off (2 runs). It is not confirmed that the device got the setting. Data in the persistent store survived 3 of 3 times.
+- Stepped search at 28 ms per frame (1 timing run, 3 repeats): first answer 2.1 to 2.4 s and full answer about 12 s on a slow turn; full answer about 7 s on a typical turn. See `handoffs/device-probe-handoff.md`.
+- `observe`: 181 to 407 ms with cold calcs, 35 to 75 ms after a search. Team preview: about 2.6 s, longest unit 47 ms.
 - `advise`, device profile, slow turn 1: 8.0 to 10.3 s when run in one block. Bundle load: about 0.8 s.
 
 ## Traps
@@ -59,11 +67,8 @@ Confirmed by the user.
 
 ## Open questions
 
-1. Frames per second while a search runs. Wait for the real frame rate.
-2. First-answer caps `{maxMyJoints: 60, oppTopK: 2, maxPairs: 120}`.
-3. A small "quick" mark on the first answer.
-4. Open or closed team sheets on the in-game ladder. This sets the scope of product phases 2 and 4.
-5. Whether the Lens must restore a battle after the glasses come off.
+1. Open or closed team sheets on the in-game ladder. This sets the scope of product phases 2 and 4.
+2. The real package ID, before any publish step.
 
 ## Dated work
 

@@ -418,6 +418,8 @@ Each change needs the equality tests to stay green.
 
 ## Open questions (the plan uses the recommendation)
 
+**Settled 2026-12-31, after the device probe** (`handoffs/device-probe-handoff.md`): 1 is 30 fps with B = 28 ms; 2 and 3 as recommended; 5 is not needed, because a warm `observe` is one pause of 35 to 75 ms. Added to step 3.1: the driver saves the battle after every input and restores it at start, because the Lens closes when the glasses come off.
+
 1. Frame rate while a search runs. Recommendation: 30 fps (B about 28 ms, or 20 ms if the stops stay unexplained). 60 fps gives about the same wall times, but frames run long whenever a pair is slow.
 2. First-answer tier. Recommendation: device caps with `maxMyJoints` 60, `oppTopK` 2, `maxPairs` 120 (user's desktop run: 73% same top move as cli, 67% on turn 1; fixed limit of 120 pairs). Pass it as `first` from the Lens. It is not a default change. Alternative: 30x3 with no pair cap (74%, 66% on turn 1, regret p90 16.0), but it can reach 180 pairs, about 2.5 to 3.0 s.
 3. How to show the provisional answer. Recommendation: a small "quick" mark; replace it in place with the full answer; show a short cue only when the top move changes.
