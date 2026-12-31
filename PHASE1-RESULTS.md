@@ -840,3 +840,31 @@ Verdict there: design needed.
 The switch effect shows up again, so it is not a fluke of the first 50. It now appears in **both** groups, and more strongly where the opponent lost. S8's reading that only winners do it does not hold.
 
 With the fitted values, on the 25 held-out replays, the switch contrast falls to -0.006 [-0.076, +0.065] (opponent won) and -0.042 [-0.123, +0.033] (opponent lost): the term accounts for the effect.
+
+## Performance on Apple M4 Max (2026-12-31)
+
+Code at `b3ac1d6`, Node 24.14.1. A virtual machine and Lens Studio were using CPU (load average 7 to 13), so times are probably a little high. No SPECS hardware was measured.
+
+| check | result |
+| --- | --- |
+| CLI walkthrough, piped, `--cold`, three runs | advice for turns 1 to 6: 31 to 174 ms. All 18 at 250 ms or less |
+| `eval:replays --no-cache` (run `final-m4max-nocache`) | cold `advise` 65 ms median, 310 ms maximum, 4 of 720 turns over 250 ms; damage calcs 104 median, 681 maximum; no truncated search; no fold errors |
+| agreement, winner and loser, full turns | same as the current numbers (51/289, 108/289, 55/249, 104/249) |
+| timing tests | pass; slowest cold call 214 ms (team of pivot moves); preview cold 103 ms median, 148 ms maximum |
+| core bundle (`esbuild`, ES2021 IIFE) | 1967 KB, minified 1227 KB, gzip 295 KB |
+
+The 250 ms walkthrough check that batch 3 skipped is now done. The walkthrough was not typed by hand.
+
+### Cause of the slow turns
+
+All 4 turns over 250 ms are turn 1. The cost is the search size (1704 to 2240 action pairs), not the damage calcs: a warm call is almost as slow as a cold one. About 45% of profiled time is in `turn/resolve.ts`.
+
+The `tsx` dev runner adds time. The six turn-1 positions repeated 15 times each (median, cli profile, cold):
+
+| build | 6 turns |
+| --- | --- |
+| `tsx` | 137 to 263 ms |
+| `esbuild` bundle | 106 to 195 ms (device profile: 62 to 103 ms) |
+| bundle, `node --jitless` | 609 to 1154 ms (device profile: 362 to 620 ms) |
+
+Whether the SPECS runtime compiles JavaScript just in time is not known. Measure on the device.

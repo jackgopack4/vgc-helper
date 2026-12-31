@@ -1,0 +1,45 @@
+import {readFileSync, readdirSync, writeFileSync} from 'node:fs';
+import {parseReplay} from '../../tools/replay/parse';
+import {evaluateSide, rankOf, OPTS} from '../../tools/cli/eval-replays';
+import {advise, clearCalcCache} from '../../packages/vgc-core/src';
+const root = process.argv[2];
+const S = (maxMyJoints: number, oppTopK: number, extra: object = {}) => ({config: {search: {maxMyJoints, maxPairs: maxMyJoints * oppTopK, oppTopK, ...extra}}});
+const TIERS: Record<string, object> = {
+  't10x4': {profile: 'device', ...S(10, 4)},
+  't20x4': {profile: 'device', ...S(20, 4)},
+  't40x4': {profile: 'device', ...S(40, 4)},
+  't40x6': {profile: 'device', ...S(40, 6)},
+  't20x4lean': {profile: 'device', ...S(20, 4, {maxCandidates: 2, maxOppMoves: 3, maxUnknownBench: 1})},
+  't40x6lean': {profile: 'device', ...S(40, 6, {maxCandidates: 2, maxOppMoves: 3, maxUnknownBench: 1})},
+  device: {profile: 'device'},
+};
+type Row = {turn1: boolean; same: boolean; in3: boolean; regret: number; missing: boolean; ms: number; calcs: number; pairs: number; real?: number; scored: boolean};
+const rows: Record<string, Row[]> = {cli: []};
+for (const k of Object.keys(TIERS)) rows[k] = [];
+for (const f of readdirSync(`${root}/fixtures/replays`).filter(f => f.endsWith('.log')).sort()) {
+  const id = f.slice(0, -4);
+  const r = parseReplay(readFileSync(`${root}/fixtures/replays/${f}`, 'utf8'), {id});
+  for (const side of ['p1', 'p2'] as const) {
+    evaluateSide(r, side, {keep: (tr, _o, state) => {
+      const obs = r.turns.find(t => t.n === tr.turn)!.observed[side];
+      let full: {key: string; ev: number}[] = [];
+      for (const [name, o] of [['cli', {profile: 'cli'}], ...Object.entries(TIERS)] as [string, object][]) {
+        clearCalcCache();
+        const t0 = performance.now();
+        const res = advise(state, {...OPTS, ...o, keepOutcomes: true});
+        const ms = performance.now() - t0;
+        if (name === 'cli') full = res.ranked;
+        const top = res.ranked[0].key, at = full.findIndex(x => x.key === top);
+        const k = obs.complete === 'full' ? rankOf(state, res, obs.slots) : undefined;
+        rows[name].push({turn1: tr.turn === 1, same: at === 0, in3: at >= 0 && at < 3, missing: at < 0, regret: at < 0 ? NaN : full[0].ev - full[at].ev, ms, calcs: res.stats.calcComputed, pairs: res.stats.pairs, scored: !!k && obs.complete === 'full', real: k && 'rank' in k ? k.rank : undefined});
+      }
+    }});
+  }
+}
+writeFileSync(process.argv[3], JSON.stringify(rows));
+const q = (a: number[], p: number) => { const s = a.filter(x => !Number.isNaN(x)).sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(p * s.length))]; };
+const pct = (a: boolean[]) => (100 * a.filter(Boolean).length / a.length).toFixed(0) + '%';
+for (const [name, v] of Object.entries(rows)) {
+  console.log(name.padEnd(10), `n ${v.length} | same top ${pct(v.map(x => x.same))} (turn1 ${pct(v.filter(x => x.turn1).map(x => x.same))}) | in full top3 ${pct(v.map(x => x.in3))} | regret p50 ${q(v.map(x => x.regret), 0.5).toFixed(1)} p90 ${q(v.map(x => x.regret), 0.9).toFixed(1)} p99 ${q(v.map(x => x.regret), 0.99).toFixed(1)} | player top1 ${pct(v.filter(x => x.scored).map(x => x.real === 1))} top3 ${pct(v.filter(x => x.scored).map(x => x.real !== undefined && x.real <= 3))} | ms p50 ${q(v.map(x => x.ms), 0.5).toFixed(0)} p90 ${q(v.map(x => x.ms), 0.9).toFixed(0)} | calcs ${q(v.map(x => x.calcs), 0.5)} pairs ${q(v.map(x => x.pairs), 0.5)}`);
+}
+// Scale of the value: the gap from the best joint to others in the full search.
