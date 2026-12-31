@@ -132,6 +132,14 @@ export function updateInference(before: BattleState, after: BattleState, ev: Bat
       }
       break;
     }
+    case 'VolatileChanged': {
+      // Champions Encore queues the new move again, so earlier moves did not move ahead of it.
+      const idx = findMon(after, ev.side, ev.species);
+      if (idx < 0 || !after.sides[ev.side].team[idx].volatiles?.encore || before.sides[ev.side].team[idx].volatiles?.encore) break;
+      const mon = {side: ev.side, idx};
+      c.inf = {...c.inf, turn: {...c.inf.turn, moves: c.inf.turn.moves.map(m => ({...m, requeued: [...(m.requeued ?? []), mon]}))}};
+      break;
+    }
     case 'TurnEnded':
       megaDelayEvidence(c);
       c.inf = {...c.inf, turn: {n: after.turn, moves: []}, pending: undefined, armed: []};
