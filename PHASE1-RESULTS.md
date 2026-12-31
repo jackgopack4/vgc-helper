@@ -868,3 +868,71 @@ The `tsx` dev runner adds time. The six turn-1 positions repeated 15 times each 
 | bundle, `node --jitless` | 609 to 1154 ms (device profile: 362 to 620 ms) |
 
 Whether the SPECS runtime compiles JavaScript just in time is not known. Measure on the device.
+
+## Stepped search, phase 1: unit costs (2026-12-31)
+
+`createTurnJob` in `turn/job.ts`; `advise` is now that job run to the end. Measured with `npx tsx tools/stepped/units.ts`: the 160 decision states of the first 12 replays, device profile, first caps 60x2 with 120 pairs, calc cache cleared before each job. Node 25.9.0 `--jitless` on an Apple M1 Pro, load average 2.7. No SPECS hardware was measured.
+
+| phase | units | p50 ms | p99 ms | max ms |
+| --- | --- | --- | --- | --- |
+| setup | 160 | 0.03 | 0.05 | 0.23 |
+| policy | 4565 | 0.26 | 3.33 | 19.52 |
+| joints | 2582 | 0.03 | 0.72 | 7.45 |
+| firstPairs | 15229 | 0.70 | 2.93 | 12.29 |
+| firstAnswer | 4613 | 0.00 | 2.01 | 9.65 |
+| fullPairs | 49540 | 0.62 | 1.55 | 21.80 |
+| fullAnswer | 4613 | 0.00 | 2.31 | 7.83 |
+| Protect fails rule (counted as a pair unit) | 954 | 0.00 | 0.49 | 0.68 |
+
+| all pairs together | units | p50 ms | p99 ms | max ms |
+| --- | --- | --- | --- | --- |
+| pair | 64769 | 0.63 | 1.87 | 21.80 |
+
+"Done when" (plan step 1.6), for each phase other than the pairs: p99 at most 2 times the pair p99, and max at most the pair max. With the pair numbers of this run (p99 1.87 ms, max 21.8 ms) the limits are 3.74 and 21.8 ms, and **every phase is within both**. The Protect-fails rule runs a `resolvePair`, so it counts as a pair unit.
+
+The plan gave the pair max as about 7 ms, from its own run. Against that figure, 10 of the units without pairs are over. These 10 were over it in all three runs that listed them, at the same positions:
+
+| unit | ms | position |
+| --- | --- | --- |
+| policy: one table call (`DamageTable.opp`, several damage calcs) | 19.5, 10.6, 10.3, 9.8, 8.9, 7.7, 7.4 | replays 2736805115, 2736804664, 2736802725 |
+| answer: Crit risk rule | 9.7, 7.8 | 2736802725 p2 t1, 2736803956 p1 t1 |
+| joints: one table call | 7.5 | 2736805115 p2 t1 |
+
+The largest is Sucker Punch from Kangaskhan-Mega into Archaludon: one call, 5 calcs, 18.8 ms on every repeat. Splitting by candidate and forme (plan step 1.6) would bring it to about 4 ms. It was not done: the plan leaves that to the device check.
+
+By kind of unit, two are over 3.74 ms at p99: the Crit risk rule (4.59) and the ranking unit of an answer (3.93).
+
+| unit (without the pairs) | units | p50 ms | p99 ms | max ms |
+| --- | --- | --- | --- | --- |
+| setup: setup | 160 | 0.03 | 0.05 | 0.23 |
+| policy: list table calls | 320 | 0.10 | 0.20 | 0.27 |
+| policy: table call | 3925 | 0.28 | 3.54 | 19.52 |
+| policy: oppPolicy | 320 | 0.35 | 0.65 | 0.98 |
+| joints: legalJoints | 160 | 0.13 | 0.27 | 0.35 |
+| joints: list table calls | 160 | 0.05 | 0.09 | 0.10 |
+| joints: table call | 1588 | 0.01 | 1.00 | 7.45 |
+| joints: preScore x20 | 514 | 0.11 | 0.20 | 0.27 |
+| joints: sort and pair plan | 160 | 0.31 | 0.67 | 0.72 |
+| answer: rank | 320 | 0.61 | 3.93 | 4.25 |
+| answer: parts | 954 | 0.03 | 0.08 | 0.56 |
+| answer: rule: Wide Guard | 954 | 0.00 | 0.05 | 0.07 |
+| answer: rule: Outsped if Scarf | 954 | 0.00 | 0.14 | 0.74 |
+| answer: rule: Protect fails | 954 | 0.00 | 0.49 | 0.68 |
+| answer: rule: Redirected | 954 | 0.01 | 0.03 | 0.09 |
+| answer: rule: KO'd first | 954 | 0.00 | 0.02 | 0.66 |
+| answer: rule: Fake Out blocked | 954 | 0.00 | 0.01 | 0.05 |
+| answer: rule: Feint | 954 | 0.00 | 0.05 | 0.08 |
+| answer: rule: Crit risk | 954 | 0.00 | 4.59 | 9.65 |
+| answer: pick | 954 | 0.00 | 0.01 | 0.03 |
+| answer: build | 320 | 0.01 | 0.08 | 0.13 |
+
+### Time under `--jitless`
+
+| | p50 ms | max ms |
+| --- | --- | --- |
+| to the first answer | 102 | 185 |
+| to the full answer, one unit at a time | 281 | 762 |
+| `advise` as a job, `step(Infinity)` | 277 | 752 |
+| `advise` before the change | 279 | 749 |
+
+The job adds no measurable cost. Mean per state: policy 15 ms, joint order 1.8 ms, first pairs 74 ms, full pairs 200 ms, each answer about 2 ms. So about 17 ms (policy and joint order, for the full caps) comes before the first pair.
