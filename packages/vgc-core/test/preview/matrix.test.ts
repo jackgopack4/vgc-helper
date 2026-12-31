@@ -1,5 +1,5 @@
 import {beforeAll, describe, expect, it} from 'vitest';
-import {buildPreviewMatrix, clearCalcCache, createPreviewJob, expectedDamage, PREVIEW_CONFIG, type MatrixResult} from '../../src';
+import {buildPreviewMatrix, calcStats, clearCalcCache, createPreviewJob, expectedDamage, PREVIEW_CONFIG, type MatrixResult} from '../../src';
 import {buildPreviewState} from '../../src/preview/input';
 import {loadSets, mySets, OPP6} from './helpers';
 
@@ -111,6 +111,71 @@ describe('PreviewJob', () => {
     expect(r).toBeDefined();
     expect(job.run(10)).toEqual({done: true, cellsDone: 36, cellsTotal: 36});
     expect(job.result()).toBe(r);
+  });
+});
+
+/** The units of the cells of a finished matrix whose sets and species are all known: main rows and base-forme rows. */
+const unitsOf = (m: MatrixResult['matrix']) => [
+  ...m.dealt.flatMap((row, i) => row.map((c, j) => c.moves.length + m.taken[i][j].moves.length + 2)),
+  ...Object.values(m.base ?? {}).flatMap(b => b.dealt.map((c, j) => c.moves.length + b.taken[j].moves.length + 2)),
+].reduce((sum, n) => sum + n, 0);
+
+describe('PreviewJob units', () => {
+  it('J-3 any step size gives the same matrix as run, with one unit per move, per speed, per close, and one to finish', () => {
+    for (const team of [input, {me: loadSets('preview-twomega'), opp: OPP6}]) {
+      const whole = createPreviewJob(team);
+      whole.run(Infinity);
+      const want = whole.result()!;
+      for (const size of [1, 7, Infinity]) {
+        clearCalcCache();
+        const job = createPreviewJob(team);
+        let steps = 0;
+        while (!job.step(size).done) steps++;
+        steps++;
+        expect(steps).toBe(Math.max(1, Math.ceil((unitsOf(want.matrix) + 1) / size)));
+        expect(job.result()!.matrix).toEqual(want.matrix);
+        expect(job.result()!.warnings).toEqual(want.warnings);
+        expect(job.result()!.calcs.computed).toBe(team === input ? 2936 : 3818);
+      }
+    }
+  });
+  it('J-4 a cell takes several units, and the result is a unit of its own', () => {
+    const job = createPreviewJob(input);
+    const first = base.matrix.dealt[0][0].moves.length + base.matrix.taken[0][0].moves.length + 2;
+    expect(first).toBeGreaterThan(3);
+    for (let u = 1; u < first; u++) expect(job.step(1).cellsDone).toBe(0);
+    expect(job.step(1).cellsDone).toBe(1);
+    expect(job.step(unitsOf(base.matrix) - first)).toEqual({done: false, cellsDone: 36, cellsTotal: 36});
+    expect(job.result()).toBeUndefined();
+    expect(job.step(1)).toEqual({done: true, cellsDone: 36, cellsTotal: 36});
+    const r = job.result();
+    expect(job.step(1)).toEqual({done: true, cellsDone: 36, cellsTotal: 36});
+    expect(job.result()).toBe(r);
+  });
+  it('J-5 step(0), a negative count, NaN and a fraction below 1 run nothing', () => {
+    const job = createPreviewJob(input);
+    clearCalcCache();
+    const calls = calcStats().calls;
+    for (const n of [0, -1, -Infinity, NaN, 0.5]) expect(job.step(n)).toEqual({done: false, cellsDone: 0, cellsTotal: 36});
+    expect(calcStats().calls).toBe(calls);
+  });
+  it('J-6 run finishes the cell that step left open', () => {
+    const job = createPreviewJob(input);
+    job.step(3);
+    expect(job.run(0).cellsDone).toBe(0);
+    expect(job.run(1).cellsDone).toBe(1);
+    job.step(3);
+    expect(job.run(Infinity).done).toBe(true);
+    expect(job.result()!.matrix).toEqual(base.matrix);
+  });
+  it('J-7 a cell with an unknown species is one unit; an unusable input is only the finishing unit', () => {
+    const unknown = createPreviewJob({me: mySets, opp: ['Notamon']});
+    expect(unknown.step(6)).toEqual({done: false, cellsDone: 6, cellsTotal: 6});
+    expect(unknown.step(1).done).toBe(true);
+    const unusable = createPreviewJob({me: mySets.slice(0, 3), opp: OPP6});
+    expect(unusable.step(0)).toEqual({done: false, cellsDone: 0, cellsTotal: 0});
+    expect(unusable.step(1).done).toBe(true);
+    expect(unusable.result()!.usable).toBe(false);
   });
 });
 

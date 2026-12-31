@@ -24,11 +24,16 @@ export interface MatrixResult {
 }
 
 /**
- * A resumable matrix build. One work unit is one (my mon, opponent mon) cell: damage both ways plus speed.
- * The core has no clock, so the caller picks `maxCells` per frame from its own timing.
+ * A resumable matrix build. A cell is one (my mon, opponent mon) pair: damage both ways plus speed. The units
+ * of a cell are one per move of mine (dealt), one per likely opponent move (taken), one for speed and one to
+ * close it. A cell with a set or species outside the data is one unit. After the last cell, building the
+ * result is one unit. The core has no clock, so the caller picks how much to run per frame from its own timing.
  */
 export interface PreviewJob {
+  /** Finish at most `maxCells` more cells, and build the result when the last one is done. */
   run(maxCells: number): JobProgress;
+  /** Run at most `maxUnits` units. `Infinity` runs to the end. NaN, negative or 0 runs nothing. Never throws. */
+  step(maxUnits: number): JobProgress;
   /** The finished matrix, or undefined before `done`. */
   result(): MatrixResult | undefined;
 }
@@ -131,32 +136,49 @@ export function createPreviewJob(input: PreviewInput, opts: PreviewOptions = {})
   let finished: MatrixResult | undefined;
 
   type Out = {dealt: DealtCell[][]; taken: TakenCell[][]; speed: SpeedCell[][]};
-  /** One cell: my mon `i` against opponent `j`, read from state `st`, written to row `row` of `o`. */
-  const doCell = (st: BattleState, i: number, j: number, o: Out, row: number) => {
+  /** The open cell, `cursor`: its next unit and what its earlier units computed. */
+  let unit = 0;
+  let dm: DealtCell['moves'] = [];
+  let tm: TakenCell['moves'] = [];
+  let spd: SpeedCell = {first: 0.5, firstTW: 0.5, firstTR: 0.5};
+
+  /** One unit of a cell: my mon `i` against opponent `j`, read from state `st`, written to row `row` of `o`. True when the cell is closed. */
+  const cellUnit = (st: BattleState, i: number, j: number, o: Out, row: number): boolean => {
     const dealt = o.dealt, taken = o.taken, speed = o.speed;
-    if (ps.unusableMe[i]) { dealt[row][j] = emptyDealt(0); taken[row][j] = emptyTaken(0); speed[row][j] = {first: 0.5, firstTW: 0.5, firstTR: 0.5}; return; }
-    if (ps.unknownOpp[j]) { dealt[row][j] = emptyDealt(cfg.neutral); taken[row][j] = emptyTaken(cfg.neutral); speed[row][j] = {first: 0.5, firstTW: 0.5, firstTR: 0.5}; return; }
+    if (ps.unusableMe[i]) { dealt[row][j] = emptyDealt(0); taken[row][j] = emptyTaken(0); speed[row][j] = {first: 0.5, firstTW: 0.5, firstTR: 0.5}; return true; }
+    if (ps.unknownOpp[j]) { dealt[row][j] = emptyDealt(cfg.neutral); taken[row][j] = emptyTaken(cfg.neutral); speed[row][j] = {first: 0.5, firstTW: 0.5, firstTR: 0.5}; return true; }
     const me = {side: 'me' as const, idx: i};
     const op = {side: 'opp' as const, idx: j};
-    // damage I deal
-    const dm: DealtCell['moves'] = [];
-    for (const mv of myMoves[i]) {
+    const u = unit++;
+    const nMine = myMoves[i].length, nTheirs = oppMoves[j].length;
+    if (u < nMine) { // damage I deal
+      const mv = myMoves[i][u];
       const r = expectedDamage(st, me, mv, op, {forms});
       r.warnings.forEach(warn);
       dm.push({move: mv, meanPct: r.meanPct, koProb: r.koProb, pressure: pressureOf(cfg, mv, r.meanPct, r.koProb)});
+      return false;
     }
+    if (u < nMine + nTheirs) { // damage I take
+      const {move: mv, p} = oppMoves[j][u - nMine];
+      const r = expectedDamage(st, op, mv, me, {forms});
+      r.warnings.forEach(warn);
+      tm.push({move: mv, p, meanPct: r.meanPct, koProb: r.koProb, pressure: pressureOf(cfg, mv, r.meanPct, r.koProb)});
+      return false;
+    }
+    if (u === nMine + nTheirs) { // speed
+      const first = (field?: {trickRoom?: boolean; sides?: {me: {tailwind: boolean}}}) => {
+        const r = outspeedProb(st, j, me, {forms, field});
+        return r.oppSecond + r.tie / 2;
+      };
+      spd = {first: first(), firstTW: first({sides: {me: {tailwind: true}}}), firstTR: first({trickRoom: true})};
+      return false;
+    }
+    // close: the best move I have, and E[max] over their likely moves
     dm.sort(byPressureThenName);
     const db = dm[0];
     dealt[row][j] = db
       ? {best: db.move, meanPct: db.meanPct, koProb: db.koProb, pressure: db.pressure, moves: dm, spread: isSpread(db.move)}
       : emptyDealt(0);
-    // damage I take: E[max] over their likely moves
-    const tm: TakenCell['moves'] = [];
-    for (const {move: mv, p} of oppMoves[j]) {
-      const r = expectedDamage(st, op, mv, me, {forms});
-      r.warnings.forEach(warn);
-      tm.push({move: mv, p, meanPct: r.meanPct, koProb: r.koProb, pressure: pressureOf(cfg, mv, r.meanPct, r.koProb)});
-    }
     tm.sort(byPressureThenName);
     let e = 0, miss = 1, best: TakenCell['moves'][number] | undefined, bestScore = -1;
     for (const m of tm) {
@@ -166,13 +188,32 @@ export function createPreviewJob(input: PreviewInput, opts: PreviewOptions = {})
       if (m.p * m.pressure > bestScore) { bestScore = m.p * m.pressure; best = m; }
     }
     taken[row][j] = {best: best?.move, meanPct: best?.meanPct ?? 0, koProb: best?.koProb ?? 0, pressure: e, moves: tm};
-    // speed
-    const first = (field?: {trickRoom?: boolean; sides?: {me: {tailwind: boolean}}}) => {
-      const r = outspeedProb(st, j, me, {forms, field});
-      return r.oppSecond + r.tie / 2;
-    };
-    speed[row][j] = {first: first(), firstTW: first({sides: {me: {tailwind: true}}}), firstTR: first({trickRoom: true})};
+    speed[row][j] = spd;
+    unit = 0;
+    dm = [];
+    tm = [];
+    return true;
   };
+
+  /** One unit of cell `cursor`. Main rows first, then the base-forme rows of each holder. */
+  const nextUnit = () => {
+    let closed: boolean;
+    if (cursor < mainTotal) closed = cellUnit(state, Math.floor(cursor / nOpp), cursor % nOpp, {dealt, taken, speed}, Math.floor(cursor / nOpp));
+    else {
+      const k = Math.floor((cursor - mainTotal) / nOpp);
+      closed = cellUnit(ps.baseState!, holders[k], (cursor - mainTotal) % nOpp, baseOut[k], 0);
+    }
+    if (closed) cursor++;
+  };
+
+  /** Run cell units while `more()` holds, and add their calc counts to `spent`. */
+  const runCells = (more: () => boolean) => {
+    const before = calcStats();
+    while (cursor < total && more()) nextUnit();
+    const after = calcStats();
+    spent = {computed: spent.computed + after.computed - before.computed, hits: spent.hits + after.hits - before.hits};
+  };
+  const progress = (): JobProgress => ({done: !!finished, cellsDone: cursor, cellsTotal: total});
 
   const finish = (): MatrixResult => {
     // Low-confidence columns are pulled toward `neutral`. Per-move entries keep their raw values.
@@ -216,20 +257,24 @@ export function createPreviewJob(input: PreviewInput, opts: PreviewOptions = {})
   return {
     run(maxCells: number): JobProgress {
       if (!finished) {
-        const before = calcStats();
         const stop = Math.min(total, cursor + (Number.isFinite(maxCells) ? Math.max(0, Math.floor(maxCells)) : total));
-        for (; cursor < stop; cursor++) {
-          if (cursor < mainTotal) doCell(state, Math.floor(cursor / nOpp), cursor % nOpp, {dealt, taken, speed}, Math.floor(cursor / nOpp));
-          else {
-            const k = Math.floor((cursor - mainTotal) / nOpp);
-            doCell(ps.baseState!, holders[k], (cursor - mainTotal) % nOpp, baseOut[k], 0);
-          }
-        }
-        const after = calcStats();
-        spent = {computed: spent.computed + after.computed - before.computed, hits: spent.hits + after.hits - before.hits};
+        runCells(() => cursor < stop);
         if (cursor >= total) finished = finish();
       }
-      return {done: !!finished, cellsDone: cursor, cellsTotal: total};
+      return progress();
+    },
+    step(maxUnits: number): JobProgress {
+      let left = typeof maxUnits === 'number' && maxUnits > 0 ? Math.floor(maxUnits) : 0;
+      if (!finished) {
+        runCells(() => {
+          if (left <= 0) return false;
+          left--;
+          return true;
+        });
+        // A unit left over after the last cell builds the result.
+        if (cursor >= total && left > 0) finished = finish();
+      }
+      return progress();
     },
     result: () => finished,
   };
