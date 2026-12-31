@@ -1,0 +1,111 @@
+|player|p1|p1|1|1500
+|player|p2|p2|2|1480
+|teamsize|p1|6
+|teamsize|p2|6
+|gametype|doubles
+|gen|9
+|tier|[Gen 9 Champions] VGC 2026 Reg M-D
+|rule|Species Clause: Limit one of each Pokémon
+|showteam|p1|Charizard||CharizarditeY|Blaze|HeatWave,Protect,SolarBeam,AirSlash|Timid|||||50|]Whimsicott||FocusSash|Prankster|Tailwind,Moonblast,Protect,Encore|Timid|||||50|]Kingambit||BlackGlasses|Defiant|SuckerPunch,KowtowCleave,IronHead,Protect|Adamant|||||50|]Sneasler||FocusSash|Unburden|CloseCombat,DireClaw,Protect,FakeOut|Jolly|||||50|]Basculegion||MysticWater|Adaptability|WaveCrash,LastRespects,Protect,AquaJet|Adamant|||||50|]Garchomp||LifeOrb|RoughSkin|Earthquake,DragonClaw,Protect,RockSlide|Jolly|||||50|
+|showteam|p2|Incineroar||SitrusBerry|Intimidate|FakeOut,FlareBlitz,PartingShot,Protect|Careful|||||50|]Dragonite||LumBerry|Multiscale|ExtremeSpeed,DragonClaw,Protect,Tailwind|Adamant|||||50|]Staraptor||ChoiceScarf|Intimidate|BraveBird,CloseCombat,QuickAttack,Uturn|Jolly|||||50|]Kingambit||AssaultVest|Defiant|SuckerPunch,KowtowCleave,IronHead,LowKick|Brave|||||50|]Garchomp||RockyHelmet|RoughSkin|Earthquake,DragonClaw,Protect,RockSlide|Jolly|||||50|]Whimsicott||FocusSash|Prankster|Tailwind,Moonblast,Protect,Encore|Timid|||||50|
+|clearpoke
+|poke|p1|Charizard, L50, M|
+|poke|p1|Whimsicott, L50, F|
+|poke|p1|Kingambit, L50, M|
+|poke|p1|Sneasler, L50, M|
+|poke|p1|Basculegion, L50, M|
+|poke|p1|Garchomp, L50, M|
+|poke|p2|Incineroar, L50, M|
+|poke|p2|Dragonite, L50, F|
+|poke|p2|Staraptor, L50, M|
+|poke|p2|Kingambit, L50, M|
+|poke|p2|Garchomp, L50, M|
+|poke|p2|Whimsicott, L50, F|
+|teampreview|4
+|c|☆someone|chat lines are dropped
+|start
+|switch|p1a: Zard|Charizard, L50, M|100/100
+|switch|p1b: Whimsy|Whimsicott, L50, F|100/100
+|switch|p2a: Incin|Incineroar, L50, M|100/100
+|switch|p2b: Draggy|Dragonite, L50, F|100/100
+|-ability|p2a: Incin|Intimidate|boost
+|-unboost|p1a: Zard|atk|1
+|-unboost|p1b: Whimsy|atk|1
+|turn|1
+|move|p2a: Incin|Fake Out|p1a: Zard
+|-damage|p1a: Zard|80/100
+|move|p1a: Zard|Solar Beam||[still]
+|-prepare|p1a: Zard|Solar Beam
+|move|p2b: Draggy|Outrage|p1a: Zard|[from]lockedmove
+|-damage|p1a: Zard|70/100
+|-boost|p1a: Zard|atk|2
+|-unboost|p1a: Zard|spe|1
+|-setboost|p1a: Zard|atk|6
+|-unboost|p1a: Zard|accuracy|1
+|-invertboost|p1a: Zard
+|-clearpositiveboost|p1a: Zard|p2a: Incin|move: Spectral Thief
+|-boost|p2b: Draggy|spa|3
+|-copyboost|p2b: Draggy|p1a: Zard
+|-swapboost|p1a: Zard|p2b: Draggy|spa
+|-clearnegativeboost|p1a: Zard
+|-clearboost|p1b: Whimsy
+|-clearallboost
+|-status|p2a: Incin|par
+|-curestatus|p2a: Incin|par
+|-status|p2a: Incin|brn|[from] item: Flame Orb
+|-status|p2b: Draggy|psn
+|-cureteam|p2a: Incin|[from] move: Heal Bell
+|-weather|RainDance
+|-weather|none
+|-weather|DesolateLand|[from] ability: Desolate Land|[of] p2a: Incin
+|-weather|none
+|-fieldstart|move: Trick Room|[of] p1b: Whimsy
+|-fieldend|move: Trick Room
+|-fieldstart|move: Electric Terrain|[from] ability: Electric Surge|[of] p2a: Incin
+|-fieldend|move: Electric Terrain
+|-fieldstart|move: Gravity
+|-fieldend|move: Gravity
+|-fieldstart|move: Mud Sport
+|-sidestart|p2: p2|Spikes
+|-sidestart|p2: p2|Spikes
+|-sidestart|p2: p2|move: Stealth Rock
+|-sidestart|p2: p2|move: Toxic Spikes
+|-sidestart|p1: p1|move: Sticky Web
+|-sidestart|p1: p1|Reflect
+|-sidestart|p1: p1|move: Light Screen
+|-sidestart|p1: p1|move: Aurora Veil
+|-sideend|p2: p2|Spikes|[from] move: Rapid Spin|[of] p2a: Incin
+|-sideend|p1: p1|Reflect
+|-sidestart|p1: p1|move: Safeguard
+|-start|p1a: Zard|move: Taunt
+|-end|p1a: Zard|move: Taunt
+|-start|p2a: Incin|Encore
+|-start|p2a: Incin|Disable|Fake Out
+|-start|p1a: Zard|confusion
+|-end|p1a: Zard|confusion
+|-start|p1a: Zard|Substitute
+|-end|p1a: Zard|Substitute
+|-start|p1a: Zard|perish2
+|-start|p2a: Incin|move: Leech Seed
+|-start|p2a: Incin|move: Yawn
+|-start|p2a: Incin|move: Imprison
+|-start|p2a: Incin|Torment
+|-start|p2a: Incin|Throat Chop
+|-start|p1a: Zard|typechange|Water
+|-item|p1a: Zard|Choice Scarf|[from] move: Trick|[of] p2a: Incin
+|-item|p2a: Incin|Black Glasses|[from] ability: Frisk|[of] p1a: Zard|[identify]
+|-enditem|p2a: Incin|Sitrus Berry|[eat]
+|-enditem|p1a: Zard|Choice Scarf|[from] move: Knock Off|[of] p2a: Incin
+|-ability|p2b: Draggy|Multiscale
+|-ability|p1a: Zard|Intimidate|[from] ability: Trace|[of] p2a: Incin
+|-heal|p1b: Whimsy|100/100|[from] item: Leftovers
+|-sethp|p2a: Incin|50/100|[from] move: Pain Split
+|-formechange|p1b: Whimsy|Whimsicott|[msg]
+|move|p1b: Whimsy|Encore|p2a: Incin
+|-start|p2a: Incin|Encore
+|-end|p2a: Incin|Encore
+|upkeep
+|turn|2
+|-damage|p2a: Incin|20/100|[from] Sandstorm
+|upkeep
+|tie

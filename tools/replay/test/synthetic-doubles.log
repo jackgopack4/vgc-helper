@@ -1,0 +1,73 @@
+|player|p1|p1|1|1500
+|player|p2|p2|2|1480
+|teamsize|p1|6
+|teamsize|p2|6
+|gametype|doubles
+|gen|9
+|tier|[Gen 9 Champions] VGC 2026 Reg M-D
+|rule|Species Clause: Limit one of each Pokémon
+|showteam|p1|Charizard||CharizarditeY|Blaze|HeatWave,Protect,SolarBeam,AirSlash|Timid|||||50|]Whimsicott||FocusSash|Prankster|Tailwind,Moonblast,Protect,Encore|Timid|||||50|]Kingambit||BlackGlasses|Defiant|SuckerPunch,KowtowCleave,IronHead,Protect|Adamant|||||50|]Sneasler||FocusSash|Unburden|CloseCombat,DireClaw,Protect,FakeOut|Jolly|||||50|]Basculegion||MysticWater|Adaptability|WaveCrash,LastRespects,Protect,AquaJet|Adamant|||||50|]Garchomp||LifeOrb|RoughSkin|Earthquake,DragonClaw,Protect,RockSlide|Jolly|||||50|
+|showteam|p2|Incineroar||SitrusBerry|Intimidate|FakeOut,FlareBlitz,PartingShot,Protect|Careful|||||50|]Dragonite||LumBerry|Multiscale|ExtremeSpeed,DragonClaw,Protect,Tailwind|Adamant|||||50|]Staraptor||ChoiceScarf|Intimidate|BraveBird,CloseCombat,QuickAttack,Uturn|Jolly|||||50|]Kingambit||AssaultVest|Defiant|SuckerPunch,KowtowCleave,IronHead,LowKick|Brave|||||50|]Garchomp||RockyHelmet|RoughSkin|Earthquake,DragonClaw,Protect,RockSlide|Jolly|||||50|]Whimsicott||FocusSash|Prankster|Tailwind,Moonblast,Protect,Encore|Timid|||||50|
+|clearpoke
+|poke|p1|Charizard, L50, M|
+|poke|p1|Whimsicott, L50, F|
+|poke|p1|Kingambit, L50, M|
+|poke|p1|Sneasler, L50, M|
+|poke|p1|Basculegion, L50, M|
+|poke|p1|Garchomp, L50, M|
+|poke|p2|Incineroar, L50, M|
+|poke|p2|Dragonite, L50, F|
+|poke|p2|Staraptor, L50, M|
+|poke|p2|Kingambit, L50, M|
+|poke|p2|Garchomp, L50, M|
+|poke|p2|Whimsicott, L50, F|
+|teampreview|4
+|c|☆someone|chat lines are dropped
+|start
+|switch|p1a: Zard|Charizard, L50, M|100/100
+|switch|p1b: Whimsy|Whimsicott, L50, F|100/100
+|switch|p2a: Incin|Incineroar, L50, M|100/100
+|switch|p2b: Draggy|Dragonite, L50, F|100/100
+|-ability|p2a: Incin|Intimidate|boost
+|-unboost|p1a: Zard|atk|1
+|-unboost|p1b: Whimsy|atk|1
+|turn|1
+|move|p1b: Whimsy|Tailwind|p1b: Whimsy
+|-sidestart|p1: p1|move: Tailwind
+|-mega|p1a: Zard|Charizard|Charizardite Y
+|detailschange|p1a: Zard|Charizard-Mega-Y, L50, M
+|-weather|SunnyDay|[from] ability: Drought|[of] p1a: Zard
+|move|p1a: Zard|Heat Wave|p2a: Incin|[spread] p2a,p2b
+|-damage|p2a: Incin|42/100
+|-damage|p2b: Draggy|48/100y
+|move|p2a: Incin|Protect|p2a: Incin
+|-fail|p2a: Incin
+|move|p2b: Draggy|Extreme Speed|p1a: Zard
+|-damage|p1a: Zard|71/100
+|-weather|SunnyDay|[upkeep]
+|upkeep
+|turn|2
+|switch|p1b: Garch|Garchomp, L50, M|100/100
+|move|p2a: Incin|Fake Out|p1b: Garch
+|-damage|p1b: Garch|88/100
+|-damage|p2a: Incin|36/100|[from] ability: Rough Skin|[of] p1b: Garch
+|move|p1a: Zard|Solar Beam|p2b: Draggy
+|-damage|p2b: Draggy|0 fnt
+|faint|p2b: Draggy
+|-damage|p1a: Zard|65/100|[from] item: Life Orb
+|-weather|SunnyDay|[upkeep]
+|upkeep
+|switch|p2b: Stara|Staraptor, L50, M|100/100
+|turn|3
+|move|p1a: Zard|Protect|p1a: Zard
+|-fail|p1a: Zard
+|move|p1b: Garch|Earthquake|p2a: Incin|[spread] p2a,p2b,p1a
+|-damage|p2a: Incin|10/100r
+|-damage|p1a: Zard|40/100
+|move|p2a: Incin|Flare Blitz|p1b: Garch
+|-damage|p1b: Garch|50/100g
+|-damage|p2a: Incin|1/100r|[from] Recoil|[of] p1b: Garch
+|cant|p2b: Stara|par
+|-weather|SunnyDay|[upkeep]
+|upkeep
+|win|p1

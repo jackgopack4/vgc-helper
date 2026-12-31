@@ -1,0 +1,28 @@
+|j|☆nobody
+|raw|raw text
+|html|<b>x</b>
+|player|p1|p1|1|1500
+|player|p2|p2|2|1480
+|tier|[Gen 9 Champions] VGC 2026 Reg M-D
+|poke|p1|Incineroar, L50, M|
+|poke|p1|Notamon, L50, M|
+|poke|p2|Garchomp, L50, M|
+|poke|p2|Dragonite, L50, F|
+|start
+|switch|p1a: Fire|Incineroar, L50, M|100/100
+|switch|p1b: Mystery|Notamon, L50, M|100/100
+|switch|p2a: Chomp|Garchomp, L50, M|weird hp
+|switch|p2b: Drake|Dragonite, L50, F|88/100 par
+|turn|1
+|frobnicate|p1a: Fire
+|move|p1a: Fire|Flare Blitz|p2a: Chomp
+|-damage|p2a: Chomp|garbage
+|-heal|p1: Ghost|50/100
+|replace|p2b: Drake|Zoroark, L50, M
+|move|p2a: Chomp|Fake Out|p1a: Fire
+|-transform|p2a: Chomp|p1a: Fire
+|upkeep
+|turn|2
+|move|p1a: Fire|Protect|p1a: Fire
+|move|p2a: Chomp|Earthquake|p1a: Fire|[spread] p1a,p1b,p2b
+|win|Somebody Else
