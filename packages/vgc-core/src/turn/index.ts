@@ -5,5 +5,6 @@ export {legalActions, legalJoints, jointKey, actionKey, actionLabel, matchJoint,
 export {oppPolicy, type OppPolicy, type OppActionInfo} from './opponent';
 export {effectiveLevels} from './levels';
 export {advise} from './search';
+export {rescore, type RescoreWeights, type SearchOutcomes} from './rescore';
 export {levelLikelihood, updatePosterior, describeLevels} from './levels';
 export {observe, observeAll} from './track';

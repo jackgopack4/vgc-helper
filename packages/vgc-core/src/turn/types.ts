@@ -1,3 +1,4 @@
+import type {SearchOutcomes} from './rescore';
 import type {Warning} from '../types';
 import type {Slot} from '../state/types';
 import type {InferConfig} from '../infer/config';
@@ -147,6 +148,8 @@ export interface TurnOptions {
   profile?: TurnProfile;
   config?: TurnConfigOverride;
   infer?: Partial<InferConfig>;
+  /** Keep the pair outcomes in `result.outcomes` for `rescore` (M8 S7a). */
+  keepOutcomes?: boolean;
 }
 
 export type TurnWarning = Warning;
@@ -210,4 +213,6 @@ export interface SearchResult {
   opponent: {posterior: Posterior; mode: LevelMode; byLevel: Partial<Record<Level, OppJointProb[]>>};
   stats: SearchStats;
   warnings: TurnWarning[];
+  /** Present only with `TurnOptions.keepOutcomes`. */
+  outcomes?: SearchOutcomes;
 }

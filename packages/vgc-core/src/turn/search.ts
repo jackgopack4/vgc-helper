@@ -8,6 +8,7 @@ import {effectiveLevels} from './levels';
 import {moveId, targetClass} from './movedata';
 import {oppPolicy, type OppActionInfo} from './opponent';
 import {onPsychicTerrain, orderCtx} from './order';
+import {aggregate, byEvThenKey} from './rescore';
 import {resolvePair, type PairOutcome, type ResolveCtx} from './resolve';
 import {riskNote, type MixEntry} from './risk';
 import {DamageTable} from './table';
@@ -132,14 +133,13 @@ export function advise(state: BattleState, opts: TurnOptions = {}): SearchResult
     }
     const v = new Map<string, number>();
     for (const ok of oppKeys) v.set(ok, valueOf(outcomeOf(j, ok), cfg.value));
-    const byLevel: Partial<Record<Level, number>> = {};
-    for (const l of used) byLevel[l] = (dists[l] ?? []).reduce((a, e) => a + e.p * (v.get(e.joint.key) ?? 0), 0);
-    const ev = cfg.mode.kind === 'worstCase'
-      ? Math.min(...used.map(l => byLevel[l] as number))
-      : used.reduce((a, l) => a + weights[l] * (byLevel[l] as number), 0);
-    evaluated.push({j, ev, byLevel});
+    evaluated.push({j, ...aggregate(v, used, dists, weights, cfg.mode)});
   }
-  evaluated.sort((a, b) => b.ev - a.ev || (a.j.key < b.j.key ? -1 : a.j.key > b.j.key ? 1 : 0));
+  const kept = opts.keepOutcomes ? {
+    joints: evaluated.map(e => e.j), oppKeys, used, dists, weights, mode: cfg.mode, value: cfg.value,
+    pairs: evaluated.map(e => oppKeys.map(ok => outcomeOf(e.j, ok))),
+  } : undefined;
+  evaluated.sort((a, b) => byEvThenKey({key: a.j.key, ev: a.ev}, {key: b.j.key, ev: b.ev}));
 
   const mixFor = (j: JointAction): MixEntry[] => {
     const p = new Map<string, number>();
@@ -193,5 +193,6 @@ export function advise(state: BattleState, opts: TurnOptions = {}): SearchResult
       calcCalls: c1.calls - c0.calls, calcComputed: c1.computed - c0.computed,
     },
     warnings,
+    ...(kept ? {outcomes: kept} : {}),
   };
 }
