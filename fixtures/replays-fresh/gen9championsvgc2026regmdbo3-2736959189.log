@@ -1,0 +1,201 @@
+|t:|1798724242
+|gametype|doubles
+|player|p1|p1|blue|1065
+|player|p2|p2|266|1045
+|gen|9
+|tier|[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)
+|rated|
+|rule|Species Clause: Limit one of each Pokemon
+|rule|Item Clause: Limit 1 of each item
+|clearpoke
+|poke|p1|Indeedee, L50, M|
+|poke|p1|Sneasler, L50, M|
+|poke|p1|Dragonite, L50, F|
+|poke|p1|Volcarona, L50, F|
+|poke|p1|Froslass, L50, F|
+|poke|p1|Garchomp, L50, F|
+|poke|p2|Sneasler, L50, F|
+|poke|p2|Basculegion, L50, M|
+|poke|p2|Kingambit, L50, M|
+|poke|p2|Rillaboom, L50, M|
+|poke|p2|Charizard, L50, F|
+|poke|p2|Dragapult, L50, F|
+|teampreview|4
+|showteam|p1|Indeedee||ChoiceSpecs|PsychicSurge|ExpandingForce,TerrainPulse,MysticalFire,Trick|Timid||M|||50|]Sneasler||PsychicSeed|Unburden|CloseCombat,DireClaw,RockTomb,Protect|Adamant||M|||50|]Dragonite||Dragoninite|InnerFocus|DragonClaw,Earthquake,Tailwind,Protect|Adamant||F|||50|]Volcarona||RockyHelmet|FlameBody|HeatWave,GigaDrain,QuiverDance,Protect|Modest||F|||50|]Froslass||Froslassite|SnowCloak|Blizzard,ShadowBall,AuroraVeil,Protect|Calm||F|||50|]Garchomp||GarchompiteZ|SandVeil|DragonPulse,EarthPower,PowerGem,Protect|Modest||F|||50|
+|showteam|p2|Sneasler||WhiteHerb|Unburden|Protect,CloseCombat,GunkShot,FakeOut|Jolly||F|||50|]Basculegion||ChoiceScarf|Adaptability|WaveCrash,LastRespects,AquaJet,FlipTurn|Jolly||M|||50|]Kingambit||BlackGlasses|Defiant|SuckerPunch,LowKick,Protect,KowtowCleave|Adamant||M|||50|]Rillaboom||AssaultVest|GrassySurge|GrassyGlide,WoodHammer,HighHorsepower,FakeOut|Adamant||M|||50|]Charizard||CharizarditeY|SolarPower|HeatWave,ScorchingSands,SolarBeam,Protect|Modest||F|||50|]Dragapult||ChoiceBand|ClearBody|DragonDarts,PhantomForce,DragonClaw,Uturn|Adamant||F|||50|
+|
+|t:|1798724303
+|teamsize|p1|4
+|teamsize|p2|4
+|start
+|switch|p1a: Dragonite|Dragonite, L50, F|100/100
+|switch|p1b: Indeedee|Indeedee, L50, M|100/100
+|switch|p2a: Dragapult|Dragapult, L50, F|100/100
+|switch|p2b: Sneasler|Sneasler, L50, F|100/100
+|-fieldstart|move: Psychic Terrain|[from] ability: Psychic Surge|[of] p1b: Indeedee
+|turn|1
+|
+|t:|1798724327
+|detailschange|p1a: Dragonite|Dragonite-Mega, L50, F
+|-mega|p1a: Dragonite|Dragonite|Dragoninite
+|move|p2a: Dragapult|U-turn|p1b: Indeedee
+|-supereffective|p1b: Indeedee|1
+|-damage|p1b: Indeedee|0 fnt
+|faint|p1b: Indeedee
+|
+|t:|1798724332
+|switch|p2a: Rillaboom|Rillaboom, L50, M|100/100|[from] U-turn
+|-fieldstart|move: Grassy Terrain|[from] ability: Grassy Surge|[of] p2a: Rillaboom
+|move|p2b: Sneasler|Gunk Shot|p1a: Dragonite|[miss]
+|-miss|p2b: Sneasler|p1a: Dragonite
+|move|p1a: Dragonite|Tailwind|p1a: Dragonite
+|-sidestart|p1: p1|move: Tailwind
+|
+|upkeep
+|
+|t:|1798724347
+|switch|p1b: Froslass|Froslass, L50, F|100/100
+|turn|2
+|
+|t:|1798724365
+|switch|p2b: Charizard|Charizard, L50, F|100/100
+|move|p2a: Rillaboom|Fake Out|p1a: Dragonite
+|-damage|p1a: Dragonite|93/100
+|cant|p1a: Dragonite|flinch
+|move|p1b: Froslass|Blizzard|p2a: Rillaboom|[spread] p2a
+|-miss|p1b: Froslass|p2b: Charizard
+|-supereffective|p2a: Rillaboom|1
+|-damage|p2a: Rillaboom|59/100
+|
+|-heal|p2a: Rillaboom|65/100|[from] Grassy Terrain
+|upkeep
+|turn|3
+|
+|t:|1798724413
+|move|p2b: Charizard|Protect|p2b: Charizard
+|-singleturn|p2b: Charizard|Protect
+|move|p1a: Dragonite|Dragon Claw|p2b: Charizard
+|-activate|p2b: Charizard|move: Protect
+|move|p1b: Froslass|Blizzard|p2b: Charizard|[spread] 
+|-activate|p2b: Charizard|move: Protect
+|-miss|p1b: Froslass|p2a: Rillaboom
+|move|p2a: Rillaboom|Wood Hammer|p1b: Froslass
+|-damage|p1b: Froslass|0 fnt
+|faint|p1b: Froslass
+|-damage|p2a: Rillaboom|41/100|[from] Recoil
+|
+|-heal|p2a: Rillaboom|47/100|[from] Grassy Terrain
+|upkeep
+|
+|t:|1798724428
+|switch|p1b: Sneasler|Sneasler, L50, M|100/100
+|turn|4
+|
+|t:|1798724455
+|detailschange|p2b: Charizard|Charizard-Mega-Y, L50, F
+|-mega|p2b: Charizard|Charizard|Charizardite Y
+|-weather|SunnyDay|[from] ability: Drought|[of] p2b: Charizard
+|move|p1b: Sneasler|Dire Claw|p2a: Rillaboom
+|-supereffective|p2a: Rillaboom|1
+|-damage|p2a: Rillaboom|0 fnt
+|faint|p2a: Rillaboom
+|move|p1a: Dragonite|Dragon Claw|p2b: Charizard
+|-damage|p2b: Charizard|51/100
+|move|p2b: Charizard|Scorching Sands|p1b: Sneasler
+|-supereffective|p1b: Sneasler|1
+|-damage|p1b: Sneasler|32/100
+|
+|-weather|SunnyDay|[upkeep]
+|-heal|p1b: Sneasler|38/100|[from] Grassy Terrain
+|-sideend|p1: p1|move: Tailwind
+|upkeep
+|
+|t:|1798724467
+|switch|p2a: Sneasler|Sneasler, L50, F|100/100
+|turn|5
+|
+|t:|1798724486
+|move|p1b: Sneasler|Protect|p1b: Sneasler
+|-singleturn|p1b: Sneasler|Protect
+|move|p1a: Dragonite|Protect|p1a: Dragonite
+|-singleturn|p1a: Dragonite|Protect
+|move|p2a: Sneasler|Fake Out|p1a: Dragonite
+|-activate|p1a: Dragonite|move: Protect
+|move|p2b: Charizard|Scorching Sands|p1b: Sneasler
+|-activate|p1b: Sneasler|move: Protect
+|
+|-weather|SunnyDay|[upkeep]
+|-heal|p1b: Sneasler|44/100|[from] Grassy Terrain
+|-fieldend|move: Grassy Terrain
+|upkeep
+|turn|6
+|
+|t:|1798724520
+|move|p2b: Charizard|Protect|p2b: Charizard
+|-singleturn|p2b: Charizard|Protect
+|move|p2a: Sneasler|Gunk Shot|p1a: Dragonite|[miss]
+|-miss|p2a: Sneasler|p1a: Dragonite
+|move|p1b: Sneasler|Rock Tomb|p2b: Charizard
+|-activate|p2b: Charizard|move: Protect
+|move|p1a: Dragonite|Dragon Claw|p2a: Sneasler
+|-damage|p2a: Sneasler|34/100
+|
+|-weather|SunnyDay|[upkeep]
+|upkeep
+|turn|7
+|
+|t:|1798724575
+|switch|p2b: Dragapult|Dragapult, L50, F|100/100
+|move|p2a: Sneasler|Gunk Shot|p1b: Sneasler
+|-resisted|p1b: Sneasler|1
+|-damage|p1b: Sneasler|0 fnt
+|faint|p1b: Sneasler
+|move|p1a: Dragonite|Dragon Claw|p2b: Dragapult
+|-supereffective|p2b: Dragapult|1
+|-damage|p2b: Dragapult|0 fnt
+|faint|p2b: Dragapult
+|
+|-weather|SunnyDay|[upkeep]
+|upkeep
+|
+|t:|1798724583
+|switch|p2b: Charizard|Charizard-Mega-Y, L50, F|51/100
+|turn|8
+|
+|t:|1798724591
+|move|p2a: Sneasler|Gunk Shot|p1a: Dragonite
+|-damage|p1a: Dragonite|39/100
+|move|p1a: Dragonite|Earthquake|p2a: Sneasler|[spread] p2a
+|-immune|p2b: Charizard
+|-supereffective|p2a: Sneasler|1
+|-damage|p2a: Sneasler|0 fnt
+|faint|p2a: Sneasler
+|move|p2b: Charizard|Heat Wave|p1a: Dragonite
+|-resisted|p1a: Dragonite|1
+|-damage|p1a: Dragonite|1/100
+|
+|-weather|none
+|upkeep
+|turn|9
+|
+|t:|1798724606
+|move|p2b: Charizard|Protect|p2b: Charizard
+|-singleturn|p2b: Charizard|Protect
+|move|p1a: Dragonite|Dragon Claw|p2b: Charizard
+|-activate|p2b: Charizard|move: Protect
+|
+|upkeep
+|turn|10
+|
+|t:|1798724612
+|move|p1a: Dragonite|Dragon Claw|p2b: Charizard
+|-damage|p2b: Charizard|1/100
+|move|p2b: Charizard|Heat Wave|p1a: Dragonite
+|-resisted|p1a: Dragonite|1
+|-damage|p1a: Dragonite|0 fnt
+|faint|p1a: Dragonite
+|
+|win|p2
+||p2 is ready for game 2.
+|player|p1|p1
+

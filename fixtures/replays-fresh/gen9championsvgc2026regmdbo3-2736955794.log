@@ -1,0 +1,67 @@
+|t:|1798723579
+|gametype|doubles
+|player|p1|p1|102|1193
+|player|p2|p2|265|1057
+|gen|9
+|tier|[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)
+|rated|
+|rule|Species Clause: Limit one of each Pokemon
+|rule|Item Clause: Limit 1 of each item
+|clearpoke
+|poke|p1|Whimsicott, L50, M|
+|poke|p1|Metagross, L50|
+|poke|p1|Regidrago, L50|
+|poke|p1|Indeedee-F, L50, F|
+|poke|p1|Palafin, L50, F|
+|poke|p1|Armarouge, L50, F|
+|poke|p2|Whimsicott, L50, F|
+|poke|p2|Regidrago, L50|
+|poke|p2|Sneasler, L50, M|
+|poke|p2|Heatran, L50, F|
+|poke|p2|Raichu, L50, F|
+|poke|p2|Rillaboom, L50, M|
+|teampreview|4
+|showteam|p1|Whimsicott||FocusSash|Prankster|Moonblast,Endeavor,Tailwind,Protect|Timid||M|||50|]Metagross||Metagrossite|ClearBody|SteelRoller,PsychicFangs,StompingTantrum,Protect|Adamant|||||50|]Regidrago||LifeOrb|DragonsMaw|DragonEnergy,DracoMeteor,EarthPower,Protect|Timid|||||50|]Indeedee-F||RockyHelmet|PsychicSurge|FollowMe,TrickRoom,HelpingHand,Psychic|Bold||F|||50|]Palafin||ChoiceScarf|ZerotoHero|FlipTurn,WaveCrash,IcePunch,CloseCombat|Adamant||F|||50|]Armarouge||WeaknessPolicy|WeakArmor|HeatWave,ExpandingForce,AuraSphere,Endure|Modest||F|||50|
+|showteam|p2|Whimsicott||FocusSash|Prankster|Moonblast,Tailwind,Encore,Protect|Timid||F|||50|]Regidrago||LifeOrb|DragonsMaw|DragonEnergy,EarthPower,DracoMeteor,Protect|Timid|||||50|]Sneasler||GrassySeed|Unburden|CloseCombat,DireClaw,RockTomb,Protect|Adamant||M|||50|]Heatran||Heatranite|FlashFire|HeatWave,FlashCannon,EarthPower,Protect|Modest||F|||50|]Raichu||RaichuniteX|LightningRod|VoltTackle,FakeOut,VoltSwitch,PlayRough|Jolly||F|||50|]Rillaboom||AssaultVest|GrassySurge|WoodHammer,HighHorsepower,GrassyGlide,FakeOut|Adamant||M|||50|
+|
+|t:|1798723610
+|teamsize|p1|4
+|teamsize|p2|4
+|start
+|switch|p1a: Palafin|Palafin, L50, F|100/100
+|switch|p1b: Armarouge|Armarouge, L50, F|100/100
+|switch|p2a: Regidrago|Regidrago, L50|100/100
+|switch|p2b: Heatran|Heatran, L50, F|100/100
+|turn|1
+|
+|t:|1798723625
+|move|p1a: Palafin|Flip Turn|p1b: Armarouge
+|-supereffective|p1b: Armarouge|1
+|-damage|p1b: Armarouge|56/100
+|-ability|p1b: Armarouge|Weak Armor|boost
+|-unboost|p1b: Armarouge|def|1
+|-boost|p1b: Armarouge|spe|2
+|-enditem|p1b: Armarouge|Weakness Policy
+|-boost|p1b: Armarouge|atk|2|[from] item: Weakness Policy
+|-boost|p1b: Armarouge|spa|2|[from] item: Weakness Policy
+|
+|t:|1798723633
+|detailschange|p1a: Palafin|Palafin-Hero, L50, F
+|switch|p1a: Indeedee-F|Indeedee-F, L50, F|100/100|[from] Flip Turn
+|-fieldstart|move: Psychic Terrain|[from] ability: Psychic Surge|[of] p1a: Indeedee-F
+|move|p1b: Armarouge|Expanding Force|p2a: Regidrago|[spread] p2a,p2b
+|-resisted|p2b: Heatran|1
+|-damage|p2a: Regidrago|0 fnt
+|-damage|p2b: Heatran|42/100
+|faint|p2a: Regidrago
+|move|p2b: Heatran|Heat Wave|p1a: Indeedee-F|[spread] p1a,p1b
+|-resisted|p1b: Armarouge|1
+|-damage|p1a: Indeedee-F|59/100
+|-damage|p1b: Armarouge|35/100
+|
+|upkeep
+|-message|p2 forfeited.
+|
+|win|p1
+|player|p2|p2
+

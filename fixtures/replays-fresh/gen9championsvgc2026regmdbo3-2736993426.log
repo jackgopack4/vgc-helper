@@ -1,0 +1,202 @@
+|t:|1798730291
+|gametype|doubles
+|player|p1|p1|flannery|1170
+|player|p2|p2|266|1136
+|gen|9
+|tier|[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)
+|rated|
+|rule|Species Clause: Limit one of each Pokemon
+|rule|Item Clause: Limit 1 of each item
+|clearpoke
+|poke|p1|Regidrago, L50|
+|poke|p1|Farigiraf, L50, F|
+|poke|p1|Sylveon, L50, F, shiny|
+|poke|p1|Rillaboom, L50, F|
+|poke|p1|Basculegion, L50, M|
+|poke|p1|Camerupt, L50, F, shiny|
+|poke|p2|Gengar, L50, M|
+|poke|p2|Incineroar, L50, M|
+|poke|p2|Archaludon, L50, M|
+|poke|p2|Politoed, L50, F|
+|poke|p2|Sinistcha, L50|
+|poke|p2|Golisopod, L50, M|
+|teampreview|4
+|showteam|p1|Regidrago||ChoiceScarf|DragonsMaw|DragonEnergy,DracoMeteor,BreakingSwipe,EarthPower|Timid|||||50|]Farigiraf||GrassySeed|ArmorTail|Psychic,TrickRoom,HelpingHand,Protect|Quiet||F|||50|]Sylveon||ChoiceSpecs|Pixilate|HyperBeam,HyperVoice,MysticalFire,Moonblast|Modest||F|||50|]Rillaboom||LifeOrb|GrassySurge|WoodHammer,GrassyGlide,HammerArm,FakeOut|Adamant||F|||50|]Basculegion||FocusSash|Adaptability|LastRespects,AquaJet,Liquidation,Protect|Adamant||M|||50|]Camerupt||Cameruptite|SolidRock|EarthPower,AncientPower,HeatWave,Protect|Quiet||F|||50|
+|showteam|p2|Gengar||Gengarite|CursedBody|ShadowBall,PerishSong,Disable,Protect|Modest||M|||50|]Incineroar||ChopleBerry|Intimidate|FlareBlitz,FakeOut,Protect,PartingShot|Relaxed||M|||50|]Archaludon||Leftovers|Stamina|ElectroShot,DracoMeteor,Snarl,Protect|Calm||M|||50|]Politoed||SitrusBerry|Drizzle|WeatherBall,PerishSong,Encore,Protect|Bold||F|||50|]Sinistcha||ColburBerry|Hospitality|MatchaGotcha,RagePowder,TrickRoom,Protect|Bold|||||50|]Golisopod||Golisopite|EmergencyExit|LeechLife,DrillRun,SwordsDance,Protect|Adamant||M|||50|
+|
+|t:|1798730357
+|teamsize|p1|4
+|teamsize|p2|4
+|start
+|switch|p1a: Regidrago|Regidrago, L50|100/100
+|switch|p1b: Farigiraf|Farigiraf, L50, F|100/100
+|switch|p2a: Gengar|Gengar, L50, M|100/100
+|switch|p2b: Incineroar|Incineroar, L50, M|100/100
+|-ability|p2b: Incineroar|Intimidate|boost
+|-unboost|p1a: Regidrago|atk|1
+|-unboost|p1b: Farigiraf|atk|1
+|turn|1
+|
+|t:|1798730362
+|detailschange|p2a: Gengar|Gengar-Mega, L50, M
+|-mega|p2a: Gengar|Gengar|Gengarite
+|move|p1b: Farigiraf|Helping Hand|p1a: Regidrago
+|-singleturn|p1a: Regidrago|Helping Hand|[of] p1b: Farigiraf
+|move|p2a: Gengar|Protect|p2a: Gengar
+|-singleturn|p2a: Gengar|Protect
+|move|p1a: Regidrago|Dragon Energy|p2b: Incineroar|[spread] p2b
+|-activate|p2a: Gengar|move: Protect
+|-damage|p2b: Incineroar|13/100
+|move|p2b: Incineroar|Parting Shot|p1a: Regidrago
+|-unboost|p1a: Regidrago|atk|1
+|-unboost|p1a: Regidrago|spa|1
+|
+|t:|1798730379
+|switch|p2b: Sinistcha|Sinistcha, L50|100/100|[from] Parting Shot
+|
+|upkeep
+|turn|2
+|
+|t:|1798730387
+|move|p1b: Farigiraf|Helping Hand|p1a: Regidrago
+|-singleturn|p1a: Regidrago|Helping Hand|[of] p1b: Farigiraf
+|move|p2b: Sinistcha|Rage Powder|p2b: Sinistcha
+|-singleturn|p2b: Sinistcha|move: Rage Powder
+|move|p1a: Regidrago|Dragon Energy|p2b: Sinistcha|[spread] p2a,p2b
+|-crit|p2b: Sinistcha
+|-damage|p2a: Gengar|31/100
+|-damage|p2b: Sinistcha|0 fnt
+|faint|p2b: Sinistcha
+|move|p2a: Gengar|Perish Song|p2a: Gengar
+|-start|p1a: Regidrago|perish3|[silent]
+|-start|p1b: Farigiraf|perish3|[silent]
+|-start|p2a: Gengar|perish3|[silent]
+|-fieldactivate|move: Perish Song
+|
+|-start|p1a: Regidrago|perish3
+|-start|p2a: Gengar|perish3
+|-start|p1b: Farigiraf|perish3
+|upkeep
+|
+|t:|1798730409
+|switch|p2b: Politoed|Politoed, L50, F|100/100
+|-weather|RainDance|[from] ability: Drizzle|[of] p2b: Politoed
+|turn|3
+|
+|t:|1798730416
+|move|p1b: Farigiraf|Helping Hand|p1a: Regidrago
+|-singleturn|p1a: Regidrago|Helping Hand|[of] p1b: Farigiraf
+|move|p2a: Gengar|Protect|p2a: Gengar
+|-singleturn|p2a: Gengar|Protect
+|move|p2b: Politoed|Protect|p2b: Politoed
+|-singleturn|p2b: Politoed|Protect
+|move|p1a: Regidrago|Dragon Energy|p2b: Politoed|[spread] 
+|-activate|p2a: Gengar|move: Protect
+|-activate|p2b: Politoed|move: Protect
+|
+|-weather|RainDance|[upkeep]
+|-start|p1a: Regidrago|perish2
+|-start|p2a: Gengar|perish2
+|-start|p1b: Farigiraf|perish2
+|upkeep
+|turn|4
+|
+|t:|1798730455
+|switch|p2a: Incineroar|Incineroar, L50, M|13/100
+|-ability|p2a: Incineroar|Intimidate|boost
+|-unboost|p1a: Regidrago|atk|1
+|-unboost|p1b: Farigiraf|atk|1
+|move|p1b: Farigiraf|Helping Hand|p1a: Regidrago
+|-singleturn|p1a: Regidrago|Helping Hand|[of] p1b: Farigiraf
+|move|p2b: Politoed|Protect||[still]
+|-fail|p2b: Politoed
+|move|p1a: Regidrago|Dragon Energy|p2b: Politoed|[spread] p2a,p2b
+|-damage|p2a: Incineroar|0 fnt
+|-damage|p2b: Politoed|41/100
+|-enditem|p2b: Politoed|Sitrus Berry|[eat]
+|-heal|p2b: Politoed|66/100|[from] item: Sitrus Berry
+|faint|p2a: Incineroar
+|
+|-weather|RainDance|[upkeep]
+|-start|p1a: Regidrago|perish1
+|-start|p1b: Farigiraf|perish1
+|upkeep
+|
+|t:|1798730463
+|switch|p2a: Gengar|Gengar-Mega, L50, M|31/100
+|turn|5
+|
+|t:|1798730474
+|move|p2a: Gengar|Protect|p2a: Gengar
+|-singleturn|p2a: Gengar|Protect
+|move|p2b: Politoed|Protect|p2b: Politoed
+|-singleturn|p2b: Politoed|Protect
+|move|p1a: Regidrago|Dragon Energy|p2b: Politoed|[spread] 
+|-activate|p2a: Gengar|move: Protect
+|-activate|p2b: Politoed|move: Protect
+|move|p1b: Farigiraf|Trick Room|p1b: Farigiraf
+|-fieldstart|move: Trick Room|[of] p1b: Farigiraf
+|
+|-weather|RainDance|[upkeep]
+|-start|p1b: Farigiraf|perish0
+|-start|p1a: Regidrago|perish0
+|faint|p1b: Farigiraf
+|faint|p1a: Regidrago
+|upkeep
+|
+|t:|1798730477
+|switch|p1b: Basculegion|Basculegion, L50, M|100/100
+|switch|p1a: Sylveon|Sylveon, L50, F, shiny|100/100
+|turn|6
+|
+|t:|1798730492
+|move|p1a: Sylveon|Hyper Voice|p2a: Gengar|[spread] p2a,p2b
+|-resisted|p2a: Gengar|1
+|-damage|p2a: Gengar|5/100
+|-damage|p2b: Politoed|17/100
+|move|p2b: Politoed|Perish Song|p2b: Politoed
+|-start|p1a: Sylveon|perish3|[silent]
+|-start|p1b: Basculegion|perish3|[silent]
+|-start|p2a: Gengar|perish3|[silent]
+|-start|p2b: Politoed|perish3|[silent]
+|-fieldactivate|move: Perish Song
+|move|p1b: Basculegion|Last Respects|p2b: Politoed
+|-damage|p2b: Politoed|0 fnt
+|faint|p2b: Politoed
+|move|p2a: Gengar|Shadow Ball|p1b: Basculegion
+|-supereffective|p1b: Basculegion|1
+|-enditem|p1b: Basculegion|Focus Sash
+|-damage|p1b: Basculegion|1/100
+|
+|-weather|RainDance|[upkeep]
+|-start|p1a: Sylveon|perish3
+|-start|p1b: Basculegion|perish3
+|-start|p2a: Gengar|perish3
+|upkeep
+|turn|7
+|
+|t:|1798730496
+|move|p2a: Gengar|Protect|p2a: Gengar
+|-singleturn|p2a: Gengar|Protect
+|move|p1b: Basculegion|Aqua Jet|p2a: Gengar
+|-activate|p2a: Gengar|move: Protect
+|move|p1a: Sylveon|Hyper Voice|p2a: Gengar
+|-activate|p2a: Gengar|move: Protect
+|
+|-weather|none
+|-start|p1a: Sylveon|perish2
+|-start|p1b: Basculegion|perish2
+|-start|p2a: Gengar|perish2
+|upkeep
+|turn|8
+|
+|t:|1798730499
+|move|p2a: Gengar|Protect||[still]
+|-fail|p2a: Gengar
+|move|p1b: Basculegion|Aqua Jet|p2a: Gengar
+|-damage|p2a: Gengar|0 fnt
+|faint|p2a: Gengar
+|
+|win|p1
+|player|p2|p2
+

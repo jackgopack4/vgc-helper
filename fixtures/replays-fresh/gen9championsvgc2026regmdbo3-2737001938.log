@@ -1,0 +1,122 @@
+|t:|1798731672
+|gametype|doubles
+|player|p1|p1|ingo|1317
+|player|p2|p2|266|1438
+|gen|9
+|tier|[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)
+|rated|
+|rule|Species Clause: Limit one of each Pokemon
+|rule|Item Clause: Limit 1 of each item
+|clearpoke
+|poke|p1|Dragapult, L50, F|
+|poke|p1|Raichu, L50, F|
+|poke|p1|Rillaboom, L50, F|
+|poke|p1|Kingambit, L50, M|
+|poke|p1|Farigiraf, L50, M|
+|poke|p1|Camerupt, L50, M|
+|poke|p2|Glimmora, L50, M|
+|poke|p2|Whimsicott, L50, M|
+|poke|p2|Basculegion, L50, M|
+|poke|p2|Sneasler, L50, M|
+|poke|p2|Regidrago, L50|
+|poke|p2|Charizard, L50, M|
+|teampreview|4
+|showteam|p1|Dragapult||ChoiceBand|ClearBody|DragonDarts,PhantomForce,DragonClaw,Uturn|Adamant||F|||50|]Raichu||RaichuniteY|LightningRod|ZapCannon,FocusBlast,FakeOut,Protect|Timid||F|||50|]Rillaboom||AssaultVest|GrassySurge|WoodHammer,GrassyGlide,LowKick,FakeOut|Adamant||F|||50|]Kingambit||LifeOrb|Defiant|KowtowCleave,SuckerPunch,SwordsDance,Protect|Adamant||M|||50|]Farigiraf||SitrusBerry|ArmorTail|PsychicNoise,HelpingHand,TrickRoom,Protect|Relaxed||M|||50|]Camerupt||Cameruptite|SolidRock|HeatWave,EarthPower,AncientPower,Protect|Quiet||M|||50|
+|showteam|p2|Glimmora||Glimmoranite|ToxicDebris|SpikyShield,SludgeBomb,PowerGem,EarthPower|Modest||M|||50|]Whimsicott||FocusSash|Prankster|Moonblast,Encore,Tailwind,Protect|Timid||M|||50|]Basculegion||ChoiceBand|Adaptability|WaveCrash,LastRespects,FlipTurn,AquaJet|Adamant||M|||50|]Sneasler||WhiteHerb|Unburden|CloseCombat,GunkShot,FakeOut,Protect|Adamant||M|||50|]Regidrago||LifeOrb|DragonsMaw|DragonEnergy,DracoMeteor,EarthPower,Protect|Modest|||||50|]Charizard||CharizarditeY|Blaze|HeatWave,SolarBeam,WeatherBall,Protect|Modest||M|||50|
+|
+|t:|1798731697
+|teamsize|p1|4
+|teamsize|p2|4
+|start
+|switch|p1a: Kingambit|Kingambit, L50, M|100/100
+|switch|p1b: Farigiraf|Farigiraf, L50, M|100/100
+|switch|p2a: Sneasler|Sneasler, L50, M|100/100
+|switch|p2b: Regidrago|Regidrago, L50|100/100
+|turn|1
+|
+|t:|1798731716
+|move|p1a: Kingambit|Sucker Punch|p2b: Regidrago
+|-damage|p2b: Regidrago|43/100
+|-damage|p1a: Kingambit|90/100|[from] item: Life Orb
+|move|p2a: Sneasler|Close Combat|p1b: Farigiraf
+|-damage|p1b: Farigiraf|42/100
+|-unboost|p2a: Sneasler|def|1
+|-unboost|p2a: Sneasler|spd|1
+|-enditem|p1b: Farigiraf|Sitrus Berry|[eat]
+|-heal|p1b: Farigiraf|67/100|[from] item: Sitrus Berry
+|-enditem|p2a: Sneasler|White Herb
+|-clearnegativeboost|p2a: Sneasler|[silent]
+|move|p2b: Regidrago|Draco Meteor|p1b: Farigiraf
+|-damage|p1b: Farigiraf|0 fnt
+|-unboost|p2b: Regidrago|spa|2
+|faint|p1b: Farigiraf
+|-damage|p2b: Regidrago|33/100|[from] item: Life Orb
+|
+|upkeep
+|
+|t:|1798731734
+|switch|p1b: Camerupt|Camerupt, L50, M|100/100
+|turn|2
+|
+|t:|1798731772
+|switch|p2b: Charizard|Charizard, L50, M|100/100
+|detailschange|p1b: Camerupt|Camerupt-Mega, L50, M
+|-mega|p1b: Camerupt|Camerupt|Cameruptite
+|move|p1a: Kingambit|Protect|p1a: Kingambit
+|-singleturn|p1a: Kingambit|Protect
+|move|p2a: Sneasler|Close Combat|p1a: Kingambit
+|-activate|p1a: Kingambit|move: Protect
+|move|p1b: Camerupt|Earth Power|p2a: Sneasler
+|-supereffective|p2a: Sneasler|1
+|-damage|p2a: Sneasler|0 fnt
+|faint|p2a: Sneasler
+|
+|upkeep
+|
+|t:|1798731784
+|switch|p2a: Regidrago|Regidrago, L50|33/100
+|turn|3
+|
+|t:|1798731816
+|detailschange|p2b: Charizard|Charizard-Mega-Y, L50, M
+|-mega|p2b: Charizard|Charizard|Charizardite Y
+|-weather|SunnyDay|[from] ability: Drought|[of] p2b: Charizard
+|move|p2a: Regidrago|Protect|p2a: Regidrago
+|-singleturn|p2a: Regidrago|Protect
+|move|p1a: Kingambit|Sucker Punch||[still]
+|-fail|p1a: Kingambit
+|move|p2b: Charizard|Weather Ball|p1a: Kingambit
+|-supereffective|p1a: Kingambit|1
+|-damage|p1a: Kingambit|0 fnt
+|faint|p1a: Kingambit
+|move|p1b: Camerupt|Ancient Power|p2b: Charizard
+|-supereffective|p2b: Charizard|2
+|-damage|p2b: Charizard|7/100
+|
+|-weather|SunnyDay|[upkeep]
+|upkeep
+|
+|t:|1798731829
+|switch|p1a: Rillaboom|Rillaboom, L50, F|100/100
+|-fieldstart|move: Grassy Terrain|[from] ability: Grassy Surge|[of] p1a: Rillaboom
+|turn|4
+|
+|t:|1798731855
+|move|p2b: Charizard|Protect|p2b: Charizard
+|-singleturn|p2b: Charizard|Protect
+|move|p1a: Rillaboom|Fake Out|p2b: Charizard
+|-activate|p2b: Charizard|move: Protect
+|move|p2a: Regidrago|Draco Meteor|p1b: Camerupt
+|-damage|p1b: Camerupt|0 fnt
+|-unboost|p2a: Regidrago|spa|2
+|faint|p1b: Camerupt
+|-damage|p2a: Regidrago|24/100|[from] item: Life Orb
+|
+|-weather|SunnyDay|[upkeep]
+|-heal|p2a: Regidrago|30/100|[from] Grassy Terrain
+|upkeep
+|turn|5
+|-message|p1 forfeited.
+|
+|win|p2
+

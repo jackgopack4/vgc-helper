@@ -1,0 +1,211 @@
+|t:|1798729356
+|gametype|doubles
+|player|p1|p1|265|1235
+|player|p2|p2|2|1211
+|gen|9
+|tier|[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)
+|rated|
+|rule|Species Clause: Limit one of each Pokemon
+|rule|Item Clause: Limit 1 of each item
+|clearpoke
+|poke|p1|Regieleki, L50|
+|poke|p1|Meowscarada, L50, F|
+|poke|p1|Blaziken, L50, M|
+|poke|p1|Volcarona, L50, M|
+|poke|p1|Primarina, L50, F|
+|poke|p1|Froslass, L50, F|
+|poke|p2|Registeel, L50|
+|poke|p2|Ninetales-Alola, L50, M|
+|poke|p2|Rillaboom, L50, F|
+|poke|p2|Basculegion, L50, M|
+|poke|p2|Tatsugiri, L50, M|
+|poke|p2|Ceruledge, L50, M|
+|teampreview|4
+|showteam|p1|Regieleki||LifeOrb|Transistor|Thunderbolt,VoltSwitch,Electroweb,Protect|Modest|||||50|]Meowscarada||ChoiceBand|Protean|FlowerTrick,KnockOff,SuckerPunch,TripleAxel|Jolly||F|||50|]Blaziken||Blazikenite|SpeedBoost|CloseCombat,FlareBlitz,RockSlide,Protect|Adamant||M|||50|]Volcarona||FocusSash|FlameBody|Overheat,RagePowder,StruggleBug,Protect|Modest||M|||50|]Primarina||AssaultVest|LiquidVoice|HyperVoice,Moonblast,DazzlingGleam,HydroCannon|Modest||F|||50|]Froslass||Froslassite|CursedBody|Blizzard,ShadowBall,AuroraVeil,Protect|Modest||F|||50|
+|showteam|p2|Registeel||Leftovers|ClearBody|BodyPress,IronDefense,Thunderbolt,Protect|Bold|||||50|]Ninetales-Alola||LightClay|SnowWarning|Blizzard,Encore,AuroraVeil,Protect|Timid||M|||50|]Rillaboom||AssaultVest|GrassySurge|FakeOut,WoodHammer,GrassyGlide,HighHorsepower|Adamant||F|||50|]Basculegion||ChoiceScarf|Adaptability|WaveCrash,LastRespects,AquaJet,FlipTurn|Jolly||M|||50|]Tatsugiri||Tatsugirinite|StormDrain|DracoMeteor,MuddyWater,IcyWind,Protect|Timid||M|||50|]Ceruledge||GrassySeed|FlashFire|Protect,SwordsDance,BitterBlade,ShadowSneak|Jolly||M|||50|
+|
+|t:|1798729386
+|teamsize|p1|4
+|teamsize|p2|4
+|start
+|switch|p1a: Meowscarada|Meowscarada, L50, F|100/100
+|switch|p1b: Regieleki|Regieleki, L50|100/100
+|switch|p2a: Ninetales-Alola|Ninetales-Alola, L50, M|100/100
+|switch|p2b: Rillaboom|Rillaboom, L50, F|100/100
+|-weather|Snowscape|[from] ability: Snow Warning|[of] p2a: Ninetales-Alola
+|-fieldstart|move: Grassy Terrain|[from] ability: Grassy Surge|[of] p2b: Rillaboom
+|turn|1
+|
+|t:|1798729403
+|move|p2b: Rillaboom|Fake Out|p1b: Regieleki
+|-damage|p1b: Regieleki|70/100
+|cant|p1b: Regieleki|flinch
+|move|p1a: Meowscarada|Flower Trick|p2a: Ninetales-Alola
+|-start|p1a: Meowscarada|typechange|Grass|[from] ability: Protean
+|-crit|p2a: Ninetales-Alola
+|-damage|p2a: Ninetales-Alola|16/100
+|move|p2a: Ninetales-Alola|Aurora Veil|p2a: Ninetales-Alola
+|-sidestart|p2: p2|move: Aurora Veil
+|
+|-weather|Snowscape|[upkeep]
+|-heal|p1b: Regieleki|76/100|[from] Grassy Terrain
+|-heal|p2a: Ninetales-Alola|22/100|[from] Grassy Terrain
+|upkeep
+|turn|2
+|
+|t:|1798729431
+|switch|p1a: Volcarona|Volcarona, L50, M|100/100
+|switch|p2a: Ceruledge|Ceruledge, L50, M|100/100
+|-enditem|p2a: Ceruledge|Grassy Seed
+|-boost|p2a: Ceruledge|def|1|[from] item: Grassy Seed
+|move|p1b: Regieleki|Volt Switch|p2a: Ceruledge
+|-damage|p2a: Ceruledge|62/100
+|-damage|p1b: Regieleki|66/100|[from] item: Life Orb
+|
+|t:|1798729436
+|switch|p1b: Meowscarada|Meowscarada, L50, F|100/100|[from] Volt Switch
+|move|p2b: Rillaboom|Wood Hammer|p1b: Meowscarada
+|-resisted|p1b: Meowscarada|1
+|-damage|p1b: Meowscarada|37/100
+|-damage|p2b: Rillaboom|84/100|[from] Recoil
+|
+|-weather|Snowscape|[upkeep]
+|-heal|p1b: Meowscarada|43/100|[from] Grassy Terrain
+|-heal|p2a: Ceruledge|68/100|[from] Grassy Terrain
+|-heal|p2b: Rillaboom|90/100|[from] Grassy Terrain
+|upkeep
+|turn|3
+|
+|t:|1798729457
+|move|p1b: Meowscarada|Sucker Punch|p2b: Rillaboom
+|-start|p1b: Meowscarada|typechange|Dark|[from] ability: Protean
+|-damage|p2b: Rillaboom|58/100
+|move|p1a: Volcarona|Overheat|p2b: Rillaboom
+|-supereffective|p2b: Rillaboom|1
+|-damage|p2b: Rillaboom|0 fnt
+|-unboost|p1a: Volcarona|spa|2
+|faint|p2b: Rillaboom
+|move|p2a: Ceruledge|Swords Dance|p2a: Ceruledge
+|-boost|p2a: Ceruledge|atk|2
+|
+|-weather|Snowscape|[upkeep]
+|-heal|p1b: Meowscarada|49/100|[from] Grassy Terrain
+|-heal|p2a: Ceruledge|74/100|[from] Grassy Terrain
+|upkeep
+|
+|t:|1798729470
+|switch|p2b: Tatsugiri|Tatsugiri, L50, M|100/100
+|turn|4
+|
+|t:|1798729488
+|detailschange|p2b: Tatsugiri|Tatsugiri-Curly-Mega, L50, M
+|-mega|p2b: Tatsugiri|Tatsugiri|Tatsugirinite
+|-ability|p2b: Tatsugiri|Special Order|boost
+|-boost|p2b: Tatsugiri|spa|1
+|move|p1b: Meowscarada|Sucker Punch|p2b: Tatsugiri
+|-damage|p2b: Tatsugiri|65/100
+|move|p1a: Volcarona|Struggle Bug|p2a: Ceruledge|[spread] p2a,p2b
+|-resisted|p2a: Ceruledge|2
+|-damage|p2a: Ceruledge|73/100
+|-damage|p2b: Tatsugiri|58/100
+|-unboost|p2a: Ceruledge|spa|1
+|-unboost|p2b: Tatsugiri|spa|1
+|move|p2a: Ceruledge|Bitter Blade|p1b: Meowscarada
+|-damage|p1b: Meowscarada|0 fnt
+|-heal|p2a: Ceruledge|93/100|[from] drain|[of] p1b: Meowscarada
+|faint|p1b: Meowscarada
+|move|p2b: Tatsugiri|Muddy Water|p1a: Volcarona
+|-supereffective|p1a: Volcarona|1
+|-damage|p1a: Volcarona|1/100
+|
+|-weather|Snowscape|[upkeep]
+|-heal|p1a: Volcarona|8/100|[from] Grassy Terrain
+|-heal|p2a: Ceruledge|100/100|[from] Grassy Terrain
+|-heal|p2b: Tatsugiri|64/100|[from] Grassy Terrain
+|upkeep
+|
+|t:|1798729501
+|switch|p1b: Primarina|Primarina, L50, F|100/100
+|turn|5
+|
+|t:|1798729543
+|move|p1a: Volcarona|Protect|p1a: Volcarona
+|-singleturn|p1a: Volcarona|Protect
+|move|p2a: Ceruledge|Swords Dance|p2a: Ceruledge
+|-boost|p2a: Ceruledge|atk|2
+|move|p2b: Tatsugiri|Muddy Water|p1a: Volcarona|[spread] 
+|-activate|p1a: Volcarona|move: Protect
+|-miss|p2b: Tatsugiri|p1b: Primarina
+|move|p1b: Primarina|Hydro Cannon|p2a: Ceruledge
+|-supereffective|p2a: Ceruledge|1
+|-damage|p2a: Ceruledge|0 fnt
+|-mustrecharge|p1b: Primarina
+|faint|p2a: Ceruledge
+|
+|-weather|none
+|-heal|p1a: Volcarona|14/100|[from] Grassy Terrain
+|-heal|p2b: Tatsugiri|70/100|[from] Grassy Terrain
+|-fieldend|move: Grassy Terrain
+|upkeep
+|
+|t:|1798729558
+|switch|p2a: Ninetales-Alola|Ninetales-Alola, L50, M|22/100
+|-weather|Snowscape|[from] ability: Snow Warning|[of] p2a: Ninetales-Alola
+|turn|6
+|
+|t:|1798729581
+|move|p2a: Ninetales-Alola|Encore|p1b: Primarina
+|-start|p1b: Primarina|Encore
+|move|p1a: Volcarona|Overheat|p2a: Ninetales-Alola
+|-supereffective|p2a: Ninetales-Alola|1
+|-damage|p2a: Ninetales-Alola|0 fnt
+|-unboost|p1a: Volcarona|spa|2
+|faint|p2a: Ninetales-Alola
+|move|p2b: Tatsugiri|Muddy Water|p1b: Primarina|[spread] p1b
+|-miss|p2b: Tatsugiri|p1a: Volcarona
+|-resisted|p1b: Primarina|1
+|-damage|p1b: Primarina|91/100
+|-unboost|p1b: Primarina|accuracy|1
+|cant|p1b: Primarina|recharge
+|
+|-weather|Snowscape|[upkeep]
+|upkeep
+|turn|7
+|
+|t:|1798729596
+|switch|p1b: Regieleki|Regieleki, L50|66/100
+|move|p1a: Volcarona|Struggle Bug|p2b: Tatsugiri
+|-damage|p2b: Tatsugiri|64/100
+|-unboost|p2b: Tatsugiri|spa|1
+|move|p2b: Tatsugiri|Muddy Water|p1b: Regieleki|[spread] p1b
+|-miss|p2b: Tatsugiri|p1a: Volcarona
+|-damage|p1b: Regieleki|26/100
+|
+|-weather|Snowscape|[upkeep]
+|upkeep
+|turn|8
+|
+|t:|1798729608
+|move|p1b: Regieleki|Protect|p1b: Regieleki
+|-singleturn|p1b: Regieleki|Protect
+|move|p1a: Volcarona|Protect|p1a: Volcarona
+|-singleturn|p1a: Volcarona|Protect
+|move|p2b: Tatsugiri|Muddy Water|p1a: Volcarona|[spread] 
+|-activate|p1a: Volcarona|move: Protect
+|-activate|p1b: Regieleki|move: Protect
+|
+|-weather|Snowscape|[upkeep]
+|-sideend|p2: p2|move: Aurora Veil
+|upkeep
+|turn|9
+|
+|t:|1798729613
+|move|p1b: Regieleki|Thunderbolt|p2b: Tatsugiri
+|-damage|p2b: Tatsugiri|1/100
+|-damage|p1b: Regieleki|17/100|[from] item: Life Orb
+|move|p1a: Volcarona|Struggle Bug|p2b: Tatsugiri
+|-damage|p2b: Tatsugiri|0 fnt
+|faint|p2b: Tatsugiri
+|
+|win|p1
+

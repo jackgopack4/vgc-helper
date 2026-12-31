@@ -1,0 +1,57 @@
+|t:|1798733045
+|gametype|doubles
+|player|p1|p1|pokemonrangerf|1171
+|player|p2|p2|266|1171
+|gen|9
+|tier|[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)
+|rated|
+|rule|Species Clause: Limit one of each Pokemon
+|rule|Item Clause: Limit 1 of each item
+|clearpoke
+|poke|p1|Charizard, L50, M|
+|poke|p1|Venusaur, L50, M|
+|poke|p1|Heatran, L50, F|
+|poke|p1|Garchomp, L50, F|
+|poke|p1|Incineroar, L50, F|
+|poke|p1|Annihilape, L50, F|
+|poke|p2|Salamence, L50, M|
+|poke|p2|Charizard, L50, M|
+|poke|p2|Sneasler, L50, M|
+|poke|p2|Rillaboom, L50, F|
+|poke|p2|Kingambit, L50, M|
+|poke|p2|Primarina, L50, F|
+|teampreview|4
+|showteam|p1|Charizard||CharizarditeY|Blaze|Overheat,HeatWave,Protect,ScorchingSands|Modest||M|||50|]Venusaur||FocusSash|Chlorophyll|LeafStorm,SleepPowder,SludgeBomb,Protect|Timid||M|||50|]Heatran||Leftovers|FlashFire|HeatWave,EarthPower,Protect,FlashCannon|Modest||F|||50|]Garchomp||LifeOrb|RoughSkin|Earthquake,StompingTantrum,ScaleShot,Protect|Jolly||F|||50|]Incineroar||RockyHelmet|Intimidate|FakeOut,PartingShot,FlareBlitz,DarkestLariat|Adamant||F|||50|]Annihilape||SitrusBerry|Defiant|RageFist,Protect,DrainPunch,BulkUp|Jolly||F|||50|
+|showteam|p2|Salamence||Salamencite|Intimidate|Protect,Tailwind,HyperVoice,DracoMeteor|Timid||M|||50|]Charizard||CharizarditeY|Blaze|Protect,HeatWave,WeatherBall,AncientPower|Modest||M|||50|]Sneasler||GrassySeed|Unburden|FakeOut,CloseCombat,GunkShot,RockTomb|Adamant||M|||50|]Rillaboom||AssaultVest|GrassySurge|FakeOut,GrassyGlide,WoodHammer,Uturn|Adamant||F|||50|]Kingambit||LifeOrb|Defiant|Protect,KowtowCleave,SuckerPunch,IronHead|Adamant||M|||50|]Primarina||RockyHelmet|LiquidVoice|HyperVoice,Moonblast,CalmMind,Protect|Modest||F|||50|
+|
+|t:|1798733104
+|teamsize|p1|4
+|teamsize|p2|4
+|start
+|switch|p1a: Charizard|Charizard, L50, M|100/100
+|switch|p1b: Heatran|Heatran, L50, F|100/100
+|switch|p2a: Salamence|Salamence, L50, M|100/100
+|switch|p2b: Sneasler|Sneasler, L50, M|100/100
+|-ability|p2a: Salamence|Intimidate|boost
+|-unboost|p1a: Charizard|atk|1
+|-unboost|p1b: Heatran|atk|1
+|turn|1
+|
+|t:|1798733135
+|switch|p2a: Primarina|Primarina, L50, F|100/100
+|detailschange|p1a: Charizard|Charizard-Mega-Y, L50, M
+|-mega|p1a: Charizard|Charizard|Charizardite Y
+|-weather|SunnyDay|[from] ability: Drought|[of] p1a: Charizard
+|move|p1b: Heatran|Protect|p1b: Heatran
+|-singleturn|p1b: Heatran|Protect
+|move|p2b: Sneasler|Rock Tomb|p1a: Charizard
+|-supereffective|p1a: Charizard|2
+|-damage|p1a: Charizard|0 fnt
+|faint|p1a: Charizard
+|
+|-weather|SunnyDay|[upkeep]
+|upkeep
+|-message|p1 forfeited the series.
+|
+|win|p2
+

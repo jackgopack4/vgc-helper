@@ -1,0 +1,155 @@
+|t:|1798724320
+|gametype|doubles
+|player|p1|p1|102|1175
+|player|p2|p2|ethan|1024
+|gen|9
+|tier|[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)
+|rated|
+|rule|Species Clause: Limit one of each Pokemon
+|rule|Item Clause: Limit 1 of each item
+|clearpoke
+|poke|p1|Indeedee-F, L50, F|
+|poke|p1|Gardevoir, L50, M|
+|poke|p1|Torkoal, L50, M|
+|poke|p1|Rhyperior, L50, F|
+|poke|p1|Arboliva, L50, F|
+|poke|p1|Araquanid, L50, F|
+|poke|p2|Floette-Eternal, L50, F|
+|poke|p2|Incineroar, L50, F|
+|poke|p2|Rillaboom, L50, F|
+|poke|p2|Garchomp, L50, M|
+|poke|p2|Basculegion, L50, M|
+|poke|p2|Sneasler, L50, M|
+|teampreview|4
+|showteam|p1|Indeedee-F||EjectButton|PsychicSurge|Psychic,FollowMe,HelpingHand,TrickRoom|Relaxed||F|||50|]Gardevoir||Gardevoirite|Synchronize|Protect,ExpandingForce,HyperVoice,TrickRoom|Modest||M|||50|]Torkoal||ChoiceSpecs|Drought|Eruption,EarthPower,Flamethrower,ClearSmog|Quiet||M|||50|]Rhyperior||LifeOrb|LightningRod|Protect,HighHorsepower,RockSlide,ThunderPunch|Brave||F|||50|]Arboliva||SitrusBerry|Harvest|Protect,GigaDrain,LeechSeed,PollenPuff|Calm||F|||50|]Araquanid||MysticWater|WaterBubble|WideGuard,Liquidation,LeechLife,Soak|Brave||F|||50|
+|showteam|p2|Floette-Eternal||Floettite|FlowerVeil|CalmMind,Protect,DrainingKiss,DazzlingGleam|Modest||F|||50|]Incineroar||SitrusBerry|Intimidate|FakeOut,PartingShot,DarkestLariat,FlareBlitz|Careful||F|||50|]Rillaboom||AssaultVest|GrassySurge|FakeOut,WoodHammer,GrassyGlide,HighHorsepower|Adamant||F|||50|]Garchomp||GarchompiteZ|RoughSkin|Protect,EarthPower,PowerGem,DragonPulse|Modest||M|||50|]Basculegion||ChoiceScarf|Adaptability|FlipTurn,WaveCrash,AquaJet,LastRespects|Jolly||M|||50|]Sneasler||WhiteHerb|Unburden|FakeOut,Protect,CloseCombat,GunkShot|Adamant||M|||50|
+|
+|t:|1798724351
+|teamsize|p1|4
+|teamsize|p2|4
+|start
+|switch|p1a: Indeedee-F|Indeedee-F, L50, F|100/100
+|switch|p1b: Gardevoir|Gardevoir, L50, M|100/100
+|switch|p2a: Incineroar|Incineroar, L50, F|100/100
+|switch|p2b: Floette-Eternal|Floette-Eternal, L50, F|100/100
+|-fieldstart|move: Psychic Terrain|[from] ability: Psychic Surge|[of] p1a: Indeedee-F
+|-ability|p2a: Incineroar|Intimidate|boost
+|-unboost|p1a: Indeedee-F|atk|1
+|-unboost|p1b: Gardevoir|atk|1
+|turn|1
+|
+|t:|1798724399
+|detailschange|p2b: Floette-Eternal|Floette-Mega, L50, F
+|-mega|p2b: Floette-Eternal|Floette|Floettite
+|-ability|p2b: Floette-Eternal|Fairy Aura
+|detailschange|p1b: Gardevoir|Gardevoir-Mega, L50, M
+|-mega|p1b: Gardevoir|Gardevoir|Gardevoirite
+|move|p1a: Indeedee-F|Follow Me|p1a: Indeedee-F
+|-singleturn|p1a: Indeedee-F|move: Follow Me
+|move|p2b: Floette-Eternal|Calm Mind|p2b: Floette-Eternal
+|-boost|p2b: Floette-Eternal|spa|1
+|-boost|p2b: Floette-Eternal|spd|1
+|move|p2a: Incineroar|Flare Blitz|p1a: Indeedee-F
+|-damage|p1a: Indeedee-F|57/100
+|-damage|p2a: Incineroar|87/100|[from] Recoil
+|-enditem|p1a: Indeedee-F|Eject Button
+|
+|t:|1798724411
+|switch|p1a: Araquanid|Araquanid, L50, F|100/100
+|move|p1b: Gardevoir|Trick Room|p1b: Gardevoir
+|-fieldstart|move: Trick Room|[of] p1b: Gardevoir
+|
+|upkeep
+|turn|2
+|
+|t:|1798724444
+|switch|p2a: Rillaboom|Rillaboom, L50, F|100/100
+|-fieldstart|move: Grassy Terrain|[from] ability: Grassy Surge|[of] p2a: Rillaboom
+|move|p2b: Floette-Eternal|Protect|p2b: Floette-Eternal
+|-singleturn|p2b: Floette-Eternal|Protect
+|move|p1a: Araquanid|Liquidation|p2b: Floette-Eternal
+|-activate|p2b: Floette-Eternal|move: Protect
+|move|p1b: Gardevoir|Hyper Voice|p2b: Floette-Eternal|[spread] p2a
+|-activate|p2b: Floette-Eternal|move: Protect
+|-damage|p2a: Rillaboom|54/100
+|
+|-heal|p2a: Rillaboom|60/100|[from] Grassy Terrain
+|upkeep
+|turn|3
+|
+|t:|1798724488
+|switch|p1b: Indeedee-F|Indeedee-F, L50, F|57/100
+|-fieldstart|move: Psychic Terrain|[from] ability: Psychic Surge|[of] p1b: Indeedee-F
+|move|p1a: Araquanid|Liquidation|p2b: Floette-Eternal
+|-damage|p2b: Floette-Eternal|24/100
+|move|p2a: Rillaboom|Wood Hammer|p1a: Araquanid
+|-crit|p1a: Araquanid
+|-damage|p1a: Araquanid|0 fnt
+|faint|p1a: Araquanid
+|-damage|p2a: Rillaboom|32/100|[from] Recoil
+|move|p2b: Floette-Eternal|Dazzling Gleam|p1b: Indeedee-F
+|-damage|p1b: Indeedee-F|0 fnt
+|faint|p1b: Indeedee-F
+|
+|upkeep
+|
+|t:|1798724502
+|switch|p1a: Arboliva|Arboliva, L50, F|100/100
+|switch|p1b: Gardevoir|Gardevoir-Mega, L50, M|100/100
+|turn|4
+|
+|t:|1798724522
+|move|p2b: Floette-Eternal|Protect|p2b: Floette-Eternal
+|-singleturn|p2b: Floette-Eternal|Protect
+|move|p1a: Arboliva|Pollen Puff|p2a: Rillaboom
+|-supereffective|p2a: Rillaboom|1
+|-damage|p2a: Rillaboom|0 fnt
+|faint|p2a: Rillaboom
+|move|p1b: Gardevoir|Hyper Voice|p2b: Floette-Eternal
+|-activate|p2b: Floette-Eternal|move: Protect
+|
+|upkeep
+|
+|t:|1798724540
+|switch|p2a: Sneasler|Sneasler, L50, M|100/100
+|turn|5
+|
+|t:|1798724555
+|switch|p2b: Incineroar|Incineroar, L50, F|87/100
+|-ability|p2b: Incineroar|Intimidate|boost
+|-unboost|p1a: Arboliva|atk|1
+|-unboost|p1b: Gardevoir|atk|1
+|move|p2a: Sneasler|Protect|p2a: Sneasler
+|-singleturn|p2a: Sneasler|Protect
+|move|p1a: Arboliva|Leech Seed|p2a: Sneasler
+|-activate|p2a: Sneasler|move: Protect
+|move|p1b: Gardevoir|Hyper Voice|p2b: Incineroar|[spread] p2b
+|-activate|p2a: Sneasler|move: Protect
+|-damage|p2b: Incineroar|53/100
+|
+|-fieldend|move: Trick Room
+|upkeep
+|turn|6
+|
+|t:|1798724587
+|move|p2a: Sneasler|Gunk Shot|p1b: Gardevoir
+|-supereffective|p1b: Gardevoir|1
+|-damage|p1b: Gardevoir|0 fnt
+|faint|p1b: Gardevoir
+|move|p2b: Incineroar|Flare Blitz|p1a: Arboliva
+|-supereffective|p1a: Arboliva|1
+|-damage|p1a: Arboliva|22/100
+|-enditem|p1a: Arboliva|Sitrus Berry|[eat]
+|-heal|p1a: Arboliva|47/100|[from] item: Sitrus Berry
+|-damage|p2b: Incineroar|29/100|[from] Recoil
+|-enditem|p2b: Incineroar|Sitrus Berry|[eat]
+|-heal|p2b: Incineroar|54/100|[from] item: Sitrus Berry
+|move|p1a: Arboliva|Pollen Puff|p1: Gardevoir|[notarget]
+|-fail|p1a: Arboliva
+|
+|upkeep
+|turn|7
+|-message|p1 forfeited.
+|
+|win|p2
+

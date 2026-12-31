@@ -1,0 +1,260 @@
+|t:|1798731631
+|gametype|doubles
+|player|p1|p1|1|1138
+|player|p2|p2|1|1222
+|gen|9
+|tier|[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)
+|rated|
+|rule|Species Clause: Limit one of each Pokemon
+|rule|Item Clause: Limit 1 of each item
+|clearpoke
+|poke|p1|Sneasler, L50, F|
+|poke|p1|Kingambit, L50, F|
+|poke|p1|Rillaboom, L50, M|
+|poke|p1|Floette-Eternal, L50, F|
+|poke|p1|Raichu, L50, F|
+|poke|p1|Dragapult, L50, F|
+|poke|p2|Raichu, L50, F|
+|poke|p2|Floette-Eternal, L50, F|
+|poke|p2|Rillaboom, L50, F|
+|poke|p2|Incineroar, L50, M|
+|poke|p2|Volcarona, L50, M|
+|poke|p2|Basculegion, L50, M|
+|teampreview|4
+|showteam|p1|Sneasler||WhiteHerb|Unburden|CloseCombat,DireClaw,FakeOut,Protect|Adamant||F|||50|]Kingambit||LifeOrb|Defiant|KowtowCleave,SwordsDance,SuckerPunch,Protect|Adamant||F|||50|]Rillaboom||AssaultVest|GrassySurge|WoodHammer,GrassyGlide,HighHorsepower,FakeOut|Adamant||M|||50|]Floette-Eternal||Floettite|FlowerVeil|Protect,DazzlingGleam,DrainingKiss,CalmMind|Modest||F|||50|]Raichu||RaichuniteY|LightningRod|ZapCannon,FocusBlast,FakeOut,Protect|Timid||F|||50|]Dragapult||ChoiceSpecs|ClearBody|DracoMeteor,ShadowBall,Uturn,DragonPulse|Timid||F|||50|
+|showteam|p2|Raichu||RaichuniteY|LightningRod|Protect,FakeOut,ZapCannon,FocusBlast|Timid||F|||50|]Floette-Eternal||Floettite|FlowerVeil|Protect,Moonblast,DazzlingGleam,CalmMind|Modest||F|||50|]Rillaboom||AssaultVest|GrassySurge|FakeOut,WoodHammer,GrassyGlide,HighHorsepower|Adamant||F|||50|]Incineroar||SitrusBerry|Intimidate|FakeOut,FlareBlitz,ThroatChop,PartingShot|Impish||M|||50|]Volcarona||Leftovers|FlameBody|Protect,QuiverDance,HeatWave,StruggleBug|Timid||M|||50|]Basculegion||ChoiceScarf|Adaptability|WaveCrash,LastRespects,FlipTurn,AquaJet|Jolly||M|||50|
+|
+|t:|1798731715
+|teamsize|p1|4
+|teamsize|p2|4
+|start
+|switch|p1a: Sneasler|Sneasler, L50, F|100/100
+|switch|p1b: Dragapult|Dragapult, L50, F|100/100
+|switch|p2a: Raichu|Raichu, L50, F|100/100
+|switch|p2b: Volcarona|Volcarona, L50, M|100/100
+|turn|1
+|
+|t:|1798731751
+|switch|p1a: Raichu|Raichu, L50, F|100/100
+|detailschange|p2a: Raichu|Raichu-Mega-Y, L50, F
+|-mega|p2a: Raichu|Raichu|Raichunite Y
+|move|p2a: Raichu|Fake Out|p1a: Raichu
+|-damage|p1a: Raichu|88/100
+|move|p1b: Dragapult|Draco Meteor|p2b: Volcarona
+|-damage|p2b: Volcarona|28/100
+|-unboost|p1b: Dragapult|spa|2
+|move|p2b: Volcarona|Quiver Dance|p2b: Volcarona
+|-boost|p2b: Volcarona|spa|1
+|-boost|p2b: Volcarona|spd|1
+|-boost|p2b: Volcarona|spe|1
+|
+|-heal|p2b: Volcarona|34/100|[from] item: Leftovers
+|upkeep
+|turn|2
+|
+|t:|1798731780
+|switch|p1b: Rillaboom|Rillaboom, L50, M|100/100
+|-fieldstart|move: Grassy Terrain|[from] ability: Grassy Surge|[of] p1b: Rillaboom
+|switch|p2a: Rillaboom|Rillaboom, L50, F|100/100
+|move|p2b: Volcarona|Protect|p2b: Volcarona
+|-singleturn|p2b: Volcarona|Protect
+|move|p1a: Raichu|Fake Out|p2b: Volcarona
+|-activate|p2b: Volcarona|move: Protect
+|
+|-heal|p2b: Volcarona|40/100|[from] Grassy Terrain
+|-heal|p2b: Volcarona|46/100|[from] item: Leftovers
+|-heal|p1a: Raichu|94/100|[from] Grassy Terrain
+|upkeep
+|turn|3
+|
+|t:|1798731812
+|detailschange|p1a: Raichu|Raichu-Mega-Y, L50, F
+|-mega|p1a: Raichu|Raichu|Raichunite Y
+|move|p1b: Rillaboom|Fake Out|p2b: Volcarona
+|-damage|p2b: Volcarona|31/100
+|move|p2a: Rillaboom|Fake Out|p1a: Raichu
+|-damage|p1a: Raichu|75/100
+|cant|p2b: Volcarona|flinch
+|cant|p1a: Raichu|flinch
+|
+|-heal|p2b: Volcarona|38/100|[from] Grassy Terrain
+|-heal|p2b: Volcarona|44/100|[from] item: Leftovers
+|-heal|p1a: Raichu|81/100|[from] Grassy Terrain
+|upkeep
+|turn|4
+|
+|t:|1798731855
+|switch|p1b: Sneasler|Sneasler, L50, F|100/100
+|move|p1a: Raichu|Protect|p1a: Raichu
+|-singleturn|p1a: Raichu|Protect
+|move|p2a: Rillaboom|Grassy Glide|p1a: Raichu
+|-activate|p1a: Raichu|move: Protect
+|move|p2b: Volcarona|Heat Wave|p1a: Raichu|[spread] p1b
+|-activate|p1a: Raichu|move: Protect
+|-damage|p1b: Sneasler|35/100
+|
+|-heal|p2b: Volcarona|50/100g|[from] Grassy Terrain
+|-heal|p2b: Volcarona|56/100|[from] item: Leftovers
+|-heal|p1a: Raichu|87/100|[from] Grassy Terrain
+|-heal|p1b: Sneasler|41/100|[from] Grassy Terrain
+|upkeep
+|turn|5
+|
+|t:|1798731907
+|switch|p2a: Basculegion|Basculegion, L50, M|100/100
+|move|p2b: Volcarona|Protect|p2b: Volcarona
+|-singleturn|p2b: Volcarona|Protect
+|move|p1b: Sneasler|Fake Out|p2a: Basculegion
+|-immune|p2a: Basculegion
+|move|p1a: Raichu|Zap Cannon|p2b: Volcarona
+|-activate|p2b: Volcarona|move: Protect
+|
+|-heal|p2b: Volcarona|63/100|[from] Grassy Terrain
+|-heal|p2b: Volcarona|69/100|[from] item: Leftovers
+|-heal|p1a: Raichu|93/100|[from] Grassy Terrain
+|-heal|p1b: Sneasler|47/100|[from] Grassy Terrain
+|upkeep
+|turn|6
+|
+|t:|1798731934
+|switch|p1b: Dragapult|Dragapult, L50, F|100/100
+|move|p1a: Raichu|Protect|p1a: Raichu
+|-singleturn|p1a: Raichu|Protect
+|move|p2b: Volcarona|Heat Wave|p1b: Dragapult|[spread] p1b
+|-activate|p1a: Raichu|move: Protect
+|-resisted|p1b: Dragapult|1
+|-damage|p1b: Dragapult|65/100
+|move|p2a: Basculegion|Flip Turn|p1a: Raichu
+|-activate|p1a: Raichu|move: Protect
+|
+|-heal|p2b: Volcarona|75/100|[from] Grassy Terrain
+|-heal|p2b: Volcarona|81/100|[from] item: Leftovers
+|-heal|p1b: Dragapult|71/100|[from] Grassy Terrain
+|-heal|p1a: Raichu|100/100|[from] Grassy Terrain
+|-fieldend|move: Grassy Terrain
+|upkeep
+|turn|7
+|
+|t:|1798731975
+|move|p2b: Volcarona|Heat Wave|p1b: Dragapult|[spread] p1a,p1b
+|-resisted|p1b: Dragapult|1
+|-damage|p1a: Raichu|40/100
+|-damage|p1b: Dragapult|40/100
+|move|p2a: Basculegion|Flip Turn|p1a: Raichu
+|-damage|p1a: Raichu|0 fnt
+|faint|p1a: Raichu
+|
+|t:|1798731984
+|switch|p2a: Rillaboom|Rillaboom, L50, F|100/100|[from] Flip Turn
+|-fieldstart|move: Grassy Terrain|[from] ability: Grassy Surge|[of] p2a: Rillaboom
+|move|p1b: Dragapult|U-turn|p2a: Rillaboom
+|-supereffective|p2a: Rillaboom|1
+|-damage|p2a: Rillaboom|68/100
+|
+|t:|1798731990
+|switch|p1b: Rillaboom|Rillaboom, L50, M|100/100|[from] U-turn
+|
+|-heal|p2b: Volcarona|88/100|[from] Grassy Terrain
+|-heal|p2b: Volcarona|94/100|[from] item: Leftovers
+|-heal|p2a: Rillaboom|73/100|[from] Grassy Terrain
+|upkeep
+|
+|t:|1798731996
+|switch|p1a: Sneasler|Sneasler, L50, F|47/100
+|turn|8
+|
+|t:|1798732024
+|move|p1b: Rillaboom|Fake Out|p2b: Volcarona
+|-damage|p2b: Volcarona|78/100
+|-status|p1b: Rillaboom|brn|[from] ability: Flame Body|[of] p2b: Volcarona
+|move|p2a: Rillaboom|Fake Out|p1b: Rillaboom
+|-crit|p1b: Rillaboom
+|-damage|p1b: Rillaboom|78/100 brn
+|cant|p2b: Volcarona|flinch
+|move|p1a: Sneasler|Close Combat|p2a: Rillaboom
+|-damage|p2a: Rillaboom|8/100
+|-unboost|p1a: Sneasler|def|1
+|-unboost|p1a: Sneasler|spd|1
+|-enditem|p1a: Sneasler|White Herb
+|-clearnegativeboost|p1a: Sneasler|[silent]
+|
+|-heal|p1a: Sneasler|52/100|[from] Grassy Terrain
+|-heal|p2b: Volcarona|84/100|[from] Grassy Terrain
+|-heal|p2b: Volcarona|91/100|[from] item: Leftovers
+|-heal|p1b: Rillaboom|84/100 brn|[from] Grassy Terrain
+|-heal|p2a: Rillaboom|14/100|[from] Grassy Terrain
+|-damage|p1b: Rillaboom|78/100 brn|[from] brn
+|upkeep
+|turn|9
+|
+|t:|1798732052
+|move|p2a: Rillaboom|Grassy Glide|p1a: Sneasler
+|-resisted|p1a: Sneasler|1
+|-damage|p1a: Sneasler|22/100
+|move|p1a: Sneasler|Dire Claw|p2b: Volcarona
+|-damage|p2b: Volcarona|39/100
+|-status|p2b: Volcarona|slp
+|cant|p2b: Volcarona|slp
+|move|p1b: Rillaboom|Wood Hammer|p2a: Rillaboom
+|-resisted|p2a: Rillaboom|1
+|-damage|p2a: Rillaboom|0 fnt
+|faint|p2a: Rillaboom
+|-damage|p1b: Rillaboom|73/100 brn|[from] Recoil
+|
+|-heal|p1a: Sneasler|28/100|[from] Grassy Terrain
+|-heal|p2b: Volcarona|45/100 slp|[from] Grassy Terrain
+|-heal|p2b: Volcarona|52/100 slp|[from] item: Leftovers
+|-heal|p1b: Rillaboom|79/100 brn|[from] Grassy Terrain
+|-damage|p1b: Rillaboom|73/100 brn|[from] brn
+|upkeep
+|
+|t:|1798732075
+|switch|p2a: Raichu|Raichu-Mega-Y, L50, F|100/100
+|turn|10
+|
+|t:|1798732105
+|move|p2a: Raichu|Fake Out|p1a: Sneasler
+|-damage|p1a: Sneasler|13/100
+|cant|p1a: Sneasler|flinch
+|cant|p2b: Volcarona|slp
+|move|p1b: Rillaboom|Wood Hammer|p2a: Raichu
+|-damage|p2a: Raichu|33/100
+|-damage|p1b: Rillaboom|56/100 brn|[from] Recoil
+|
+|-heal|p1a: Sneasler|19/100|[from] Grassy Terrain
+|-heal|p2b: Volcarona|58/100 slp|[from] Grassy Terrain
+|-heal|p2b: Volcarona|64/100 slp|[from] item: Leftovers
+|-heal|p2a: Raichu|39/100|[from] Grassy Terrain
+|-heal|p1b: Rillaboom|61/100 brn|[from] Grassy Terrain
+|-damage|p1b: Rillaboom|56/100 brn|[from] brn
+|upkeep
+|turn|11
+|
+|t:|1798732148
+|switch|p1b: Dragapult|Dragapult, L50, F|40/100
+|move|p1a: Sneasler|Dire Claw|p2a: Raichu
+|-crit|p2a: Raichu
+|-damage|p2a: Raichu|0 fnt
+|faint|p2a: Raichu
+|-curestatus|p2b: Volcarona|slp|[msg]
+|move|p2b: Volcarona|Heat Wave|p1b: Dragapult|[spread] p1a,p1b
+|-resisted|p1b: Dragapult|1
+|-damage|p1a: Sneasler|0 fnt
+|-damage|p1b: Dragapult|8/100
+|faint|p1a: Sneasler
+|
+|-heal|p2b: Volcarona|70/100|[from] Grassy Terrain
+|-heal|p2b: Volcarona|77/100|[from] item: Leftovers
+|-heal|p1b: Dragapult|14/100|[from] Grassy Terrain
+|-fieldend|move: Grassy Terrain
+|upkeep
+|
+|t:|1798732163
+|switch|p2a: Basculegion|Basculegion, L50, M|100/100
+|switch|p1a: Rillaboom|Rillaboom, L50, M|56/100 brn
+|-fieldstart|move: Grassy Terrain|[from] ability: Grassy Surge|[of] p1a: Rillaboom
+|turn|12
+|-message|p1 forfeited.
+|
+|win|p2
+

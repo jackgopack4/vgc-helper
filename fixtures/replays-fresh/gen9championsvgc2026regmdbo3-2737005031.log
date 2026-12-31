@@ -1,0 +1,218 @@
+|t:|1798732153
+|gametype|doubles
+|player|p1|p1|265|1000
+|player|p2|p2|alder|1000
+|gen|9
+|tier|[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)
+|rated|
+|rule|Species Clause: Limit one of each Pokemon
+|rule|Item Clause: Limit 1 of each item
+|clearpoke
+|poke|p1|Lucario, L50, M|
+|poke|p1|Sneasler, L50, F|
+|poke|p1|Whimsicott, L50, F|
+|poke|p1|Sinistcha, L50|
+|poke|p1|Rillaboom, L50, F|
+|poke|p1|Ceruledge, L50, M|
+|poke|p2|Floette-Eternal, L50, F|
+|poke|p2|Sneasler, L50, M|
+|poke|p2|Incineroar, L50, F|
+|poke|p2|Sinistcha, L50|
+|poke|p2|Kingambit, L50, M|
+|poke|p2|Basculegion, L50, M|
+|teampreview|4
+|showteam|p1|Lucario||Lucarionite|InnerFocus|BulkUp,DrainPunch,IcePunch,BulletPunch|Jolly||M|||50|]Sneasler||MentalHerb|Unburden|DireClaw,FakeOut,CloseCombat,Coaching|Jolly||F|||50|]Whimsicott||SitrusBerry|Prankster|Encore,Tailwind,DazzlingGleam,ShadowBall|Bold||F|||50|]Sinistcha||KasibBerry|Hospitality|MatchaGotcha,RagePowder,TrickRoom,LifeDew|Bold|||||50|]Rillaboom||MiracleSeed|GrassySurge|GrassyGlide,FakeOut,ScaryFace,WoodHammer|Adamant||F|||50|]Ceruledge||FocusSash|WeakArmor|BitterBlade,BulkUp,ShadowClaw,Protect|Adamant||M|||50|
+|showteam|p2|Floette-Eternal||Floettite|FlowerVeil|DrainingKiss,DazzlingGleam,CalmMind,Protect|Modest||F|||50|]Sneasler||FocusSash|Unburden|FakeOut,CloseCombat,DireClaw,Coaching|Jolly||M|||50|]Incineroar||SitrusBerry|Intimidate|FlareBlitz,ThroatChop,FakeOut,PartingShot|Careful||F|||50|]Sinistcha||OccaBerry|Hospitality|MatchaGotcha,RagePowder,TrickRoom,LifeDew|Calm|||||50|]Kingambit||LifeOrb|Defiant|KowtowCleave,Protect,SuckerPunch,IronHead|Adamant||M|||50|]Basculegion||AssaultVest|Adaptability|WaveCrash,LastRespects,AquaJet,FlipTurn|Adamant||M|||50|
+|
+|t:|1798732206
+|teamsize|p1|4
+|teamsize|p2|4
+|start
+|switch|p1a: Ceruledge|Ceruledge, L50, M|100/100
+|switch|p1b: Sneasler|Sneasler, L50, F|100/100
+|switch|p2a: Sneasler|Sneasler, L50, M|100/100
+|switch|p2b: Floette-Eternal|Floette-Eternal, L50, F|100/100
+|turn|1
+|
+|t:|1798732219
+|detailschange|p2b: Floette-Eternal|Floette-Mega, L50, F
+|-mega|p2b: Floette-Eternal|Floette|Floettite
+|-ability|p2b: Floette-Eternal|Fairy Aura
+|move|p2a: Sneasler|Fake Out|p1b: Sneasler
+|-damage|p1b: Sneasler|76/100
+|cant|p1b: Sneasler|flinch
+|move|p2b: Floette-Eternal|Calm Mind|p2b: Floette-Eternal
+|-boost|p2b: Floette-Eternal|spa|1
+|-boost|p2b: Floette-Eternal|spd|1
+|move|p1a: Ceruledge|Bulk Up|p1a: Ceruledge
+|-boost|p1a: Ceruledge|atk|1
+|-boost|p1a: Ceruledge|def|1
+|
+|upkeep
+|turn|2
+|
+|t:|1798732249
+|move|p2b: Floette-Eternal|Protect|p2b: Floette-Eternal
+|-singleturn|p2b: Floette-Eternal|Protect
+|move|p1b: Sneasler|Dire Claw|p2b: Floette-Eternal
+|-activate|p2b: Floette-Eternal|move: Protect
+|move|p2a: Sneasler|Coaching|p2b: Floette-Eternal
+|-boost|p2b: Floette-Eternal|atk|1
+|-boost|p2b: Floette-Eternal|def|1
+|move|p1a: Ceruledge|Bitter Blade|p2a: Sneasler
+|-enditem|p2a: Sneasler|Focus Sash
+|-damage|p2a: Sneasler|1/100
+|
+|upkeep
+|turn|3
+|
+|t:|1798732274
+|move|p1a: Ceruledge|Protect|p1a: Ceruledge
+|-singleturn|p1a: Ceruledge|Protect
+|move|p2a: Sneasler|Coaching|p2b: Floette-Eternal
+|-boost|p2b: Floette-Eternal|atk|1
+|-boost|p2b: Floette-Eternal|def|1
+|move|p1b: Sneasler|Coaching|p1a: Ceruledge
+|-boost|p1a: Ceruledge|atk|1
+|-boost|p1a: Ceruledge|def|1
+|move|p2b: Floette-Eternal|Draining Kiss|p1b: Sneasler
+|-damage|p1b: Sneasler|5/100
+|
+|upkeep
+|turn|4
+|
+|t:|1798732292
+|move|p2a: Sneasler|Coaching|p2b: Floette-Eternal
+|-boost|p2b: Floette-Eternal|atk|1
+|-boost|p2b: Floette-Eternal|def|1
+|move|p1b: Sneasler|Close Combat|p2a: Sneasler
+|-resisted|p2a: Sneasler|1
+|-damage|p2a: Sneasler|0 fnt
+|-unboost|p1b: Sneasler|def|1
+|-unboost|p1b: Sneasler|spd|1
+|faint|p2a: Sneasler
+|move|p2b: Floette-Eternal|Dazzling Gleam|p1a: Ceruledge|[spread] p1a,p1b
+|-resisted|p1a: Ceruledge|1
+|-damage|p1a: Ceruledge|60/100
+|-damage|p1b: Sneasler|0 fnt
+|faint|p1b: Sneasler
+|move|p1a: Ceruledge|Bitter Blade|p2b: Floette-Eternal
+|-damage|p2b: Floette-Eternal|57/100
+|-heal|p1a: Ceruledge|85/100|[from] drain|[of] p2b: Floette-Eternal
+|
+|upkeep
+|
+|t:|1798732309
+|switch|p1b: Rillaboom|Rillaboom, L50, F|100/100
+|switch|p2a: Incineroar|Incineroar, L50, F|100/100
+|-fieldstart|move: Grassy Terrain|[from] ability: Grassy Surge|[of] p1b: Rillaboom
+|-ability|p2a: Incineroar|Intimidate|boost
+|-unboost|p1a: Ceruledge|atk|1
+|-unboost|p1b: Rillaboom|atk|1
+|turn|5
+|
+|t:|1798732328
+|move|p1b: Rillaboom|Fake Out|p2a: Incineroar
+|-damage|p2a: Incineroar|90/100
+|move|p1a: Ceruledge|Bitter Blade|p2b: Floette-Eternal
+|-damage|p2b: Floette-Eternal|27/100
+|-heal|p1a: Ceruledge|100/100|[from] drain|[of] p2b: Floette-Eternal
+|move|p2b: Floette-Eternal|Draining Kiss|p1b: Rillaboom
+|-damage|p1b: Rillaboom|17/100
+|-heal|p2b: Floette-Eternal|88/100|[from] drain|[of] p1b: Rillaboom
+|cant|p2a: Incineroar|flinch
+|
+|-heal|p2b: Floette-Eternal|94/100|[from] Grassy Terrain
+|-heal|p1b: Rillaboom|23/100|[from] Grassy Terrain
+|-heal|p2a: Incineroar|96/100|[from] Grassy Terrain
+|upkeep
+|turn|6
+|
+|t:|1798732348
+|switch|p1b: Sinistcha|Sinistcha, L50|100/100
+|move|p2b: Floette-Eternal|Dazzling Gleam|p1b: Sinistcha|[spread] p1a,p1b
+|-resisted|p1a: Ceruledge|1
+|-damage|p1a: Ceruledge|58/100
+|-damage|p1b: Sinistcha|34/100
+|move|p1a: Ceruledge|Bitter Blade|p2b: Floette-Eternal
+|-damage|p2b: Floette-Eternal|66/100
+|-heal|p1a: Ceruledge|75/100|[from] drain|[of] p2b: Floette-Eternal
+|move|p2a: Incineroar|Parting Shot|p1a: Ceruledge
+|-unboost|p1a: Ceruledge|atk|1
+|-unboost|p1a: Ceruledge|spa|1
+|
+|t:|1798732359
+|switch|p2a: Kingambit|Kingambit, L50, M|100/100|[from] Parting Shot
+|
+|-heal|p1a: Ceruledge|80/100|[from] Grassy Terrain
+|-heal|p2b: Floette-Eternal|72/100|[from] Grassy Terrain
+|-heal|p1b: Sinistcha|40/100|[from] Grassy Terrain
+|upkeep
+|turn|7
+|
+|t:|1798732391
+|move|p2a: Kingambit|Protect|p2a: Kingambit
+|-singleturn|p2a: Kingambit|Protect
+|move|p1a: Ceruledge|Bitter Blade|p2a: Kingambit
+|-activate|p2a: Kingambit|move: Protect
+|move|p2b: Floette-Eternal|Calm Mind|p2b: Floette-Eternal
+|-boost|p2b: Floette-Eternal|spa|1
+|-boost|p2b: Floette-Eternal|spd|1
+|move|p1b: Sinistcha|Matcha Gotcha|p2b: Floette-Eternal|[spread] p2b
+|-activate|p2a: Kingambit|move: Protect
+|-damage|p2b: Floette-Eternal|62/100
+|-heal|p1b: Sinistcha|46/100|[from] drain|[of] p2b: Floette-Eternal
+|
+|-heal|p2b: Floette-Eternal|68/100|[from] Grassy Terrain
+|-heal|p1a: Ceruledge|86/100|[from] Grassy Terrain
+|-heal|p1b: Sinistcha|52/100|[from] Grassy Terrain
+|upkeep
+|turn|8
+|
+|t:|1798732420
+|switch|p2a: Incineroar|Incineroar, L50, F|96/100
+|-ability|p2a: Incineroar|Intimidate|boost
+|-unboost|p1a: Ceruledge|atk|1
+|-unboost|p1b: Sinistcha|atk|1
+|move|p1a: Ceruledge|Bitter Blade|p2a: Incineroar
+|-resisted|p2a: Incineroar|1
+|-damage|p2a: Incineroar|81/100
+|-heal|p1a: Ceruledge|96/100|[from] drain|[of] p2a: Incineroar
+|move|p2b: Floette-Eternal|Dazzling Gleam|p1a: Ceruledge|[spread] p1a,p1b
+|-resisted|p1a: Ceruledge|1
+|-damage|p1a: Ceruledge|41/100
+|-damage|p1b: Sinistcha|0 fnt
+|faint|p1b: Sinistcha
+|
+|-heal|p1a: Ceruledge|47/100|[from] Grassy Terrain
+|-heal|p2b: Floette-Eternal|74/100|[from] Grassy Terrain
+|-heal|p2a: Incineroar|87/100|[from] Grassy Terrain
+|upkeep
+|
+|t:|1798732429
+|switch|p1b: Rillaboom|Rillaboom, L50, F|23/100
+|turn|9
+|
+|t:|1798732447
+|move|p1b: Rillaboom|Fake Out|p2b: Floette-Eternal
+|-damage|p2b: Floette-Eternal|68/100
+|cant|p2b: Floette-Eternal|flinch
+|move|p1a: Ceruledge|Shadow Claw|p2b: Floette-Eternal
+|-damage|p2b: Floette-Eternal|57/100
+|move|p2a: Incineroar|Parting Shot|p1a: Ceruledge
+|-unboost|p1a: Ceruledge|atk|1
+|-unboost|p1a: Ceruledge|spa|1
+|
+|t:|1798732456
+|switch|p2a: Kingambit|Kingambit, L50, M|100/100|[from] Parting Shot
+|
+|-heal|p1a: Ceruledge|53/100|[from] Grassy Terrain
+|-heal|p1b: Rillaboom|29/100|[from] Grassy Terrain
+|-heal|p2b: Floette-Eternal|63/100|[from] Grassy Terrain
+|-fieldend|move: Grassy Terrain
+|upkeep
+|turn|10
+|-message|p1 forfeited the series.
+|
+|win|p2
+

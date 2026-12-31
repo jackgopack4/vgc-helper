@@ -1,0 +1,227 @@
+|t:|1798719675
+|gametype|doubles
+|player|p1|p1|102|1728
+|player|p2|p2|266|1632
+|gen|9
+|tier|[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)
+|rated|
+|rule|Species Clause: Limit one of each Pokemon
+|rule|Item Clause: Limit 1 of each item
+|clearpoke
+|poke|p1|Ninetales-Alola, L50, F|
+|poke|p1|Basculegion, L50, M|
+|poke|p1|Regidrago, L50|
+|poke|p1|Kingambit, L50, F|
+|poke|p1|Ceruledge, L50, M|
+|poke|p1|Staraptor, L50, M|
+|poke|p2|Raichu, L50, M|
+|poke|p2|Primarina, L50, M|
+|poke|p2|Rillaboom, L50, M|
+|poke|p2|Staraptor, L50, F|
+|poke|p2|Farigiraf, L50, F|
+|poke|p2|Heatran, L50, F|
+|teampreview|4
+|showteam|p1|Ninetales-Alola||NeverMeltIce|SnowWarning|Blizzard,FreezeDry,Encore,Protect|Timid||F|||50|]Basculegion||FocusSash|Adaptability|Protect,LastRespects,AquaJet,Liquidation|Jolly||M|||50|]Regidrago||ChoiceScarf|DragonsMaw|DragonEnergy,DracoMeteor,EarthPower,DragonPulse|Timid|||||50|]Kingambit||BlackGlasses|Defiant|SuckerPunch,IronHead,KowtowCleave,Protect|Adamant||F|||50|]Ceruledge||SitrusBerry|FlashFire|AllySwitch,BitterBlade,ShadowSneak,Protect|Adamant||M|||50|]Staraptor||Staraptite|Intimidate|CloseCombat,Tailwind,BraveBird,Protect|Jolly||M|||50|
+|showteam|p2|Raichu||RaichuniteY|LightningRod|ZapCannon,FocusBlast,FakeOut,Protect|Timid||M|||50|]Primarina||LifeOrb|LiquidVoice|HyperVoice,HydroCannon,Moonblast,Protect|Modest||M|||50|]Rillaboom||AssaultVest|GrassySurge|WoodHammer,GrassyGlide,Uturn,FakeOut|Adamant||M|||50|]Staraptor||Staraptite|Intimidate|CloseCombat,BraveBird,Tailwind,Protect|Jolly||F|||50|]Farigiraf||SitrusBerry|ArmorTail|Psychic,TrickRoom,HelpingHand,Protect|Calm||F|||50|]Heatran||ShucaBerry|FlashFire|MagmaStorm,EarthPower,HeatWave,Protect|Modest||F|||50|
+|
+|t:|1798719690
+|teamsize|p1|4
+|teamsize|p2|4
+|start
+|switch|p1a: Regidrago|Regidrago, L50|100/100
+|switch|p1b: Staraptor|Staraptor, L50, M|100/100
+|switch|p2a: Raichu|Raichu, L50, M|100/100
+|switch|p2b: Primarina|Primarina, L50, M|100/100
+|-ability|p1b: Staraptor|Intimidate|boost
+|-unboost|p2a: Raichu|atk|1
+|-unboost|p2b: Primarina|atk|1
+|turn|1
+|
+|t:|1798719701
+|switch|p1a: Ceruledge|Ceruledge, L50, M|100/100
+|detailschange|p2a: Raichu|Raichu-Mega-Y, L50, M
+|-mega|p2a: Raichu|Raichu|Raichunite Y
+|detailschange|p1b: Staraptor|Staraptor-Mega, L50, M
+|-mega|p1b: Staraptor|Staraptor|Staraptite
+|move|p2a: Raichu|Protect|p2a: Raichu
+|-singleturn|p2a: Raichu|Protect
+|move|p1b: Staraptor|Brave Bird|p2b: Primarina
+|-damage|p2b: Primarina|38/100
+|-damage|p1b: Staraptor|80/100|[from] Recoil
+|move|p2b: Primarina|Moonblast|p1a: Ceruledge
+|-resisted|p1a: Ceruledge|1
+|-damage|p1a: Ceruledge|66/100
+|-damage|p2b: Primarina|28/100|[from] item: Life Orb
+|
+|upkeep
+|turn|2
+|
+|t:|1798719712
+|switch|p2b: Farigiraf|Farigiraf, L50, F|100/100
+|move|p1b: Staraptor|Protect|p1b: Staraptor
+|-singleturn|p1b: Staraptor|Protect
+|move|p1a: Ceruledge|Shadow Sneak||[still]
+|cant|p2b: Farigiraf|ability: Armor Tail|Shadow Sneak|[of] p1a: Ceruledge
+|move|p2a: Raichu|Zap Cannon|p1b: Staraptor
+|-activate|p1b: Staraptor|move: Protect
+|
+|upkeep
+|turn|3
+|
+|t:|1798719724
+|move|p2a: Raichu|Zap Cannon|p1b: Staraptor
+|-supereffective|p1b: Staraptor|1
+|-damage|p1b: Staraptor|0 fnt
+|faint|p1b: Staraptor
+|move|p1a: Ceruledge|Bitter Blade|p2a: Raichu
+|-damage|p2a: Raichu|23/100
+|-heal|p1a: Ceruledge|100/100|[from] drain|[of] p2a: Raichu
+|move|p2b: Farigiraf|Trick Room|p2b: Farigiraf
+|-fieldstart|move: Trick Room|[of] p2b: Farigiraf
+|
+|upkeep
+|
+|t:|1798719724
+|switch|p1b: Basculegion|Basculegion, L50, M|100/100
+|turn|4
+|
+|t:|1798719734
+|move|p1b: Basculegion|Protect|p1b: Basculegion
+|-singleturn|p1b: Basculegion|Protect
+|move|p2b: Farigiraf|Psychic|p1b: Basculegion
+|-activate|p1b: Basculegion|move: Protect
+|move|p1a: Ceruledge|Bitter Blade|p2b: Farigiraf
+|-damage|p2b: Farigiraf|51/100
+|move|p2a: Raichu|Zap Cannon|p1b: Basculegion
+|-activate|p1b: Basculegion|move: Protect
+|
+|upkeep
+|turn|5
+|
+|t:|1798719741
+|move|p2b: Farigiraf|Psychic|p1b: Basculegion
+|-damage|p1b: Basculegion|61/100
+|move|p1a: Ceruledge|Bitter Blade|p2a: Raichu
+|-damage|p2a: Raichu|0 fnt
+|faint|p2a: Raichu
+|move|p1b: Basculegion|Liquidation|p2b: Farigiraf
+|-damage|p2b: Farigiraf|3/100
+|-enditem|p2b: Farigiraf|Sitrus Berry|[eat]
+|-heal|p2b: Farigiraf|27/100|[from] item: Sitrus Berry
+|
+|upkeep
+|
+|t:|1798719747
+|switch|p2a: Primarina|Primarina, L50, M|28/100
+|turn|6
+|
+|t:|1798719754
+|move|p1a: Ceruledge|Protect|p1a: Ceruledge
+|-singleturn|p1a: Ceruledge|Protect
+|move|p1b: Basculegion|Protect|p1b: Basculegion
+|-singleturn|p1b: Basculegion|Protect
+|move|p2a: Primarina|Hyper Voice|p1b: Basculegion|[spread] 
+|-activate|p1a: Ceruledge|move: Protect
+|-activate|p1b: Basculegion|move: Protect
+|move|p2b: Farigiraf|Psychic|p1b: Basculegion
+|-activate|p1b: Basculegion|move: Protect
+|
+|upkeep
+|turn|7
+|
+|t:|1798719760
+|switch|p2b: Rillaboom|Rillaboom, L50, M|100/100
+|-fieldstart|move: Grassy Terrain|[from] ability: Grassy Surge|[of] p2b: Rillaboom
+|move|p2a: Primarina|Protect|p2a: Primarina
+|-singleturn|p2a: Primarina|Protect
+|move|p1a: Ceruledge|Ally Switch|p1a: Ceruledge
+|swap|p1a: Ceruledge|1|[from] move: Ally Switch
+|move|p1a: Basculegion|Last Respects|p2a: Primarina
+|-activate|p2a: Primarina|move: Protect
+|
+|-heal|p2a: Primarina|34/100|[from] Grassy Terrain
+|-heal|p1a: Basculegion|67/100|[from] Grassy Terrain
+|-fieldend|move: Trick Room
+|upkeep
+|turn|8
+|
+|t:|1798719765
+|switch|p2a: Farigiraf|Farigiraf, L50, F|27/100
+|move|p1a: Basculegion|Protect|p1a: Basculegion
+|-singleturn|p1a: Basculegion|Protect
+|move|p1b: Ceruledge|Protect|p1b: Ceruledge
+|-singleturn|p1b: Ceruledge|Protect
+|move|p2b: Rillaboom|Grassy Glide|p1a: Basculegion
+|-activate|p1a: Basculegion|move: Protect
+|
+|-heal|p1a: Basculegion|73/100|[from] Grassy Terrain
+|-heal|p2a: Farigiraf|34/100|[from] Grassy Terrain
+|upkeep
+|turn|9
+|
+|t:|1798719771
+|switch|p1a: Regidrago|Regidrago, L50|100/100
+|move|p2b: Rillaboom|Grassy Glide|p1a: Regidrago
+|-resisted|p1a: Regidrago|1
+|-damage|p1a: Regidrago|76/100
+|move|p1b: Ceruledge|Bitter Blade|p2a: Farigiraf
+|-damage|p2a: Farigiraf|0 fnt
+|faint|p2a: Farigiraf
+|
+|-heal|p1a: Regidrago|82/100|[from] Grassy Terrain
+|upkeep
+|
+|t:|1798719772
+|switch|p2a: Primarina|Primarina, L50, M|34/100
+|turn|10
+|
+|t:|1798719779
+|move|p1a: Regidrago|Earth Power|p2b: Rillaboom
+|-resisted|p2b: Rillaboom|1
+|-damage|p2b: Rillaboom|90/100
+|move|p1b: Ceruledge|Bitter Blade|p2b: Rillaboom
+|-supereffective|p2b: Rillaboom|1
+|-damage|p2b: Rillaboom|0 fnt
+|faint|p2b: Rillaboom
+|move|p2a: Primarina|Hyper Voice|p1b: Ceruledge|[spread] p1a,p1b
+|-resisted|p1a: Regidrago|1
+|-supereffective|p1b: Ceruledge|1
+|-damage|p1a: Regidrago|57/100
+|-damage|p1b: Ceruledge|7/100
+|-enditem|p1b: Ceruledge|Sitrus Berry|[eat]
+|-heal|p1b: Ceruledge|32/100|[from] item: Sitrus Berry
+|-damage|p2a: Primarina|25/100|[from] item: Life Orb
+|
+|-heal|p1a: Regidrago|63/100|[from] Grassy Terrain
+|-heal|p1b: Ceruledge|38/100|[from] Grassy Terrain
+|-heal|p2a: Primarina|31/100|[from] Grassy Terrain
+|upkeep
+|turn|11
+|
+|t:|1798719782
+|move|p2a: Primarina|Protect|p2a: Primarina
+|-singleturn|p2a: Primarina|Protect
+|move|p1b: Ceruledge|Shadow Sneak|p2a: Primarina
+|-activate|p2a: Primarina|move: Protect
+|move|p1a: Regidrago|Earth Power|p2a: Primarina
+|-activate|p2a: Primarina|move: Protect
+|
+|-heal|p1a: Regidrago|69/100|[from] Grassy Terrain
+|-heal|p1b: Ceruledge|44/100|[from] Grassy Terrain
+|-heal|p2a: Primarina|36/100|[from] Grassy Terrain
+|-fieldend|move: Grassy Terrain
+|upkeep
+|turn|12
+|
+|t:|1798719784
+|move|p1a: Regidrago|Earth Power|p2a: Primarina
+|-damage|p2a: Primarina|15/100
+|move|p1b: Ceruledge|Bitter Blade|p2a: Primarina
+|-resisted|p2a: Primarina|1
+|-damage|p2a: Primarina|0 fnt
+|-heal|p1b: Ceruledge|53/100|[from] drain|[of] p2a: Primarina
+|faint|p2a: Primarina
+|
+|win|p1
+|player|p2|p2
+

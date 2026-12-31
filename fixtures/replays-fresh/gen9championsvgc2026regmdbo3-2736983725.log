@@ -1,0 +1,110 @@
+|t:|1798728667
+|gametype|doubles
+|player|p1|p1|zinnia|1198
+|player|p2|p2|265|1088
+|gen|9
+|tier|[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)
+|rated|
+|rule|Species Clause: Limit one of each Pokemon
+|rule|Item Clause: Limit 1 of each item
+|clearpoke
+|poke|p1|Mawile, L50, F, shiny|
+|poke|p1|Incineroar, L50, M, shiny|
+|poke|p1|Garchomp, L50, M, shiny|
+|poke|p1|Rillaboom, L50, F, shiny|
+|poke|p1|Farigiraf, L50, F, shiny|
+|poke|p1|Basculegion, L50, M, shiny|
+|poke|p2|Floette-Eternal, L50, F|
+|poke|p2|Indeedee-F, L50, F|
+|poke|p2|Charizard, L50, F|
+|poke|p2|Milotic, L50, M|
+|poke|p2|Hydreigon, L50, M|
+|poke|p2|Basculegion, L50, M|
+|teampreview|4
+|showteam|p1|Mawile||Mawilite|HyperCutter|PlayRough,SuckerPunch,SwordsDance,Protect|Adamant||F|||50|]Incineroar||Charcoal|Intimidate|FakeOut,FlareBlitz,PartingShot,DarkestLariat|Impish||M|||50|]Garchomp||GarchompiteZ|SandVeil|DragonPulse,PowerGem,EarthPower,Protect|Modest||M|||50|]Rillaboom||AssaultVest|GrassySurge|WoodHammer,GrassyGlide,HighHorsepower,FakeOut|Adamant||F|||50|]Farigiraf||SitrusBerry|ArmorTail|Psychic,Thunderbolt,TrickRoom,HelpingHand|Bold||F|||50|]Basculegion||ChoiceBand|Adaptability|LastRespects,WaveCrash,FlipTurn,AquaJet|Adamant||M|||50|
+|showteam|p2|Floette-Eternal||Floettite|FlowerVeil|Protect,CalmMind,LightofRuin,DazzlingGleam|Timid||F|||50|]Indeedee-F||PsychicSeed|PsychicSurge|FollowMe,Protect,TerrainPulse,Safeguard|Timid||F|||50|]Charizard||CharizarditeY|Blaze|WeatherBall,HeatWave,Protect,AncientPower|Timid||F|||50|]Milotic||Leftovers|Competitive|Coil,Hypnosis,Protect,MuddyWater|Calm||M|||50|]Hydreigon||FocusSash|Levitate|Snarl,DracoMeteor,EarthPower,Tailwind|Modest||M|||50|]Basculegion||ChoiceScarf|Adaptability|WaveCrash,LastRespects,AquaJet,IceFang|Adamant||M|||50|
+|
+|t:|1798728751
+|teamsize|p1|4
+|teamsize|p2|4
+|start
+|switch|p1a: Basculegion|Basculegion, L50, M, shiny|100/100
+|switch|p1b: Rillaboom|Rillaboom, L50, F, shiny|100/100
+|switch|p2a: Milotic|Milotic, L50, M|100/100
+|switch|p2b: Indeedee-F|Indeedee-F, L50, F|100/100
+|-fieldstart|move: Psychic Terrain|[from] ability: Psychic Surge|[of] p2b: Indeedee-F
+|-enditem|p2b: Indeedee-F|Psychic Seed
+|-boost|p2b: Indeedee-F|spd|1|[from] item: Psychic Seed
+|-fieldstart|move: Grassy Terrain|[from] ability: Grassy Surge|[of] p1b: Rillaboom
+|turn|1
+|
+|t:|1798728768
+|move|p1b: Rillaboom|Fake Out|p2a: Milotic
+|-damage|p2a: Milotic|86/100
+|move|p2b: Indeedee-F|Terrain Pulse|p1a: Basculegion
+|-supereffective|p1a: Basculegion|1
+|-damage|p1a: Basculegion|40/100
+|move|p1a: Basculegion|Wave Crash|p2b: Indeedee-F
+|-damage|p2b: Indeedee-F|0 fnt
+|faint|p2b: Indeedee-F
+|-damage|p1a: Basculegion|15/100|[from] Recoil
+|cant|p2a: Milotic|flinch
+|
+|-heal|p1a: Basculegion|21/100|[from] Grassy Terrain
+|-heal|p2a: Milotic|92/100|[from] Grassy Terrain
+|-heal|p2a: Milotic|98/100|[from] item: Leftovers
+|upkeep
+|
+|t:|1798728780
+|switch|p2b: Basculegion|Basculegion, L50, M|100/100
+|turn|2
+|
+|t:|1798728813
+|move|p2b: Basculegion|Last Respects|p1b: Rillaboom
+|-damage|p1b: Rillaboom|36/100
+|move|p1b: Rillaboom|Wood Hammer|p2a: Milotic
+|-supereffective|p2a: Milotic|1
+|-damage|p2a: Milotic|0 fnt
+|faint|p2a: Milotic
+|-damage|p1b: Rillaboom|4/100|[from] Recoil
+|move|p1a: Basculegion|Wave Crash|p2b: Basculegion
+|-resisted|p2b: Basculegion|1
+|-damage|p2b: Basculegion|32/100
+|-damage|p1a: Basculegion|0 fnt|[from] Recoil
+|faint|p1a: Basculegion
+|
+|-heal|p2b: Basculegion|38/100|[from] Grassy Terrain
+|-heal|p1b: Rillaboom|10/100|[from] Grassy Terrain
+|upkeep
+|
+|t:|1798728830
+|switch|p1a: Mawile|Mawile, L50, F, shiny|100/100
+|switch|p2a: Floette-Eternal|Floette-Eternal, L50, F|100/100
+|turn|3
+|
+|t:|1798728854
+|switch|p1b: Garchomp|Garchomp, L50, M, shiny|100/100
+|detailschange|p2a: Floette-Eternal|Floette-Mega, L50, F
+|-mega|p2a: Floette-Eternal|Floette|Floettite
+|-ability|p2a: Floette-Eternal|Fairy Aura
+|detailschange|p1a: Mawile|Mawile-Mega, L50, F, shiny
+|-mega|p1a: Mawile|Mawile|Mawilite
+|move|p1a: Mawile|Sucker Punch|p2b: Basculegion
+|-supereffective|p2b: Basculegion|1
+|-damage|p2b: Basculegion|0 fnt
+|faint|p2b: Basculegion
+|move|p2a: Floette-Eternal|Dazzling Gleam|p1b: Garchomp|[spread] p1a,p1b
+|-resisted|p1a: Mawile|1
+|-supereffective|p1b: Garchomp|1
+|-damage|p1a: Mawile|68/100
+|-damage|p1b: Garchomp|5/100
+|
+|-heal|p1b: Garchomp|11/100|[from] Grassy Terrain
+|-heal|p1a: Mawile|74/100|[from] Grassy Terrain
+|upkeep
+|turn|4
+|-message|p2 forfeited the series.
+|
+|win|p1
+|player|p2|p2
+

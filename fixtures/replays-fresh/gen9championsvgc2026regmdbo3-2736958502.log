@@ -1,0 +1,176 @@
+|t:|1798724111
+|gametype|doubles
+|player|p1|p1|steven|1064
+|player|p2|p2|cyrus|1050
+|gen|9
+|tier|[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)
+|rated|
+|rule|Species Clause: Limit one of each Pokemon
+|rule|Item Clause: Limit 1 of each item
+|clearpoke
+|poke|p1|Scovillain, L50, F|
+|poke|p1|Primarina, L50, M|
+|poke|p1|Kingambit, L50, F|
+|poke|p1|Raichu, L50, F|
+|poke|p1|Garchomp, L50, F|
+|poke|p1|Sneasler, L50, M|
+|poke|p2|Mudsdale, L50, F|
+|poke|p2|Charizard, L50, M|
+|poke|p2|Lucario, L50, F|
+|poke|p2|Dragapult, L50, M|
+|poke|p2|Farigiraf, L50, M|
+|poke|p2|Sneasler, L50, F|
+|teampreview|4
+|showteam|p1|Scovillain||Scovillainite|Moody|Protect,RagePowder,GigaDrain,Overheat|Calm||F|||50|]Primarina||SitrusBerry|LiquidVoice|Protect,CalmMind,HyperVoice,Moonblast|Quiet||M|||50|]Kingambit||ChopleBerry|Defiant|Protect,SwordsDance,SuckerPunch,KowtowCleave|Careful||F|||50|]Raichu||RaichuniteY|LightningRod|Protect,FakeOut,FocusBlast,ZapCannon|Timid||F|||50|]Garchomp||LifeOrb|RoughSkin|Protect,DragonClaw,Earthquake,StompingTantrum|Jolly||F|||50|]Sneasler||WhiteHerb|Unburden|Protect,FakeOut,CloseCombat,DireClaw|Adamant||M|||50|
+|showteam|p2|Mudsdale||AssaultVest|InnerFocus|HighHorsepower,RockSlide,Earthquake,HeavySlam|Adamant||F|||50|]Charizard||CharizarditeY|Blaze|WeatherBall,HeatWave,SolarBeam,Protect|Modest||M|||50|]Lucario||LucarioniteZ|InnerFocus|AuraSphere,FlashCannon,DarkPulse,Detect|Timid||F|||50|]Dragapult||ChoiceBand|ClearBody|DragonDarts,PhantomForce,Uturn,PsychicFangs|Jolly||M|||50|]Farigiraf||SitrusBerry|ArmorTail|ExpandingForce,Imprison,TrickRoom,HelpingHand|Bold||M|||50|]Sneasler||WhiteHerb|Unburden|CloseCombat,GunkShot,FakeOut,Protect|Adamant||F|||50|
+|
+|t:|1798724134
+|teamsize|p1|4
+|teamsize|p2|4
+|start
+|switch|p1a: Raichu|Raichu, L50, F|100/100
+|switch|p1b: Primarina|Primarina, L50, M|100/100
+|switch|p2a: Charizard|Charizard, L50, M|100/100
+|switch|p2b: Mudsdale|Mudsdale, L50, F|100/100
+|turn|1
+|
+|t:|1798724149
+|detailschange|p1a: Raichu|Raichu-Mega-Y, L50, F
+|-mega|p1a: Raichu|Raichu|Raichunite Y
+|detailschange|p2a: Charizard|Charizard-Mega-Y, L50, M
+|-mega|p2a: Charizard|Charizard|Charizardite Y
+|-weather|SunnyDay|[from] ability: Drought|[of] p2a: Charizard
+|move|p1a: Raichu|Protect|p1a: Raichu
+|-singleturn|p1a: Raichu|Protect
+|move|p2a: Charizard|Protect|p2a: Charizard
+|-singleturn|p2a: Charizard|Protect
+|move|p1b: Primarina|Calm Mind|p1b: Primarina
+|-boost|p1b: Primarina|spa|1
+|-boost|p1b: Primarina|spd|1
+|move|p2b: Mudsdale|Earthquake|p1b: Primarina|[spread] p1b
+|-activate|p2a: Charizard|move: Protect
+|-activate|p1a: Raichu|move: Protect
+|-damage|p1b: Primarina|60/100
+|
+|-weather|SunnyDay|[upkeep]
+|upkeep
+|turn|2
+|
+|t:|1798724166
+|switch|p2a: Dragapult|Dragapult, L50, M|100/100
+|move|p1a: Raichu|Zap Cannon|p2a: Dragapult
+|-resisted|p2a: Dragapult|1
+|-damage|p2a: Dragapult|55/100
+|-status|p2a: Dragapult|par
+|move|p1b: Primarina|Moonblast|p2b: Mudsdale
+|-damage|p2b: Mudsdale|63/100
+|move|p2b: Mudsdale|Earthquake|p1a: Raichu|[spread] p2a,p1a,p1b
+|-supereffective|p1a: Raichu|1
+|-damage|p2a: Dragapult|1/100 par
+|-damage|p1a: Raichu|0 fnt
+|-damage|p1b: Primarina|18/100
+|-enditem|p1b: Primarina|Sitrus Berry|[eat]
+|-heal|p1b: Primarina|43/100|[from] item: Sitrus Berry
+|faint|p1a: Raichu
+|
+|-weather|SunnyDay|[upkeep]
+|upkeep
+|
+|t:|1798724181
+|switch|p1a: Sneasler|Sneasler, L50, M|100/100
+|turn|3
+|
+|t:|1798724198
+|move|p1a: Sneasler|Fake Out|p2b: Mudsdale
+|-damage|p2b: Mudsdale|49/100
+|move|p2a: Dragapult|Phantom Force||[still]
+|-prepare|p2a: Dragapult|Phantom Force
+|move|p1b: Primarina|Hyper Voice|p2b: Mudsdale|[spread] p2b
+|-miss|p1b: Primarina|p2a: Dragapult
+|-supereffective|p2b: Mudsdale|1
+|-crit|p2b: Mudsdale
+|-damage|p2b: Mudsdale|10/100
+|move|p2b: Mudsdale|Earthquake|p1a: Sneasler|[spread] p1a,p1b
+|-miss|p2b: Mudsdale|p2a: Dragapult
+|-supereffective|p1a: Sneasler|1
+|-damage|p1a: Sneasler|0 fnt
+|-damage|p1b: Primarina|1/100
+|faint|p1a: Sneasler
+|
+|-weather|SunnyDay|[upkeep]
+|upkeep
+|
+|t:|1798724205
+|switch|p1a: Kingambit|Kingambit, L50, F|100/100
+|turn|4
+|
+|t:|1798724214
+|move|p1a: Kingambit|Sucker Punch|p2a: Dragapult|[miss]
+|-miss|p1a: Kingambit|p2a: Dragapult
+|cant|p2a: Dragapult|par
+|move|p1b: Primarina|Moonblast|p2b: Mudsdale
+|-damage|p2b: Mudsdale|0 fnt
+|faint|p2b: Mudsdale
+|
+|-weather|SunnyDay|[upkeep]
+|upkeep
+|
+|t:|1798724220
+|switch|p2b: Charizard|Charizard-Mega-Y, L50, M|100/100
+|turn|5
+|
+|t:|1798724229
+|move|p1a: Kingambit|Protect|p1a: Kingambit
+|-singleturn|p1a: Kingambit|Protect
+|move|p1b: Primarina|Protect|p1b: Primarina
+|-singleturn|p1b: Primarina|Protect
+|move|p2b: Charizard|Heat Wave|p1a: Kingambit|[spread] 
+|-activate|p1a: Kingambit|move: Protect
+|-activate|p1b: Primarina|move: Protect
+|move|p2a: Dragapult|Phantom Force||[still]
+|-prepare|p2a: Dragapult|Phantom Force
+|
+|-weather|none
+|upkeep
+|turn|6
+|
+|t:|1798724244
+|switch|p2b: Sneasler|Sneasler, L50, F|100/100
+|move|p1a: Kingambit|Sucker Punch|p2a: Dragapult|[miss]
+|-miss|p1a: Kingambit|p2a: Dragapult
+|move|p2a: Dragapult|Phantom Force|p1b: Primarina|[from] lockedmove
+|-damage|p1b: Primarina|0 fnt
+|faint|p1b: Primarina
+|
+|upkeep
+|turn|7
+|
+|t:|1798724268
+|move|p2b: Sneasler|Fake Out|p1a: Kingambit
+|-resisted|p1a: Kingambit|1
+|-damage|p1a: Kingambit|94/100
+|cant|p1a: Kingambit|flinch
+|move|p2a: Dragapult|Phantom Force||[still]
+|-prepare|p2a: Dragapult|Phantom Force
+|
+|upkeep
+|turn|8
+|
+|t:|1798724304
+|move|p1a: Kingambit|Sucker Punch|p2b: Sneasler
+|-resisted|p2b: Sneasler|1
+|-damage|p2b: Sneasler|71/100
+|move|p2b: Sneasler|Close Combat|p1a: Kingambit
+|-supereffective|p1a: Kingambit|2
+|-enditem|p1a: Kingambit|Chople Berry|[eat]
+|-enditem|p1a: Kingambit|Chople Berry|[weaken]
+|-damage|p1a: Kingambit|0 fnt
+|-unboost|p2b: Sneasler|def|1
+|-unboost|p2b: Sneasler|spd|1
+|faint|p1a: Kingambit
+|-enditem|p2b: Sneasler|White Herb
+|-clearnegativeboost|p2b: Sneasler|[silent]
+|
+|win|p2
+|player|p1|p1
+

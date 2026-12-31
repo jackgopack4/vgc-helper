@@ -1,0 +1,194 @@
+|t:|1798727212
+|gametype|doubles
+|player|p1|p1|265|1100
+|player|p2|p2|169|1081
+|gen|9
+|tier|[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)
+|rated|
+|rule|Species Clause: Limit one of each Pokemon
+|rule|Item Clause: Limit 1 of each item
+|clearpoke
+|poke|p1|Annihilape, L50, F|
+|poke|p1|Zangoose, L50, F|
+|poke|p1|Alcremie, L50, F|
+|poke|p1|Milotic, L50, F|
+|poke|p1|Raichu, L50, F|
+|poke|p1|Farigiraf, L50, F|
+|poke|p2|Primarina, L50, M|
+|poke|p2|Armarouge, L50, F|
+|poke|p2|Indeedee-F, L50, F|
+|poke|p2|Salamence, L50, M|
+|poke|p2|Sneasler, L50, M|
+|poke|p2|Regidrago, L50|
+|teampreview|4
+|showteam|p1|Annihilape||Leftovers|Defiant|RageFist,DrainPunch,IcePunch,Protect|Brave||F|||50|]Zangoose||ToxicOrb|ToxicBoost|FakeOut,CloseCombat,Facade,Protect|Brave||F|||50|]Alcremie||KebiaBerry|AromaVeil|Decorate,AromaticMist,DrainingKiss,Protect|Calm||F|||50|]Milotic||SitrusBerry|Competitive|IceBeam,Scald,IcyWind,Protect|Timid||F|||50|]Raichu||RaichuniteX|LightningRod|FakeOut,Feint,Nuzzle,Electroweb|Hasty||F|||50|]Farigiraf||ElectricSeed|ArmorTail|BeatUp,TwinBeam,TrickRoom,Protect|Modest||F|||50|
+|showteam|p2|Primarina||AssaultVest|LiquidVoice|HyperVoice,Moonblast,AquaJet,HydroCannon|Modest||M|||50|]Armarouge||WeaknessPolicy|WeakArmor|HeatWave,StoredPower,ExpandingForce,Protect|Modest||F|||50|]Indeedee-F||SitrusBerry|PsychicSurge|FollowMe,LightScreen,Psychic,HelpingHand|Relaxed||F|||50|]Salamence||Salamencite|Intimidate|DoubleEdge,Tailwind,Protect,Earthquake|Jolly||M|||50|]Sneasler||PsychicSeed|Unburden|DireClaw,Protect,ThroatChop,CloseCombat|Adamant||M|||50|]Regidrago||DragonFang|DragonsMaw|DragonEnergy,DracoMeteor,EarthPower,Protect|Modest|||||50|
+|
+|t:|1798727267
+|teamsize|p1|4
+|teamsize|p2|4
+|start
+|switch|p1a: Raichu|Raichu, L50, F|100/100
+|switch|p1b: Farigiraf|Farigiraf, L50, F|100/100
+|switch|p2a: Armarouge|Armarouge, L50, F|100/100
+|switch|p2b: Primarina|Primarina, L50, M|100/100
+|turn|1
+|
+|t:|1798727301
+|switch|p1b: Alcremie|Alcremie, L50, F|100/100
+|detailschange|p1a: Raichu|Raichu-Mega-X, L50, F
+|-mega|p1a: Raichu|Raichu|Raichunite X
+|-fieldstart|move: Electric Terrain|[from] ability: Electric Surge|[of] p1a: Raichu
+|move|p1a: Raichu|Electroweb|p2a: Armarouge|[spread] p2a,p2b
+|-supereffective|p2b: Primarina|1
+|-damage|p2a: Armarouge|82/100
+|-damage|p2b: Primarina|79/100
+|-unboost|p2a: Armarouge|spe|1
+|-unboost|p2b: Primarina|spe|1
+|move|p2a: Armarouge|Heat Wave|p1a: Raichu|[spread] p1a,p1b
+|-damage|p1a: Raichu|54/100
+|-damage|p1b: Alcremie|79/100
+|move|p2b: Primarina|Moonblast|p1b: Alcremie
+|-damage|p1b: Alcremie|45/100
+|
+|upkeep
+|turn|2
+|
+|t:|1798727328
+|switch|p1a: Milotic|Milotic, L50, F|100/100
+|switch|p2b: Indeedee-F|Indeedee-F, L50, F|100/100
+|-fieldstart|move: Psychic Terrain|[from] ability: Psychic Surge|[of] p2b: Indeedee-F
+|move|p1b: Alcremie|Decorate|p1a: Milotic
+|-boost|p1a: Milotic|atk|2
+|-boost|p1a: Milotic|spa|2
+|move|p2a: Armarouge|Expanding Force|p1b: Alcremie|[spread] p1a,p1b
+|-damage|p1a: Milotic|47/100
+|-damage|p1b: Alcremie|5/100
+|-enditem|p1a: Milotic|Sitrus Berry|[eat]
+|-heal|p1a: Milotic|72/100|[from] item: Sitrus Berry
+|
+|upkeep
+|turn|3
+|
+|t:|1798727346
+|switch|p1b: Raichu|Raichu-Mega-X, L50, F|54/100
+|-fieldstart|move: Electric Terrain|[from] ability: Electric Surge|[of] p1b: Raichu
+|switch|p2a: Primarina|Primarina, L50, M|79/100
+|move|p1a: Milotic|Scald|p2a: Primarina
+|-resisted|p2a: Primarina|1
+|-damage|p2a: Primarina|59/100
+|-status|p2a: Primarina|brn
+|move|p2b: Indeedee-F|Psychic|p1a: Milotic
+|-damage|p1a: Milotic|45/100
+|
+|-damage|p2a: Primarina|53/100 brn|[from] brn
+|upkeep
+|turn|4
+|
+|t:|1798727373
+|switch|p2a: Sneasler|Sneasler, L50, M|100/100
+|move|p2b: Indeedee-F|Follow Me|p2b: Indeedee-F
+|-singleturn|p2b: Indeedee-F|move: Follow Me
+|move|p1b: Raichu|Electroweb|p2b: Indeedee-F|[spread] p2a,p2b
+|-damage|p2a: Sneasler|78/100
+|-damage|p2b: Indeedee-F|83/100
+|-unboost|p2a: Sneasler|spe|1
+|-unboost|p2b: Indeedee-F|spe|1
+|move|p1a: Milotic|Scald|p2b: Indeedee-F
+|-damage|p2b: Indeedee-F|20/100y
+|-status|p2b: Indeedee-F|brn
+|-enditem|p2b: Indeedee-F|Sitrus Berry|[eat]
+|-heal|p2b: Indeedee-F|45/100 brn|[from] item: Sitrus Berry
+|
+|-damage|p2b: Indeedee-F|38/100 brn|[from] brn
+|upkeep
+|turn|5
+|
+|t:|1798727395
+|move|p2b: Indeedee-F|Helping Hand|p2a: Sneasler
+|-singleturn|p2a: Sneasler|Helping Hand|[of] p2b: Indeedee-F
+|move|p1b: Raichu|Electroweb|p2b: Indeedee-F|[spread] p2a,p2b
+|-damage|p2a: Sneasler|54/100
+|-damage|p2b: Indeedee-F|23/100 brn
+|-unboost|p2a: Sneasler|spe|1
+|-unboost|p2b: Indeedee-F|spe|1
+|move|p1a: Milotic|Scald|p2a: Sneasler
+|-damage|p2a: Sneasler|0 fnt
+|faint|p2a: Sneasler
+|
+|-damage|p2b: Indeedee-F|16/100 brn|[from] brn
+|upkeep
+|
+|t:|1798727407
+|switch|p2a: Primarina|Primarina, L50, M|53/100 brn
+|turn|6
+|
+|t:|1798727417
+|move|p2b: Indeedee-F|Follow Me|p2b: Indeedee-F
+|-singleturn|p2b: Indeedee-F|move: Follow Me
+|move|p1b: Raichu|Electroweb|p2a: Primarina|[spread] p2a
+|-miss|p1b: Raichu|p2b: Indeedee-F
+|-supereffective|p2a: Primarina|1
+|-damage|p2a: Primarina|33/100 brn
+|-unboost|p2a: Primarina|spe|1
+|move|p1a: Milotic|Scald|p2b: Indeedee-F
+|-damage|p2b: Indeedee-F|0 fnt
+|faint|p2b: Indeedee-F
+|move|p2a: Primarina|Moonblast|p1a: Milotic
+|-damage|p1a: Milotic|2/100
+|
+|-damage|p2a: Primarina|27/100 brn|[from] brn
+|upkeep
+|
+|t:|1798727430
+|switch|p2b: Armarouge|Armarouge, L50, F|82/100
+|turn|7
+|
+|t:|1798727450
+|move|p1b: Raichu|Feint|p2b: Armarouge
+|-damage|p2b: Armarouge|72/100
+|-ability|p2b: Armarouge|Weak Armor|boost
+|-unboost|p2b: Armarouge|def|1
+|-boost|p2b: Armarouge|spe|2
+|move|p2a: Primarina|Aqua Jet|p2b: Armarouge
+|-supereffective|p2b: Armarouge|1
+|-damage|p2b: Armarouge|59/100
+|-ability|p2b: Armarouge|Weak Armor|boost
+|-unboost|p2b: Armarouge|def|1
+|-boost|p2b: Armarouge|spe|2
+|-enditem|p2b: Armarouge|Weakness Policy
+|-boost|p2b: Armarouge|atk|2|[from] item: Weakness Policy
+|-boost|p2b: Armarouge|spa|2|[from] item: Weakness Policy
+|move|p2b: Armarouge|Heat Wave|p1b: Raichu|[spread] p1a,p1b
+|-resisted|p1a: Milotic|1
+|-damage|p1a: Milotic|0 fnt
+|-damage|p1b: Raichu|0 fnt
+|faint|p1a: Milotic
+|faint|p1b: Raichu
+|
+|-damage|p2a: Primarina|21/100 brn|[from] brn
+|-fieldend|move: Electric Terrain
+|upkeep
+|
+|t:|1798727464
+|switch|p1b: Farigiraf|Farigiraf, L50, F|100/100
+|switch|p1a: Alcremie|Alcremie, L50, F|5/100
+|turn|8
+|
+|t:|1798727488
+|move|p2b: Armarouge|Heat Wave|p1b: Farigiraf|[spread] p1a,p1b
+|-damage|p1a: Alcremie|0 fnt
+|-damage|p1b: Farigiraf|33/100
+|faint|p1a: Alcremie
+|move|p1b: Farigiraf|Twin Beam|p2b: Armarouge
+|-resisted|p2b: Armarouge|1
+|-damage|p2b: Armarouge|47/100
+|-resisted|p2b: Armarouge|1
+|-damage|p2b: Armarouge|35/100
+|-hitcount|p2b: Armarouge|2
+|move|p2a: Primarina|Hyper Voice|p1b: Farigiraf
+|-damage|p1b: Farigiraf|0 fnt
+|faint|p1b: Farigiraf
+|
+|win|p2
+

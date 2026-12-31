@@ -1,0 +1,177 @@
+|t:|1798722085
+|gametype|doubles
+|player|p1|p1|ethan|1050
+|player|p2|p2|102|1144
+|gen|9
+|tier|[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)
+|rated|
+|rule|Species Clause: Limit one of each Pokemon
+|rule|Item Clause: Limit 1 of each item
+|clearpoke
+|poke|p1|Primarina, L50, M|
+|poke|p1|Salamence, L50, M|
+|poke|p1|Tyranitar, L50, M|
+|poke|p1|Excadrill, L50, F|
+|poke|p1|Rillaboom, L50, F|
+|poke|p1|Sneasler, L50, F|
+|poke|p2|Indeedee-F, L50, F|
+|poke|p2|Gardevoir, L50, M|
+|poke|p2|Torkoal, L50, M|
+|poke|p2|Rhyperior, L50, M|
+|poke|p2|Arboliva, L50, M|
+|poke|p2|Araquanid, L50, F|
+|teampreview|4
+|showteam|p1|Primarina||Leftovers|LiquidVoice|HyperVoice,Moonblast,CalmMind,Protect|Modest||M|||50|]Salamence||Salamencite|Intimidate|HyperVoice,DracoMeteor,Tailwind,Protect|Timid||M|||50|]Tyranitar||Tyranitarite|SandStream|RockSlide,KnockOff,DragonDance,Protect|Jolly||M|||50|]Excadrill||FocusSash|SandRush|HighHorsepower,IronHead,RockSlide,Protect|Adamant||F|||50|]Rillaboom||AssaultVest|GrassySurge|WoodHammer,GrassyGlide,HighHorsepower,FakeOut|Adamant||F|||50|]Sneasler||WhiteHerb|Unburden|DireClaw,CloseCombat,FakeOut,Protect|Jolly||F|||50|
+|showteam|p2|Indeedee-F||EjectButton|PsychicSurge|Psychic,FollowMe,HelpingHand,TrickRoom|Relaxed||F|||50|]Gardevoir||Gardevoirite|Synchronize|Protect,ExpandingForce,HyperVoice,TrickRoom|Modest||M|||50|]Torkoal||ChoiceSpecs|Drought|Eruption,EarthPower,Flamethrower,ClearSmog|Quiet||M|||50|]Rhyperior||LifeOrb|LightningRod|Protect,HighHorsepower,RockSlide,ThunderPunch|Brave||M|||50|]Arboliva||SitrusBerry|Harvest|Protect,GigaDrain,LeechSeed,PollenPuff|Calm||M|||50|]Araquanid||MysticWater|WaterBubble|WideGuard,Liquidation,LeechLife,Soak|Brave||F|||50|
+|
+|t:|1798722129
+|teamsize|p1|4
+|teamsize|p2|4
+|start
+|switch|p1a: Rillaboom|Rillaboom, L50, F|100/100
+|switch|p1b: Excadrill|Excadrill, L50, F|100/100
+|switch|p2a: Indeedee-F|Indeedee-F, L50, F|100/100
+|switch|p2b: Gardevoir|Gardevoir, L50, M|100/100
+|-fieldstart|move: Grassy Terrain|[from] ability: Grassy Surge|[of] p1a: Rillaboom
+|-fieldstart|move: Psychic Terrain|[from] ability: Psychic Surge|[of] p2a: Indeedee-F
+|turn|1
+|
+|t:|1798722172
+|detailschange|p2b: Gardevoir|Gardevoir-Mega, L50, M
+|-mega|p2b: Gardevoir|Gardevoir|Gardevoirite
+|move|p2a: Indeedee-F|Follow Me|p2a: Indeedee-F
+|-singleturn|p2a: Indeedee-F|move: Follow Me
+|move|p1b: Excadrill|High Horsepower|p2a: Indeedee-F
+|-damage|p2a: Indeedee-F|46/100
+|-enditem|p2a: Indeedee-F|Eject Button
+|
+|t:|1798722181
+|switch|p2a: Araquanid|Araquanid, L50, F|100/100
+|move|p1a: Rillaboom|Wood Hammer|p2a: Araquanid
+|-damage|p2a: Araquanid|29/100
+|-damage|p1a: Rillaboom|79/100|[from] Recoil
+|move|p2b: Gardevoir|Trick Room|p2b: Gardevoir
+|-fieldstart|move: Trick Room|[of] p2b: Gardevoir
+|
+|upkeep
+|turn|2
+|
+|t:|1798722223
+|switch|p1a: Tyranitar|Tyranitar, L50, M|100/100
+|-weather|Sandstorm|[from] ability: Sand Stream|[of] p1a: Tyranitar
+|switch|p2b: Arboliva|Arboliva, L50, M|100/100
+|move|p1b: Excadrill|Protect|p1b: Excadrill
+|-singleturn|p1b: Excadrill|Protect
+|move|p2a: Araquanid|Leech Life|p1a: Tyranitar
+|-supereffective|p1a: Tyranitar|1
+|-damage|p1a: Tyranitar|40/100
+|-heal|p2a: Araquanid|62/100|[from] drain|[of] p1a: Tyranitar
+|
+|-weather|Sandstorm|[upkeep]
+|-damage|p2a: Araquanid|56/100|[from] Sandstorm
+|-damage|p2b: Arboliva|94/100|[from] Sandstorm
+|upkeep
+|turn|3
+|
+|t:|1798722249
+|switch|p1a: Rillaboom|Rillaboom, L50, F|79/100
+|-fieldstart|move: Grassy Terrain|[from] ability: Grassy Surge|[of] p1a: Rillaboom
+|switch|p1b: Sneasler|Sneasler, L50, F|100/100
+|move|p2a: Araquanid|Liquidation|p1b: Sneasler
+|-damage|p1b: Sneasler|0 fnt
+|faint|p1b: Sneasler
+|move|p2b: Arboliva|Giga Drain|p1a: Rillaboom
+|-resisted|p1a: Rillaboom|1
+|-damage|p1a: Rillaboom|65/100
+|-heal|p2b: Arboliva|100/100|[from] drain|[of] p1a: Rillaboom
+|
+|-weather|Sandstorm|[upkeep]
+|-damage|p2a: Araquanid|50/100g|[from] Sandstorm
+|-damage|p2b: Arboliva|94/100|[from] Sandstorm
+|-damage|p1a: Rillaboom|59/100|[from] Sandstorm
+|-heal|p2a: Araquanid|56/100|[from] Grassy Terrain
+|-heal|p2b: Arboliva|100/100|[from] Grassy Terrain
+|-heal|p1a: Rillaboom|65/100|[from] Grassy Terrain
+|upkeep
+|
+|t:|1798722266
+|switch|p1b: Excadrill|Excadrill, L50, F|100/100
+|turn|4
+|
+|t:|1798722279
+|switch|p2b: Indeedee-F|Indeedee-F, L50, F|46/100
+|-fieldstart|move: Psychic Terrain|[from] ability: Psychic Surge|[of] p2b: Indeedee-F
+|switch|p1b: Tyranitar|Tyranitar, L50, M|40/100
+|move|p2a: Araquanid|Leech Life|p1a: Rillaboom
+|-supereffective|p1a: Rillaboom|1
+|-damage|p1a: Rillaboom|1/100
+|-heal|p2a: Araquanid|93/100|[from] drain|[of] p1a: Rillaboom
+|move|p1a: Rillaboom|Wood Hammer|p2a: Araquanid
+|-damage|p2a: Araquanid|21/100
+|-damage|p1a: Rillaboom|0 fnt|[from] Recoil
+|faint|p1a: Rillaboom
+|
+|-weather|Sandstorm|[upkeep]
+|-damage|p2a: Araquanid|15/100|[from] Sandstorm
+|-damage|p2b: Indeedee-F|40/100|[from] Sandstorm
+|upkeep
+|
+|t:|1798722297
+|switch|p1a: Excadrill|Excadrill, L50, F|100/100
+|turn|5
+|
+|t:|1798722324
+|switch|p2a: Gardevoir|Gardevoir-Mega, L50, M|100/100
+|move|p1b: Tyranitar|Protect|p1b: Tyranitar
+|-singleturn|p1b: Tyranitar|Protect
+|move|p1a: Excadrill|Protect|p1a: Excadrill
+|-singleturn|p1a: Excadrill|Protect
+|move|p2b: Indeedee-F|Psychic|p1a: Excadrill
+|-activate|p1a: Excadrill|move: Protect
+|
+|-weather|Sandstorm|[upkeep]
+|-damage|p2b: Indeedee-F|34/100|[from] Sandstorm
+|-damage|p2a: Gardevoir|94/100|[from] Sandstorm
+|-fieldend|move: Trick Room
+|upkeep
+|turn|6
+|
+|t:|1798722375
+|detailschange|p1b: Tyranitar|Tyranitar-Mega, L50, M
+|-mega|p1b: Tyranitar|Tyranitar|Tyranitarite
+|move|p2b: Indeedee-F|Follow Me|p2b: Indeedee-F
+|-singleturn|p2b: Indeedee-F|move: Follow Me
+|move|p1a: Excadrill|High Horsepower|p2b: Indeedee-F
+|-damage|p2b: Indeedee-F|0 fnt
+|faint|p2b: Indeedee-F
+|move|p1b: Tyranitar|Knock Off|p2a: Gardevoir
+|-damage|p2a: Gardevoir|56/100
+|move|p2a: Gardevoir|Trick Room|p2a: Gardevoir
+|-fieldstart|move: Trick Room|[of] p2a: Gardevoir
+|
+|-weather|none
+|upkeep
+|
+|t:|1798722386
+|switch|p2b: Arboliva|Arboliva, L50, M|100/100
+|turn|7
+|
+|t:|1798722398
+|move|p2b: Arboliva|Pollen Puff|p2a: Gardevoir
+|-heal|p2a: Gardevoir|100/100
+|move|p2a: Gardevoir|Hyper Voice|p1a: Excadrill|[spread] p1a,p1b
+|-resisted|p1a: Excadrill|1
+|-supereffective|p1b: Tyranitar|1
+|-damage|p1a: Excadrill|67/100
+|-damage|p1b: Tyranitar|0 fnt
+|faint|p1b: Tyranitar
+|move|p1a: Excadrill|Iron Head|p2b: Arboliva
+|-damage|p2b: Arboliva|62/100
+|
+|upkeep
+|turn|8
+|-message|p1 forfeited.
+|
+|win|p2
+|player|p1|p1
+

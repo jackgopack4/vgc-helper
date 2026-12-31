@@ -1,0 +1,148 @@
+|t:|1798718937
+|gametype|doubles
+|player|p1|p1|n|1129
+|player|p2|p2|101|1113
+|gen|9
+|tier|[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)
+|rated|
+|rule|Species Clause: Limit one of each Pokemon
+|rule|Item Clause: Limit 1 of each item
+|clearpoke
+|poke|p1|Regidrago, L50|
+|poke|p1|Whimsicott, L50, F|
+|poke|p1|Indeedee-F, L50, F|
+|poke|p1|Charizard, L50, M|
+|poke|p1|Gardevoir, L50, M|
+|poke|p1|Sneasler, L50, F|
+|poke|p2|Rillaboom, L50, F|
+|poke|p2|Regieleki, L50|
+|poke|p2|Farigiraf, L50, M|
+|poke|p2|Camerupt, L50, M|
+|poke|p2|Primarina, L50, F|
+|poke|p2|Staraptor, L50, M|
+|teampreview|4
+|showteam|p1|Regidrago||DragonFang|DragonsMaw|DragonEnergy,EarthPower,DracoMeteor,Protect|Modest|||||50|]Whimsicott||FocusSash|Prankster|Encore,Tailwind,Moonblast,Protect|Timid||F|||50|]Indeedee-F||PsychicSeed|PsychicSurge|Psychic,FollowMe,TrickRoom,HelpingHand|Relaxed||F|||50|]Charizard||CharizarditeY|SolarPower|SolarBeam,Protect,HeatWave,WeatherBall|Modest||M|||50|]Gardevoir||Gardevoirite|Synchronize|HyperVoice,ExpandingForce,Protect,TrickRoom|Modest||M|||50|]Sneasler||WhiteHerb|Unburden|RockTomb,GunkShot,Protect,CloseCombat|Adamant||F|||50|
+|showteam|p2|Rillaboom||AssaultVest|GrassySurge|FakeOut,WoodHammer,GrassyGlide,HighHorsepower|Adamant||F|||50|]Regieleki||ChoiceSpecs|Transistor|VoltSwitch,Electroweb,Thunderbolt,ElectroBall|Modest|||||50|]Farigiraf||SitrusBerry|ArmorTail|Psychic,TrickRoom,HelpingHand,Protect|Calm||M|||50|]Camerupt||Cameruptite|SolidRock|HeatWave,EarthPower,AncientPower,Protect|Quiet||M|||50|]Primarina||Leftovers|LiquidVoice|Moonblast,HyperVoice,CalmMind,Protect|Modest||F|||50|]Staraptor||Staraptite|Intimidate|CloseCombat,BraveBird,Tailwind,Protect|Jolly||M|||50|
+|
+|t:|1798719016
+|teamsize|p1|4
+|teamsize|p2|4
+|start
+|switch|p1a: Charizard|Charizard, L50, M|100/100
+|switch|p1b: Whimsicott|Whimsicott, L50, F|100/100
+|switch|p2a: Regieleki|Regieleki, L50|100/100
+|switch|p2b: Primarina|Primarina, L50, F|100/100
+|turn|1
+|
+|t:|1798719044
+|detailschange|p1a: Charizard|Charizard-Mega-Y, L50, M
+|-mega|p1a: Charizard|Charizard|Charizardite Y
+|-weather|SunnyDay|[from] ability: Drought|[of] p1a: Charizard
+|move|p1b: Whimsicott|Tailwind|p1b: Whimsicott
+|-sidestart|p1: p1|move: Tailwind
+|move|p1a: Charizard|Weather Ball|p2a: Regieleki
+|-damage|p2a: Regieleki|0 fnt
+|faint|p2a: Regieleki
+|move|p2b: Primarina|Hyper Voice|p1b: Whimsicott|[spread] p1a,p1b
+|-supereffective|p1a: Charizard|1
+|-resisted|p1b: Whimsicott|1
+|-damage|p1a: Charizard|71/100
+|-damage|p1b: Whimsicott|86/100
+|
+|-weather|SunnyDay|[upkeep]
+|upkeep
+|
+|t:|1798719056
+|switch|p2a: Camerupt|Camerupt, L50, M|100/100
+|turn|2
+|
+|t:|1798719076
+|detailschange|p2a: Camerupt|Camerupt-Mega, L50, M
+|-mega|p2a: Camerupt|Camerupt|Cameruptite
+|move|p1b: Whimsicott|Moonblast|p2b: Primarina
+|-damage|p2b: Primarina|72/100
+|move|p1a: Charizard|Solar Beam||[still]
+|-prepare|p1a: Charizard|Solar Beam
+|-anim|p1a: Charizard|Solar Beam|p2b: Primarina
+|-supereffective|p2b: Primarina|1
+|-damage|p2b: Primarina|0 fnt
+|faint|p2b: Primarina
+|move|p2a: Camerupt|Ancient Power|p1a: Charizard
+|-supereffective|p1a: Charizard|2
+|-damage|p1a: Charizard|0 fnt
+|faint|p1a: Charizard
+|
+|-weather|SunnyDay|[upkeep]
+|upkeep
+|
+|t:|1798719089
+|switch|p1a: Sneasler|Sneasler, L50, F|100/100
+|switch|p2b: Rillaboom|Rillaboom, L50, F|100/100
+|-fieldstart|move: Grassy Terrain|[from] ability: Grassy Surge|[of] p2b: Rillaboom
+|turn|3
+|
+|t:|1798719097
+|switch|p1b: Indeedee-F|Indeedee-F, L50, F|100/100
+|-fieldstart|move: Psychic Terrain|[from] ability: Psychic Surge|[of] p1b: Indeedee-F
+|-enditem|p1b: Indeedee-F|Psychic Seed
+|-boost|p1b: Indeedee-F|spd|1|[from] item: Psychic Seed
+|move|p1a: Sneasler|Close Combat|p2a: Camerupt
+|-damage|p2a: Camerupt|33/100
+|-unboost|p1a: Sneasler|def|1
+|-unboost|p1a: Sneasler|spd|1
+|-enditem|p1a: Sneasler|White Herb
+|-clearnegativeboost|p1a: Sneasler|[silent]
+|move|p2b: Rillaboom|High Horsepower|p1a: Sneasler|[miss]
+|-miss|p2b: Rillaboom|p1a: Sneasler
+|move|p2a: Camerupt|Heat Wave|p1a: Sneasler|[spread] p1a,p1b
+|-damage|p1a: Sneasler|0 fnt
+|-damage|p1b: Indeedee-F|42/100
+|faint|p1a: Sneasler
+|
+|-weather|SunnyDay|[upkeep]
+|upkeep
+|
+|t:|1798719104
+|switch|p1a: Whimsicott|Whimsicott, L50, F|86/100
+|turn|4
+|
+|t:|1798719133
+|move|p1a: Whimsicott|Moonblast|p2a: Camerupt
+|-resisted|p2a: Camerupt|1
+|-damage|p2a: Camerupt|15/100
+|move|p1b: Indeedee-F|Psychic|p2a: Camerupt
+|-damage|p2a: Camerupt|0 fnt
+|faint|p2a: Camerupt
+|move|p2b: Rillaboom|Wood Hammer|p1b: Indeedee-F
+|-damage|p1b: Indeedee-F|0 fnt
+|faint|p1b: Indeedee-F
+|-damage|p2b: Rillaboom|87/100|[from] Recoil
+|
+|-weather|SunnyDay|[upkeep]
+|-sideend|p1: p1|move: Tailwind
+|upkeep
+|turn|5
+|
+|t:|1798719144
+|move|p1a: Whimsicott|Moonblast|p2b: Rillaboom
+|-damage|p2b: Rillaboom|64/100
+|move|p2b: Rillaboom|Wood Hammer|p1a: Whimsicott
+|-resisted|p1a: Whimsicott|1
+|-damage|p1a: Whimsicott|41/100
+|-damage|p2b: Rillaboom|55/100|[from] Recoil
+|
+|-weather|none
+|upkeep
+|turn|6
+|
+|t:|1798719151
+|move|p1a: Whimsicott|Moonblast|p2b: Rillaboom
+|-damage|p2b: Rillaboom|34/100
+|move|p2b: Rillaboom|Wood Hammer|p1a: Whimsicott
+|-resisted|p1a: Whimsicott|1
+|-damage|p1a: Whimsicott|0 fnt
+|faint|p1a: Whimsicott
+|-damage|p2b: Rillaboom|25/100|[from] Recoil
+|
+|win|p2
+

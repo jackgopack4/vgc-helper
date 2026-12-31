@@ -9,7 +9,7 @@ Current numbers: run `fixed-m1pro`, 50 replays, 100 sides, 95% intervals. The wi
 - Weak: the preview ranking predicts the real lead pair no better than a uniform guess (log-likelihood -2.70 against -2.708).
 - Opponent levels, mean log-likelihood and top-1: beginner -3.119 and 14.0%, intermediate -2.986 and 16.3%. Mean final posterior 0.20 and 0.80.
 - Defaults changed: beginner temperature 25 to 50, intermediate 12 to 40, prior 0.4 / 0.4 / 0.2 to 0.16 / 0.64 / 0.2.
-- `advanced`: a design is needed. Winning opponents' threatened mons switch more than the engine expects (+0.071 [+0.030, +0.112]). Not implemented.
+- `advanced`: a design is needed. Threatened mons switch more than the engine expects (+0.071 [+0.030, +0.112]; seen again on 82 fresh replays). Not implemented; its first stage is built, fitted and left off.
 - Top limits by share of turns that are close calls with the limit in play (upper bounds): later-hit Defense drops 26.4%, unknown replacement 11.7%, pivot order 11.7%.
 - Cold `advise` on an Apple M1 Pro: 86 ms median, 464 ms maximum, 29 of 720 turns over 250 ms.
 - These results describe Showdown play, with guessed stat points for "me".
@@ -773,3 +773,70 @@ Apple M1 Pro, against run `final-m1pro`:
 | mean final posterior, beginner / intermediate | 0.197 / 0.803 | 0.197 / 0.803 |
 
 The S8 verdict is unchanged. Its tables above are from before the fixes; rerun, they differ only in the unlisted actions (13 to 1) and in third decimals. The temperatures and prior were fitted before the fixes and were not fitted again.
+
+## Switch threat term on fresh replays (`npx tsx tools/fit/switch.ts`)
+
+**Not turned on.** It missed the rule fixed before the replays were fetched: the held-out gain over the same fit without the term is +0.0217 [-0.0021, +0.0397], and the interval must be above 0. The fitted values also lower agreement with real moves.
+
+Replays: `fixtures/replays-fresh/`, 82 logs fetched on 2026-12-31 (57 fit, 25 held out), none among the 50. Median rating 1147, against 1201 for the 50. 10 have a player who is also in the 50. 366 s on an Apple M1 Pro.
+
+### Values (`intermediate`)
+
+|  | switchRate | switchThreat | protectBase | protectMax | protectThreat |
+| --- | --- | --- | --- | --- | --- |
+| defaults | 0.05 | 0 | 0.08 | 0.6 | 0.35 |
+| fit without term | 0.16 | 0 | 0.16 | 0.3 | 0.2 |
+| fit with term | 0.12 | 0.18 | 0.16 | 0.3 | 0.2 |
+
+`switchThreat` (0.18) and `protectBase` (0.16) are at the top of the grid and `protectMax` (0.3) at the bottom, so the best values are not bracketed. The grid was not widened after the held-out numbers were read.
+
+### Opponent log-likelihood
+
+| values | split | turns | mean |
+| --- | --- | --- | --- |
+| defaults | fit | 728 | -2.9795 |
+| defaults | held | 334 | -3.0783 |
+| fit without term | fit | 728 | -2.9197 |
+| fit without term | held | 334 | -3.0573 |
+| fit with term | fit | 728 | -2.9069 |
+| fit with term | held | 334 | -3.0356 |
+
+| held-out change [95%] | group | mean |
+| --- | --- | --- |
+| fit with term minus fit without term | both | +0.0217 [-0.0021, +0.0397] |
+| fit with term minus fit without term | headline | +0.0139 [-0.0124, +0.0387] |
+| fit with term minus fit without term | other | +0.0299 [-0.0028, +0.0576] |
+| fit with term minus defaults | both | +0.0427 [-0.0031, +0.0899] |
+| fit with term minus defaults | headline | +0.0316 [-0.0206, +0.0846] |
+| fit with term minus defaults | other | +0.0542 [-0.0199, +0.1298] |
+| fit without term minus defaults | both | +0.0210 [-0.0184, +0.0618] |
+| fit without term minus defaults | headline | +0.0177 [-0.0263, +0.0647] |
+| fit without term minus defaults | other | +0.0243 [-0.0443, +0.0937] |
+
+### What the values would do to the advice
+
+Full turns, top-1 and top-3. "Changed" counts turns whose first choice differs from the defaults'.
+
+| replays | values | winner top-1 | winner top-3 | loser top-1 | loser top-3 | changed |
+| --- | --- | --- | --- | --- | --- | --- |
+| 25 held out | defaults | 19.4% | 38.2% | 18.9% | 40.2% | 0 of 354 |
+| 25 held out | fit without term | 18.1% | 36.1% | 21.3% | 38.6% | 50 of 354 |
+| 25 held out | fit with term | 16.7% | 34.7% | 19.7% | 34.6% | 65 of 354 |
+| the 50 | defaults | 17.6% | 37.4% | 22.1% | 41.8% | 0 of 720 |
+| the 50 | fit without term | 17.6% | 36.3% | 20.9% | 41.8% | 125 of 720 |
+| the 50 | fit with term | 19.0% | 35.6% | 20.5% | 39.0% | 165 of 720 |
+
+### S8 again, on all 82 fresh replays at the defaults
+
+Verdict there: design needed.
+
+| group | kind | rate error | timing contrast |
+| --- | --- | --- | --- |
+| headline | switch | +0.0756 [+0.0558, +0.0957] | +0.0552 [+0.0108, +0.0988] |
+| headline | protect | -0.0284 [-0.0546, +0.0014] | -0.1431 [-0.2102, -0.0698] |
+| other | switch | +0.1074 [+0.0840, +0.1328] | +0.1068 [+0.0583, +0.1569] |
+| other | protect | -0.0259 [-0.0599, +0.0065] | -0.1486 [-0.2102, -0.0852] |
+
+The switch effect shows up again, so it is not a fluke of the first 50. It now appears in **both** groups, and more strongly where the opponent lost. S8's reading that only winners do it does not hold.
+
+With the fitted values, on the 25 held-out replays, the switch contrast falls to -0.006 [-0.076, +0.065] (opponent won) and -0.042 [-0.123, +0.033] (opponent lost): the term accounts for the effect.

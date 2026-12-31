@@ -1,0 +1,161 @@
+|t:|1798730318
+|gametype|doubles
+|player|p1|p1|2|1083
+|player|p2|p2|brycenman|1052
+|gen|9
+|tier|[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)
+|rated|
+|rule|Species Clause: Limit one of each Pokemon
+|rule|Item Clause: Limit 1 of each item
+|clearpoke
+|poke|p1|Whimsicott, L50, M|
+|poke|p1|Rillaboom, L50, F|
+|poke|p1|Froslass, L50, F|
+|poke|p1|Primarina, L50, F|
+|poke|p1|Raichu, L50, M|
+|poke|p1|Sneasler, L50, M|
+|poke|p2|Raichu, L50, F|
+|poke|p2|Metagross, L50|
+|poke|p2|Annihilape, L50, F|
+|poke|p2|Heatran, L50, F|
+|poke|p2|Ninetales-Alola, L50, F|
+|poke|p2|Rillaboom, L50, M|
+|teampreview|4
+|showteam|p1|Whimsicott||FocusSash|Prankster|Moonblast,Tailwind,Encore,Protect|Timid||M|||50|]Rillaboom||AssaultVest|GrassySurge|FakeOut,GrassyGlide,WoodHammer,HighHorsepower|Adamant||F|||50|]Froslass||Froslassite|CursedBody|AuroraVeil,Blizzard,ShadowBall,Protect|Timid||F|||50|]Primarina||GrassySeed|LiquidVoice|Moonblast,HyperVoice,DazzlingGleam,Protect|Serious||F|||50|]Raichu||RaichuniteY|LightningRod|FakeOut,ZapCannon,FocusBlast,Protect|Timid||M|||50|]Sneasler||WhiteHerb|Unburden|CloseCombat,DireClaw,FakeOut,Protect|Adamant||M|||50|
+|showteam|p2|Raichu||RaichuniteY|LightningRod|FocusBlast,ZapCannon,FakeOut,Protect|Timid||F|||50|]Metagross||Metagrossite|ClearBody|IronHead,PsychicFangs,StompingTantrum,Protect|Jolly|||||50|]Annihilape||SitrusBerry|Defiant|RageFist,DrainPunch,BulkUp,Protect|Adamant||F|||50|]Heatran||ShucaBerry|FlashFire|HeatWave,EarthPower,PowerGem,Protect|Modest||F|||50|]Ninetales-Alola||LightClay|SnowWarning|Blizzard,Encore,AuroraVeil,Protect|Timid||F|||50|]Rillaboom||AssaultVest|GrassySurge|WoodHammer,GrassyGlide,HighHorsepower,FakeOut|Adamant||M|||50|
+|
+|t:|1798730344
+|teamsize|p1|4
+|teamsize|p2|4
+|start
+|switch|p1a: Raichu|Raichu, L50, M|100/100
+|switch|p1b: Sneasler|Sneasler, L50, M|100/100
+|switch|p2a: Metagross|Metagross, L50|100/100
+|switch|p2b: Rillaboom|Rillaboom, L50, M|100/100
+|-fieldstart|move: Grassy Terrain|[from] ability: Grassy Surge|[of] p2b: Rillaboom
+|turn|1
+|
+|t:|1798730384
+|detailschange|p1a: Raichu|Raichu-Mega-Y, L50, M
+|-mega|p1a: Raichu|Raichu|Raichunite Y
+|detailschange|p2a: Metagross|Metagross-Mega, L50
+|-mega|p2a: Metagross|Metagross|Metagrossite
+|move|p1b: Sneasler|Fake Out|p2b: Rillaboom
+|-damage|p2b: Rillaboom|83/100
+|move|p1a: Raichu|Zap Cannon|p2a: Metagross
+|-damage|p2a: Metagross|32/100
+|-status|p2a: Metagross|par
+|cant|p2b: Rillaboom|flinch
+|move|p2a: Metagross|Psychic Fangs|p1b: Sneasler
+|-supereffective|p1b: Sneasler|2
+|-damage|p1b: Sneasler|0 fnt
+|faint|p1b: Sneasler
+|
+|-heal|p2b: Rillaboom|89/100|[from] Grassy Terrain
+|-heal|p2a: Metagross|38/100 par|[from] Grassy Terrain
+|upkeep
+|
+|t:|1798730404
+|switch|p1b: Rillaboom|Rillaboom, L50, F|100/100
+|turn|2
+|
+|t:|1798730435
+|move|p1a: Raichu|Protect|p1a: Raichu
+|-singleturn|p1a: Raichu|Protect
+|move|p2a: Metagross|Protect|p2a: Metagross
+|-singleturn|p2a: Metagross|Protect
+|move|p2b: Rillaboom|Wood Hammer|p1a: Raichu
+|-activate|p1a: Raichu|move: Protect
+|move|p1b: Rillaboom|Wood Hammer|p2a: Metagross
+|-activate|p2a: Metagross|move: Protect
+|
+|-heal|p2b: Rillaboom|95/100|[from] Grassy Terrain
+|-heal|p2a: Metagross|44/100 par|[from] Grassy Terrain
+|upkeep
+|turn|3
+|
+|t:|1798730463
+|move|p1a: Raichu|Zap Cannon|p2b: Rillaboom
+|-resisted|p2b: Rillaboom|1
+|-crit|p2b: Rillaboom
+|-damage|p2b: Rillaboom|57/100
+|-status|p2b: Rillaboom|par
+|move|p1b: Rillaboom|Wood Hammer|p2a: Metagross
+|-resisted|p2a: Metagross|1
+|-damage|p2a: Metagross|11/100 par
+|-damage|p1b: Rillaboom|91/100|[from] Recoil
+|move|p2a: Metagross|Psychic Fangs|p1b: Rillaboom
+|-damage|p1b: Rillaboom|37/100
+|move|p2b: Rillaboom|Wood Hammer|p1a: Raichu
+|-damage|p1a: Raichu|0 fnt
+|faint|p1a: Raichu
+|-damage|p2b: Rillaboom|34/100 par|[from] Recoil
+|
+|-heal|p1b: Rillaboom|43/100|[from] Grassy Terrain
+|-heal|p2a: Metagross|17/100 par|[from] Grassy Terrain
+|-heal|p2b: Rillaboom|40/100 par|[from] Grassy Terrain
+|upkeep
+|
+|t:|1798730480
+|switch|p1a: Primarina|Primarina, L50, F|100/100
+|-enditem|p1a: Primarina|Grassy Seed
+|-boost|p1a: Primarina|def|1|[from] item: Grassy Seed
+|turn|4
+|
+|t:|1798730504
+|switch|p2a: Heatran|Heatran, L50, F|100/100
+|move|p2b: Rillaboom|Grassy Glide|p1a: Primarina
+|-supereffective|p1a: Primarina|1
+|-damage|p1a: Primarina|25/100
+|move|p1b: Rillaboom|Wood Hammer|p2b: Rillaboom
+|-resisted|p2b: Rillaboom|1
+|-damage|p2b: Rillaboom|0 fnt
+|faint|p2b: Rillaboom
+|-damage|p1b: Rillaboom|30/100|[from] Recoil
+|move|p1a: Primarina|Hyper Voice|p2a: Heatran
+|-supereffective|p2a: Heatran|1
+|-damage|p2a: Heatran|15/100
+|
+|-heal|p2a: Heatran|21/100|[from] Grassy Terrain
+|-heal|p1b: Rillaboom|36/100|[from] Grassy Terrain
+|-heal|p1a: Primarina|30/100|[from] Grassy Terrain
+|upkeep
+|
+|t:|1798730520
+|switch|p2b: Raichu|Raichu, L50, F|100/100
+|turn|5
+|
+|t:|1798730568
+|move|p2b: Raichu|Fake Out|p1b: Rillaboom
+|-damage|p1b: Rillaboom|28/100
+|cant|p1b: Rillaboom|flinch
+|move|p2a: Heatran|Heat Wave|p1b: Rillaboom|[spread] p1a,p1b
+|-resisted|p1a: Primarina|1
+|-crit|p1a: Primarina
+|-supereffective|p1b: Rillaboom|1
+|-damage|p1a: Primarina|3/100
+|-damage|p1b: Rillaboom|0 fnt
+|faint|p1b: Rillaboom
+|move|p1a: Primarina|Hyper Voice|p2a: Heatran|[spread] p2a,p2b
+|-supereffective|p2a: Heatran|1
+|-damage|p2a: Heatran|0 fnt
+|-damage|p2b: Raichu|51/100
+|faint|p2a: Heatran
+|
+|-heal|p2b: Raichu|57/100|[from] Grassy Terrain
+|-heal|p1a: Primarina|9/100|[from] Grassy Terrain
+|-fieldend|move: Grassy Terrain
+|upkeep
+|
+|t:|1798730582
+|switch|p2a: Metagross|Metagross-Mega, L50|17/100 par
+|turn|6
+|
+|t:|1798730595
+|move|p2b: Raichu|Focus Blast|p1a: Primarina
+|-resisted|p1a: Primarina|1
+|-damage|p1a: Primarina|0 fnt
+|faint|p1a: Primarina
+|
+|win|p2
+

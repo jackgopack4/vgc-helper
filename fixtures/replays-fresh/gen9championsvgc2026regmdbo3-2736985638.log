@@ -1,0 +1,130 @@
+|t:|1798728987
+|gametype|doubles
+|player|p1|p1|2|1000
+|player|p2|p2|169|1082
+|gen|9
+|tier|[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)
+|rated|
+|rule|Species Clause: Limit one of each Pokemon
+|rule|Item Clause: Limit 1 of each item
+|clearpoke
+|poke|p1|Rillaboom, L50, M|
+|poke|p1|Sneasler, L50, M|
+|poke|p1|Charizard, L50, F|
+|poke|p1|Incineroar, L50, F|
+|poke|p1|Dragapult, L50, F|
+|poke|p1|Milotic, L50, F|
+|poke|p2|Primarina, L50, M|
+|poke|p2|Armarouge, L50, F|
+|poke|p2|Indeedee-F, L50, F|
+|poke|p2|Salamence, L50, M|
+|poke|p2|Sneasler, L50, M|
+|poke|p2|Regidrago, L50|
+|teampreview|4
+|showteam|p1|Rillaboom||AssaultVest|GrassySurge|WoodHammer,GrassyGlide,HighHorsepower,FakeOut|Adamant||M|||50|]Sneasler||WhiteHerb|Unburden|CloseCombat,GunkShot,RockTomb,Protect|Adamant||M|||50|]Charizard||CharizarditeY|Blaze|HeatWave,WeatherBall,SolarBeam,Protect|Timid||F|||50|]Incineroar||SitrusBerry|Intimidate|FlareBlitz,DarkestLariat,FakeOut,PartingShot|Careful||F|||50|]Dragapult||LifeOrb|ClearBody|ShadowBall,DracoMeteor,Protect,WillOWisp|Modest||F|||50|]Milotic||Leftovers|Competitive|Protect,Coil,Hypnosis,MuddyWater|Calm||F|||50|
+|showteam|p2|Primarina||AssaultVest|LiquidVoice|HyperVoice,Moonblast,AquaJet,HydroCannon|Modest||M|||50|]Armarouge||WeaknessPolicy|WeakArmor|HeatWave,StoredPower,ExpandingForce,Protect|Modest||F|||50|]Indeedee-F||SitrusBerry|PsychicSurge|FollowMe,LightScreen,Psychic,HelpingHand|Relaxed||F|||50|]Salamence||Salamencite|Intimidate|DoubleEdge,Tailwind,Protect,Earthquake|Jolly||M|||50|]Sneasler||PsychicSeed|Unburden|DireClaw,Protect,ThroatChop,CloseCombat|Adamant||M|||50|]Regidrago||DragonFang|DragonsMaw|DragonEnergy,DracoMeteor,EarthPower,Protect|Modest|||||50|
+|
+|t:|1798729058
+|teamsize|p1|4
+|teamsize|p2|4
+|start
+|switch|p1a: Charizard|Charizard, L50, F|100/100
+|switch|p1b: Incineroar|Incineroar, L50, F|100/100
+|switch|p2a: Primarina|Primarina, L50, M|100/100
+|switch|p2b: Indeedee-F|Indeedee-F, L50, F|100/100
+|-fieldstart|move: Psychic Terrain|[from] ability: Psychic Surge|[of] p2b: Indeedee-F
+|-ability|p1b: Incineroar|Intimidate|boost
+|-unboost|p2a: Primarina|atk|1
+|-unboost|p2b: Indeedee-F|atk|1
+|turn|1
+|
+|t:|1798729084
+|switch|p1a: Rillaboom|Rillaboom, L50, M|100/100
+|-fieldstart|move: Grassy Terrain|[from] ability: Grassy Surge|[of] p1a: Rillaboom
+|move|p1b: Incineroar|Fake Out|p2a: Primarina
+|-damage|p2a: Primarina|89/100
+|move|p2b: Indeedee-F|Light Screen|p2b: Indeedee-F
+|-sidestart|p2: p2|move: Light Screen
+|cant|p2a: Primarina|flinch
+|
+|-heal|p2a: Primarina|95/100|[from] Grassy Terrain
+|upkeep
+|turn|2
+|
+|t:|1798729109
+|move|p2b: Indeedee-F|Follow Me|p2b: Indeedee-F
+|-singleturn|p2b: Indeedee-F|move: Follow Me
+|move|p1a: Rillaboom|Wood Hammer|p2b: Indeedee-F
+|-damage|p2b: Indeedee-F|22/100
+|-enditem|p2b: Indeedee-F|Sitrus Berry|[eat]
+|-heal|p2b: Indeedee-F|46/100|[from] item: Sitrus Berry
+|-damage|p1a: Rillaboom|77/100|[from] Recoil
+|move|p2a: Primarina|Hydro Cannon|p1b: Incineroar
+|-supereffective|p1b: Incineroar|1
+|-damage|p1b: Incineroar|0 fnt
+|-mustrecharge|p2a: Primarina
+|faint|p1b: Incineroar
+|
+|-heal|p1a: Rillaboom|83/100|[from] Grassy Terrain
+|-heal|p2b: Indeedee-F|53/100|[from] Grassy Terrain
+|-heal|p2a: Primarina|100/100|[from] Grassy Terrain
+|upkeep
+|
+|t:|1798729127
+|switch|p1b: Charizard|Charizard, L50, F|100/100
+|turn|3
+|
+|t:|1798729140
+|detailschange|p1b: Charizard|Charizard-Mega-Y, L50, F
+|-mega|p1b: Charizard|Charizard|Charizardite Y
+|-weather|SunnyDay|[from] ability: Drought|[of] p1b: Charizard
+|move|p2b: Indeedee-F|Follow Me|p2b: Indeedee-F
+|-singleturn|p2b: Indeedee-F|move: Follow Me
+|move|p1b: Charizard|Weather Ball|p2b: Indeedee-F
+|-damage|p2b: Indeedee-F|5/100
+|move|p1a: Rillaboom|Wood Hammer|p2b: Indeedee-F
+|-damage|p2b: Indeedee-F|0 fnt
+|faint|p2b: Indeedee-F
+|-damage|p1a: Rillaboom|82/100|[from] Recoil
+|cant|p2a: Primarina|recharge
+|
+|-weather|SunnyDay|[upkeep]
+|-heal|p1a: Rillaboom|87/100|[from] Grassy Terrain
+|upkeep
+|
+|t:|1798729154
+|switch|p2b: Armarouge|Armarouge, L50, F|100/100
+|turn|4
+|
+|t:|1798729163
+|move|p2a: Primarina|Aqua Jet|p2b: Armarouge
+|-supereffective|p2b: Armarouge|1
+|-damage|p2b: Armarouge|95/100
+|-ability|p2b: Armarouge|Weak Armor|boost
+|-unboost|p2b: Armarouge|def|1
+|-boost|p2b: Armarouge|spe|2
+|-enditem|p2b: Armarouge|Weakness Policy
+|-boost|p2b: Armarouge|atk|2|[from] item: Weakness Policy
+|-boost|p2b: Armarouge|spa|2|[from] item: Weakness Policy
+|move|p2b: Armarouge|Heat Wave|p1a: Rillaboom|[spread] p1a,p1b
+|-supereffective|p1a: Rillaboom|1
+|-resisted|p1b: Charizard|1
+|-crit|p1b: Charizard
+|-damage|p1a: Rillaboom|0 fnt
+|-damage|p1b: Charizard|32/100
+|faint|p1a: Rillaboom
+|move|p1b: Charizard|Solar Beam||[still]
+|-prepare|p1b: Charizard|Solar Beam
+|-anim|p1b: Charizard|Solar Beam|p2a: Primarina
+|-supereffective|p2a: Primarina|1
+|-damage|p2a: Primarina|69/100
+|
+|-weather|SunnyDay|[upkeep]
+|-heal|p2b: Armarouge|100/100|[from] Grassy Terrain
+|-heal|p2a: Primarina|75/100|[from] Grassy Terrain
+|upkeep
+|-message|p1 forfeited.
+|
+|win|p2
+|player|p1|p1
+

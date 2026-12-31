@@ -1,0 +1,154 @@
+|t:|1798726756
+|gametype|doubles
+|player|p1|p1|blue|1130
+|player|p2|p2|lance|1216
+|gen|9
+|tier|[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)
+|rated|
+|rule|Species Clause: Limit one of each Pokemon
+|rule|Item Clause: Limit 1 of each item
+|clearpoke
+|poke|p1|Pelipper, L50, M, shiny|
+|poke|p1|Archaludon, L50, F, shiny|
+|poke|p1|Farigiraf, L50, F, shiny|
+|poke|p1|Basculegion, L50, M|
+|poke|p1|Regieleki, L50|
+|poke|p1|Golisopod, L50, M|
+|poke|p2|Cinderace, L50, M|
+|poke|p2|Floette-Eternal, L50, F|
+|poke|p2|Garchomp, L50, F|
+|poke|p2|Whimsicott, L50, M|
+|poke|p2|Farigiraf, L50, M|
+|poke|p2|Raichu, L50, M, shiny|
+|teampreview|4
+|showteam|p1|Pelipper||DampRock|Drizzle|WeatherBall,Hurricane,WideGuard,Protect|Bold||M|||50|]Archaludon||AssaultVest|Stamina|ElectroShot,DracoMeteor,Snarl,AuraSphere|Bold||F|||50|]Farigiraf||SitrusBerry|ArmorTail|Psychic,TrickRoom,HelpingHand,Protect|Calm||F|||50|]Basculegion||ChoiceBand|SwiftSwim|WaveCrash,AquaJet,FlipTurn,LastRespects|Adamant||M|||50|]Regieleki||FocusSash|Transistor|Thunderbolt,VoltSwitch,Electroweb,Protect|Timid|||||50|]Golisopod||Golisopite|EmergencyExit|LeechLife,IronHead,SuckerPunch,Protect|Adamant||M|||50|
+|showteam|p2|Cinderace||ChoiceBand|Libero|PyroBall,LowKick,SuckerPunch,Uturn|Jolly||M|||50|]Floette-Eternal||Floettite|FlowerVeil|LightofRuin,Moonblast,DazzlingGleam,Protect|Modest||F|||50|]Garchomp||LifeOrb|RoughSkin|StompingTantrum,DragonClaw,RockSlide,Protect|Jolly||F|||50|]Whimsicott||FocusSash|Prankster|Moonblast,Protect,Encore,Tailwind|Timid||M|||50|]Farigiraf||SitrusBerry|ArmorTail|TwinBeam,HyperVoice,TrickRoom,Imprison|Modest||M|||50|]Raichu||RaichuniteY|LightningRod|ZapCannon,FocusBlast,FakeOut,Protect|Timid||M|||50|
+|
+|t:|1798726818
+|teamsize|p1|4
+|teamsize|p2|4
+|start
+|switch|p1a: Basculegion|Basculegion, L50, M|100/100
+|switch|p1b: Golisopod|Golisopod, L50, M|100/100
+|switch|p2a: Raichu|Raichu, L50, M, shiny|100/100
+|switch|p2b: Cinderace|Cinderace, L50, M|100/100
+|turn|1
+|
+|t:|1798726850
+|switch|p1b: Pelipper|Pelipper, L50, M, shiny|100/100
+|-weather|RainDance|[from] ability: Drizzle|[of] p1b: Pelipper
+|detailschange|p2a: Raichu|Raichu-Mega-Y, L50, M, shiny
+|-mega|p2a: Raichu|Raichu|Raichunite Y
+|move|p2b: Cinderace|Sucker Punch|p1a: Basculegion
+|-start|p2b: Cinderace|typechange|Dark|[from] ability: Libero
+|-supereffective|p1a: Basculegion|1
+|-damage|p1a: Basculegion|13/100
+|move|p1a: Basculegion|Wave Crash|p2a: Raichu
+|-damage|p2a: Raichu|0 fnt
+|faint|p2a: Raichu
+|-damage|p1a: Basculegion|0 fnt|[from] Recoil
+|faint|p1a: Basculegion
+|
+|-weather|RainDance|[upkeep]
+|upkeep
+|
+|t:|1798726867
+|switch|p2a: Garchomp|Garchomp, L50, F|100/100
+|switch|p1a: Golisopod|Golisopod, L50, M|100/100
+|turn|2
+|
+|t:|1798726880
+|switch|p2b: Whimsicott|Whimsicott, L50, M|100/100
+|detailschange|p1a: Golisopod|Golisopod-Mega, L50, M
+|-mega|p1a: Golisopod|Golisopod|Golisopite
+|move|p2a: Garchomp|Dragon Claw|p1b: Pelipper
+|-crit|p1b: Pelipper
+|-damage|p1b: Pelipper|19/100
+|-damage|p2a: Garchomp|90/100|[from] item: Life Orb
+|move|p1b: Pelipper|Weather Ball|p2a: Garchomp
+|-damage|p2a: Garchomp|37/100
+|move|p1a: Golisopod|Leech Life|p2a: Garchomp
+|-damage|p2a: Garchomp|0 fnt
+|-damage|p1a: Golisopod|87/100|[from] ability: Rough Skin|[of] p2a: Garchomp
+|faint|p2a: Garchomp
+|
+|-weather|RainDance|[upkeep]
+|upkeep
+|
+|t:|1798726895
+|switch|p2a: Cinderace|Cinderace, L50, M|100/100
+|turn|3
+|
+|t:|1798726900
+|switch|p1b: Farigiraf|Farigiraf, L50, F, shiny|100/100
+|move|p1a: Golisopod|Protect|p1a: Golisopod
+|-singleturn|p1a: Golisopod|Protect
+|move|p2b: Whimsicott|Moonblast|p1b: Farigiraf
+|-crit|p1b: Farigiraf
+|-damage|p1b: Farigiraf|54/100
+|move|p2a: Cinderace|Pyro Ball|p1a: Golisopod
+|-activate|p1a: Golisopod|move: Protect
+|
+|-weather|RainDance|[upkeep]
+|upkeep
+|turn|4
+|
+|t:|1798726936
+|move|p1a: Golisopod|Sucker Punch|p2a: Cinderace
+|-damage|p2a: Cinderace|49/100
+|move|p2b: Whimsicott|Moonblast|p1b: Farigiraf
+|-damage|p1b: Farigiraf|27/100
+|-enditem|p1b: Farigiraf|Sitrus Berry|[eat]
+|-heal|p1b: Farigiraf|52/100|[from] item: Sitrus Berry
+|move|p2a: Cinderace|Pyro Ball|p1a: Golisopod
+|-supereffective|p1a: Golisopod|2
+|-damage|p1a: Golisopod|0 fnt
+|faint|p1a: Golisopod
+|move|p1b: Farigiraf|Psychic|p2a: Cinderace
+|-damage|p2a: Cinderace|1/100
+|
+|-weather|RainDance|[upkeep]
+|upkeep
+|
+|t:|1798726949
+|switch|p1a: Pelipper|Pelipper, L50, M, shiny|19/100
+|turn|5
+|
+|t:|1798726977
+|move|p1a: Pelipper|Protect|p1a: Pelipper
+|-singleturn|p1a: Pelipper|Protect
+|move|p2b: Whimsicott|Moonblast|p1a: Pelipper
+|-activate|p1a: Pelipper|move: Protect
+|move|p2a: Cinderace|Pyro Ball|p1b: Farigiraf|[miss]
+|-miss|p2a: Cinderace|p1b: Farigiraf
+|move|p1b: Farigiraf|Trick Room|p1b: Farigiraf
+|-fieldstart|move: Trick Room|[of] p1b: Farigiraf
+|
+|-weather|RainDance|[upkeep]
+|upkeep
+|turn|6
+|
+|t:|1798726994
+|move|p1b: Farigiraf|Psychic|p2a: Cinderace
+|-damage|p2a: Cinderace|0 fnt
+|faint|p2a: Cinderace
+|move|p1a: Pelipper|Hurricane|p2b: Whimsicott
+|-supereffective|p2b: Whimsicott|1
+|-enditem|p2b: Whimsicott|Focus Sash
+|-damage|p2b: Whimsicott|1/100
+|move|p2b: Whimsicott|Moonblast|p1a: Pelipper
+|-damage|p1a: Pelipper|0 fnt
+|faint|p1a: Pelipper
+|
+|-weather|RainDance|[upkeep]
+|upkeep
+|turn|7
+|
+|t:|1798727006
+|move|p1b: Farigiraf|Psychic|p2b: Whimsicott
+|-damage|p2b: Whimsicott|0 fnt
+|faint|p2b: Whimsicott
+|
+|win|p1
+|player|p1|p1
+

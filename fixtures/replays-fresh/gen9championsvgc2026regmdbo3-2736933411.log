@@ -1,0 +1,173 @@
+|t:|1798718872
+|gametype|doubles
+|player|p1|p1|cyclistf-gen4|1048
+|player|p2|p2|266|1000
+|gen|9
+|tier|[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)
+|rated|
+|rule|Species Clause: Limit one of each Pokemon
+|rule|Item Clause: Limit 1 of each item
+|clearpoke
+|poke|p1|Camerupt, L50, M|
+|poke|p1|Raichu, L50, M|
+|poke|p1|Rillaboom, L50, F|
+|poke|p1|Incineroar, L50, F|
+|poke|p1|Primarina, L50, F|
+|poke|p1|Farigiraf, L50, F|
+|poke|p2|Sneasler, L50, F|
+|poke|p2|Basculegion, L50, M|
+|poke|p2|Kingambit, L50, M|
+|poke|p2|Rillaboom, L50, M|
+|poke|p2|Charizard, L50, F|
+|poke|p2|Dragapult, L50, F|
+|teampreview|4
+|showteam|p1|Camerupt||Cameruptite|SolidRock|HeatWave,AncientPower,EarthPower,Protect|Quiet||M|||50|]Raichu||RaichuniteY|LightningRod|ZapCannon,FocusBlast,Protect,FakeOut|Timid||M|||50|]Rillaboom||AssaultVest|GrassySurge|GrassyGlide,WoodHammer,Uturn,FakeOut|Adamant||F|||50|]Incineroar||MirrorHerb|Intimidate|FlareBlitz,DarkestLariat,FakeOut,PartingShot|Relaxed||F|||50|]Primarina||Leftovers|LiquidVoice|HyperVoice,CalmMind,Moonblast,Protect|Quiet||F|||50|]Farigiraf||SitrusBerry|ArmorTail|Psychic,HelpingHand,TrickRoom,Protect|Calm||F|||50|
+|showteam|p2|Sneasler||WhiteHerb|Unburden|Protect,CloseCombat,GunkShot,FakeOut|Jolly||F|||50|]Basculegion||ChoiceScarf|Adaptability|WaveCrash,LastRespects,AquaJet,FlipTurn|Jolly||M|||50|]Kingambit||BlackGlasses|Defiant|SuckerPunch,LowKick,Protect,KowtowCleave|Adamant||M|||50|]Rillaboom||AssaultVest|GrassySurge|GrassyGlide,WoodHammer,HighHorsepower,FakeOut|Adamant||M|||50|]Charizard||CharizarditeY|SolarPower|HeatWave,ScorchingSands,SolarBeam,Protect|Modest||F|||50|]Dragapult||ChoiceBand|ClearBody|DragonDarts,PhantomForce,DragonClaw,Uturn|Adamant||F|||50|
+|
+|t:|1798718938
+|teamsize|p1|4
+|teamsize|p2|4
+|start
+|switch|p1a: Farigiraf|Farigiraf, L50, F|100/100
+|switch|p1b: Incineroar|Incineroar, L50, F|100/100
+|switch|p2a: Kingambit|Kingambit, L50, M|100/100
+|switch|p2b: Dragapult|Dragapult, L50, F|100/100
+|-ability|p1b: Incineroar|Intimidate|boost
+|-unboost|p2a: Kingambit|atk|1
+|-ability|p2a: Kingambit|Defiant|boost
+|-boost|p2a: Kingambit|atk|2
+|-fail|p2b: Dragapult|unboost|[from] ability: Clear Body|[of] p2b: Dragapult
+|-enditem|p1b: Incineroar|Mirror Herb
+|-boost|p1b: Incineroar|atk|2|[from] item: Mirror Herb
+|turn|1
+|
+|t:|1798718975
+|move|p2a: Kingambit|Protect|p2a: Kingambit
+|-singleturn|p2a: Kingambit|Protect
+|move|p2b: Dragapult|U-turn|p1a: Farigiraf
+|-supereffective|p1a: Farigiraf|1
+|-damage|p1a: Farigiraf|32/100
+|-enditem|p1a: Farigiraf|Sitrus Berry|[eat]
+|-heal|p1a: Farigiraf|56/100|[from] item: Sitrus Berry
+|
+|t:|1798718982
+|switch|p2b: Rillaboom|Rillaboom, L50, M|100/100|[from] U-turn
+|-fieldstart|move: Grassy Terrain|[from] ability: Grassy Surge|[of] p2b: Rillaboom
+|move|p1a: Farigiraf|Psychic|p2b: Rillaboom
+|-damage|p2b: Rillaboom|75/100
+|move|p1b: Incineroar|Flare Blitz|p2a: Kingambit
+|-activate|p2a: Kingambit|move: Protect
+|
+|-heal|p2b: Rillaboom|81/100|[from] Grassy Terrain
+|-heal|p1a: Farigiraf|62/100|[from] Grassy Terrain
+|upkeep
+|turn|2
+|
+|t:|1798719029
+|switch|p2b: Charizard|Charizard, L50, F|100/100
+|move|p2a: Kingambit|Kowtow Cleave|p1a: Farigiraf
+|-supereffective|p1a: Farigiraf|1
+|-damage|p1a: Farigiraf|0 fnt
+|faint|p1a: Farigiraf
+|move|p1b: Incineroar|Flare Blitz|p2a: Kingambit
+|-supereffective|p2a: Kingambit|1
+|-damage|p2a: Kingambit|0 fnt
+|faint|p2a: Kingambit
+|-damage|p1b: Incineroar|66/100|[from] Recoil
+|
+|-heal|p1b: Incineroar|72/100|[from] Grassy Terrain
+|upkeep
+|
+|t:|1798719054
+|switch|p1a: Camerupt|Camerupt, L50, M|100/100
+|switch|p2a: Dragapult|Dragapult, L50, F|100/100
+|turn|3
+|
+|t:|1798719073
+|detailschange|p2b: Charizard|Charizard-Mega-Y, L50, F
+|-mega|p2b: Charizard|Charizard|Charizardite Y
+|-weather|SunnyDay|[from] ability: Drought|[of] p2b: Charizard
+|detailschange|p1a: Camerupt|Camerupt-Mega, L50, M
+|-mega|p1a: Camerupt|Camerupt|Cameruptite
+|move|p2a: Dragapult|Dragon Darts|p1b: Incineroar
+|-damage|p1b: Incineroar|39/100
+|-anim|p2a: Dragapult|Dragon Darts|p1a: Camerupt
+|-damage|p1a: Camerupt|60/100
+|move|p2b: Charizard|Scorching Sands|p1b: Incineroar
+|-supereffective|p1b: Incineroar|1
+|-damage|p1b: Incineroar|0 fnt
+|faint|p1b: Incineroar
+|move|p1a: Camerupt|Ancient Power|p2b: Charizard
+|-supereffective|p2b: Charizard|2
+|-damage|p2b: Charizard|0 fnt
+|faint|p2b: Charizard
+|
+|-weather|SunnyDay|[upkeep]
+|-heal|p1a: Camerupt|66/100|[from] Grassy Terrain
+|upkeep
+|
+|t:|1798719090
+|switch|p2b: Rillaboom|Rillaboom, L50, M|81/100
+|switch|p1b: Primarina|Primarina, L50, F|100/100
+|turn|4
+|
+|t:|1798719109
+|move|p1b: Primarina|Protect|p1b: Primarina
+|-singleturn|p1b: Primarina|Protect
+|move|p1a: Camerupt|Protect|p1a: Camerupt
+|-singleturn|p1a: Camerupt|Protect
+|move|p2b: Rillaboom|Fake Out|p1b: Primarina
+|-activate|p1b: Primarina|move: Protect
+|move|p2a: Dragapult|Dragon Darts|p1a: Camerupt
+|-activate|p1b: Primarina|move: Protect
+|
+|-weather|SunnyDay|[upkeep]
+|-heal|p2b: Rillaboom|87/100|[from] Grassy Terrain
+|-heal|p1a: Camerupt|72/100|[from] Grassy Terrain
+|upkeep
+|turn|5
+|
+|t:|1798719144
+|move|p2a: Dragapult|Dragon Darts|p1a: Camerupt
+|-damage|p1a: Camerupt|33/100
+|-anim|p2a: Dragapult|Dragon Darts|p1a: Camerupt
+|-damage|p1a: Camerupt|0 fnt
+|faint|p1a: Camerupt
+|move|p2b: Rillaboom|High Horsepower|p1b: Primarina
+|-damage|p1b: Primarina|68/100
+|move|p1b: Primarina|Moonblast|p2b: Rillaboom
+|-damage|p2b: Rillaboom|54/100
+|
+|-weather|SunnyDay|[upkeep]
+|-heal|p2b: Rillaboom|60/100|[from] Grassy Terrain
+|-heal|p1b: Primarina|74/100|[from] Grassy Terrain
+|-heal|p1b: Primarina|80/100|[from] item: Leftovers
+|-fieldend|move: Grassy Terrain
+|upkeep
+|turn|6
+|
+|t:|1798719160
+|move|p1b: Primarina|Protect|p1b: Primarina
+|-singleturn|p1b: Primarina|Protect
+|move|p2a: Dragapult|Dragon Darts|p1b: Primarina
+|-activate|p1b: Primarina|move: Protect
+|move|p2b: Rillaboom|Wood Hammer|p1b: Primarina
+|-activate|p1b: Primarina|move: Protect
+|
+|-weather|SunnyDay|[upkeep]
+|-heal|p1b: Primarina|86/100|[from] item: Leftovers
+|upkeep
+|turn|7
+|
+|t:|1798719171
+|move|p2a: Dragapult|Dragon Darts|p1b: Primarina
+|-immune|p1b: Primarina
+|move|p2b: Rillaboom|Wood Hammer|p1b: Primarina
+|-supereffective|p1b: Primarina|1
+|-damage|p1b: Primarina|0 fnt
+|faint|p1b: Primarina
+|-damage|p2b: Rillaboom|33/100|[from] Recoil
+|
+|win|p2
+|player|p1|p1
+

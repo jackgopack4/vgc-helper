@@ -1,0 +1,108 @@
+|t:|1798727819
+|gametype|doubles
+|player|p1|p1|1|1134
+|player|p2|p2|102|1125
+|gen|9
+|tier|[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)
+|rated|
+|rule|Species Clause: Limit one of each Pokemon
+|rule|Item Clause: Limit 1 of each item
+|clearpoke
+|poke|p1|Charizard, L50, M|
+|poke|p1|Tatsugiri, L50, M|
+|poke|p1|Sneasler, L50, F|
+|poke|p1|Dragonite, L50, M|
+|poke|p1|Whimsicott, L50, F|
+|poke|p1|Dondozo, L50, M|
+|poke|p2|Grimmsnarl, L50, M, shiny|
+|poke|p2|Pelipper, L50, M|
+|poke|p2|Archaludon, L50, F|
+|poke|p2|Scovillain, L50, M|
+|poke|p2|Raichu, L50, M|
+|poke|p2|Gholdengo, L50|
+|teampreview|4
+|showteam|p1|Charizard||CharizarditeY|Blaze|HeatWave,WeatherBall,SolarBeam,Protect|Modest||M|||50|]Tatsugiri||Tatsugirinite|Commander|DracoMeteor,MuddyWater,Protect,NastyPlot|Modest||M|||50|]Sneasler||WhiteHerb|Unburden|CloseCombat,GunkShot,RockSlide,Protect|Adamant||F|||50|]Dragonite||ChoiceBand|InnerFocus|ExtremeSpeed,AerialAce,StompingTantrum,DragonClaw|Adamant||M|||50|]Whimsicott||FocusSash|Prankster|Moonblast,Protect,Encore,Tailwind|Timid||F|||50|]Dondozo||Leftovers|Unaware|WaveCrash,OrderUp,Earthquake,Protect|Adamant||M|||50|
+|showteam|p2|Grimmsnarl||LightClay|Prankster|SpiritBreak,Reflect,LightScreen,PartingShot|Careful||M|||50|]Pelipper||SitrusBerry|Drizzle|Tailwind,WideGuard,WeatherBall,Hurricane|Modest||M|||50|]Archaludon||Leftovers|Stamina|Protect,Snarl,DracoMeteor,ElectroShot|Modest||F|||50|]Scovillain||Scovillainite|Moody|Flamethrower,LeechSeed,RagePowder,Protect|Calm||M|||50|]Raichu||RaichuniteY|LightningRod|FakeOut,ZapCannon,FocusBlast,Protect|Timid||M|||50|]Gholdengo||LifeOrb|GoodasGold|MakeItRain,NastyPlot,ShadowBall,Protect|Modest|||||50|
+|
+|t:|1798727876
+|teamsize|p1|4
+|teamsize|p2|4
+|start
+|switch|p1a: Whimsicott|Whimsicott, L50, F|100/100
+|switch|p1b: Charizard|Charizard, L50, M|100/100
+|switch|p2a: Grimmsnarl|Grimmsnarl, L50, M, shiny|100/100
+|switch|p2b: Scovillain|Scovillain, L50, M|100/100
+|turn|1
+|
+|t:|1798727892
+|detailschange|p1b: Charizard|Charizard-Mega-Y, L50, M
+|-mega|p1b: Charizard|Charizard|Charizardite Y
+|-weather|SunnyDay|[from] ability: Drought|[of] p1b: Charizard
+|detailschange|p2b: Scovillain|Scovillain-Mega, L50, M
+|-mega|p2b: Scovillain|Scovillain|Scovillainite
+|move|p2b: Scovillain|Protect|p2b: Scovillain
+|-singleturn|p2b: Scovillain|Protect
+|move|p1a: Whimsicott|Tailwind|p1a: Whimsicott
+|-sidestart|p1: p1|move: Tailwind
+|move|p2a: Grimmsnarl|Light Screen|p2a: Grimmsnarl
+|-sidestart|p2: p2|move: Light Screen
+|move|p1b: Charizard|Heat Wave|p2a: Grimmsnarl|[spread] 
+|-activate|p2b: Scovillain|move: Protect
+|-miss|p1b: Charizard|p2a: Grimmsnarl
+|
+|-weather|SunnyDay|[upkeep]
+|upkeep
+|turn|2
+|
+|t:|1798727913
+|switch|p1b: Dondozo|Dondozo, L50, M|100/100
+|switch|p2b: Pelipper|Pelipper, L50, M|100/100
+|-weather|RainDance|[from] ability: Drizzle|[of] p2b: Pelipper
+|move|p1a: Whimsicott|Encore||[still]
+|-fail|p1a: Whimsicott
+|move|p2a: Grimmsnarl|Parting Shot|p1b: Dondozo
+|-unboost|p1b: Dondozo|atk|1
+|-unboost|p1b: Dondozo|spa|1
+|
+|t:|1798727923
+|switch|p2a: Archaludon|Archaludon, L50, F|100/100|[from] Parting Shot
+|
+|-weather|RainDance|[upkeep]
+|upkeep
+|turn|3
+|
+|t:|1798727939
+|switch|p1b: Charizard|Charizard-Mega-Y, L50, M|100/100
+|-weather|SunnyDay|[from] ability: Drought|[of] p1b: Charizard
+|move|p1a: Whimsicott|Moonblast|p2b: Pelipper
+|-damage|p2b: Pelipper|63/100
+|move|p2b: Pelipper|Hurricane|p1a: Whimsicott|[miss]
+|-miss|p2b: Pelipper|p1a: Whimsicott
+|move|p2a: Archaludon|Electro Shot||[still]
+|-prepare|p2a: Archaludon|Electro Shot
+|-boost|p2a: Archaludon|spa|1
+|
+|-weather|SunnyDay|[upkeep]
+|upkeep
+|turn|4
+|
+|t:|1798727959
+|switch|p2b: Grimmsnarl|Grimmsnarl, L50, M, shiny|100/100
+|move|p1b: Charizard|Protect|p1b: Charizard
+|-singleturn|p1b: Charizard|Protect
+|move|p1a: Whimsicott|Moonblast|p2b: Grimmsnarl
+|-supereffective|p2b: Grimmsnarl|1
+|-damage|p2b: Grimmsnarl|56/100
+|move|p2a: Archaludon|Electro Shot|p1a: Whimsicott|[from] lockedmove
+|-resisted|p1a: Whimsicott|1
+|-damage|p1a: Whimsicott|45/100
+|
+|-weather|SunnyDay|[upkeep]
+|-sideend|p1: p1|move: Tailwind
+|upkeep
+|turn|5
+|-message|p1 forfeited the series.
+|
+|win|p2
+|player|p1|p1
+

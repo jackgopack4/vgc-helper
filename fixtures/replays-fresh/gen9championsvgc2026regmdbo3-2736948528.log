@@ -1,0 +1,123 @@
+|t:|1798722120
+|gametype|doubles
+|player|p1|p1|102|1106
+|player|p2|p2|265|1204
+|gen|9
+|tier|[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)
+|rated|
+|rule|Species Clause: Limit one of each Pokemon
+|rule|Item Clause: Limit 1 of each item
+|clearpoke
+|poke|p1|Whimsicott, L50, F|
+|poke|p1|Metagross, L50|
+|poke|p1|Regidrago, L50|
+|poke|p1|Indeedee-F, L50, F|
+|poke|p1|Palafin, L50, F|
+|poke|p1|Armarouge, L50, F|
+|poke|p2|Regidrago, L50|
+|poke|p2|Farigiraf, L50, F|
+|poke|p2|Metagross, L50|
+|poke|p2|Sneasler, L50, M|
+|poke|p2|Basculegion, L50, M|
+|poke|p2|Kingambit, L50, M|
+|teampreview|4
+|showteam|p1|Whimsicott||FocusSash|Prankster|Moonblast,Endeavor,Tailwind,Protect|Timid||F|||50|]Metagross||Metagrossite|ClearBody|SteelRoller,PsychicFangs,StompingTantrum,Protect|Adamant|||||50|]Regidrago||LifeOrb|DragonsMaw|DragonEnergy,DracoMeteor,EarthPower,Protect|Timid|||||50|]Indeedee-F||RockyHelmet|PsychicSurge|FollowMe,TrickRoom,HelpingHand,Psychic|Bold||F|||50|]Palafin||ChoiceScarf|ZerotoHero|FlipTurn,WaveCrash,IcePunch,CloseCombat|Adamant||F|||50|]Armarouge||WeaknessPolicy|WeakArmor|ArmorCannon,ExpandingForce,AuraSphere,Protect|Modest||F|||50|
+|showteam|p2|Regidrago||ChoiceScarf|DragonsMaw|DragonEnergy,DracoMeteor,EarthPower,DragonPulse|Timid|||||50|]Farigiraf||SitrusBerry|ArmorTail|Psychic,HelpingHand,TrickRoom,Protect|Relaxed||F|||50|]Metagross||Metagrossite|ClearBody|IronHead,PsychicFangs,StompingTantrum,Protect|Jolly|||||50|]Sneasler||WhiteHerb|Unburden|CloseCombat,DireClaw,FakeOut,Protect|Adamant||M|||50|]Basculegion||LifeOrb|Adaptability|WaveCrash,LastRespects,AquaJet,Protect|Adamant||M|||50|]Kingambit||AssaultVest|Defiant|KowtowCleave,SuckerPunch,IronHead,LowKick|Adamant||M|||50|
+|
+|t:|1798722139
+|teamsize|p1|4
+|teamsize|p2|4
+|start
+|switch|p1a: Palafin|Palafin, L50, F|100/100
+|switch|p1b: Armarouge|Armarouge, L50, F|100/100
+|switch|p2a: Metagross|Metagross, L50|100/100
+|switch|p2b: Farigiraf|Farigiraf, L50, F|100/100
+|turn|1
+|
+|t:|1798722154
+|detailschange|p2a: Metagross|Metagross-Mega, L50
+|-mega|p2a: Metagross|Metagross|Metagrossite
+|move|p2b: Farigiraf|Helping Hand|p2a: Metagross
+|-singleturn|p2a: Metagross|Helping Hand|[of] p2b: Farigiraf
+|move|p1a: Palafin|Flip Turn|p1b: Armarouge
+|-supereffective|p1b: Armarouge|1
+|-damage|p1b: Armarouge|59/100
+|-ability|p1b: Armarouge|Weak Armor|boost
+|-unboost|p1b: Armarouge|def|1
+|-boost|p1b: Armarouge|spe|2
+|-enditem|p1b: Armarouge|Weakness Policy
+|-boost|p1b: Armarouge|atk|2|[from] item: Weakness Policy
+|-boost|p1b: Armarouge|spa|2|[from] item: Weakness Policy
+|
+|t:|1798722164
+|detailschange|p1a: Palafin|Palafin-Hero, L50, F
+|switch|p1a: Indeedee-F|Indeedee-F, L50, F|100/100|[from] Flip Turn
+|-fieldstart|move: Psychic Terrain|[from] ability: Psychic Surge|[of] p1a: Indeedee-F
+|move|p1b: Armarouge|Armor Cannon|p2a: Metagross
+|-supereffective|p2a: Metagross|1
+|-damage|p2a: Metagross|0 fnt
+|-unboost|p1b: Armarouge|def|1
+|-unboost|p1b: Armarouge|spd|1
+|faint|p2a: Metagross
+|
+|upkeep
+|
+|t:|1798722168
+|switch|p2a: Kingambit|Kingambit, L50, M|100/100
+|turn|2
+|
+|t:|1798722210
+|move|p2b: Farigiraf|Helping Hand|p2a: Kingambit
+|-singleturn|p2a: Kingambit|Helping Hand|[of] p2b: Farigiraf
+|move|p1b: Armarouge|Armor Cannon|p2b: Farigiraf
+|-damage|p2b: Farigiraf|0 fnt
+|-unboost|p1b: Armarouge|def|1
+|-unboost|p1b: Armarouge|spd|1
+|faint|p2b: Farigiraf
+|move|p1a: Indeedee-F|Psychic|p2a: Kingambit
+|-immune|p2a: Kingambit
+|move|p2a: Kingambit|Kowtow Cleave|p1b: Armarouge
+|-supereffective|p1b: Armarouge|1
+|-damage|p1b: Armarouge|0 fnt
+|faint|p1b: Armarouge
+|
+|upkeep
+|
+|t:|1798722216
+|switch|p1b: Palafin|Palafin-Hero, L50, F|100/100
+|switch|p2b: Regidrago|Regidrago, L50|100/100
+|-activate|p1b: Palafin|ability: Zero to Hero
+|turn|3
+|
+|t:|1798722236
+|move|p1b: Palafin|Close Combat|p2a: Kingambit
+|-supereffective|p2a: Kingambit|2
+|-damage|p2a: Kingambit|0 fnt
+|-unboost|p1b: Palafin|def|1
+|-unboost|p1b: Palafin|spd|1
+|faint|p2a: Kingambit
+|move|p2b: Regidrago|Dragon Energy|p1b: Palafin|[spread] p1a,p1b
+|-damage|p1a: Indeedee-F|25/100
+|-damage|p1b: Palafin|0 fnt
+|faint|p1b: Palafin
+|move|p1a: Indeedee-F|Trick Room|p1a: Indeedee-F
+|-fieldstart|move: Trick Room|[of] p1a: Indeedee-F
+|
+|upkeep
+|
+|t:|1798722243
+|switch|p1b: Regidrago|Regidrago, L50|100/100
+|turn|4
+|
+|t:|1798722247
+|move|p1a: Indeedee-F|Helping Hand|p1b: Regidrago
+|-singleturn|p1b: Regidrago|Helping Hand|[of] p1a: Indeedee-F
+|move|p1b: Regidrago|Dragon Energy|p2b: Regidrago
+|-supereffective|p2b: Regidrago|1
+|-damage|p2b: Regidrago|0 fnt
+|faint|p2b: Regidrago
+|-damage|p1b: Regidrago|90/100|[from] item: Life Orb
+|
+|win|p1
+|player|p2|p2
+

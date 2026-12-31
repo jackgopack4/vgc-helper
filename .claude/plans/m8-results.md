@@ -68,7 +68,7 @@ Verdict: **design needed**, from switches. Numbers and method are in `PHASE1-RES
 
 ### Design
 
-**1. Evidence (switches, opponent won, pooled).** Threatened mons switched on 16.7% of slots (42/251), other mons on 9.1% (27/296). The engine expects 4.3% and 4.1%: its switch rate has no threat term. Timing contrast +0.071 [+0.030, +0.112]; fit +0.071, held out +0.068. Where the opponent lost it is +0.010 [-0.051, +0.063], so this is something winners do. The bars detect a doubling and can miss 1.5 times, and one feature was tested.
+**1. Evidence (switches, opponent won, pooled).** Threatened mons switched on 16.7% of slots (42/251), other mons on 9.1% (27/296). The engine expects 4.3% and 4.1%: its switch rate has no threat term. Timing contrast +0.071 [+0.030, +0.112]; fit +0.071, held out +0.068. Where the opponent lost it is +0.010 [-0.051, +0.063]. **Correction:** on 82 fresh replays the effect appears in both groups (+0.055 where the opponent won, +0.107 where it lost), so it is not only something winners do. The bars detect a doubling and can miss 1.5 times, and one feature was tested.
 
 **2. Stage 1, no search.** Do this first.
 - Add `features.switchThreat` to `LevelConfig`, and in `slotPolicy` (`turn/opponent.ts`) use `pSwitch = min(switchMax, switchRate + switchThreat * threatKO(x, idx))`. `threatKO` is already computed for Protect and the `DamageTable` memoizes it, so this adds no calcs for a mon that has Protect.
@@ -163,7 +163,7 @@ Each item was checked against the code on 2026-12-31. "Added by S8" marks the ne
 10. Usage priors are Reg M-C. Re-run `data:build` when `stats/2026-12` is published, then repeat the evaluation.
 11. The fitted values describe Showdown play, which may differ from the game.
 12. The CLI's `team` takes pasted text only, not a file or a URL.
-13. Added by S8. **Build `advanced`, stage 1 first:** a threat term on the switch rate, as designed under "S8" above. Built after M8 and **off** (`features.switchThreat` 0 in every preset): it needs values fitted on fresh replays with `tools/fit/switch.ts`, which holds the rule for turning it on.
+13. Added by S8. **Build `advanced`, stage 1 first:** a threat term on the switch rate, as designed under "S8" above. Built after M8 and **off** (`features.switchThreat` 0 in every preset): `tools/fit/switch.ts` holds the rule for turning it on. Fitted on 82 fresh replays it missed that rule (+0.0217 [-0.0021, +0.0397]) and lowered top-3 agreement; see "Switch threat term" in `PHASE1-RESULTS.md`. To try again: widen the grid (three values are on its edges) and judge on replays fetched later.
 14. Added by S8. **Both rates are off where the opponent won:** switches are expected too rarely (+0.084) and Protects too often (-0.043). Fit `switchRate`, `protectBase` and `protectMax` on fresh replays.
 15. Added by S8. **The engine overreacts to threats on Protect** (contrast -0.149, interval all below 0). Fit `protectThreat`.
 16. Added by S8, **fixed after M8**. Was: a spread move that names one target is read as unlisted.** `obsMatches` (`turn/levels.ts`) requires the listed action's target kind to equal the observed `foe`, so it never matches a `spreadFoes` action, although its comment says spread moves match by name. 11 of the 13 unlisted actions. They give no level evidence.

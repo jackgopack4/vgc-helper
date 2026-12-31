@@ -1,0 +1,55 @@
+|t:|1798718767
+|gametype|doubles
+|player|p1|p1|265|1037
+|player|p2|p2|169|1116
+|gen|9
+|tier|[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)
+|rated|
+|rule|Species Clause: Limit one of each Pokemon
+|rule|Item Clause: Limit 1 of each item
+|clearpoke
+|poke|p1|Sneasler, L50, F|
+|poke|p1|Rillaboom, L50, M|
+|poke|p1|Incineroar, L50, M|
+|poke|p1|Garchomp, L50, M|
+|poke|p1|Floette-Eternal, L50, F|
+|poke|p1|Basculegion, L50, M|
+|poke|p2|Froslass, L50, F|
+|poke|p2|Raichu, L50, F|
+|poke|p2|Sneasler, L50, F|
+|poke|p2|Kingambit, L50, F|
+|poke|p2|Arcanine-Hisui, L50, M|
+|poke|p2|Rillaboom, L50, F|
+|teampreview|4
+|showteam|p1|Sneasler||WhiteHerb|Unburden|CloseCombat,DireClaw,FakeOut,Protect|Adamant||F|||50|]Rillaboom||LifeOrb|GrassySurge|WoodHammer,GrassyGlide,HighHorsepower,FakeOut|Adamant||M|||50|]Incineroar||SitrusBerry|Intimidate|FlareBlitz,DarkestLariat,PartingShot,FakeOut|Careful||M|||50|]Garchomp||GarchompiteZ|RoughSkin|DragonPulse,Flamethrower,EarthPower,Protect|Modest||M|||50|]Floette-Eternal||Floettite|FlowerVeil|DrainingKiss,DazzlingGleam,Protect,CalmMind|Modest||F|||50|]Basculegion||ChoiceScarf|Adaptability|WaveCrash,LastRespects,FlipTurn,AquaJet|Jolly||M|||50|
+|showteam|p2|Froslass||Froslassite|SnowCloak|Protect,AuroraVeil,Blizzard,ShadowBall|Timid||F|||50|]Raichu||RaichuniteY|Static|FakeOut,Protect,ZapCannon,FocusBlast|Timid||F|||50|]Sneasler||WhiteHerb|Unburden|Protect,CloseCombat,GunkShot,FakeOut|Adamant||F|||50|]Kingambit||LifeOrb|Defiant|SwordsDance,SuckerPunch,KowtowCleave,Protect|Adamant||F|||50|]Arcanine-Hisui||FocusSash|RockHead|Protect,ExtremeSpeed,HeadSmash,FlareBlitz|Adamant||M|||50|]Rillaboom||AssaultVest|GrassySurge|FakeOut,GrassyGlide,WoodHammer,HighHorsepower|Adamant||F|||50|
+|
+|t:|1798718789
+|teamsize|p1|4
+|teamsize|p2|4
+|start
+|switch|p1a: Garchomp|Garchomp, L50, M|100/100
+|switch|p1b: Sneasler|Sneasler, L50, F|100/100
+|switch|p2a: Sneasler|Sneasler, L50, F|100/100
+|switch|p2b: Raichu|Raichu, L50, F|100/100
+|turn|1
+|
+|t:|1798718834
+|detailschange|p2b: Raichu|Raichu-Mega-Y, L50, F
+|-mega|p2b: Raichu|Raichu|Raichunite Y
+|move|p1b: Sneasler|Protect|p1b: Sneasler
+|-singleturn|p1b: Sneasler|Protect
+|move|p1a: Garchomp|Protect|p1a: Garchomp
+|-singleturn|p1a: Garchomp|Protect
+|move|p2a: Sneasler|Fake Out|p1a: Garchomp
+|-activate|p1a: Garchomp|move: Protect
+|move|p2b: Raichu|Zap Cannon|p1b: Sneasler
+|-activate|p1b: Sneasler|move: Protect
+|
+|upkeep
+|turn|2
+|-message|p2 forfeited.
+|
+|win|p1
+|player|p2|p2
+

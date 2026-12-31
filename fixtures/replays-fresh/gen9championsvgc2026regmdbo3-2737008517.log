@@ -1,0 +1,143 @@
+|t:|1798732710
+|gametype|doubles
+|player|p1|p1|psychic|1060
+|player|p2|p2|veteran|1000
+|gen|9
+|tier|[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)
+|rated|
+|rule|Species Clause: Limit one of each Pokemon
+|rule|Item Clause: Limit 1 of each item
+|clearpoke
+|poke|p1|Heatran, L50, F|
+|poke|p1|Primarina, L50, M|
+|poke|p1|Rillaboom, L50, M|
+|poke|p1|Dragapult, L50, M|
+|poke|p1|Glimmora, L50, M|
+|poke|p1|Staraptor, L50, M|
+|poke|p2|Rillaboom, L50, F|
+|poke|p2|Salamence, L50, M|
+|poke|p2|Primarina, L50, M|
+|poke|p2|Farigiraf, L50, F|
+|poke|p2|Sneasler, L50, M|
+|poke|p2|Heatran, L50, F|
+|teampreview|4
+|showteam|p1|Heatran||Leftovers|FlashFire|MagmaStorm,EarthPower,Substitute,Protect|Modest||F|||50|]Primarina||SitrusBerry|LiquidVoice|HyperVoice,Moonblast,Haze,Protect|Modest||M|||50|]Rillaboom||AssaultVest|GrassySurge|WoodHammer,GrassyGlide,HighHorsepower,FakeOut|Adamant||M|||50|]Dragapult||LifeOrb|ClearBody|DracoMeteor,ShadowBall,WillOWisp,LightScreen|Modest||M|||50|]Glimmora||Glimmoranite|ToxicDebris|SludgeBomb,PowerGem,EarthPower,SpikyShield|Modest||M|||50|]Staraptor||Staraptite|Intimidate|BraveBird,CloseCombat,Tailwind,Protect|Jolly||M|||50|
+|showteam|p2|Rillaboom||AssaultVest|GrassySurge|FakeOut,WoodHammer,HighHorsepower,GrassyGlide|Adamant||F|||50|]Salamence|||Intimidate|Protect,Tailwind,HyperVoice,DracoMeteor|Timid||M|||50|]Primarina||LifeOrb|LiquidVoice|Protect,Moonblast,HyperVoice,Haze|Modest||M|||50|]Farigiraf||SitrusBerry|ArmorTail|Protect,TrickRoom,Psychic,ShadowBall|Calm||F|||50|]Sneasler||WhiteHerb|Unburden|Protect,DireClaw,CloseCombat,RockTomb|Adamant||M|||50|]Heatran||ShucaBerry|FlashFire|Protect,Substitute,HeatWave,EarthPower|Modest||F|||50|
+|
+|t:|1798732761
+|teamsize|p1|4
+|teamsize|p2|4
+|start
+|switch|p1a: Glimmora|Glimmora, L50, M|100/100
+|switch|p1b: Staraptor|Staraptor, L50, M|100/100
+|switch|p2a: Sneasler|Sneasler, L50, M|100/100
+|switch|p2b: Farigiraf|Farigiraf, L50, F|100/100
+|-ability|p1b: Staraptor|Intimidate|boost
+|-unboost|p2a: Sneasler|atk|1
+|-unboost|p2b: Farigiraf|atk|1
+|-enditem|p2a: Sneasler|White Herb
+|-clearnegativeboost|p2a: Sneasler|[silent]
+|turn|1
+|
+|t:|1798732785
+|switch|p1b: Dragapult|Dragapult, L50, M|100/100
+|move|p2a: Sneasler|Close Combat|p1a: Glimmora
+|-damage|p1a: Glimmora|23/100
+|-unboost|p2a: Sneasler|def|1
+|-unboost|p2a: Sneasler|spd|1
+|-activate|p1a: Glimmora|ability: Toxic Debris
+|-sidestart|p2: p2|move: Toxic Spikes
+|move|p1a: Glimmora|Earth Power|p2a: Sneasler
+|-supereffective|p2a: Sneasler|1
+|-damage|p2a: Sneasler|0 fnt
+|faint|p2a: Sneasler
+|move|p2b: Farigiraf|Psychic|p1b: Dragapult
+|-damage|p1b: Dragapult|57/100
+|
+|upkeep
+|
+|t:|1798732795
+|switch|p2a: Primarina|Primarina, L50, M|100/100
+|-status|p2a: Primarina|psn
+|turn|2
+|
+|t:|1798732817
+|move|p1b: Dragapult|Light Screen|p1b: Dragapult
+|-sidestart|p1: p1|move: Light Screen
+|move|p1a: Glimmora|Sludge Bomb|p2a: Primarina
+|-supereffective|p2a: Primarina|1
+|-crit|p2a: Primarina
+|-damage|p2a: Primarina|0 fnt
+|faint|p2a: Primarina
+|move|p2b: Farigiraf|Trick Room|p2b: Farigiraf
+|-fieldstart|move: Trick Room|[of] p2b: Farigiraf
+|
+|upkeep
+|
+|t:|1798732822
+|switch|p2a: Heatran|Heatran, L50, F|100/100
+|turn|3
+|
+|t:|1798732840
+|move|p1a: Glimmora|Spiky Shield|p1a: Glimmora
+|-singleturn|p1a: Glimmora|move: Protect
+|move|p2b: Farigiraf|Shadow Ball|p1b: Dragapult
+|-supereffective|p1b: Dragapult|1
+|-damage|p1b: Dragapult|18/100
+|move|p2a: Heatran|Earth Power|p1a: Glimmora
+|-activate|p1a: Glimmora|move: Protect
+|move|p1b: Dragapult|Draco Meteor|p2b: Farigiraf
+|-damage|p2b: Farigiraf|37/100
+|-unboost|p1b: Dragapult|spa|2
+|-enditem|p2b: Farigiraf|Sitrus Berry|[eat]
+|-heal|p2b: Farigiraf|61/100|[from] item: Sitrus Berry
+|-damage|p1b: Dragapult|8/100|[from] item: Life Orb
+|
+|upkeep
+|turn|4
+|
+|t:|1798732870
+|switch|p1a: Staraptor|Staraptor, L50, M|100/100
+|-ability|p1a: Staraptor|Intimidate|boost
+|-unboost|p2a: Heatran|atk|1
+|-unboost|p2b: Farigiraf|atk|1
+|move|p2b: Farigiraf|Psychic|p1a: Staraptor
+|-damage|p1a: Staraptor|68/100
+|move|p2a: Heatran|Substitute|p2a: Heatran
+|-start|p2a: Heatran|Substitute
+|-damage|p2a: Heatran|75/100
+|move|p1b: Dragapult|Shadow Ball|p2a: Heatran
+|-activate|p2a: Heatran|move: Substitute|[damage]
+|-damage|p1b: Dragapult|0 fnt|[from] item: Life Orb
+|faint|p1b: Dragapult
+|
+|upkeep
+|
+|t:|1798732886
+|switch|p1b: Primarina|Primarina, L50, M|100/100
+|turn|5
+|
+|t:|1798732894
+|detailschange|p1a: Staraptor|Staraptor-Mega, L50, M
+|-mega|p1a: Staraptor|Staraptor|Staraptite
+|move|p2a: Heatran|Protect|p2a: Heatran
+|-singleturn|p2a: Heatran|Protect
+|move|p2b: Farigiraf|Psychic|p1a: Staraptor
+|-supereffective|p1a: Staraptor|1
+|-damage|p1a: Staraptor|20/100y
+|move|p1b: Primarina|Hyper Voice|p2a: Heatran|[spread] p2b
+|-activate|p2a: Heatran|move: Protect
+|-damage|p2b: Farigiraf|38/100
+|move|p1a: Staraptor|Close Combat|p2b: Farigiraf
+|-damage|p2b: Farigiraf|0 fnt
+|-boost|p1a: Staraptor|def|1
+|-boost|p1a: Staraptor|spd|1
+|faint|p2b: Farigiraf
+|
+|upkeep
+|turn|6
+|-message|p2 forfeited the series.
+|
+|win|p1
+|player|p2|p2
+

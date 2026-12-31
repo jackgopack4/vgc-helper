@@ -1,0 +1,214 @@
+|t:|1798721601
+|gametype|doubles
+|player|p1|p1|266|1626
+|player|p2|p2|102|1751
+|gen|9
+|tier|[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)
+|rated|
+|rule|Species Clause: Limit one of each Pokemon
+|rule|Item Clause: Limit 1 of each item
+|clearpoke
+|poke|p1|Raichu, L50, M|
+|poke|p1|Primarina, L50, F|
+|poke|p1|Rillaboom, L50, M|
+|poke|p1|Staraptor, L50, F|
+|poke|p1|Farigiraf, L50, M|
+|poke|p1|Heatran, L50, M|
+|poke|p2|Tyranitar, L50, M|
+|poke|p2|Salamence, L50, F|
+|poke|p2|Excadrill, L50, F|
+|poke|p2|Gholdengo, L50|
+|poke|p2|Sneasler, L50, M|
+|poke|p2|Rillaboom, L50, M|
+|teampreview|4
+|showteam|p1|Raichu||RaichuniteY|LightningRod|ZapCannon,FocusBlast,FakeOut,Protect|Timid||M|||50|]Primarina||LifeOrb|LiquidVoice|HyperVoice,HydroCannon,Moonblast,Protect|Modest||F|||50|]Rillaboom||AssaultVest|GrassySurge|WoodHammer,GrassyGlide,Uturn,FakeOut|Adamant||M|||50|]Staraptor||Staraptite|Intimidate|CloseCombat,BraveBird,Tailwind,Protect|Jolly||F|||50|]Farigiraf||SitrusBerry|ArmorTail|Psychic,TrickRoom,HelpingHand,Protect|Calm||M|||50|]Heatran||ShucaBerry|FlashFire|MagmaStorm,EarthPower,HeatWave,Protect|Modest||M|||50|
+|showteam|p2|Tyranitar||Tyranitarite|SandStream|RockSlide,KnockOff,DragonDance,Protect|Jolly||M|||50|]Salamence||Salamencite|Intimidate|HyperVoice,DracoMeteor,Tailwind,Protect|Timid||F|||50|]Excadrill||FocusSash|SandRush|HighHorsepower,IronHead,RockSlide,Protect|Adamant||F|||50|]Gholdengo||ChoiceSpecs|GoodasGold|MakeItRain,ShadowBall,PowerGem,Trick|Modest|||||50|]Sneasler||GrassySeed|Unburden|CloseCombat,DireClaw,RockSlide,Protect|Adamant||M|||50|]Rillaboom||AssaultVest|GrassySurge|WoodHammer,GrassyGlide,HighHorsepower,FakeOut|Adamant||M|||50|
+|
+|t:|1798721623
+|teamsize|p1|4
+|teamsize|p2|4
+|start
+|switch|p1a: Staraptor|Staraptor, L50, F|100/100
+|switch|p1b: Farigiraf|Farigiraf, L50, M|100/100
+|switch|p2a: Tyranitar|Tyranitar, L50, M|100/100
+|switch|p2b: Salamence|Salamence, L50, F|100/100
+|-ability|p1a: Staraptor|Intimidate|boost
+|-unboost|p2a: Tyranitar|atk|1
+|-unboost|p2b: Salamence|atk|1
+|-ability|p2b: Salamence|Intimidate|boost
+|-unboost|p1a: Staraptor|atk|1
+|-unboost|p1b: Farigiraf|atk|1
+|-weather|Sandstorm|[from] ability: Sand Stream|[of] p2a: Tyranitar
+|turn|1
+|
+|t:|1798721636
+|switch|p1a: Primarina|Primarina, L50, F|100/100
+|detailschange|p2b: Salamence|Salamence-Mega, L50, F
+|-mega|p2b: Salamence|Salamence|Salamencite
+|move|p2b: Salamence|Hyper Voice|p1b: Farigiraf|[spread] p1a,p1b
+|-damage|p1a: Primarina|67/100
+|-damage|p1b: Farigiraf|68/100
+|move|p2a: Tyranitar|Knock Off|p1b: Farigiraf
+|-supereffective|p1b: Farigiraf|1
+|-crit|p1b: Farigiraf
+|-damage|p1b: Farigiraf|0 fnt
+|-enditem|p1b: Farigiraf|Sitrus Berry|[from] move: Knock Off|[of] p2a: Tyranitar
+|faint|p1b: Farigiraf
+|
+|-weather|Sandstorm|[upkeep]
+|-damage|p2b: Salamence|94/100|[from] Sandstorm
+|-damage|p1a: Primarina|61/100|[from] Sandstorm
+|upkeep
+|
+|t:|1798721642
+|switch|p1b: Staraptor|Staraptor, L50, F|100/100
+|-ability|p1b: Staraptor|Intimidate|boost
+|-unboost|p2a: Tyranitar|atk|1
+|-unboost|p2b: Salamence|atk|1
+|turn|2
+|
+|t:|1798721654
+|switch|p1b: Heatran|Heatran, L50, M|100/100
+|switch|p2a: Rillaboom|Rillaboom, L50, M|100/100
+|-fieldstart|move: Grassy Terrain|[from] ability: Grassy Surge|[of] p2a: Rillaboom
+|move|p2b: Salamence|Protect|p2b: Salamence
+|-singleturn|p2b: Salamence|Protect
+|move|p1a: Primarina|Moonblast|p2b: Salamence
+|-activate|p2b: Salamence|move: Protect
+|
+|-weather|Sandstorm|[upkeep]
+|-damage|p2b: Salamence|88/100|[from] Sandstorm
+|-damage|p2a: Rillaboom|94/100|[from] Sandstorm
+|-damage|p1a: Primarina|55/100|[from] Sandstorm
+|-heal|p2a: Rillaboom|100/100|[from] Grassy Terrain
+|-heal|p1a: Primarina|61/100|[from] Grassy Terrain
+|upkeep
+|turn|3
+|
+|t:|1798721667
+|switch|p2b: Sneasler|Sneasler, L50, M|100/100
+|-enditem|p2b: Sneasler|Grassy Seed
+|-boost|p2b: Sneasler|def|1|[from] item: Grassy Seed
+|move|p1a: Primarina|Protect|p1a: Primarina
+|-singleturn|p1a: Primarina|Protect
+|move|p2a: Rillaboom|Fake Out|p1b: Heatran
+|-resisted|p1b: Heatran|1
+|-damage|p1b: Heatran|94/100
+|cant|p1b: Heatran|flinch
+|
+|-weather|Sandstorm|[upkeep]
+|-damage|p2b: Sneasler|94/100|[from] Sandstorm
+|-damage|p2a: Rillaboom|94/100|[from] Sandstorm
+|-damage|p1a: Primarina|55/100|[from] Sandstorm
+|-heal|p2b: Sneasler|100/100|[from] Grassy Terrain
+|-heal|p2a: Rillaboom|100/100|[from] Grassy Terrain
+|-heal|p1b: Heatran|100/100|[from] Grassy Terrain
+|-heal|p1a: Primarina|61/100|[from] Grassy Terrain
+|upkeep
+|turn|4
+|
+|t:|1798721679
+|switch|p2a: Salamence|Salamence-Mega, L50, F|88/100
+|switch|p1a: Staraptor|Staraptor, L50, F|100/100
+|-ability|p1a: Staraptor|Intimidate|boost
+|-unboost|p2a: Salamence|atk|1
+|-unboost|p2b: Sneasler|atk|1
+|move|p2b: Sneasler|Dire Claw|p1a: Staraptor
+|-damage|p1a: Staraptor|64/100
+|move|p1b: Heatran|Heat Wave|p2a: Salamence|[spread] p2a,p2b
+|-resisted|p2a: Salamence|1
+|-damage|p2a: Salamence|67/100
+|-damage|p2b: Sneasler|59/100
+|
+|-weather|Sandstorm|[upkeep]
+|-damage|p2b: Sneasler|53/100|[from] Sandstorm
+|-damage|p2a: Salamence|61/100|[from] Sandstorm
+|-damage|p1a: Staraptor|58/100|[from] Sandstorm
+|-heal|p2b: Sneasler|59/100|[from] Grassy Terrain
+|upkeep
+|turn|5
+|
+|t:|1798721692
+|switch|p1a: Primarina|Primarina, L50, F|61/100
+|move|p2b: Sneasler|Close Combat|p1b: Heatran
+|-supereffective|p1b: Heatran|1
+|-damage|p1b: Heatran|30/100
+|-unboost|p2b: Sneasler|def|1
+|-unboost|p2b: Sneasler|spd|1
+|move|p2a: Salamence|Hyper Voice|p1b: Heatran|[spread] p1a,p1b
+|-resisted|p1b: Heatran|1
+|-damage|p1a: Primarina|29/100
+|-damage|p1b: Heatran|13/100
+|move|p1b: Heatran|Heat Wave|p2a: Salamence|[spread] p2a,p2b
+|-resisted|p2a: Salamence|1
+|-damage|p2a: Salamence|40/100
+|-damage|p2b: Sneasler|4/100
+|
+|-weather|none
+|-heal|p2b: Sneasler|10/100|[from] Grassy Terrain
+|-heal|p1b: Heatran|19/100|[from] Grassy Terrain
+|-heal|p1a: Primarina|35/100|[from] Grassy Terrain
+|upkeep
+|turn|6
+|
+|t:|1798721701
+|move|p2b: Sneasler|Protect|p2b: Sneasler
+|-singleturn|p2b: Sneasler|Protect
+|move|p2a: Salamence|Protect|p2a: Salamence
+|-singleturn|p2a: Salamence|Protect
+|move|p1b: Heatran|Protect|p1b: Heatran
+|-singleturn|p1b: Heatran|Protect
+|move|p1a: Primarina|Hyper Voice|p2a: Salamence|[spread] 
+|-activate|p2a: Salamence|move: Protect
+|-activate|p2b: Sneasler|move: Protect
+|
+|-heal|p2b: Sneasler|16/100|[from] Grassy Terrain
+|-heal|p1b: Heatran|25/100|[from] Grassy Terrain
+|-heal|p1a: Primarina|41/100|[from] Grassy Terrain
+|-fieldend|move: Grassy Terrain
+|upkeep
+|turn|7
+|
+|t:|1798721709
+|move|p2b: Sneasler|Rock Slide|p1b: Heatran|[spread] p1a,p1b
+|-damage|p1a: Primarina|23/100
+|-damage|p1b: Heatran|13/100
+|move|p2a: Salamence|Hyper Voice|p1b: Heatran|[spread] p1a,p1b
+|-resisted|p1b: Heatran|1
+|-damage|p1a: Primarina|0 fnt
+|-damage|p1b: Heatran|0 fnt
+|faint|p1a: Primarina
+|faint|p1b: Heatran
+|
+|upkeep
+|
+|t:|1798721710
+|switch|p1a: Staraptor|Staraptor, L50, F|58/100
+|-ability|p1a: Staraptor|Intimidate|boost
+|-unboost|p2a: Salamence|atk|1
+|-unboost|p2b: Sneasler|atk|1
+|turn|8
+|
+|t:|1798721717
+|detailschange|p1a: Staraptor|Staraptor-Mega, L50, F
+|-mega|p1a: Staraptor|Staraptor|Staraptite
+|move|p1a: Staraptor|Protect|p1a: Staraptor
+|-singleturn|p1a: Staraptor|Protect
+|move|p2b: Sneasler|Dire Claw|p1a: Staraptor
+|-activate|p1a: Staraptor|move: Protect
+|move|p2a: Salamence|Hyper Voice|p1a: Staraptor
+|-activate|p1a: Staraptor|move: Protect
+|
+|upkeep
+|turn|9
+|
+|t:|1798721722
+|move|p2b: Sneasler|Protect|p2b: Sneasler
+|-singleturn|p2b: Sneasler|Protect
+|move|p2a: Salamence|Hyper Voice|p1a: Staraptor
+|-supereffective|p1a: Staraptor|1
+|-damage|p1a: Staraptor|0 fnt
+|faint|p1a: Staraptor
+|
+|win|p2
+

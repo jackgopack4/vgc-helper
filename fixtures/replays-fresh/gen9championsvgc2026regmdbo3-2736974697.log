@@ -1,0 +1,181 @@
+|t:|1798727121
+|gametype|doubles
+|player|p1|p1|alec-anime|1259
+|player|p2|p2|2|1205
+|gen|9
+|tier|[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)
+|rated|
+|rule|Species Clause: Limit one of each Pokemon
+|rule|Item Clause: Limit 1 of each item
+|clearpoke
+|poke|p1|Whimsicott, L50, F|
+|poke|p1|Regidrago, L50|
+|poke|p1|Charizard, L50, M, shiny|
+|poke|p1|Metagross, L50|
+|poke|p1|Sneasler, L50, F|
+|poke|p1|Indeedee-F, L50, F|
+|poke|p2|Registeel, L50|
+|poke|p2|Ninetales-Alola, L50, F|
+|poke|p2|Rillaboom, L50, M|
+|poke|p2|Basculegion, L50, M|
+|poke|p2|Tatsugiri, L50, F|
+|poke|p2|Ceruledge, L50, F|
+|teampreview|4
+|showteam|p1|Whimsicott||FocusSash|Prankster|Moonblast,Tailwind,Encore,Protect|Timid||F|||50|]Regidrago||LifeOrb|DragonsMaw|DragonEnergy,DracoMeteor,EarthPower,Protect|Timid|||||50|]Charizard||CharizarditeY|Blaze|WeatherBall,SolarBeam,HeatWave,Protect|Modest||M|||50|]Metagross||Metagrossite|ClearBody|PsychicFangs,IronHead,StompingTantrum,Protect|Jolly|||||50|]Sneasler||WhiteHerb|Unburden|CloseCombat,DireClaw,RockTomb,Protect|Adamant||F|||50|]Indeedee-F||PsychicSeed|PsychicSurge|FollowMe,Psychic,TrickRoom,HelpingHand|Bold||F|||50|
+|showteam|p2|Registeel||Leftovers|ClearBody|BodyPress,IronDefense,Thunderbolt,Protect|Bold|||||50|]Ninetales-Alola||LightClay|SnowWarning|Blizzard,Encore,AuroraVeil,Protect|Timid||F|||50|]Rillaboom||AssaultVest|GrassySurge|FakeOut,WoodHammer,GrassyGlide,HighHorsepower|Adamant||M|||50|]Basculegion||ChoiceScarf|Adaptability|WaveCrash,LastRespects,AquaJet,FlipTurn|Jolly||M|||50|]Tatsugiri||Tatsugirinite|StormDrain|DracoMeteor,MuddyWater,IcyWind,Protect|Timid||F|||50|]Ceruledge||GrassySeed|FlashFire|Protect,SwordsDance,BitterBlade,ShadowSneak|Jolly||F|||50|
+|
+|t:|1798727150
+|teamsize|p1|4
+|teamsize|p2|4
+|start
+|switch|p1a: Whimsicott|Whimsicott, L50, F|100/100
+|switch|p1b: Regidrago|Regidrago, L50|100/100
+|switch|p2a: Ceruledge|Ceruledge, L50, F|100/100
+|switch|p2b: Tatsugiri|Tatsugiri, L50, F|100/100
+|turn|1
+|
+|t:|1798727187
+|switch|p2b: Ninetales-Alola|Ninetales-Alola, L50, F|100/100
+|-weather|Snowscape|[from] ability: Snow Warning|[of] p2b: Ninetales-Alola
+|move|p1a: Whimsicott|Tailwind|p1a: Whimsicott
+|-sidestart|p1: p1|move: Tailwind
+|move|p1b: Regidrago|Dragon Energy|p2a: Ceruledge|[spread] p2a
+|-immune|p2b: Ninetales-Alola
+|-damage|p2a: Ceruledge|4/100
+|-damage|p1b: Regidrago|90/100|[from] item: Life Orb
+|move|p2a: Ceruledge|Bitter Blade|p1a: Whimsicott
+|-supereffective|p1a: Whimsicott|1
+|-enditem|p1a: Whimsicott|Focus Sash
+|-damage|p1a: Whimsicott|1/100
+|-heal|p2a: Ceruledge|42/100|[from] drain|[of] p1a: Whimsicott
+|
+|-weather|Snowscape|[upkeep]
+|upkeep
+|turn|2
+|
+|t:|1798727226
+|switch|p1a: Sneasler|Sneasler, L50, F|100/100
+|move|p1b: Regidrago|Protect|p1b: Regidrago
+|-singleturn|p1b: Regidrago|Protect
+|move|p2a: Ceruledge|Shadow Sneak|p1a: Sneasler
+|-damage|p1a: Sneasler|72/100
+|move|p2b: Ninetales-Alola|Aurora Veil|p2b: Ninetales-Alola
+|-sidestart|p2: p2|move: Aurora Veil
+|
+|-weather|Snowscape|[upkeep]
+|upkeep
+|turn|3
+|
+|t:|1798727247
+|move|p1a: Sneasler|Dire Claw|p2b: Ninetales-Alola
+|-supereffective|p2b: Ninetales-Alola|1
+|-damage|p2b: Ninetales-Alola|51/100
+|move|p1b: Regidrago|Dragon Energy|p2b: Ninetales-Alola|[spread] p2a
+|-immune|p2b: Ninetales-Alola
+|-damage|p2a: Ceruledge|0 fnt
+|faint|p2a: Ceruledge
+|-damage|p1b: Regidrago|80/100|[from] item: Life Orb
+|move|p2b: Ninetales-Alola|Blizzard|p1a: Sneasler|[spread] p1a,p1b
+|-supereffective|p1b: Regidrago|1
+|-damage|p1a: Sneasler|42/100
+|-damage|p1b: Regidrago|23/100
+|
+|-weather|Snowscape|[upkeep]
+|upkeep
+|
+|t:|1798727274
+|switch|p2a: Tatsugiri|Tatsugiri, L50, F|100/100
+|turn|4
+|
+|t:|1798727284
+|move|p2a: Tatsugiri|Protect|p2a: Tatsugiri
+|-singleturn|p2a: Tatsugiri|Protect
+|move|p1a: Sneasler|Dire Claw|p2b: Ninetales-Alola
+|-supereffective|p2b: Ninetales-Alola|1
+|-damage|p2b: Ninetales-Alola|0 fnt
+|faint|p2b: Ninetales-Alola
+|move|p1b: Regidrago|Draco Meteor|p2a: Tatsugiri
+|-activate|p2a: Tatsugiri|move: Protect
+|
+|-weather|Snowscape|[upkeep]
+|-sideend|p1: p1|move: Tailwind
+|upkeep
+|
+|t:|1798727295
+|switch|p2b: Registeel|Registeel, L50|100/100
+|turn|5
+|
+|t:|1798727342
+|detailschange|p2a: Tatsugiri|Tatsugiri-Curly-Mega, L50, F
+|-mega|p2a: Tatsugiri|Tatsugiri|Tatsugirinite
+|-ability|p2a: Tatsugiri|Special Order|boost
+|-boost|p2a: Tatsugiri|spa|1
+|move|p1a: Sneasler|Dire Claw|p2a: Tatsugiri
+|-damage|p2a: Tatsugiri|64/100
+|-status|p2a: Tatsugiri|slp
+|cant|p2a: Tatsugiri|slp
+|move|p1b: Regidrago|Draco Meteor|p2a: Tatsugiri|[miss]
+|-miss|p1b: Regidrago|p2a: Tatsugiri
+|move|p2b: Registeel|Iron Defense|p2b: Registeel
+|-boost|p2b: Registeel|def|2
+|
+|-weather|none
+|upkeep
+|turn|6
+|
+|t:|1798727363
+|switch|p1a: Whimsicott|Whimsicott, L50, F|1/100
+|cant|p2a: Tatsugiri|slp
+|move|p1b: Regidrago|Draco Meteor|p2a: Tatsugiri
+|-supereffective|p2a: Tatsugiri|1
+|-damage|p2a: Tatsugiri|0 fnt
+|-unboost|p1b: Regidrago|spa|2
+|faint|p2a: Tatsugiri
+|-damage|p1b: Regidrago|13/100|[from] item: Life Orb
+|move|p2b: Registeel|Body Press|p1b: Regidrago
+|-damage|p1b: Regidrago|0 fnt
+|faint|p1b: Regidrago
+|
+|upkeep
+|
+|t:|1798727378
+|switch|p1b: Charizard|Charizard, L50, M, shiny|100/100
+|turn|7
+|
+|t:|1798727383
+|detailschange|p1b: Charizard|Charizard-Mega-Y, L50, M, shiny
+|-mega|p1b: Charizard|Charizard|Charizardite Y
+|-weather|SunnyDay|[from] ability: Drought|[of] p1b: Charizard
+|move|p1a: Whimsicott|Encore|p2b: Registeel
+|-start|p2b: Registeel|Encore
+|move|p1b: Charizard|Weather Ball|p2b: Registeel
+|-supereffective|p2b: Registeel|1
+|-damage|p2b: Registeel|24/100
+|move|p2b: Registeel|Body Press|p1a: Whimsicott
+|-resisted|p1a: Whimsicott|1
+|-damage|p1a: Whimsicott|0 fnt
+|faint|p1a: Whimsicott
+|
+|-weather|SunnyDay|[upkeep]
+|-heal|p2b: Registeel|30/100|[from] item: Leftovers
+|upkeep
+|
+|t:|1798727386
+|switch|p1a: Sneasler|Sneasler, L50, F|42/100
+|turn|8
+|
+|t:|1798727399
+|move|p1a: Sneasler|Close Combat|p2b: Registeel
+|-supereffective|p2b: Registeel|1
+|-damage|p2b: Registeel|4/100
+|-unboost|p1a: Sneasler|def|1
+|-unboost|p1a: Sneasler|spd|1
+|-enditem|p1a: Sneasler|White Herb
+|-clearnegativeboost|p1a: Sneasler|[silent]
+|move|p1b: Charizard|Weather Ball|p2b: Registeel
+|-supereffective|p2b: Registeel|1
+|-damage|p2b: Registeel|0 fnt
+|faint|p2b: Registeel
+|
+|win|p1
+

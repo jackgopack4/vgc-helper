@@ -1,0 +1,214 @@
+|t:|1798721661
+|gametype|doubles
+|player|p1|p1|benga|1387
+|player|p2|p2|1|1197
+|gen|9
+|tier|[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)
+|rated|
+|rule|Species Clause: Limit one of each Pokemon
+|rule|Item Clause: Limit 1 of each item
+|clearpoke
+|poke|p1|Salamence, L50, F|
+|poke|p1|Sneasler, L50, F|
+|poke|p1|Kingambit, L50, F|
+|poke|p1|Sylveon, L50, F|
+|poke|p1|Basculegion, L50, M|
+|poke|p1|Archaludon, L50, M|
+|poke|p2|Indeedee-F, L50, F|
+|poke|p2|Meganium, L50, M|
+|poke|p2|Milotic, L50, F|
+|poke|p2|Incineroar, L50, M|
+|poke|p2|Heatran, L50, M|
+|poke|p2|Torkoal, L50, M|
+|teampreview|4
+|showteam|p1|Salamence||Salamencite|Intimidate|HyperVoice,DracoMeteor,Tailwind,Protect|Timid||F|||50|]Sneasler||WhiteHerb|Unburden|CloseCombat,GunkShot,FakeOut,Protect|Jolly||F|||50|]Kingambit||LifeOrb|Defiant|KowtowCleave,SuckerPunch,IronHead,Protect|Adamant||F|||50|]Sylveon||ChoiceSpecs|Pixilate|HyperVoice,HyperBeam,Moonblast,MysticalFire|Modest||F|||50|]Basculegion||FocusSash|Adaptability|Liquidation,LastRespects,AquaJet,Protect|Jolly||M|||50|]Archaludon||AssaultVest|Stamina|ElectroShot,DragonPulse,Snarl,AuraSphere|Modest||M|||50|
+|showteam|p2|Indeedee-F||SitrusBerry|PsychicSurge|Psychic,HelpingHand,TrickRoom,FollowMe|Sassy||F|||50|]Meganium||Meganiumite|Overgrow|SolarBeam,WeatherBall,DazzlingGleam,Protect|Quiet||M|||50|]Milotic||Leftovers|Competitive|Coil,MuddyWater,Blizzard,Protect|Quiet||F|||50|]Incineroar||ChopleBerry|Intimidate|FakeOut,PartingShot,FlareBlitz,DarkestLariat|Careful||M|||50|]Heatran||LifeOrb|FlashFire|HeatWave,FlashCannon,Protect,EarthPower|Modest||M|||50|]Torkoal||ChoiceSpecs|Drought|Eruption,HeatWave,SolarBeam,EarthPower|Quiet||M|||50|
+|
+|t:|1798721829
+|teamsize|p1|4
+|teamsize|p2|4
+|start
+|switch|p1a: Kingambit|Kingambit, L50, F|100/100
+|switch|p1b: Archaludon|Archaludon, L50, M|100/100
+|switch|p2a: Heatran|Heatran, L50, M|100/100
+|switch|p2b: Indeedee-F|Indeedee-F, L50, F|100/100
+|-fieldstart|move: Psychic Terrain|[from] ability: Psychic Surge|[of] p2b: Indeedee-F
+|turn|1
+|
+|t:|1798721856
+|move|p2b: Indeedee-F|Helping Hand|p2a: Heatran
+|-singleturn|p2a: Heatran|Helping Hand|[of] p2b: Indeedee-F
+|move|p1a: Kingambit|Protect|p1a: Kingambit
+|-singleturn|p1a: Kingambit|Protect
+|move|p1b: Archaludon|Snarl|p2b: Indeedee-F|[spread] p2a,p2b
+|-supereffective|p2b: Indeedee-F|1
+|-damage|p2a: Heatran|88/100
+|-damage|p2b: Indeedee-F|79/100
+|-unboost|p2a: Heatran|spa|1
+|-unboost|p2b: Indeedee-F|spa|1
+|move|p2a: Heatran|Heat Wave|p1b: Archaludon|[spread] p1b
+|-activate|p1a: Kingambit|move: Protect
+|-damage|p1b: Archaludon|61/100
+|-ability|p1b: Archaludon|Stamina|boost
+|-boost|p1b: Archaludon|def|1
+|-damage|p2a: Heatran|79/100|[from] item: Life Orb
+|
+|upkeep
+|turn|2
+|
+|t:|1798721885
+|switch|p1a: Salamence|Salamence, L50, F|100/100
+|-ability|p1a: Salamence|Intimidate|boost
+|-unboost|p2a: Heatran|atk|1
+|-unboost|p2b: Indeedee-F|atk|1
+|switch|p2b: Torkoal|Torkoal, L50, M|100/100
+|-weather|SunnyDay|[from] ability: Drought|[of] p2b: Torkoal
+|move|p1b: Archaludon|Snarl|p2a: Heatran|[spread] p2a,p2b
+|-damage|p2a: Heatran|68/100
+|-damage|p2b: Torkoal|82/100
+|-unboost|p2a: Heatran|spa|1
+|-unboost|p2b: Torkoal|spa|1
+|move|p2a: Heatran|Heat Wave|p1a: Salamence|[spread] p1a,p1b
+|-resisted|p1a: Salamence|1
+|-damage|p1a: Salamence|75/100
+|-damage|p1b: Archaludon|36/100
+|-status|p1a: Salamence|brn
+|-ability|p1b: Archaludon|Stamina|boost
+|-boost|p1b: Archaludon|def|1
+|-damage|p2a: Heatran|58/100|[from] item: Life Orb
+|
+|-weather|SunnyDay|[upkeep]
+|-damage|p1a: Salamence|69/100 brn|[from] brn
+|upkeep
+|turn|3
+|
+|t:|1798721924
+|switch|p2b: Incineroar|Incineroar, L50, M|100/100
+|-ability|p2b: Incineroar|Intimidate|boost
+|-unboost|p1a: Salamence|atk|1
+|-unboost|p1b: Archaludon|atk|1
+|detailschange|p1a: Salamence|Salamence-Mega, L50, F
+|-mega|p1a: Salamence|Salamence|Salamencite
+|move|p1a: Salamence|Hyper Voice|p2a: Heatran|[spread] p2a,p2b
+|-resisted|p2a: Heatran|1
+|-damage|p2a: Heatran|43/100
+|-damage|p2b: Incineroar|69/100
+|move|p1b: Archaludon|Aura Sphere|p2a: Heatran
+|-supereffective|p2a: Heatran|1
+|-damage|p2a: Heatran|3/100
+|move|p2a: Heatran|Earth Power|p1b: Archaludon
+|-supereffective|p1b: Archaludon|1
+|-damage|p1b: Archaludon|7/100
+|-ability|p1b: Archaludon|Stamina|boost
+|-boost|p1b: Archaludon|def|1
+|-damage|p2a: Heatran|0 fnt|[from] item: Life Orb
+|faint|p2a: Heatran
+|
+|-weather|SunnyDay|[upkeep]
+|-damage|p1a: Salamence|63/100 brn|[from] brn
+|upkeep
+|
+|t:|1798721941
+|switch|p2a: Indeedee-F|Indeedee-F, L50, F|79/100
+|turn|4
+|
+|t:|1798721973
+|move|p2b: Incineroar|Fake Out|p1a: Salamence
+|-hint|Psychic Terrain doesn't affect airborne Pokémon.
+|-damage|p1a: Salamence|55/100 brn
+|cant|p1a: Salamence|flinch
+|move|p1b: Archaludon|Aura Sphere|p2b: Incineroar
+|-supereffective|p2b: Incineroar|1
+|-enditem|p2b: Incineroar|Chople Berry|[eat]
+|-enditem|p2b: Incineroar|Chople Berry|[weaken]
+|-damage|p2b: Incineroar|50/100g
+|move|p2a: Indeedee-F|Trick Room|p2a: Indeedee-F
+|-fieldstart|move: Trick Room|[of] p2a: Indeedee-F
+|
+|-weather|SunnyDay|[upkeep]
+|-damage|p1a: Salamence|49/100 brn|[from] brn
+|upkeep
+|turn|5
+|
+|t:|1798721987
+|move|p2b: Incineroar|Darkest Lariat|p1b: Archaludon
+|-damage|p1b: Archaludon|0 fnt
+|faint|p1b: Archaludon
+|move|p2a: Indeedee-F|Psychic|p1a: Salamence
+|-damage|p1a: Salamence|6/100 brn
+|move|p1a: Salamence|Hyper Voice|p2b: Incineroar|[spread] p2a,p2b
+|-damage|p2a: Indeedee-F|51/100
+|-damage|p2b: Incineroar|20/100y
+|
+|-weather|SunnyDay|[upkeep]
+|-damage|p1a: Salamence|0 fnt|[from] brn
+|faint|p1a: Salamence
+|-fieldend|move: Psychic Terrain
+|upkeep
+|
+|t:|1798721991
+|switch|p1b: Basculegion|Basculegion, L50, M|100/100
+|switch|p1a: Kingambit|Kingambit, L50, F|100/100
+|turn|6
+|
+|t:|1798722013
+|move|p1a: Kingambit|Protect|p1a: Kingambit
+|-singleturn|p1a: Kingambit|Protect
+|move|p1b: Basculegion|Protect|p1b: Basculegion
+|-singleturn|p1b: Basculegion|Protect
+|move|p2a: Indeedee-F|Follow Me|p2a: Indeedee-F
+|-singleturn|p2a: Indeedee-F|move: Follow Me
+|move|p2b: Incineroar|Darkest Lariat|p1b: Basculegion
+|-activate|p1b: Basculegion|move: Protect
+|
+|-weather|none
+|upkeep
+|turn|7
+|
+|t:|1798722067
+|move|p2a: Indeedee-F|Follow Me|p2a: Indeedee-F
+|-singleturn|p2a: Indeedee-F|move: Follow Me
+|move|p2b: Incineroar|Darkest Lariat|p1b: Basculegion
+|-supereffective|p1b: Basculegion|1
+|-damage|p1b: Basculegion|10/100
+|move|p1a: Kingambit|Kowtow Cleave|p2a: Indeedee-F
+|-supereffective|p2a: Indeedee-F|1
+|-damage|p2a: Indeedee-F|0 fnt
+|faint|p2a: Indeedee-F
+|-damage|p1a: Kingambit|90/100|[from] item: Life Orb
+|move|p1b: Basculegion|Liquidation|p2b: Incineroar
+|-supereffective|p2b: Incineroar|1
+|-damage|p2b: Incineroar|0 fnt
+|faint|p2b: Incineroar
+|
+|upkeep
+|
+|t:|1798722075
+|switch|p2b: Torkoal|Torkoal, L50, M|82/100
+|-weather|SunnyDay|[from] ability: Drought|[of] p2b: Torkoal
+|turn|8
+|
+|t:|1798722079
+|move|p1a: Kingambit|Protect|p1a: Kingambit
+|-singleturn|p1a: Kingambit|Protect
+|move|p1b: Basculegion|Protect|p1b: Basculegion
+|-singleturn|p1b: Basculegion|Protect
+|move|p2b: Torkoal|Heat Wave|p1b: Basculegion|[spread] 
+|-activate|p1a: Kingambit|move: Protect
+|-activate|p1b: Basculegion|move: Protect
+|
+|-weather|SunnyDay|[upkeep]
+|-fieldend|move: Trick Room
+|upkeep
+|turn|9
+|
+|t:|1798722084
+|move|p1b: Basculegion|Last Respects|p2b: Torkoal
+|-damage|p2b: Torkoal|7/100
+|move|p1a: Kingambit|Kowtow Cleave|p2b: Torkoal
+|-damage|p2b: Torkoal|0 fnt
+|faint|p2b: Torkoal
+|-damage|p1a: Kingambit|80/100|[from] item: Life Orb
+|
+|win|p1
+

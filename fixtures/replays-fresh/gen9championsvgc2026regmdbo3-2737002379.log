@@ -1,0 +1,162 @@
+|t:|1798731737
+|gametype|doubles
+|player|p1|p1|swimmer|1163
+|player|p2|p2|265|1260
+|gen|9
+|tier|[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)
+|rated|
+|rule|Species Clause: Limit one of each Pokemon
+|rule|Item Clause: Limit 1 of each item
+|clearpoke
+|poke|p1|Regidrago, L50|
+|poke|p1|Metagross, L50|
+|poke|p1|Whimsicott, L50, F|
+|poke|p1|Sneasler, L50, M|
+|poke|p1|Indeedee-F, L50, F|
+|poke|p1|Charizard, L50, M|
+|poke|p2|Regieleki, L50|
+|poke|p2|Meowscarada, L50, M|
+|poke|p2|Blaziken, L50, M|
+|poke|p2|Volcarona, L50, M|
+|poke|p2|Primarina, L50, M|
+|poke|p2|Froslass, L50, F|
+|teampreview|4
+|showteam|p1|Regidrago||DragonFang|DragonsMaw|Protect,DragonEnergy,DracoMeteor,EarthPower|Timid|||||50|]Metagross||Metagrossite|ClearBody|PsychicFangs,StompingTantrum,HardPress,Protect|Adamant|||||50|]Whimsicott||FocusSash|Prankster|Protect,Moonblast,FakeTears,Tailwind|Timid||F|||50|]Sneasler||PsychicSeed|Unburden|Protect,CloseCombat,DireClaw,RockTomb|Adamant||M|||50|]Indeedee-F||SitrusBerry|PsychicSurge|TrickRoom,HelpingHand,FollowMe,Psychic|Relaxed||F|||50|]Charizard||CharizarditeY|Blaze|Protect,WeatherBall,SolarBeam,HeatWave|Modest||M|||50|
+|showteam|p2|Regieleki||LifeOrb|Transistor|Thunderbolt,VoltSwitch,Electroweb,Protect|Modest|||||50|]Meowscarada||ChoiceBand|Protean|FlowerTrick,KnockOff,SuckerPunch,TripleAxel|Jolly||M|||50|]Blaziken||Blazikenite|SpeedBoost|CloseCombat,FlareBlitz,RockSlide,Protect|Adamant||M|||50|]Volcarona||FocusSash|FlameBody|Overheat,RagePowder,StruggleBug,Protect|Modest||M|||50|]Primarina||AssaultVest|LiquidVoice|HyperVoice,Moonblast,DazzlingGleam,HydroCannon|Modest||M|||50|]Froslass||Froslassite|CursedBody|Blizzard,ShadowBall,AuroraVeil,Protect|Modest||F|||50|
+|
+|t:|1798731786
+|teamsize|p1|4
+|teamsize|p2|4
+|start
+|switch|p1a: Indeedee-F|Indeedee-F, L50, F|100/100
+|switch|p1b: Regidrago|Regidrago, L50|100/100
+|switch|p2a: Meowscarada|Meowscarada, L50, M|100/100
+|switch|p2b: Volcarona|Volcarona, L50, M|100/100
+|-fieldstart|move: Psychic Terrain|[from] ability: Psychic Surge|[of] p1a: Indeedee-F
+|turn|1
+|
+|t:|1798731817
+|move|p1a: Indeedee-F|Helping Hand|p1b: Regidrago
+|-singleturn|p1b: Regidrago|Helping Hand|[of] p1a: Indeedee-F
+|move|p2a: Meowscarada|Knock Off|p1b: Regidrago
+|-start|p2a: Meowscarada|typechange|Dark|[from] ability: Protean
+|-damage|p1b: Regidrago|22/100
+|-enditem|p1b: Regidrago|Dragon Fang|[from] move: Knock Off|[of] p2a: Meowscarada
+|move|p2b: Volcarona|Struggle Bug|p1b: Regidrago|[spread] p1a,p1b
+|-supereffective|p1a: Indeedee-F|1
+|-damage|p1a: Indeedee-F|54/100
+|-damage|p1b: Regidrago|0 fnt
+|-unboost|p1a: Indeedee-F|spa|1
+|faint|p1b: Regidrago
+|
+|upkeep
+|
+|t:|1798731829
+|switch|p1b: Whimsicott|Whimsicott, L50, F|100/100
+|turn|2
+|
+|t:|1798731847
+|switch|p2a: Primarina|Primarina, L50, M|100/100
+|move|p1a: Indeedee-F|Follow Me|p1a: Indeedee-F
+|-singleturn|p1a: Indeedee-F|move: Follow Me
+|move|p1b: Whimsicott|Moonblast|p2a: Primarina
+|-damage|p2a: Primarina|78/100
+|move|p2b: Volcarona|Struggle Bug|p1a: Indeedee-F|[spread] p1a,p1b
+|-supereffective|p1a: Indeedee-F|1
+|-damage|p1a: Indeedee-F|12/100
+|-damage|p1b: Whimsicott|66/100
+|-unboost|p1a: Indeedee-F|spa|1
+|-unboost|p1b: Whimsicott|spa|1
+|-enditem|p1a: Indeedee-F|Sitrus Berry|[eat]
+|-heal|p1a: Indeedee-F|37/100|[from] item: Sitrus Berry
+|
+|upkeep
+|turn|3
+|
+|t:|1798731862
+|move|p1b: Whimsicott|Moonblast|p2a: Primarina
+|-damage|p2a: Primarina|65/100
+|-unboost|p2a: Primarina|spa|1
+|move|p2b: Volcarona|Struggle Bug|p1b: Whimsicott|[spread] p1a,p1b
+|-supereffective|p1a: Indeedee-F|1
+|-damage|p1a: Indeedee-F|0 fnt
+|-damage|p1b: Whimsicott|31/100
+|-unboost|p1b: Whimsicott|spa|1
+|faint|p1a: Indeedee-F
+|move|p2a: Primarina|Hyper Voice|p1b: Whimsicott
+|-resisted|p1b: Whimsicott|1
+|-damage|p1b: Whimsicott|7/100
+|
+|upkeep
+|
+|t:|1798731880
+|switch|p1a: Charizard|Charizard, L50, M|100/100
+|turn|4
+|
+|t:|1798731892
+|detailschange|p1a: Charizard|Charizard-Mega-Y, L50, M
+|-mega|p1a: Charizard|Charizard|Charizardite Y
+|-weather|SunnyDay|[from] ability: Drought|[of] p1a: Charizard
+|move|p1b: Whimsicott|Tailwind|p1b: Whimsicott
+|-sidestart|p1: p1|move: Tailwind
+|move|p1a: Charizard|Weather Ball|p2b: Volcarona
+|-damage|p2b: Volcarona|4/100
+|move|p2b: Volcarona|Struggle Bug|p1a: Charizard|[spread] p1a,p1b
+|-resisted|p1a: Charizard|2
+|-damage|p1a: Charizard|94/100
+|-damage|p1b: Whimsicott|0 fnt
+|-unboost|p1a: Charizard|spa|1
+|faint|p1b: Whimsicott
+|move|p2a: Primarina|Dazzling Gleam|p1a: Charizard
+|-resisted|p1a: Charizard|1
+|-damage|p1a: Charizard|81/100
+|
+|-weather|SunnyDay|[upkeep]
+|upkeep
+|turn|5
+|
+|t:|1798731912
+|move|p2b: Volcarona|Protect|p2b: Volcarona
+|-singleturn|p2b: Volcarona|Protect
+|move|p1a: Charizard|Solar Beam||[still]
+|-prepare|p1a: Charizard|Solar Beam
+|-anim|p1a: Charizard|Solar Beam|p2a: Primarina
+|-supereffective|p2a: Primarina|1
+|-damage|p2a: Primarina|28/100
+|move|p2a: Primarina|Hyper Voice|p1a: Charizard
+|-supereffective|p1a: Charizard|1
+|-damage|p1a: Charizard|51/100
+|
+|-weather|SunnyDay|[upkeep]
+|-fieldend|move: Psychic Terrain
+|upkeep
+|turn|6
+|
+|t:|1798731922
+|move|p2b: Volcarona|Rage Powder|p2b: Volcarona
+|-singleturn|p2b: Volcarona|move: Rage Powder
+|move|p1a: Charizard|Heat Wave|p2a: Primarina|[spread] p2a,p2b
+|-resisted|p2a: Primarina|1
+|-damage|p2a: Primarina|16/100
+|-damage|p2b: Volcarona|0 fnt
+|faint|p2b: Volcarona
+|move|p2a: Primarina|Hyper Voice|p1a: Charizard
+|-supereffective|p1a: Charizard|1
+|-damage|p1a: Charizard|21/100
+|
+|-weather|SunnyDay|[upkeep]
+|upkeep
+|
+|t:|1798731926
+|switch|p2b: Meowscarada|Meowscarada, L50, M|100/100
+|turn|7
+|
+|t:|1798731935
+|move|p2b: Meowscarada|Sucker Punch|p1a: Charizard
+|-start|p2b: Meowscarada|typechange|Dark|[from] ability: Protean
+|-damage|p1a: Charizard|0 fnt
+|faint|p1a: Charizard
+|
+|win|p2
+|player|p2|p2
+

@@ -1,0 +1,133 @@
+|t:|1798731080
+|gametype|doubles
+|player|p1|p1|101|1000
+|player|p2|p2|roxie|1041
+|gen|9
+|tier|[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)
+|rated|
+|rule|Species Clause: Limit one of each Pokemon
+|rule|Item Clause: Limit 1 of each item
+|clearpoke
+|poke|p1|Ninetales-Alola, L50, M|
+|poke|p1|Sceptile, L50, F|
+|poke|p1|Talonflame, L50, M|
+|poke|p1|Sneasler, L50, F|
+|poke|p1|Metagross, L50|
+|poke|p1|Samurott-Hisui, L50, M|
+|poke|p2|Tyranitar, L50, M|
+|poke|p2|Excadrill, L50, M|
+|poke|p2|Whimsicott, L50, F|
+|poke|p2|Heatran, L50, F|
+|poke|p2|Primarina, L50, M|
+|poke|p2|Salamence, L50, F|
+|teampreview|4
+|showteam|p1|Ninetales-Alola||LightClay|SnowWarning|AuroraVeil,Blizzard,Encore,FreezeDry|Timid||M|||50|]Sceptile||Sceptilite|Overgrow|Detect,EnergyBall,DragonPulse,EarthPower|Modest||F|||50|]Talonflame||FocusSash|GaleWings|DualWingbeat,Tailwind,Protect,FlareBlitz|Timid||M|||50|]Sneasler||BlackBelt|PoisonTouch|RockSlide,DireClaw,BrickBreak,FakeOut|Adamant||F|||50|]Metagross||Metagrossite|ClearBody|PsychicFangs,Protect,StompingTantrum,IronHead|Adamant|||||50|]Samurott-Hisui||ChoiceScarf|Sharpness|SacredSword,AquaCutter,CeaselessEdge,FlipTurn|Adamant||M|||50|
+|showteam|p2|Tyranitar||Tyranitarite|SandStream|RockSlide,KnockOff,LowKick,Protect|Impish||M|||50|]Excadrill||LifeOrb|SandRush|HighHorsepower,IronHead,SwordsDance,Protect|Jolly||M|||50|]Whimsicott||FocusSash|Prankster|Moonblast,EnergyBall,Tailwind,Encore|Modest||F|||50|]Heatran||AssaultVest|FlashFire|EarthPower,MagmaStorm,LavaPlume,PowerGem|Calm||F|||50|]Primarina||Leftovers|LiquidVoice|HyperVoice,Moonblast,Haze,IcyWind|Modest||M|||50|]Salamence||Salamencite|Intimidate|DracoMeteor,HyperVoice,Tailwind,Protect|Timid||F|||50|
+|
+|t:|1798731128
+|teamsize|p1|4
+|teamsize|p2|4
+|start
+|switch|p1a: Samurott-Hisui|Samurott-Hisui, L50, M|100/100
+|switch|p1b: Talonflame|Talonflame, L50, M|100/100
+|switch|p2a: Salamence|Salamence, L50, F|100/100
+|switch|p2b: Excadrill|Excadrill, L50, M|100/100
+|-ability|p2a: Salamence|Intimidate|boost
+|-unboost|p1a: Samurott-Hisui|atk|1
+|-unboost|p1b: Talonflame|atk|1
+|turn|1
+|
+|t:|1798731151
+|switch|p2b: Primarina|Primarina, L50, M|100/100
+|detailschange|p2a: Salamence|Salamence-Mega, L50, F
+|-mega|p2a: Salamence|Salamence|Salamencite
+|move|p1b: Talonflame|Tailwind|p1b: Talonflame
+|-sidestart|p1: p1|move: Tailwind
+|move|p1a: Samurott-Hisui|Aqua Cutter|p2b: Primarina
+|-resisted|p2b: Primarina|1
+|-damage|p2b: Primarina|78/100
+|move|p2a: Salamence|Tailwind|p2a: Salamence
+|-sidestart|p2: p2|move: Tailwind
+|
+|-heal|p2b: Primarina|84/100|[from] item: Leftovers
+|upkeep
+|turn|2
+|
+|t:|1798731178
+|switch|p1b: Ninetales-Alola|Ninetales-Alola, L50, M|100/100
+|-weather|Snowscape|[from] ability: Snow Warning|[of] p1b: Ninetales-Alola
+|move|p1a: Samurott-Hisui|Aqua Cutter|p2a: Salamence
+|-resisted|p2a: Salamence|1
+|-crit|p2a: Salamence
+|-damage|p2a: Salamence|68/100
+|move|p2a: Salamence|Hyper Voice|p1b: Ninetales-Alola|[spread] p1a,p1b
+|-damage|p1a: Samurott-Hisui|38/100
+|-damage|p1b: Ninetales-Alola|59/100
+|move|p2b: Primarina|Moonblast|p1a: Samurott-Hisui
+|-supereffective|p1a: Samurott-Hisui|1
+|-damage|p1a: Samurott-Hisui|0 fnt
+|faint|p1a: Samurott-Hisui
+|
+|-weather|Snowscape|[upkeep]
+|-heal|p2b: Primarina|90/100|[from] item: Leftovers
+|upkeep
+|
+|t:|1798731196
+|switch|p1a: Sneasler|Sneasler, L50, F|100/100
+|turn|3
+|
+|t:|1798731218
+|switch|p2a: Tyranitar|Tyranitar, L50, M|100/100
+|-weather|Sandstorm|[from] ability: Sand Stream|[of] p2a: Tyranitar
+|move|p1a: Sneasler|Dire Claw|p2b: Primarina
+|-supereffective|p2b: Primarina|1
+|-damage|p2b: Primarina|0 fnt
+|faint|p2b: Primarina
+|move|p1b: Ninetales-Alola|Blizzard|p2a: Tyranitar|[miss]
+|-miss|p1b: Ninetales-Alola|p2a: Tyranitar
+|
+|-weather|Sandstorm|[upkeep]
+|-damage|p1a: Sneasler|94/100|[from] Sandstorm
+|-damage|p1b: Ninetales-Alola|53/100|[from] Sandstorm
+|upkeep
+|
+|t:|1798731230
+|switch|p2b: Excadrill|Excadrill, L50, M|100/100
+|turn|4
+|
+|t:|1798731239
+|switch|p1b: Talonflame|Talonflame, L50, M|100/100
+|move|p2b: Excadrill|High Horsepower|p1a: Sneasler
+|-supereffective|p1a: Sneasler|1
+|-damage|p1a: Sneasler|0 fnt
+|faint|p1a: Sneasler
+|-damage|p2b: Excadrill|90/100|[from] item: Life Orb
+|move|p2a: Tyranitar|Rock Slide|p1b: Talonflame
+|-supereffective|p1b: Talonflame|2
+|-enditem|p1b: Talonflame|Focus Sash
+|-damage|p1b: Talonflame|1/100
+|
+|-weather|Sandstorm|[upkeep]
+|-damage|p1b: Talonflame|0 fnt|[from] Sandstorm
+|faint|p1b: Talonflame
+|-sideend|p2: p2|move: Tailwind
+|-sideend|p1: p1|move: Tailwind
+|upkeep
+|
+|t:|1798731259
+|switch|p1b: Ninetales-Alola|Ninetales-Alola, L50, M|53/100
+|-weather|Snowscape|[from] ability: Snow Warning|[of] p1b: Ninetales-Alola
+|turn|5
+|
+|t:|1798731273
+|move|p1b: Ninetales-Alola|Blizzard|p2b: Excadrill|[spread] p2a,p2b
+|-damage|p2a: Tyranitar|79/100
+|-damage|p2b: Excadrill|51/100
+|move|p2b: Excadrill|Iron Head|p1b: Ninetales-Alola
+|-supereffective|p1b: Ninetales-Alola|2
+|-damage|p1b: Ninetales-Alola|0 fnt
+|faint|p1b: Ninetales-Alola
+|-damage|p2b: Excadrill|41/100|[from] item: Life Orb
+|
+|win|p2
+

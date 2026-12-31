@@ -1,0 +1,163 @@
+|t:|1798728981
+|gametype|doubles
+|player|p1|p1|1|1108
+|player|p2|p2|169|1038
+|gen|9
+|tier|[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)
+|rated|
+|rule|Species Clause: Limit one of each Pokemon
+|rule|Item Clause: Limit 1 of each item
+|clearpoke
+|poke|p1|Heatran, L50, F|
+|poke|p1|Dragapult, L50, F|
+|poke|p1|Sneasler, L50, M|
+|poke|p1|Primarina, L50, F|
+|poke|p1|Farigiraf, L50, F|
+|poke|p1|Rillaboom, L50, M|
+|poke|p2|Whimsicott, L50, M|
+|poke|p2|Regidrago, L50|
+|poke|p2|Indeedee-F, L50, F|
+|poke|p2|Sneasler, L50, F|
+|poke|p2|Charizard, L50, M|
+|poke|p2|Metagross, L50|
+|teampreview|4
+|showteam|p1|Heatran||Heatranite|FlashFire|HeatWave,EarthPower,HeavySlam,Protect|Modest||F|||50|]Dragapult||ChoiceBand|ClearBody|DragonDarts,PhantomForce,SuckerPunch,Uturn|Jolly||F|||50|]Sneasler||WhiteHerb|Unburden|CloseCombat,GunkShot,FakeOut,Protect|Adamant||M|||50|]Primarina||GrassySeed|LiquidVoice|Moonblast,HyperVoice,Protect,CalmMind|Modest||F|||50|]Farigiraf||SitrusBerry|ArmorTail|Psychic,TrickRoom,HelpingHand,Protect|Calm||F|||50|]Rillaboom||AssaultVest|GrassySurge|WoodHammer,GrassyGlide,Uturn,FakeOut|Adamant||M|||50|
+|showteam|p2|Whimsicott||FocusSash|Prankster|Moonblast,Tailwind,Encore,Protect|Timid||M|||50|]Regidrago||LifeOrb|DragonsMaw|DragonEnergy,EarthPower,DracoMeteor,Protect|Timid|||||50|]Indeedee-F||RockyHelmet|PsychicSurge|FollowMe,Psychic,HelpingHand,Protect|Bold||F|||50|]Sneasler||PsychicSeed|Unburden|Protect,CloseCombat,GunkShot,RockTomb|Adamant||F|||50|]Charizard||CharizarditeY|Blaze|Protect,HeatWave,ScorchingSands,SolarBeam|Modest||M|||50|]Metagross||Metagrossite|ClearBody|SteelRoller,PsychicFangs,StompingTantrum,Protect|Adamant|||||50|
+|
+|t:|1798729035
+|teamsize|p1|4
+|teamsize|p2|4
+|start
+|switch|p1a: Primarina|Primarina, L50, F|100/100
+|switch|p1b: Rillaboom|Rillaboom, L50, M|100/100
+|switch|p2a: Whimsicott|Whimsicott, L50, M|100/100
+|switch|p2b: Sneasler|Sneasler, L50, F|100/100
+|-fieldstart|move: Grassy Terrain|[from] ability: Grassy Surge|[of] p1b: Rillaboom
+|-enditem|p1a: Primarina|Grassy Seed
+|-boost|p1a: Primarina|def|1|[from] item: Grassy Seed
+|turn|1
+|
+|t:|1798729056
+|move|p2a: Whimsicott|Protect|p2a: Whimsicott
+|-singleturn|p2a: Whimsicott|Protect
+|move|p2b: Sneasler|Protect|p2b: Sneasler
+|-singleturn|p2b: Sneasler|Protect
+|move|p1b: Rillaboom|Fake Out|p2b: Sneasler
+|-activate|p2b: Sneasler|move: Protect
+|move|p1a: Primarina|Hyper Voice|p2a: Whimsicott|[spread] 
+|-activate|p2a: Whimsicott|move: Protect
+|-activate|p2b: Sneasler|move: Protect
+|
+|upkeep
+|turn|2
+|
+|t:|1798729075
+|switch|p1b: Heatran|Heatran, L50, F|100/100
+|move|p1a: Primarina|Protect|p1a: Primarina
+|-singleturn|p1a: Primarina|Protect
+|move|p2a: Whimsicott|Tailwind|p2a: Whimsicott
+|-sidestart|p2: p2|move: Tailwind
+|move|p2b: Sneasler|Gunk Shot|p1a: Primarina
+|-activate|p1a: Primarina|move: Protect
+|
+|upkeep
+|turn|3
+|
+|t:|1798729087
+|detailschange|p1b: Heatran|Heatran-Mega, L50, F
+|-mega|p1b: Heatran|Heatran|Heatranite
+|move|p2a: Whimsicott|Encore|p1a: Primarina
+|-start|p1a: Primarina|Encore
+|move|p1a: Primarina|Protect||[still]
+|-fail|p1a: Primarina
+|move|p2b: Sneasler|Gunk Shot|p1a: Primarina
+|-supereffective|p1a: Primarina|1
+|-damage|p1a: Primarina|13/100
+|move|p1b: Heatran|Heat Wave|p2b: Sneasler|[spread] p2a,p2b
+|-supereffective|p2a: Whimsicott|1
+|-enditem|p2a: Whimsicott|Focus Sash
+|-damage|p2a: Whimsicott|1/100
+|-damage|p2b: Sneasler|38/100
+|
+|-heal|p2a: Whimsicott|6/100|[from] Grassy Terrain
+|-heal|p2b: Sneasler|44/100|[from] Grassy Terrain
+|-heal|p1a: Primarina|19/100|[from] Grassy Terrain
+|upkeep
+|turn|4
+|
+|t:|1798729115
+|switch|p1a: Rillaboom|Rillaboom, L50, M|100/100
+|move|p1b: Heatran|Protect|p1b: Heatran
+|-singleturn|p1b: Heatran|Protect
+|move|p2a: Whimsicott|Moonblast|p1a: Rillaboom
+|-damage|p1a: Rillaboom|78/100
+|move|p2b: Sneasler|Close Combat|p1b: Heatran
+|-activate|p1b: Heatran|move: Protect
+|
+|-heal|p2a: Whimsicott|12/100|[from] Grassy Terrain
+|-heal|p2b: Sneasler|51/100|[from] Grassy Terrain
+|-heal|p1a: Rillaboom|84/100|[from] Grassy Terrain
+|upkeep
+|turn|5
+|
+|t:|1798729134
+|switch|p2a: Indeedee-F|Indeedee-F, L50, F|100/100
+|-fieldstart|move: Psychic Terrain|[from] ability: Psychic Surge|[of] p2a: Indeedee-F
+|-enditem|p2b: Sneasler|Psychic Seed
+|-boost|p2b: Sneasler|spd|1|[from] item: Psychic Seed
+|move|p2b: Sneasler|Close Combat|p1b: Heatran
+|-supereffective|p1b: Heatran|1
+|-damage|p1b: Heatran|0 fnt
+|-unboost|p2b: Sneasler|def|1
+|-unboost|p2b: Sneasler|spd|1
+|faint|p1b: Heatran
+|move|p1a: Rillaboom|Grassy Glide|p2a: Indeedee-F
+|-damage|p2a: Indeedee-F|75/100
+|-damage|p1a: Rillaboom|67/100|[from] item: Rocky Helmet|[of] p2a: Indeedee-F
+|
+|-sideend|p2: p2|move: Tailwind
+|upkeep
+|
+|t:|1798729146
+|switch|p1b: Dragapult|Dragapult, L50, F|100/100
+|turn|6
+|
+|t:|1798729155
+|move|p2a: Indeedee-F|Follow Me|p2a: Indeedee-F
+|-singleturn|p2a: Indeedee-F|move: Follow Me
+|move|p2b: Sneasler|Gunk Shot|p1a: Rillaboom
+|-supereffective|p1a: Rillaboom|1
+|-damage|p1a: Rillaboom|0 fnt
+|faint|p1a: Rillaboom
+|move|p1b: Dragapult|Dragon Darts|p2a: Indeedee-F
+|-damage|p2a: Indeedee-F|41/100
+|-anim|p1b: Dragapult|Dragon Darts|p2a: Indeedee-F
+|-damage|p2a: Indeedee-F|9/100
+|
+|upkeep
+|
+|t:|1798729158
+|switch|p1a: Primarina|Primarina, L50, F|19/100
+|turn|7
+|
+|t:|1798729178
+|move|p1a: Primarina|Protect|p1a: Primarina
+|-singleturn|p1a: Primarina|Protect
+|move|p2a: Indeedee-F|Follow Me|p2a: Indeedee-F
+|-singleturn|p2a: Indeedee-F|move: Follow Me
+|move|p2b: Sneasler|Rock Tomb|p1b: Dragapult
+|-damage|p1b: Dragapult|69/100
+|move|p1b: Dragapult|Dragon Darts|p2a: Indeedee-F
+|-damage|p2a: Indeedee-F|0 fnt
+|faint|p2a: Indeedee-F
+|
+|upkeep
+|
+|t:|1798729203
+|switch|p2a: Whimsicott|Whimsicott, L50, M|12/100
+|turn|8
+|-message|p1 forfeited the series.
+|
+|win|p2
+|player|p1|p1
+

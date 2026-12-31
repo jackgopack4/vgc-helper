@@ -1,0 +1,176 @@
+|t:|1798725902
+|gametype|doubles
+|player|p1|p1|clair|1069
+|player|p2|p2|102|1065
+|gen|9
+|tier|[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)
+|rated|
+|rule|Species Clause: Limit one of each Pokemon
+|rule|Item Clause: Limit 1 of each item
+|clearpoke
+|poke|p1|Kingambit, L50, M|
+|poke|p1|Garchomp, L50, F|
+|poke|p1|Farigiraf, L50, F|
+|poke|p1|Torkoal, L50, M|
+|poke|p1|Delphox, L50, F|
+|poke|p1|Venusaur, L50, M|
+|poke|p2|Grimmsnarl, L50, M, shiny|
+|poke|p2|Pelipper, L50, M|
+|poke|p2|Archaludon, L50, F|
+|poke|p2|Scovillain, L50, M|
+|poke|p2|Raichu, L50, F|
+|poke|p2|Gholdengo, L50|
+|teampreview|4
+|showteam|p1|Kingambit||LifeOrb|Defiant|KowtowCleave,IronHead,LowKick,SuckerPunch|Adamant||M|||50|]Garchomp||GarchompiteZ|SandVeil|EarthPower,PowerGem,DracoMeteor,Protect|Modest||F|||50|]Farigiraf||SitrusBerry|ArmorTail|Psychic,TrickRoom,HelpingHand,Protect|Sassy||F|||50|]Torkoal||Charcoal|Drought|Eruption,WeatherBall,HeatWave,Protect|Quiet||M|||50|]Delphox||Delphoxite|Blaze|HeatWave,NastyPlot,Psychic,Protect|Timid||F|||50|]Venusaur||FocusSash|Chlorophyll|SleepPowder,SludgeBomb,LeafStorm,Protect|Modest||M|||50|
+|showteam|p2|Grimmsnarl||LightClay|Prankster|SpiritBreak,Reflect,LightScreen,PartingShot|Careful||M|||50|]Pelipper||SitrusBerry|Drizzle|Tailwind,WideGuard,WeatherBall,Hurricane|Modest||M|||50|]Archaludon||Leftovers|Stamina|Protect,Snarl,DracoMeteor,ElectroShot|Modest||F|||50|]Scovillain||Scovillainite|Moody|Flamethrower,LeechSeed,RagePowder,Protect|Calm||M|||50|]Raichu||RaichuniteY|LightningRod|FakeOut,ZapCannon,FocusBlast,Protect|Timid||F|||50|]Gholdengo||LifeOrb|GoodasGold|MakeItRain,NastyPlot,ShadowBall,Protect|Modest|||||50|
+|
+|t:|1798725940
+|teamsize|p1|4
+|teamsize|p2|4
+|start
+|switch|p1a: Venusaur|Venusaur, L50, M|100/100
+|switch|p1b: Garchomp|Garchomp, L50, F|100/100
+|switch|p2a: Grimmsnarl|Grimmsnarl, L50, M, shiny|100/100
+|switch|p2b: Scovillain|Scovillain, L50, M|100/100
+|turn|1
+|
+|t:|1798725960
+|detailschange|p1b: Garchomp|Garchomp-Mega-Z, L50, F
+|-mega|p1b: Garchomp|Garchomp|Garchompite Z
+|detailschange|p2b: Scovillain|Scovillain-Mega, L50, M
+|-mega|p2b: Scovillain|Scovillain|Scovillainite
+|move|p2a: Grimmsnarl|Light Screen|p2a: Grimmsnarl
+|-sidestart|p2: p2|move: Light Screen
+|move|p1b: Garchomp|Draco Meteor|p2b: Scovillain
+|-damage|p2b: Scovillain|47/100
+|-unboost|p1b: Garchomp|spa|2
+|-status|p1b: Garchomp|brn|[from] ability: Spicy Spray|[of] p2b: Scovillain
+|move|p1a: Venusaur|Sleep Powder|p2a: Grimmsnarl
+|-status|p2a: Grimmsnarl|slp|[from] move: Sleep Powder
+|move|p2b: Scovillain|Flamethrower|p1a: Venusaur
+|-supereffective|p1a: Venusaur|1
+|-enditem|p1a: Venusaur|Focus Sash
+|-damage|p1a: Venusaur|1/100
+|
+|-damage|p1b: Garchomp|94/100 brn|[from] brn
+|upkeep
+|turn|2
+|
+|t:|1798725994
+|switch|p1b: Kingambit|Kingambit, L50, M|100/100
+|cant|p2a: Grimmsnarl|slp
+|move|p1a: Venusaur|Sludge Bomb|p2b: Scovillain
+|-supereffective|p2b: Scovillain|1
+|-damage|p2b: Scovillain|0 fnt
+|-status|p1a: Venusaur|brn|[from] ability: Spicy Spray|[of] p2b: Scovillain
+|faint|p2b: Scovillain
+|
+|-damage|p1a: Venusaur|0 fnt|[from] brn
+|faint|p1a: Venusaur
+|upkeep
+|
+|t:|1798726023
+|switch|p1a: Garchomp|Garchomp-Mega-Z, L50, F|94/100 brn
+|switch|p2b: Archaludon|Archaludon, L50, F|100/100
+|turn|3
+|
+|t:|1798726037
+|cant|p2a: Grimmsnarl|slp
+|move|p1a: Garchomp|Draco Meteor|p2b: Archaludon
+|-damage|p2b: Archaludon|50/100g
+|-unboost|p1a: Garchomp|spa|2
+|-ability|p2b: Archaludon|Stamina|boost
+|-boost|p2b: Archaludon|def|1
+|move|p2b: Archaludon|Draco Meteor|p1a: Garchomp
+|-supereffective|p1a: Garchomp|1
+|-damage|p1a: Garchomp|0 fnt
+|-unboost|p2b: Archaludon|spa|2
+|faint|p1a: Garchomp
+|move|p1b: Kingambit|Low Kick|p2b: Archaludon
+|-supereffective|p2b: Archaludon|1
+|-damage|p2b: Archaludon|8/100
+|-ability|p2b: Archaludon|Stamina|boost
+|-boost|p2b: Archaludon|def|1
+|-damage|p1b: Kingambit|90/100|[from] item: Life Orb
+|
+|-heal|p2b: Archaludon|14/100|[from] item: Leftovers
+|upkeep
+|
+|t:|1798726053
+|switch|p1a: Torkoal|Torkoal, L50, M|100/100
+|-weather|SunnyDay|[from] ability: Drought|[of] p1a: Torkoal
+|turn|4
+|
+|t:|1798726069
+|move|p2b: Archaludon|Protect|p2b: Archaludon
+|-singleturn|p2b: Archaludon|Protect
+|-curestatus|p2a: Grimmsnarl|slp|[msg]
+|move|p2a: Grimmsnarl|Parting Shot|p1a: Torkoal
+|-unboost|p1a: Torkoal|atk|1
+|-unboost|p1a: Torkoal|spa|1
+|
+|t:|1798726078
+|switch|p2a: Pelipper|Pelipper, L50, M|100/100|[from] Parting Shot
+|-weather|RainDance|[from] ability: Drizzle|[of] p2a: Pelipper
+|move|p1b: Kingambit|Sucker Punch||[still]
+|-fail|p1b: Kingambit
+|move|p1a: Torkoal|Heat Wave|p2b: Archaludon|[spread] p2a
+|-activate|p2b: Archaludon|move: Protect
+|-resisted|p2a: Pelipper|1
+|-damage|p2a: Pelipper|94/100
+|
+|-weather|RainDance|[upkeep]
+|-heal|p2b: Archaludon|20/100y|[from] item: Leftovers
+|upkeep
+|turn|5
+|
+|t:|1798726100
+|move|p2a: Pelipper|Wide Guard|p2a: Pelipper
+|-singleturn|p2a: Pelipper|Wide Guard
+|move|p2b: Archaludon|Electro Shot||[still]
+|-prepare|p2b: Archaludon|Electro Shot
+|-boost|p2b: Archaludon|spa|1
+|-anim|p2b: Archaludon|Electro Shot|p1b: Kingambit
+|-damage|p1b: Kingambit|64/100
+|move|p1b: Kingambit|Low Kick|p2b: Archaludon
+|-supereffective|p2b: Archaludon|1
+|-damage|p2b: Archaludon|0 fnt
+|faint|p2b: Archaludon
+|-damage|p1b: Kingambit|54/100|[from] item: Life Orb
+|move|p1a: Torkoal|Weather Ball|p2a: Pelipper
+|-resisted|p2a: Pelipper|1
+|-damage|p2a: Pelipper|80/100
+|
+|-weather|RainDance|[upkeep]
+|upkeep
+|
+|t:|1798726116
+|switch|p2b: Grimmsnarl|Grimmsnarl, L50, M, shiny|100/100
+|turn|6
+|
+|t:|1798726137
+|move|p2b: Grimmsnarl|Reflect|p2b: Grimmsnarl
+|-sidestart|p2: p2|Reflect
+|move|p2a: Pelipper|Weather Ball|p1b: Kingambit
+|-crit|p1b: Kingambit
+|-damage|p1b: Kingambit|0 fnt
+|faint|p1b: Kingambit
+|move|p1a: Torkoal|Heat Wave|p2a: Pelipper|[spread] p2a,p2b
+|-resisted|p2a: Pelipper|1
+|-damage|p2a: Pelipper|74/100
+|-damage|p2b: Grimmsnarl|93/100
+|-status|p2a: Pelipper|brn
+|
+|-weather|RainDance|[upkeep]
+|-damage|p2a: Pelipper|68/100 brn|[from] brn
+|upkeep
+|turn|7
+|
+|t:|1798726150
+|move|p2a: Pelipper|Weather Ball|p1a: Torkoal
+|-supereffective|p1a: Torkoal|1
+|-damage|p1a: Torkoal|0 fnt
+|faint|p1a: Torkoal
+|
+|win|p2
+

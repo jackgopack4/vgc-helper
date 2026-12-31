@@ -1,0 +1,118 @@
+|t:|1798720818
+|gametype|doubles
+|player|p1|p1|266|1068
+|player|p2|p2|biker-gen4|1068
+|gen|9
+|tier|[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)
+|rated|
+|rule|Species Clause: Limit one of each Pokemon
+|rule|Item Clause: Limit 1 of each item
+|clearpoke
+|poke|p1|Excadrill, L50, F|
+|poke|p1|Staraptor, L50, F|
+|poke|p1|Blaziken, L50, M|
+|poke|p1|Tyranitar, L50, F|
+|poke|p1|Sinistcha, L50|
+|poke|p1|Whimsicott, L50, M|
+|poke|p2|Dragapult, L50, F|
+|poke|p2|Primarina, L50, F|
+|poke|p2|Glimmora, L50, F|
+|poke|p2|Staraptor, L50, M|
+|poke|p2|Metagross, L50|
+|poke|p2|Rillaboom, L50, F|
+|teampreview|4
+|showteam|p1|Excadrill||LifeOrb|SandRush|IronHead,HighHorsepower,Megahorn,Protect|Adamant||F|||50|]Staraptor||Staraptite|Intimidate|CloseCombat,BraveBird,Protect,Tailwind|Jolly||F|||50|]Blaziken||SitrusBerry|SpeedBoost|SwordsDance,Substitute,Protect,BatonPass|Timid||M|||50|]Tyranitar||Tyranitarite|SandStream|DragonDance,IcePunch,RockSlide,Protect|Jolly||F|||50|]Sinistcha||ColburBerry|Hospitality|LifeDew,MatchaGotcha,Protect,RagePowder|Bold|||||50|]Whimsicott||FocusSash|Prankster|Tailwind,Charm,Protect,Moonblast|Modest||M|||50|
+|showteam|p2|Dragapult||LifeOrb|ClearBody|DracoMeteor,ShadowBall,WillOWisp,Protect|Timid||F|||50|]Primarina||Leftovers|LiquidVoice|HyperVoice,Moonblast,CalmMind,Protect|Modest||F|||50|]Glimmora||FocusSash|ToxicDebris|SludgeBomb,PowerGem,EarthPower,SpikyShield|Timid||F|||50|]Staraptor||Staraptite|Intimidate|BraveBird,CloseCombat,Protect,Tailwind|Adamant||M|||50|]Metagross||Metagrossite|ClearBody|PsychicFangs,IronHead,Protect,StompingTantrum|Jolly|||||50|]Rillaboom||AssaultVest|GrassySurge|WoodHammer,GrassyGlide,StompingTantrum,FakeOut|Adamant||F|||50|
+|
+|t:|1798720856
+|teamsize|p1|4
+|teamsize|p2|4
+|start
+|switch|p1a: Tyranitar|Tyranitar, L50, F|100/100
+|switch|p1b: Excadrill|Excadrill, L50, F|100/100
+|switch|p2a: Primarina|Primarina, L50, F|100/100
+|switch|p2b: Metagross|Metagross, L50|100/100
+|-weather|Sandstorm|[from] ability: Sand Stream|[of] p1a: Tyranitar
+|turn|1
+|
+|t:|1798720887
+|switch|p2b: Staraptor|Staraptor, L50, M|100/100
+|-ability|p2b: Staraptor|Intimidate|boost
+|-unboost|p1a: Tyranitar|atk|1
+|-unboost|p1b: Excadrill|atk|1
+|detailschange|p1a: Tyranitar|Tyranitar-Mega, L50, F
+|-mega|p1a: Tyranitar|Tyranitar|Tyranitarite
+|move|p1b: Excadrill|High Horsepower|p2b: Staraptor
+|-immune|p2b: Staraptor
+|move|p1a: Tyranitar|Dragon Dance|p1a: Tyranitar
+|-boost|p1a: Tyranitar|atk|1
+|-boost|p1a: Tyranitar|spe|1
+|move|p2a: Primarina|Hyper Voice|p1b: Excadrill|[spread] p1a,p1b
+|-supereffective|p1a: Tyranitar|1
+|-supereffective|p1b: Excadrill|1
+|-damage|p1a: Tyranitar|62/100
+|-damage|p1b: Excadrill|12/100
+|
+|-weather|Sandstorm|[upkeep]
+|-damage|p2b: Staraptor|93/100|[from] Sandstorm
+|-damage|p2a: Primarina|93/100|[from] Sandstorm
+|-heal|p2a: Primarina|100/100|[from] item: Leftovers
+|upkeep
+|turn|2
+|
+|t:|1798720918
+|move|p2b: Staraptor|Protect|p2b: Staraptor
+|-singleturn|p2b: Staraptor|Protect
+|move|p1b: Excadrill|Iron Head|p2a: Primarina
+|-damage|p2a: Primarina|60/100
+|-damage|p1b: Excadrill|3/100|[from] item: Life Orb
+|move|p1a: Tyranitar|Rock Slide|p2a: Primarina|[spread] p2a
+|-activate|p2b: Staraptor|move: Protect
+|-damage|p2a: Primarina|24/100
+|move|p2a: Primarina|Hyper Voice|p1a: Tyranitar|[spread] p1a,p1b
+|-supereffective|p1a: Tyranitar|1
+|-supereffective|p1b: Excadrill|1
+|-damage|p1a: Tyranitar|25/100
+|-damage|p1b: Excadrill|0 fnt
+|faint|p1b: Excadrill
+|
+|-weather|Sandstorm|[upkeep]
+|-damage|p2b: Staraptor|87/100|[from] Sandstorm
+|-damage|p2a: Primarina|18/100|[from] Sandstorm
+|-heal|p2a: Primarina|24/100|[from] item: Leftovers
+|upkeep
+|
+|t:|1798720936
+|switch|p1b: Sinistcha|Sinistcha, L50|100/100
+|-heal|p1a: Tyranitar|50/100g|[from] ability: Hospitality|[of] p1b: Sinistcha
+|turn|3
+|
+|t:|1798720966
+|switch|p2a: Rillaboom|Rillaboom, L50, F|100/100
+|-fieldstart|move: Grassy Terrain|[from] ability: Grassy Surge|[of] p2a: Rillaboom
+|detailschange|p2b: Staraptor|Staraptor-Mega, L50, M
+|-mega|p2b: Staraptor|Staraptor|Staraptite
+|move|p1a: Tyranitar|Rock Slide|p2a: Rillaboom|[spread] p2a,p2b
+|-damage|p2a: Rillaboom|68/100
+|-damage|p2b: Staraptor|54/100
+|move|p2b: Staraptor|Close Combat|p1a: Tyranitar
+|-supereffective|p1a: Tyranitar|2
+|-damage|p1a: Tyranitar|0 fnt
+|-boost|p2b: Staraptor|def|1
+|-boost|p2b: Staraptor|spd|1
+|faint|p1a: Tyranitar
+|move|p1b: Sinistcha|Life Dew||[still]
+|-fail|p1b: Sinistcha|heal
+|
+|-weather|Sandstorm|[upkeep]
+|-damage|p2b: Staraptor|48/100|[from] Sandstorm
+|-damage|p2a: Rillaboom|62/100|[from] Sandstorm
+|-damage|p1b: Sinistcha|93/100|[from] Sandstorm
+|-heal|p2a: Rillaboom|68/100|[from] Grassy Terrain
+|-heal|p1b: Sinistcha|100/100|[from] Grassy Terrain
+|upkeep
+|player|p1|p1
+|-message|p1 lost due to inactivity.
+|
+|win|p2
+

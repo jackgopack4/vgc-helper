@@ -1,0 +1,112 @@
+|t:|1798732785
+|gametype|doubles
+|player|p1|p1|swimmer|1127
+|player|p2|p2|schoolkid-gen4|1227
+|gen|9
+|tier|[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)
+|rated|
+|rule|Species Clause: Limit one of each Pokemon
+|rule|Item Clause: Limit 1 of each item
+|clearpoke
+|poke|p1|Regidrago, L50|
+|poke|p1|Metagross, L50|
+|poke|p1|Whimsicott, L50, F|
+|poke|p1|Sneasler, L50, M|
+|poke|p1|Indeedee-F, L50, F|
+|poke|p1|Charizard, L50, M|
+|poke|p2|Primarina, L50, F|
+|poke|p2|Armarouge, L50, M|
+|poke|p2|Indeedee-F, L50, F|
+|poke|p2|Salamence, L50, M|
+|poke|p2|Sneasler, L50, M|
+|poke|p2|Regidrago, L50|
+|teampreview|4
+|showteam|p1|Regidrago||DragonFang|DragonsMaw|Protect,DragonEnergy,DracoMeteor,EarthPower|Timid|||||50|]Metagross||Metagrossite|ClearBody|PsychicFangs,StompingTantrum,HardPress,Protect|Adamant|||||50|]Whimsicott||FocusSash|Prankster|Protect,Moonblast,FakeTears,Tailwind|Timid||F|||50|]Sneasler||PsychicSeed|Unburden|Protect,CloseCombat,DireClaw,RockTomb|Adamant||M|||50|]Indeedee-F||SitrusBerry|PsychicSurge|TrickRoom,HelpingHand,FollowMe,Psychic|Relaxed||F|||50|]Charizard||CharizarditeY|Blaze|Protect,WeatherBall,SolarBeam,HeatWave|Modest||M|||50|
+|showteam|p2|Primarina||AssaultVest|LiquidVoice|HyperVoice,DazzlingGleam,AquaJet,EnergyBall|Modest||F|||50|]Armarouge||WeaknessPolicy|WeakArmor|HeatWave,StoredPower,ExpandingForce,Protect|Modest||M|||50|]Indeedee-F||SitrusBerry|PsychicSurge|Psychic,FollowMe,HelpingHand,Sing|Bold||F|||50|]Salamence||Salamencite|Intimidate|DoubleEdge,Tailwind,Protect,Earthquake|Jolly||M|||50|]Sneasler||PsychicSeed|Unburden|DireClaw,Protect,ThroatChop,CloseCombat|Adamant||M|||50|]Regidrago||DragonFang|DragonsMaw|DragonEnergy,DracoMeteor,DragonPulse,Protect|Modest|||||50|
+|
+|t:|1798732828
+|teamsize|p1|4
+|teamsize|p2|4
+|start
+|switch|p1a: Indeedee-F|Indeedee-F, L50, F|100/100
+|switch|p1b: Metagross|Metagross, L50|100/100
+|switch|p2a: Armarouge|Armarouge, L50, M|100/100
+|switch|p2b: Primarina|Primarina, L50, F|100/100
+|-fieldstart|move: Psychic Terrain|[from] ability: Psychic Surge|[of] p1a: Indeedee-F
+|turn|1
+|
+|t:|1798732865
+|detailschange|p1b: Metagross|Metagross-Mega, L50
+|-mega|p1b: Metagross|Metagross|Metagrossite
+|move|p1a: Indeedee-F|Helping Hand|p1b: Metagross
+|-singleturn|p1b: Metagross|Helping Hand|[of] p1a: Indeedee-F
+|move|p2a: Armarouge|Protect|p2a: Armarouge
+|-singleturn|p2a: Armarouge|Protect
+|move|p1b: Metagross|Stomping Tantrum|p2a: Armarouge
+|-activate|p2a: Armarouge|move: Protect
+|move|p2b: Primarina|Hyper Voice|p1a: Indeedee-F|[spread] p1a,p1b
+|-crit|p1a: Indeedee-F
+|-damage|p1a: Indeedee-F|52/100
+|-damage|p1b: Metagross|69/100
+|
+|upkeep
+|turn|2
+|
+|t:|1798732889
+|move|p1a: Indeedee-F|Follow Me|p1a: Indeedee-F
+|-singleturn|p1a: Indeedee-F|move: Follow Me
+|move|p2b: Primarina|Aqua Jet|p1a: Indeedee-F
+|-activate|p1a: Indeedee-F|move: Psychic Terrain
+|move|p1b: Metagross|Hard Press|p2b: Primarina
+|-damage|p2b: Primarina|19/100
+|move|p2a: Armarouge|Heat Wave|p1b: Metagross|[spread] p1a,p1b
+|-supereffective|p1b: Metagross|1
+|-crit|p1b: Metagross
+|-damage|p1a: Indeedee-F|16/100
+|-damage|p1b: Metagross|0 fnt
+|-status|p1a: Indeedee-F|brn
+|-enditem|p1a: Indeedee-F|Sitrus Berry|[eat]
+|-heal|p1a: Indeedee-F|41/100 brn|[from] item: Sitrus Berry
+|faint|p1b: Metagross
+|
+|-damage|p1a: Indeedee-F|35/100 brn|[from] brn
+|upkeep
+|
+|t:|1798732905
+|switch|p1b: Regidrago|Regidrago, L50|100/100
+|turn|3
+|
+|t:|1798732914
+|move|p2a: Armarouge|Protect|p2a: Armarouge
+|-singleturn|p2a: Armarouge|Protect
+|move|p1b: Regidrago|Earth Power|p2a: Armarouge
+|-activate|p2a: Armarouge|move: Protect
+|move|p1a: Indeedee-F|Psychic|p2b: Primarina
+|-damage|p2b: Primarina|0 fnt
+|faint|p2b: Primarina
+|
+|-damage|p1a: Indeedee-F|29/100 brn|[from] brn
+|upkeep
+|
+|t:|1798732930
+|switch|p2b: Indeedee-F|Indeedee-F, L50, F|100/100
+|turn|4
+|
+|t:|1798732943
+|move|p2b: Indeedee-F|Helping Hand|p2a: Armarouge
+|-singleturn|p2a: Armarouge|Helping Hand|[of] p2b: Indeedee-F
+|move|p1a: Indeedee-F|Helping Hand|p1b: Regidrago
+|-singleturn|p1b: Regidrago|Helping Hand|[of] p1a: Indeedee-F
+|move|p1b: Regidrago|Dragon Energy|p2a: Armarouge|[spread] p2a,p2b
+|-damage|p2a: Armarouge|0 fnt
+|-damage|p2b: Indeedee-F|0 fnt
+|faint|p2a: Armarouge
+|faint|p2b: Indeedee-F
+|
+|-damage|p1a: Indeedee-F|23/100 brn|[from] brn
+|upkeep
+|-message|p2 forfeited.
+|
+|win|p1
+|player|p2|p2
+

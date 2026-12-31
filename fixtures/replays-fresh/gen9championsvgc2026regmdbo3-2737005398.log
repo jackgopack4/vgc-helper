@@ -1,0 +1,168 @@
+|t:|1798732212
+|gametype|doubles
+|player|p1|p1|swimmer|1147
+|player|p2|p2|169|1211
+|gen|9
+|tier|[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)
+|rated|
+|rule|Species Clause: Limit one of each Pokemon
+|rule|Item Clause: Limit 1 of each item
+|clearpoke
+|poke|p1|Regidrago, L50|
+|poke|p1|Metagross, L50|
+|poke|p1|Whimsicott, L50, M|
+|poke|p1|Sneasler, L50, F|
+|poke|p1|Indeedee-F, L50, F|
+|poke|p1|Charizard, L50, M|
+|poke|p2|Charizard, L50, F, shiny|
+|poke|p2|Whimsicott, L50, M, shiny|
+|poke|p2|Basculegion, L50, M, shiny|
+|poke|p2|Kingambit, L50, F, shiny|
+|poke|p2|Salamence, L50, F, shiny|
+|poke|p2|Sneasler, L50, M, shiny|
+|teampreview|4
+|showteam|p1|Regidrago||DragonFang|DragonsMaw|Protect,DragonEnergy,DracoMeteor,EarthPower|Timid|||||50|]Metagross||Metagrossite|ClearBody|PsychicFangs,StompingTantrum,HardPress,Protect|Adamant|||||50|]Whimsicott||FocusSash|Prankster|Protect,Moonblast,FakeTears,Tailwind|Timid||M|||50|]Sneasler||PsychicSeed|Unburden|Protect,CloseCombat,DireClaw,RockTomb|Adamant||F|||50|]Indeedee-F||SitrusBerry|PsychicSurge|TrickRoom,HelpingHand,FollowMe,Psychic|Relaxed||F|||50|]Charizard||CharizarditeY|Blaze|Protect,WeatherBall,SolarBeam,HeatWave|Modest||M|||50|
+|showteam|p2|Charizard||CharizarditeY|Blaze|HeatWave,WeatherBall,SolarBeam,Protect|Modest||F|||50|]Whimsicott||FocusSash|Prankster|Moonblast,Encore,Tailwind,Protect|Timid||M|||50|]Basculegion||LifeOrb|Adaptability|WaveCrash,LastRespects,AquaJet,Protect|Jolly||M|||50|]Kingambit||ChopleBerry|Defiant|KowtowCleave,SuckerPunch,IronHead,LowKick|Adamant||F|||50|]Salamence||Salamencite|Intimidate|HyperVoice,DracoMeteor,FireBlast,Protect|Timid||F|||50|]Sneasler||WhiteHerb|Unburden|GunkShot,CloseCombat,RockTomb,Protect|Adamant||M|||50|
+|
+|t:|1798732236
+|teamsize|p1|4
+|teamsize|p2|4
+|start
+|switch|p1a: Whimsicott|Whimsicott, L50, M|100/100
+|switch|p1b: Metagross|Metagross, L50|100/100
+|switch|p2a: Sneasler|Sneasler, L50, M, shiny|100/100
+|switch|p2b: Whimsicott|Whimsicott, L50, M, shiny|100/100
+|turn|1
+|
+|t:|1798732284
+|move|p1a: Whimsicott|Tailwind|p1a: Whimsicott
+|-sidestart|p1: p1|move: Tailwind
+|move|p2b: Whimsicott|Tailwind|p2b: Whimsicott
+|-sidestart|p2: p2|move: Tailwind
+|move|p2a: Sneasler|Close Combat|p1b: Metagross
+|-damage|p1b: Metagross|43/100
+|-unboost|p2a: Sneasler|def|1
+|-unboost|p2a: Sneasler|spd|1
+|-enditem|p2a: Sneasler|White Herb
+|-clearnegativeboost|p2a: Sneasler|[silent]
+|move|p1b: Metagross|Stomping Tantrum|p2a: Sneasler
+|-supereffective|p2a: Sneasler|1
+|-damage|p2a: Sneasler|7/100
+|
+|upkeep
+|turn|2
+|
+|t:|1798732332
+|move|p1b: Metagross|Protect|p1b: Metagross
+|-singleturn|p1b: Metagross|Protect
+|move|p2b: Whimsicott|Encore|p1a: Whimsicott
+|-start|p1a: Whimsicott|Encore
+|move|p1a: Whimsicott|Tailwind||[still]
+|-fail|p1a: Whimsicott
+|move|p2a: Sneasler|Close Combat|p1b: Metagross
+|-activate|p1b: Metagross|move: Protect
+|
+|upkeep
+|turn|3
+|
+|t:|1798732367
+|switch|p1a: Indeedee-F|Indeedee-F, L50, F|100/100
+|-fieldstart|move: Psychic Terrain|[from] ability: Psychic Surge|[of] p1a: Indeedee-F
+|detailschange|p1b: Metagross|Metagross-Mega, L50
+|-mega|p1b: Metagross|Metagross|Metagrossite
+|move|p2b: Whimsicott|Encore|p1b: Metagross
+|-activate|p1b: Metagross|move: Psychic Terrain
+|move|p2a: Sneasler|Gunk Shot|p1a: Indeedee-F
+|-damage|p1a: Indeedee-F|38/100
+|-enditem|p1a: Indeedee-F|Sitrus Berry|[eat]
+|-heal|p1a: Indeedee-F|63/100|[from] item: Sitrus Berry
+|move|p1b: Metagross|Psychic Fangs|p2b: Whimsicott
+|-enditem|p2b: Whimsicott|Focus Sash
+|-damage|p2b: Whimsicott|1/100
+|
+|upkeep
+|turn|4
+|
+|t:|1798732386
+|move|p2b: Whimsicott|Protect|p2b: Whimsicott
+|-singleturn|p2b: Whimsicott|Protect
+|move|p2a: Sneasler|Close Combat|p1b: Metagross
+|-damage|p1b: Metagross|0 fnt
+|-unboost|p2a: Sneasler|def|1
+|-unboost|p2a: Sneasler|spd|1
+|faint|p1b: Metagross
+|move|p1a: Indeedee-F|Psychic|p2a: Sneasler
+|-supereffective|p2a: Sneasler|2
+|-damage|p2a: Sneasler|0 fnt
+|faint|p2a: Sneasler
+|
+|-sideend|p1: p1|move: Tailwind
+|-sideend|p2: p2|move: Tailwind
+|upkeep
+|
+|t:|1798732399
+|switch|p2a: Salamence|Salamence, L50, F, shiny|100/100
+|switch|p1b: Whimsicott|Whimsicott, L50, M|100/100
+|-ability|p2a: Salamence|Intimidate|boost
+|-unboost|p1a: Indeedee-F|atk|1
+|-unboost|p1b: Whimsicott|atk|1
+|turn|5
+|
+|t:|1798732412
+|detailschange|p2a: Salamence|Salamence-Mega, L50, F, shiny
+|-mega|p2a: Salamence|Salamence|Salamencite
+|move|p2b: Whimsicott|Tailwind|p2b: Whimsicott
+|-sidestart|p2: p2|move: Tailwind
+|move|p2a: Salamence|Hyper Voice|p1a: Indeedee-F|[spread] p1a,p1b
+|-crit|p1a: Indeedee-F
+|-supereffective|p1b: Whimsicott|1
+|-damage|p1a: Indeedee-F|11/100
+|-enditem|p1b: Whimsicott|Focus Sash
+|-damage|p1b: Whimsicott|1/100
+|move|p1b: Whimsicott|Moonblast|p2a: Salamence
+|-supereffective|p2a: Salamence|1
+|-damage|p2a: Salamence|16/100
+|move|p1a: Indeedee-F|Psychic|p2a: Salamence
+|-damage|p2a: Salamence|0 fnt
+|faint|p2a: Salamence
+|
+|upkeep
+|
+|t:|1798732430
+|switch|p2a: Basculegion|Basculegion, L50, M, shiny|100/100
+|turn|6
+|
+|t:|1798732466
+|move|p1a: Indeedee-F|Follow Me|p1a: Indeedee-F
+|-singleturn|p1a: Indeedee-F|move: Follow Me
+|move|p2b: Whimsicott|Moonblast|p1a: Indeedee-F
+|-damage|p1a: Indeedee-F|0 fnt
+|faint|p1a: Indeedee-F
+|move|p2a: Basculegion|Wave Crash|p1b: Whimsicott
+|-resisted|p1b: Whimsicott|1
+|-damage|p1b: Whimsicott|0 fnt
+|faint|p1b: Whimsicott
+|-damage|p2a: Basculegion|99/100|[from] Recoil
+|-damage|p2a: Basculegion|89/100|[from] item: Life Orb
+|
+|upkeep
+|
+|t:|1798732470
+|switch|p1b: Sneasler|Sneasler, L50, F|100/100
+|-enditem|p1b: Sneasler|Psychic Seed
+|-boost|p1b: Sneasler|spd|1|[from] item: Psychic Seed
+|turn|7
+|
+|t:|1798732487
+|move|p2b: Whimsicott|Moonblast|p1b: Sneasler
+|-damage|p1b: Sneasler|71/100
+|move|p1b: Sneasler|Rock Tomb|p2a: Basculegion
+|-damage|p2a: Basculegion|67/100
+|-unboost|p2a: Basculegion|spe|1
+|move|p2a: Basculegion|Last Respects|p1b: Sneasler
+|-damage|p1b: Sneasler|0 fnt
+|faint|p1b: Sneasler
+|-damage|p2a: Basculegion|57/100|[from] item: Life Orb
+|
+|win|p2
+

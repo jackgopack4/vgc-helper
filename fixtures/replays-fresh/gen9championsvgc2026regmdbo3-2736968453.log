@@ -1,0 +1,178 @@
+|t:|1798725995
+|gametype|doubles
+|player|p1|p1|170|1429
+|player|p2|p2|caitlin-masters|1512
+|gen|9
+|tier|[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)
+|rated|
+|rule|Species Clause: Limit one of each Pokemon
+|rule|Item Clause: Limit 1 of each item
+|clearpoke
+|poke|p1|Ninetales-Alola, L50, M|
+|poke|p1|Sneasler, L50, F|
+|poke|p1|Basculegion, L50, M|
+|poke|p1|Kingambit, L50, F|
+|poke|p1|Salamence, L50, M|
+|poke|p1|Scovillain, L50, M|
+|poke|p2|Salamence, L50, F|
+|poke|p2|Sneasler, L50, M|
+|poke|p2|Scovillain, L50, M|
+|poke|p2|Dragapult, L50, M|
+|poke|p2|Kingambit, L50, M|
+|poke|p2|Ninetales-Alola, L50, M|
+|teampreview|4
+|showteam|p1|Ninetales-Alola||ChoiceScarf|SnowWarning|Blizzard,FreezeDry,Psyshock,AuroraVeil|Modest||M|||50|]Sneasler||WhiteHerb|Unburden|FakeOut,CloseCombat,GunkShot,Protect|Adamant||F|||50|]Basculegion||AssaultVest|Adaptability|WaveCrash,LastRespects,PhantomForce,AquaJet|Adamant||M|||50|]Kingambit||BlackGlasses|Defiant|KowtowCleave,SuckerPunch,SwordsDance,Protect|Adamant||F|||50|]Salamence||Salamencite|Intimidate|DracoMeteor,HyperVoice,Tailwind,Protect|Modest||M|||50|]Scovillain||Scovillainite|Moody|Flamethrower,LeechSeed,RagePowder,Protect|Bold||M|||50|
+|showteam|p2|Salamence||Salamencite|Intimidate|HyperVoice,DoubleEdge,Tailwind,Protect|Naive||F|||50|]Sneasler||WhiteHerb|Unburden|FakeOut,CloseCombat,GunkShot,Protect|Adamant||M|||50|]Scovillain||Scovillainite|Moody|Overheat,GigaDrain,RagePowder,Protect|Calm||M|||50|]Dragapult||ChoiceSpecs|ClearBody|DracoMeteor,ShadowBall,HydroPump,Flamethrower|Timid||M|||50|]Kingambit||BlackGlasses|Defiant|KowtowCleave,SuckerPunch,SwordsDance,Protect|Adamant||M|||50|]Ninetales-Alola||LightClay|SnowWarning|Blizzard,AuroraVeil,Encore,Protect|Timid||M|||50|
+|
+|t:|1798726036
+|teamsize|p1|4
+|teamsize|p2|4
+|start
+|switch|p1a: Kingambit|Kingambit, L50, F|100/100
+|switch|p1b: Scovillain|Scovillain, L50, M|100/100
+|switch|p2a: Sneasler|Sneasler, L50, M|100/100
+|switch|p2b: Scovillain|Scovillain, L50, M|100/100
+|turn|1
+|
+|t:|1798726053
+|switch|p1a: Sneasler|Sneasler, L50, F|100/100
+|detailschange|p2b: Scovillain|Scovillain-Mega, L50, M
+|-mega|p2b: Scovillain|Scovillain|Scovillainite
+|move|p1b: Scovillain|Protect|p1b: Scovillain
+|-singleturn|p1b: Scovillain|Protect
+|move|p2a: Sneasler|Close Combat|p1a: Sneasler
+|-resisted|p1a: Sneasler|1
+|-damage|p1a: Sneasler|69/100
+|-unboost|p2a: Sneasler|def|1
+|-unboost|p2a: Sneasler|spd|1
+|-enditem|p2a: Sneasler|White Herb
+|-clearnegativeboost|p2a: Sneasler|[silent]
+|move|p2b: Scovillain|Overheat|p1b: Scovillain
+|-activate|p1b: Scovillain|move: Protect
+|
+|-ability|p1b: Scovillain|Moody|boost
+|-boost|p1b: Scovillain|def|2
+|-unboost|p1b: Scovillain|spa|1
+|upkeep
+|turn|2
+|
+|t:|1798726068
+|switch|p2b: Dragapult|Dragapult, L50, M|100/100
+|detailschange|p1b: Scovillain|Scovillain-Mega, L50, M
+|-mega|p1b: Scovillain|Scovillain|Scovillainite
+|move|p1b: Scovillain|Rage Powder|p1b: Scovillain
+|-singleturn|p1b: Scovillain|move: Rage Powder
+|move|p2a: Sneasler|Gunk Shot|p1b: Scovillain
+|-supereffective|p1b: Scovillain|1
+|-damage|p1b: Scovillain|46/100
+|-status|p1b: Scovillain|psn
+|-status|p2a: Sneasler|brn|[from] ability: Spicy Spray|[of] p1b: Scovillain
+|move|p1a: Sneasler|Gunk Shot|p2b: Dragapult
+|-resisted|p2b: Dragapult|1
+|-damage|p2b: Dragapult|63/100
+|
+|-damage|p1b: Scovillain|34/100 psn|[from] psn
+|-damage|p2a: Sneasler|94/100 brn|[from] brn
+|upkeep
+|turn|3
+|
+|t:|1798726090
+|switch|p1b: Kingambit|Kingambit, L50, F|100/100
+|move|p2a: Sneasler|Close Combat|p1b: Kingambit
+|-supereffective|p1b: Kingambit|2
+|-damage|p1b: Kingambit|20/100y
+|-unboost|p2a: Sneasler|def|1
+|-unboost|p2a: Sneasler|spd|1
+|move|p2b: Dragapult|Draco Meteor|p1a: Sneasler
+|-damage|p1a: Sneasler|0 fnt
+|-unboost|p2b: Dragapult|spa|2
+|faint|p1a: Sneasler
+|
+|-damage|p2a: Sneasler|88/100 brn|[from] brn
+|upkeep
+|
+|t:|1798726099
+|switch|p1a: Ninetales-Alola|Ninetales-Alola, L50, M|100/100
+|-weather|Snowscape|[from] ability: Snow Warning|[of] p1a: Ninetales-Alola
+|turn|4
+|
+|t:|1798726109
+|switch|p2b: Kingambit|Kingambit, L50, M|100/100
+|move|p1b: Kingambit|Protect|p1b: Kingambit
+|-singleturn|p1b: Kingambit|Protect
+|move|p2a: Sneasler|Close Combat|p1b: Kingambit
+|-activate|p1b: Kingambit|move: Protect
+|move|p1a: Ninetales-Alola|Blizzard|p2b: Kingambit|[spread] p2a,p2b
+|-resisted|p2b: Kingambit|1
+|-damage|p2a: Sneasler|33/100 brn
+|-damage|p2b: Kingambit|84/100
+|-status|p2b: Kingambit|frz
+|
+|-weather|Snowscape|[upkeep]
+|-damage|p2a: Sneasler|27/100 brn|[from] brn
+|upkeep
+|turn|5
+|
+|t:|1798726122
+|switch|p2a: Dragapult|Dragapult, L50, M|63/100
+|switch|p1b: Scovillain|Scovillain-Mega, L50, M|34/100 psn
+|move|p1a: Ninetales-Alola|Blizzard|p2b: Kingambit|[spread] p2a,p2b
+|-supereffective|p2a: Dragapult|1
+|-resisted|p2b: Kingambit|1
+|-damage|p2a: Dragapult|0 fnt
+|-damage|p2b: Kingambit|69/100 frz
+|faint|p2a: Dragapult
+|cant|p2b: Kingambit|frz
+|
+|-weather|Snowscape|[upkeep]
+|-damage|p1b: Scovillain|22/100 psn|[from] psn
+|upkeep
+|
+|t:|1798726129
+|switch|p2a: Sneasler|Sneasler, L50, M|27/100 brn
+|turn|6
+|
+|t:|1798726144
+|move|p1b: Scovillain|Protect|p1b: Scovillain
+|-singleturn|p1b: Scovillain|Protect
+|move|p2a: Sneasler|Fake Out|p1b: Scovillain
+|-activate|p1b: Scovillain|move: Protect
+|move|p1a: Ninetales-Alola|Blizzard|p2b: Kingambit|[spread] p2a,p2b
+|-resisted|p2b: Kingambit|1
+|-damage|p2a: Sneasler|0 fnt
+|-damage|p2b: Kingambit|52/100 frz
+|faint|p2a: Sneasler
+|cant|p2b: Kingambit|frz
+|
+|-weather|Snowscape|[upkeep]
+|-damage|p1b: Scovillain|9/100 psn|[from] psn
+|upkeep
+|
+|t:|1798726147
+|switch|p2a: Scovillain|Scovillain-Mega, L50, M|100/100
+|turn|7
+|
+|t:|1798726152
+|-curestatus|p2b: Kingambit|frz|[msg]
+|move|p2b: Kingambit|Protect|p2b: Kingambit
+|-singleturn|p2b: Kingambit|Protect
+|move|p1a: Ninetales-Alola|Blizzard|p2a: Scovillain|[spread] p2a
+|-activate|p2b: Kingambit|move: Protect
+|-damage|p2a: Scovillain|69/100
+|-status|p1a: Ninetales-Alola|brn|[from] ability: Spicy Spray|[of] p2a: Scovillain
+|move|p2a: Scovillain|Overheat|p1a: Ninetales-Alola
+|-supereffective|p1a: Ninetales-Alola|1
+|-damage|p1a: Ninetales-Alola|0 fnt
+|-unboost|p2a: Scovillain|spa|2
+|faint|p1a: Ninetales-Alola
+|move|p1b: Scovillain|Flamethrower|p2b: Kingambit
+|-activate|p2b: Kingambit|move: Protect
+|
+|-weather|Snowscape|[upkeep]
+|-damage|p1b: Scovillain|0 fnt|[from] psn
+|faint|p1b: Scovillain
+|upkeep
+|-message|p1 forfeited.
+|
+|win|p2
+

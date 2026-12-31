@@ -1,0 +1,242 @@
+|t:|1798724803
+|gametype|doubles
+|player|p1|p1|101|1145
+|player|p2|p2|waitress|1337
+|gen|9
+|tier|[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)
+|rated|
+|rule|Species Clause: Limit one of each Pokemon
+|rule|Item Clause: Limit 1 of each item
+|clearpoke
+|poke|p1|Incineroar, L50, M|
+|poke|p1|Rillaboom, L50, F|
+|poke|p1|Basculegion, L50, M|
+|poke|p1|Sneasler, L50, F|
+|poke|p1|Floette-Eternal, L50, F|
+|poke|p1|Garchomp, L50, M|
+|poke|p2|Floette-Eternal, L50, F|
+|poke|p2|Rillaboom, L50, M, shiny|
+|poke|p2|Incineroar, L50, M, shiny|
+|poke|p2|Raichu, L50, M, shiny|
+|poke|p2|Sneasler, L50, M, shiny|
+|poke|p2|Basculegion, L50, M, shiny|
+|teampreview|4
+|showteam|p1|Incineroar||SitrusBerry|Intimidate|FakeOut,PartingShot,DarkestLariat,FlareBlitz|Careful||M|||50|]Rillaboom||AssaultVest|GrassySurge|FakeOut,WoodHammer,GrassyGlide,HighHorsepower|Adamant||F|||50|]Basculegion||ChoiceScarf|Adaptability|FlipTurn,WaveCrash,AquaJet,LastRespects|Jolly||M|||50|]Sneasler||GrassySeed|Unburden|Acrobatics,Protect,CloseCombat,GunkShot|Adamant||F|||50|]Floette-Eternal||Floettite|FlowerVeil|CalmMind,Protect,DrainingKiss,DazzlingGleam|Modest||F|||50|]Garchomp||GarchompiteZ|RoughSkin|Protect,EarthPower,PowerGem,DragonPulse|Modest||M|||50|
+|showteam|p2|Floette-Eternal||Floettite|FlowerVeil|Moonblast,DrainingKiss,CalmMind,Protect|Modest||F|||50|]Rillaboom||AssaultVest|GrassySurge|WoodHammer,GrassyGlide,HighHorsepower,FakeOut|Adamant||M|||50|]Incineroar||SitrusBerry|Intimidate|FlareBlitz,ThroatChop,PartingShot,FakeOut|Careful||M|||50|]Raichu||RaichuniteY|LightningRod|ZapCannon,FocusBlast,FakeOut,Protect|Timid||M|||50|]Sneasler||GrassySeed|Unburden|Protect,CloseCombat,Acrobatics,SwordsDance|Adamant||M|||50|]Basculegion||FocusSash|Adaptability|Protect,LastRespects,Liquidation,AquaJet|Adamant||M|||50|
+|
+|t:|1798724823
+|teamsize|p1|4
+|teamsize|p2|4
+|start
+|switch|p1a: Floette-Eternal|Floette-Eternal, L50, F|100/100
+|switch|p1b: Rillaboom|Rillaboom, L50, F|100/100
+|switch|p2a: Incineroar|Incineroar, L50, M, shiny|100/100
+|switch|p2b: Floette-Eternal|Floette-Eternal, L50, F|100/100
+|-fieldstart|move: Grassy Terrain|[from] ability: Grassy Surge|[of] p1b: Rillaboom
+|-ability|p2a: Incineroar|Intimidate|boost
+|-unboost|p1a: Floette-Eternal|atk|1
+|-block|p1b: Rillaboom|ability: Flower Veil|[of] p1a: Floette-Eternal
+|turn|1
+|
+|t:|1798724842
+|detailschange|p1a: Floette-Eternal|Floette-Mega, L50, F
+|-mega|p1a: Floette-Eternal|Floette|Floettite
+|-ability|p1a: Floette-Eternal|Fairy Aura
+|detailschange|p2b: Floette-Eternal|Floette-Mega, L50, F
+|-mega|p2b: Floette-Eternal|Floette|Floettite
+|-ability|p2b: Floette-Eternal|Fairy Aura
+|move|p1b: Rillaboom|Fake Out|p2a: Incineroar
+|-damage|p2a: Incineroar|89/100
+|move|p1a: Floette-Eternal|Calm Mind|p1a: Floette-Eternal
+|-boost|p1a: Floette-Eternal|spa|1
+|-boost|p1a: Floette-Eternal|spd|1
+|move|p2b: Floette-Eternal|Calm Mind|p2b: Floette-Eternal
+|-boost|p2b: Floette-Eternal|spa|1
+|-boost|p2b: Floette-Eternal|spd|1
+|cant|p2a: Incineroar|flinch
+|
+|-heal|p2a: Incineroar|95/100|[from] Grassy Terrain
+|upkeep
+|turn|2
+|
+|t:|1798724864
+|move|p1a: Floette-Eternal|Dazzling Gleam|p2b: Floette-Eternal|[spread] p2a,p2b
+|-damage|p2a: Incineroar|48/100
+|-damage|p2b: Floette-Eternal|65/100
+|-enditem|p2a: Incineroar|Sitrus Berry|[eat]
+|-heal|p2a: Incineroar|73/100|[from] item: Sitrus Berry
+|move|p2b: Floette-Eternal|Calm Mind|p2b: Floette-Eternal
+|-boost|p2b: Floette-Eternal|spa|1
+|-boost|p2b: Floette-Eternal|spd|1
+|move|p1b: Rillaboom|Wood Hammer|p2b: Floette-Eternal
+|-damage|p2b: Floette-Eternal|0 fnt
+|faint|p2b: Floette-Eternal
+|-damage|p1b: Rillaboom|81/100|[from] Recoil
+|move|p2a: Incineroar|Parting Shot|p1a: Floette-Eternal
+|-unboost|p1a: Floette-Eternal|atk|1
+|-unboost|p1a: Floette-Eternal|spa|1
+|
+|t:|1798724882
+|switch|p2a: Sneasler|Sneasler, L50, M, shiny|100/100|[from] Parting Shot
+|-enditem|p2a: Sneasler|Grassy Seed
+|-boost|p2a: Sneasler|def|1|[from] item: Grassy Seed
+|
+|-heal|p1b: Rillaboom|87/100|[from] Grassy Terrain
+|upkeep
+|
+|t:|1798724884
+|switch|p2b: Rillaboom|Rillaboom, L50, M, shiny|100/100
+|turn|3
+|
+|t:|1798724902
+|switch|p1b: Incineroar|Incineroar, L50, M|100/100
+|-ability|p1b: Incineroar|Intimidate|boost
+|-unboost|p2a: Sneasler|atk|1
+|-unboost|p2b: Rillaboom|atk|1
+|move|p1a: Floette-Eternal|Protect|p1a: Floette-Eternal
+|-singleturn|p1a: Floette-Eternal|Protect
+|move|p2b: Rillaboom|Fake Out|p1a: Floette-Eternal
+|-activate|p1a: Floette-Eternal|move: Protect
+|move|p2a: Sneasler|Swords Dance|p2a: Sneasler
+|-boost|p2a: Sneasler|atk|2
+|
+|upkeep
+|turn|4
+|
+|t:|1798724938
+|switch|p1a: Rillaboom|Rillaboom, L50, F|87/100
+|switch|p2b: Incineroar|Incineroar, L50, M, shiny|73/100
+|-ability|p2b: Incineroar|Intimidate|boost
+|-unboost|p1a: Rillaboom|atk|1
+|-unboost|p1b: Incineroar|atk|1
+|move|p2a: Sneasler|Protect|p2a: Sneasler
+|-singleturn|p2a: Sneasler|Protect
+|move|p1b: Incineroar|Fake Out|p2a: Sneasler
+|-activate|p2a: Sneasler|move: Protect
+|
+|-heal|p1a: Rillaboom|93/100|[from] Grassy Terrain
+|-heal|p2b: Incineroar|79/100|[from] Grassy Terrain
+|upkeep
+|turn|5
+|
+|t:|1798724956
+|switch|p1b: Basculegion|Basculegion, L50, M|100/100
+|move|p1a: Rillaboom|Fake Out|p2a: Sneasler
+|-damage|p2a: Sneasler|90/100
+|move|p2b: Incineroar|Fake Out|p1b: Basculegion
+|-immune|p1b: Basculegion
+|cant|p2a: Sneasler|flinch
+|
+|-heal|p2a: Sneasler|96/100|[from] Grassy Terrain
+|-heal|p1a: Rillaboom|99/100|[from] Grassy Terrain
+|-heal|p2b: Incineroar|85/100|[from] Grassy Terrain
+|-fieldend|move: Grassy Terrain
+|upkeep
+|turn|6
+|
+|t:|1798724985
+|switch|p1a: Incineroar|Incineroar, L50, M|100/100
+|-ability|p1a: Incineroar|Intimidate|boost
+|-unboost|p2a: Sneasler|atk|1
+|-unboost|p2b: Incineroar|atk|1
+|switch|p2b: Rillaboom|Rillaboom, L50, M, shiny|100/100
+|-fieldstart|move: Grassy Terrain|[from] ability: Grassy Surge|[of] p2b: Rillaboom
+|move|p2a: Sneasler|Swords Dance|p2a: Sneasler
+|-boost|p2a: Sneasler|atk|2
+|move|p1b: Basculegion|Wave Crash|p2a: Sneasler
+|-damage|p2a: Sneasler|21/100
+|-damage|p1b: Basculegion|78/100|[from] Recoil
+|
+|-heal|p2a: Sneasler|27/100|[from] Grassy Terrain
+|-heal|p1b: Basculegion|84/100|[from] Grassy Terrain
+|upkeep
+|turn|7
+|
+|t:|1798725017
+|switch|p1b: Floette-Eternal|Floette-Mega, L50, F|100/100
+|-ability|p1b: Floette-Eternal|Fairy Aura
+|switch|p1a: Rillaboom|Rillaboom, L50, F|99/100
+|move|p2b: Rillaboom|Fake Out|p1a: Rillaboom
+|-damage|p1a: Rillaboom|86/100
+|move|p2a: Sneasler|Acrobatics|p1b: Floette-Eternal
+|-crit|p1b: Floette-Eternal
+|-damage|p1b: Floette-Eternal|0 fnt
+|faint|p1b: Floette-Eternal
+|
+|-heal|p2a: Sneasler|33/100|[from] Grassy Terrain
+|-heal|p1a: Rillaboom|92/100|[from] Grassy Terrain
+|upkeep
+|
+|t:|1798725034
+|switch|p1b: Incineroar|Incineroar, L50, M|100/100
+|-ability|p1b: Incineroar|Intimidate|boost
+|-unboost|p2a: Sneasler|atk|1
+|-unboost|p2b: Rillaboom|atk|1
+|turn|8
+|
+|t:|1798725047
+|switch|p2b: Incineroar|Incineroar, L50, M, shiny|85/100
+|-ability|p2b: Incineroar|Intimidate|boost
+|-unboost|p1a: Rillaboom|atk|1
+|-unboost|p1b: Incineroar|atk|1
+|switch|p1a: Basculegion|Basculegion, L50, M|84/100
+|move|p2a: Sneasler|Protect|p2a: Sneasler
+|-singleturn|p2a: Sneasler|Protect
+|move|p1b: Incineroar|Fake Out|p2a: Sneasler
+|-activate|p2a: Sneasler|move: Protect
+|
+|-heal|p2a: Sneasler|39/100|[from] Grassy Terrain
+|-heal|p1a: Basculegion|90/100|[from] Grassy Terrain
+|-heal|p2b: Incineroar|91/100|[from] Grassy Terrain
+|upkeep
+|turn|9
+|
+|t:|1798725111
+|switch|p2b: Rillaboom|Rillaboom, L50, M, shiny|100/100
+|move|p2a: Sneasler|Close Combat|p1b: Incineroar
+|-supereffective|p1b: Incineroar|1
+|-damage|p1b: Incineroar|0 fnt
+|-unboost|p2a: Sneasler|def|1
+|-unboost|p2a: Sneasler|spd|1
+|faint|p1b: Incineroar
+|move|p1a: Basculegion|Flip Turn|p2a: Sneasler
+|-damage|p2a: Sneasler|0 fnt
+|faint|p2a: Sneasler
+|
+|t:|1798725123
+|switch|p1a: Rillaboom|Rillaboom, L50, F|92/100|[from] Flip Turn
+|
+|-heal|p1a: Rillaboom|98/100|[from] Grassy Terrain
+|upkeep
+|
+|t:|1798725129
+|switch|p2a: Incineroar|Incineroar, L50, M, shiny|91/100
+|switch|p1b: Basculegion|Basculegion, L50, M|90/100
+|-ability|p2a: Incineroar|Intimidate|boost
+|-unboost|p1a: Rillaboom|atk|1
+|-unboost|p1b: Basculegion|atk|1
+|turn|10
+|
+|t:|1798725161
+|move|p2b: Rillaboom|Fake Out|p1a: Rillaboom
+|-damage|p1a: Rillaboom|84/100
+|cant|p1a: Rillaboom|flinch
+|move|p1b: Basculegion|Last Respects|p2b: Rillaboom
+|-damage|p2b: Rillaboom|45/100
+|move|p2a: Incineroar|Flare Blitz|p1a: Rillaboom
+|-supereffective|p1a: Rillaboom|1
+|-damage|p1a: Rillaboom|0 fnt
+|faint|p1a: Rillaboom
+|-damage|p2a: Incineroar|62/100|[from] Recoil
+|
+|-heal|p1b: Basculegion|96/100|[from] Grassy Terrain
+|-heal|p2b: Rillaboom|50/100g|[from] Grassy Terrain
+|-heal|p2a: Incineroar|68/100|[from] Grassy Terrain
+|-fieldend|move: Grassy Terrain
+|upkeep
+|turn|11
+|-message|p1 forfeited the series.
+|
+|win|p2
+|player|p1|p1
+

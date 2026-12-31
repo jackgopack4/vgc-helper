@@ -1,0 +1,160 @@
+|t:|1798723186
+|gametype|doubles
+|player|p1|p1|102|1166
+|player|p2|p2|101|1187
+|gen|9
+|tier|[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)
+|rated|
+|rule|Species Clause: Limit one of each Pokemon
+|rule|Item Clause: Limit 1 of each item
+|clearpoke
+|poke|p1|Whimsicott, L50, M|
+|poke|p1|Metagross, L50|
+|poke|p1|Regidrago, L50|
+|poke|p1|Indeedee-F, L50, F|
+|poke|p1|Palafin, L50, M|
+|poke|p1|Armarouge, L50, M|
+|poke|p2|Altaria, L50, F, shiny|
+|poke|p2|Sneasler, L50, M, shiny|
+|poke|p2|Espathra, L50, F, shiny|
+|poke|p2|Incineroar, L50, M|
+|poke|p2|Golisopod, L50, M, shiny|
+|poke|p2|Indeedee-F, L50, F, shiny|
+|teampreview|4
+|showteam|p1|Whimsicott||FocusSash|Prankster|Moonblast,Endeavor,Tailwind,Protect|Timid||M|||50|]Metagross||Metagrossite|ClearBody|SteelRoller,PsychicFangs,StompingTantrum,Protect|Adamant|||||50|]Regidrago||LifeOrb|DragonsMaw|DragonEnergy,DracoMeteor,EarthPower,Protect|Timid|||||50|]Indeedee-F||RockyHelmet|PsychicSurge|FollowMe,TrickRoom,HelpingHand,Psychic|Bold||F|||50|]Palafin||ChoiceScarf|ZerotoHero|FlipTurn,WaveCrash,IcePunch,CloseCombat|Adamant||M|||50|]Armarouge||WeaknessPolicy|WeakArmor|HeatWave,ExpandingForce,AuraSphere,Endure|Modest||M|||50|
+|showteam|p2|Altaria||Altarianite|CloudNine|HeatWave,HyperVoice,Roost,Protect|Modest||F|||50|]Sneasler||WhiteHerb|Unburden|CloseCombat,GunkShot,FakeOut,Protect|Adamant||M|||50|]Espathra||FocusSash|SpeedBoost|CalmMind,Protect,BatonPass,LuminaCrash|Timid||F|||50|]Incineroar||LifeOrb|Intimidate|FakeOut,FlareBlitz,DarkestLariat,CloseCombat|Adamant||M|||50|]Golisopod||Golisopite|EmergencyExit|IronHead,LeechLife,Liquidation,Protect|Adamant||M|||50|]Indeedee-F||ColburBerry|PsychicSurge|Psychic,FollowMe,Imprison,TrickRoom|Relaxed||F|||50|
+|
+|t:|1798723214
+|teamsize|p1|4
+|teamsize|p2|4
+|start
+|switch|p1a: Palafin|Palafin, L50, M|100/100
+|switch|p1b: Armarouge|Armarouge, L50, M|100/100
+|switch|p2a: Incineroar|Incineroar, L50, M|100/100
+|switch|p2b: Indeedee-F|Indeedee-F, L50, F, shiny|100/100
+|-fieldstart|move: Psychic Terrain|[from] ability: Psychic Surge|[of] p2b: Indeedee-F
+|-ability|p2a: Incineroar|Intimidate|boost
+|-unboost|p1a: Palafin|atk|1
+|-unboost|p1b: Armarouge|atk|1
+|turn|1
+|
+|t:|1798723242
+|move|p2b: Indeedee-F|Follow Me|p2b: Indeedee-F
+|-singleturn|p2b: Indeedee-F|move: Follow Me
+|move|p1a: Palafin|Flip Turn|p2b: Indeedee-F
+|-damage|p2b: Indeedee-F|83/100
+|
+|t:|1798723247
+|detailschange|p1a: Palafin|Palafin-Hero, L50, M
+|switch|p1a: Regidrago|Regidrago, L50|100/100|[from] Flip Turn
+|move|p1b: Armarouge|Aura Sphere|p2b: Indeedee-F
+|-damage|p2b: Indeedee-F|57/100
+|move|p2a: Incineroar|Darkest Lariat|p1b: Armarouge
+|-supereffective|p1b: Armarouge|1
+|-damage|p1b: Armarouge|6/100
+|-ability|p1b: Armarouge|Weak Armor|boost
+|-unboost|p1b: Armarouge|def|1
+|-boost|p1b: Armarouge|spe|2
+|-enditem|p1b: Armarouge|Weakness Policy
+|-boost|p1b: Armarouge|atk|2|[from] item: Weakness Policy
+|-boost|p1b: Armarouge|spa|2|[from] item: Weakness Policy
+|-damage|p2a: Incineroar|90/100|[from] item: Life Orb
+|
+|upkeep
+|turn|2
+|
+|t:|1798723260
+|move|p1b: Armarouge|Endure|p1b: Armarouge
+|-singleturn|p1b: Armarouge|move: Endure
+|move|p1a: Regidrago|Dragon Energy|p2b: Indeedee-F|[spread] p2a,p2b
+|-damage|p2a: Incineroar|0 fnt
+|-damage|p2b: Indeedee-F|0 fnt
+|faint|p2a: Incineroar
+|faint|p2b: Indeedee-F
+|-damage|p1a: Regidrago|90/100|[from] item: Life Orb
+|
+|upkeep
+|
+|t:|1798723265
+|switch|p2b: Espathra|Espathra, L50, F, shiny|100/100
+|switch|p2a: Golisopod|Golisopod, L50, M, shiny|100/100
+|turn|3
+|
+|t:|1798723275
+|move|p2b: Espathra|Protect|p2b: Espathra
+|-singleturn|p2b: Espathra|Protect
+|move|p2a: Golisopod|Protect|p2a: Golisopod
+|-singleturn|p2a: Golisopod|Protect
+|move|p1b: Armarouge|Heat Wave|p2a: Golisopod|[spread] 
+|-activate|p2a: Golisopod|move: Protect
+|-activate|p2b: Espathra|move: Protect
+|move|p1a: Regidrago|Dragon Energy|p2b: Espathra|[spread] 
+|-activate|p2a: Golisopod|move: Protect
+|-activate|p2b: Espathra|move: Protect
+|
+|-ability|p2b: Espathra|Speed Boost|boost
+|-boost|p2b: Espathra|spe|1
+|upkeep
+|turn|4
+|
+|t:|1798723285
+|detailschange|p2a: Golisopod|Golisopod-Mega, L50, M, shiny
+|-mega|p2a: Golisopod|Golisopod|Golisopite
+|move|p1b: Armarouge|Endure|p1b: Armarouge
+|-singleturn|p1b: Armarouge|move: Endure
+|move|p2b: Espathra|Lumina Crash|p1b: Armarouge
+|-resisted|p1b: Armarouge|1
+|-activate|p1b: Armarouge|move: Endure
+|-damage|p1b: Armarouge|1/100
+|-unboost|p1b: Armarouge|spd|2
+|move|p1a: Regidrago|Draco Meteor|p2b: Espathra
+|-enditem|p2b: Espathra|Focus Sash
+|-damage|p2b: Espathra|1/100
+|-unboost|p1a: Regidrago|spa|2
+|-damage|p1a: Regidrago|80/100|[from] item: Life Orb
+|move|p2a: Golisopod|Leech Life|p1a: Regidrago
+|-damage|p1a: Regidrago|4/100
+|
+|-ability|p2b: Espathra|Speed Boost|boost
+|-boost|p2b: Espathra|spe|1
+|upkeep
+|turn|5
+|
+|t:|1798723306
+|switch|p1b: Palafin|Palafin-Hero, L50, M|100/100
+|-activate|p1b: Palafin|ability: Zero to Hero
+|move|p2b: Espathra|Lumina Crash|p1b: Palafin
+|-damage|p1b: Palafin|48/100
+|-unboost|p1b: Palafin|spd|2
+|move|p1a: Regidrago|Dragon Energy|p2b: Espathra|[spread] p2a,p2b
+|-resisted|p2a: Golisopod|1
+|-damage|p2a: Golisopod|99/100
+|-damage|p2b: Espathra|0 fnt
+|faint|p2b: Espathra
+|-damage|p1a: Regidrago|0 fnt|[from] item: Life Orb
+|faint|p1a: Regidrago
+|move|p2a: Golisopod|Leech Life|p1b: Palafin
+|-damage|p1b: Palafin|0 fnt
+|-heal|p2a: Golisopod|100/100|[from] drain|[of] p1b: Palafin
+|faint|p1b: Palafin
+|
+|-fieldend|move: Psychic Terrain
+|upkeep
+|
+|t:|1798723309
+|switch|p1b: Indeedee-F|Indeedee-F, L50, F|100/100
+|switch|p1a: Armarouge|Armarouge, L50, M|1/100
+|-fieldstart|move: Psychic Terrain|[from] ability: Psychic Surge|[of] p1b: Indeedee-F
+|turn|6
+|
+|t:|1798723320
+|move|p1b: Indeedee-F|Follow Me|p1b: Indeedee-F
+|-singleturn|p1b: Indeedee-F|move: Follow Me
+|move|p1a: Armarouge|Heat Wave|p2a: Golisopod
+|-supereffective|p2a: Golisopod|2
+|-damage|p2a: Golisopod|0 fnt
+|faint|p2a: Golisopod
+|
+|win|p1
+|player|p2|p2
+

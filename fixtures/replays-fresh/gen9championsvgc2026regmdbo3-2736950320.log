@@ -1,0 +1,134 @@
+|t:|1798722489
+|gametype|doubles
+|player|p1|p1|red-masters3|1272
+|player|p2|p2|florian-bb|1186
+|gen|9
+|tier|[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)
+|rated|
+|rule|Species Clause: Limit one of each Pokemon
+|rule|Item Clause: Limit 1 of each item
+|clearpoke
+|poke|p1|Annihilape, L50, F|
+|poke|p1|Farigiraf, L50, M|
+|poke|p1|Torkoal, L50, M|
+|poke|p1|Sylveon, L50, F|
+|poke|p1|Venusaur, L50, M|
+|poke|p1|Garchomp, L50, F|
+|poke|p2|Raichu, L50, F|
+|poke|p2|Rillaboom, L50, M|
+|poke|p2|Heatran, L50, M|
+|poke|p2|Salamence, L50, M|
+|poke|p2|Sneasler, L50, M|
+|poke|p2|Primarina, L50, F|
+|teampreview|4
+|showteam|p1|Annihilape||AssaultVest|Defiant|RageFist,DrainPunch,GunkShot,IcePunch|Adamant||F|||50|]Farigiraf||SitrusBerry|ArmorTail|Psychic,TrickRoom,HelpingHand,Protect|Bold||M|||50|]Torkoal||ChoiceSpecs|Drought|Eruption,HeatWave,SolarBeam,EarthPower|Quiet||M|||50|]Sylveon||FairyFeather|Pixilate|HyperVoice,Moonblast,Yawn,Protect|Quiet||F|||50|]Venusaur||FocusSash|Chlorophyll|LeafStorm,SludgeBomb,SleepPowder,Protect|Modest||M|||50|]Garchomp||GarchompiteZ|SandVeil|DracoMeteor,EarthPower,PowerGem,Protect|Timid||F|||50|
+|showteam|p2|Raichu||RaichuniteY|LightningRod|ZapCannon,FocusBlast,FakeOut,Protect|Timid||F|||50|]Rillaboom||AssaultVest|GrassySurge|WoodHammer,GrassyGlide,FakeOut,HighHorsepower|Adamant||M|||50|]Heatran||ShucaBerry|FlashFire|HeatWave,EarthPower,Substitute,Protect|Modest||M|||50|]Salamence||Salamencite|Intimidate|DracoMeteor,HyperVoice,Tailwind,Protect|Timid||M|||50|]Sneasler||GrassySeed|Unburden|DireClaw,CloseCombat,SwordsDance,Protect|Adamant||M|||50|]Primarina||Leftovers|LiquidVoice|HyperVoice,Moonblast,CalmMind,Protect|Modest||F|||50|
+|
+|t:|1798722528
+|teamsize|p1|4
+|teamsize|p2|4
+|start
+|switch|p1a: Garchomp|Garchomp, L50, F|100/100
+|switch|p1b: Annihilape|Annihilape, L50, F|100/100
+|switch|p2a: Raichu|Raichu, L50, F|100/100
+|switch|p2b: Heatran|Heatran, L50, M|100/100
+|turn|1
+|
+|t:|1798722538
+|detailschange|p1a: Garchomp|Garchomp-Mega-Z, L50, F
+|-mega|p1a: Garchomp|Garchomp|Garchompite Z
+|detailschange|p2a: Raichu|Raichu-Mega-Y, L50, F
+|-mega|p2a: Raichu|Raichu|Raichunite Y
+|move|p1a: Garchomp|Protect|p1a: Garchomp
+|-singleturn|p1a: Garchomp|Protect
+|move|p2a: Raichu|Fake Out|p1a: Garchomp
+|-activate|p1a: Garchomp|move: Protect
+|move|p1b: Annihilape|Drain Punch|p2a: Raichu
+|-damage|p2a: Raichu|49/100
+|move|p2b: Heatran|Substitute|p2b: Heatran
+|-start|p2b: Heatran|Substitute
+|-damage|p2b: Heatran|75/100
+|
+|upkeep
+|turn|2
+|
+|t:|1798722570
+|move|p2a: Raichu|Protect|p2a: Raichu
+|-singleturn|p2a: Raichu|Protect
+|move|p1a: Garchomp|Earth Power|p2a: Raichu
+|-activate|p2a: Raichu|move: Protect
+|move|p1b: Annihilape|Drain Punch|p2b: Heatran
+|-supereffective|p2b: Heatran|1
+|-end|p2b: Heatran|Substitute
+|move|p2b: Heatran|Heat Wave|p1a: Garchomp|[spread] p1a,p1b
+|-resisted|p1a: Garchomp|1
+|-damage|p1a: Garchomp|78/100
+|-damage|p1b: Annihilape|77/100
+|
+|upkeep
+|turn|3
+|
+|t:|1798722583
+|switch|p2a: Rillaboom|Rillaboom, L50, M|100/100
+|-fieldstart|move: Grassy Terrain|[from] ability: Grassy Surge|[of] p2a: Rillaboom
+|move|p1a: Garchomp|Earth Power|p2a: Rillaboom
+|-resisted|p2a: Rillaboom|1
+|-damage|p2a: Rillaboom|88/100
+|move|p1b: Annihilape|Drain Punch|p2b: Heatran
+|-supereffective|p2b: Heatran|1
+|-damage|p2b: Heatran|13/100
+|-heal|p1b: Annihilape|100/100|[from] drain|[of] p2b: Heatran
+|move|p2b: Heatran|Heat Wave|p1a: Garchomp|[spread] p1a,p1b
+|-resisted|p1a: Garchomp|1
+|-damage|p1a: Garchomp|56/100
+|-damage|p1b: Annihilape|77/100
+|
+|-heal|p1b: Annihilape|83/100|[from] Grassy Terrain
+|-heal|p2b: Heatran|19/100|[from] Grassy Terrain
+|-heal|p2a: Rillaboom|94/100|[from] Grassy Terrain
+|upkeep
+|turn|4
+|
+|t:|1798722604
+|move|p2b: Heatran|Protect|p2b: Heatran
+|-singleturn|p2b: Heatran|Protect
+|move|p1a: Garchomp|Earth Power|p2b: Heatran
+|-activate|p2b: Heatran|move: Protect
+|move|p1b: Annihilape|Gunk Shot|p2a: Rillaboom
+|-supereffective|p2a: Rillaboom|1
+|-damage|p2a: Rillaboom|31/100
+|-status|p2a: Rillaboom|psn
+|move|p2a: Rillaboom|Wood Hammer|p1b: Annihilape
+|-damage|p1b: Annihilape|5/100
+|-damage|p2a: Rillaboom|5/100 psn|[from] Recoil
+|
+|-heal|p1b: Annihilape|11/100|[from] Grassy Terrain
+|-heal|p2b: Heatran|26/100|[from] Grassy Terrain
+|-heal|p2a: Rillaboom|11/100 psn|[from] Grassy Terrain
+|-damage|p2a: Rillaboom|0 fnt|[from] psn
+|faint|p2a: Rillaboom
+|upkeep
+|
+|t:|1798722622
+|switch|p2a: Raichu|Raichu-Mega-Y, L50, F|49/100
+|turn|5
+|
+|t:|1798722629
+|switch|p2b: Primarina|Primarina, L50, F|100/100
+|move|p1a: Garchomp|Earth Power|p2a: Raichu
+|-supereffective|p2a: Raichu|1
+|-damage|p2a: Raichu|0 fnt
+|faint|p2a: Raichu
+|move|p1b: Annihilape|Drain Punch|p2b: Primarina
+|-resisted|p2b: Primarina|1
+|-damage|p2b: Primarina|84/100
+|-heal|p1b: Annihilape|18/100|[from] drain|[of] p2b: Primarina
+|
+|-heal|p1b: Annihilape|24/100|[from] Grassy Terrain
+|-heal|p2b: Primarina|90/100|[from] Grassy Terrain
+|-heal|p2b: Primarina|97/100|[from] item: Leftovers
+|upkeep
+|-message|p2 forfeited.
+|
+|win|p1
+
