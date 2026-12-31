@@ -26,3 +26,5 @@ Planning documents for the VGC Battle Helper, kept here for reference. Plans liv
 ## Handoffs
 
 Implementer reports, one per step or batch, in `handoffs/`.
+
+`handoffs/upstream-calc-packaging-handoff.md` is different: a brief for a new session, for a pull request to `smogon/damage-calc`.
