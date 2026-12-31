@@ -285,6 +285,12 @@ function parseInner(text: string, state: BattleState | undefined, res: ParseResu
     res.events.push({...base, type: 'FieldChanged', kind: 'weather', value: w === 'clear' ? 'none' : w});
     return;
   }
+  if (head === 'terrain') {
+    const t = rest.toLowerCase().replace(/\s+/g, ' ').replace(/ terrain$/, '');
+    if (!['electric', 'grassy', 'misty', 'psychic', 'none', 'clear'].includes(t)) { warn('BadSyntax', 'terrain is one of electric, grassy, misty, psychic, none'); return; }
+    res.events.push({...base, type: 'FieldChanged', kind: 'terrain', value: t === 'clear' ? 'none' : t});
+    return;
+  }
   if (head === 'trickroom' || (head === 'trick' && /^room\b/.test(rest.toLowerCase()))) {
     const arg = (head === 'trick' ? rest.replace(/^room\s*/i, '') : rest).toLowerCase().trim();
     if (arg !== '' && arg !== 'on' && arg !== 'off') { warn('BadSyntax', 'say "trickroom on" or "trickroom off"'); return; }

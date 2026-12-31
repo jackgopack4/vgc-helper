@@ -4,7 +4,8 @@ import {heldItem, isMegaForme, megaAbility} from './select';
 import {castformForme, formeAfterMove, formeAfterSwitchOut, formeFamily, hungerSwitched} from '../data/formes';
 import {toId} from '../format';
 import {normalizeTerrain, normalizeWeather} from '../calc/build';
-import {CHARGE_MOVES} from '../turn/movedata';
+import {CHARGE_MOVES, FIELD_SETTERS} from '../turn/movedata';
+import {usageSources} from '../data/usage';
 import type {PokemonSet, SideId} from '../types';
 import type {ApplyResult, BattleState, BoostId, MonState, SideFieldState, SideState, StateIssue, Volatiles} from './types';
 
@@ -180,6 +181,52 @@ const isCtx = (x: Ctx | ApplyResult): x is Ctx => 'idx' in x;
 
 const decrement = (t: {turnsLeft: number} | undefined) => (t && t.turnsLeft > 1 ? {...t, turnsLeft: t.turnsLeft - 1} : undefined);
 
+/** The ability a mon has now, when it is certain: a Mega forme has one ability; else my set, or what the opponent showed or listed. */
+const abilityNow = (side: SideId, m: MonState): string | undefined => {
+  const forme = m.form ?? m.species;
+  if (isMegaForme(forme)) return (lookupSpecies(forme) as {abilities?: Record<string, string>} | undefined)?.abilities?.['0'];
+  return side === 'me' ? m.set?.ability : m.revealed.ability ?? m.sheet?.ability;
+};
+
+/**
+ * Weather or terrain from an ability, when its holder comes in or Mega Evolves. The same field already up stays as it is. A later setter
+ * replaces an earlier one. An opponent whose ability is unknown sets nothing: the warning asks the user to say what is on screen.
+ */
+function enterField(state: BattleState, side: SideId, idx: number, warn: (code: string, message: string) => void): BattleState {
+  const mon = state.sides[side].team[idx];
+  const name = canonicalName('ability', abilityNow(side, mon) ?? '');
+  if (!name) {
+    if (side === 'opp') {
+      for (const src of usageSources(mon.species)) {
+        const may = src.entry.abilities.map(([a]) => canonicalName('ability', a) ?? a).find(a => FIELD_SETTERS[a]);
+        if (!may) continue;
+        const e = FIELD_SETTERS[may];
+        warn('FieldMaybeSet', `${mon.species} may have ${may}: if it did, say "${e.terrain ? `terrain ${e.terrain.toLowerCase()}` : `weather ${e.weather!.toLowerCase()}`}"`);
+        break;
+      }
+    }
+    return state;
+  }
+  const e = FIELD_SETTERS[name];
+  if (!e) return state;
+  const by = {side, species: mon.species};
+  let field = state.field;
+  if (e.weather && field.weather?.name !== e.weather) {
+    const rock = WEATHER_ROCK[e.weather];
+    field = {...field, weather: {name: e.weather, turnsLeft: rock && holds(state, rock, [side], by) ? EXTENDED : DURATION.weather, setBy: by}};
+  }
+  if (e.terrain && field.terrain?.name !== e.terrain) {
+    field = {...field, terrain: {name: e.terrain, turnsLeft: holds(state, 'Terrain Extender', [side], by) ? EXTENDED : DURATION.terrain, setBy: by}};
+  }
+  return field === state.field ? state : {...state, field};
+}
+
+/** Did this event turn the mon into a Mega forme? */
+const becameMega = (before: MonState, state: BattleState, side: SideId, idx: number): boolean => {
+  const now = state.sides[side].team[idx];
+  return !isMegaForme(before.form ?? before.species) && isMegaForme(now.form ?? now.species);
+};
+
 // ---- reducer ----
 
 /**
@@ -255,7 +302,7 @@ export function apply(state: BattleState, ev: BattleEvent): ApplyResult {
       }
       actives[slot] = a.idx;
       next = patchMon(next, ev.side, a.idx, {active: true, slot, turnsActive: 0, boosts: zeroBoosts(), ...withForm(a.mon, ev.species)});
-      return done(syncCastform(patchSide(next, ev.side, {actives})));
+      return done(enterField(syncCastform(patchSide(next, ev.side, {actives})), ev.side, a.idx, warn));
     }
 
     case 'MoveUsed': {
@@ -302,7 +349,8 @@ export function apply(state: BattleState, ev: BattleEvent): ApplyResult {
         if (swapped) next = swapped;
         else warn('AllySwitchNoPartner', `${a.mon.species} (${ev.side}) has no partner to switch places with`);
       }
-      return done({...next, lastAction: {side: ev.side, idx: a.idx, move}});
+      const after = becameMega(a.mon, next, ev.side, a.idx) ? enterField(next, ev.side, a.idx, warn) : next;
+      return done({...after, lastAction: {side: ev.side, idx: a.idx, move}});
     }
 
     case 'HpChanged': {
@@ -481,7 +529,8 @@ export function apply(state: BattleState, ev: BattleEvent): ApplyResult {
     case 'FormeChanged': {
       const a = actor(state, ev.side, ev.species, 'brought');
       if (!isCtx(a)) return a;
-      return done(syncCastform(patchMon(a.state, ev.side, a.idx, withForm(a.mon, ev.forme))));
+      const formed = syncCastform(patchMon(a.state, ev.side, a.idx, withForm(a.mon, ev.forme)));
+      return done(becameMega(a.mon, formed, ev.side, a.idx) ? enterField(formed, ev.side, a.idx, warn) : formed);
     }
 
     case 'Fainted': {
