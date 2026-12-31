@@ -22,13 +22,14 @@ const secondaryEntries = (): Record<string, Entry> => {
       out[id] = E('handled', 'damage in the calc; the accuracy drop secondary is valued as accDropEquiv (0.75) of the same Attack and Special Attack drop, through the drop table (Clear Body, Keen Eye, Illuminate answered); Shield Dust and Serene Grace answered', {where: 'turn/secondary#accuracyStages', test: 'cov:accuracy-drop'});
       continue;
     }
-    if (only && rows.every(r => !r.boosts || Object.keys(r.boosts).every(k => k === 'accuracy' || k === 'evasion'))) {
-      out[id] = E('partial', 'damage in the calc; the evasion drop secondary is ignored (no weight)', {where: 'turn/secondary#SECONDARY', test: 'cov:snarl', limit: 'lim:secondary-def-drop'});
-      continue;
-    }
-    out[id] = E(only ? 'partial' : 'handled',
-      `secondary ${parts} on the target: chance x P(lands) x P(it has not moved)${drops ? '; Attack and Special Attack drops weaken its later hits; other drops are valued as stage points and do not change the later hits of the turn (a Defense or Special Defense drop does not raise them); evasion drops are ignored' : ''}; Serene Grace and Shield Dust answered`,
-      {where: 'turn/secondary#SECONDARY', test: conf ? 'cov:confusion' : flinch ? 'cov:iron-head' : status ? 'cov:flamethrower' : 'cov:snarl', ...(only ? {limit: 'lim:secondary-def-drop'} : {})});
+    // M8 S6a (correction 21): an only-drop row is `partial` for the limit it really has. An Attack or Special Attack drop is modelled.
+    const lowers = (...keys: ('def' | 'spd' | 'spe')[]): boolean => only && rows.some(r => keys.some(k => (r.boosts?.[k] ?? 0) < 0));
+    const limit = lowers('spe') ? 'lim:speed-drop-order' : lowers('def', 'spd') ? 'lim:secondary-def-drop' : undefined;
+    const note = limit === 'lim:speed-drop-order'
+      ? `damage in the calc; the Speed drop on the target is valued, but a Speed drop does not reorder this turn; Serene Grace and Shield Dust answered`
+      : `secondary ${parts} on the target: chance x P(lands) x P(it has not moved)${drops ? '; Attack and Special Attack drops weaken its later hits; other drops are valued as stage points and do not change the later hits of the turn (a Defense or Special Defense drop does not raise them); evasion drops are ignored' : ''}; Serene Grace and Shield Dust answered`;
+    out[id] = E(limit ? 'partial' : 'handled', note,
+      {where: 'turn/secondary#SECONDARY', test: conf ? 'cov:confusion' : flinch ? 'cov:iron-head' : status ? 'cov:flamethrower' : 'cov:snarl', ...(limit ? {limit} : {})});
   }
   return out;
 };
@@ -61,6 +62,8 @@ export const MOVE_HAND: Record<string, Entry> = {
   hurricane: E('handled', 'accuracy by weather is applied; the 30% confusion secondary is valued (ValueWeights.confusion; Own Tempo, Misty Terrain, Lum Berry, Shield Dust and Serene Grace answered)', {where: 'turn/secondary#SECONDARY', test: 'cov:confusion'}),
   expandingforce: E('handled', 'damage in the calc (1.5x on Psychic Terrain); a grounded user on that terrain hits both foes, so the spread cut and Wide Guard apply', {where: 'turn/movedata#targetClass', test: 'cov:expanding-force'}),
   ancientpower: E('partial', 'damage in the calc; the 10% all-stat boost secondary is ignored on purpose (below the 30% line)', {where: 'turn/secondary#SECONDARY', test: 'cov:ancient-power', limit: 'lim:ancient-power-boost'}),
+  // Status Speed drops (M8 S6a): the same order limit as the Speed-drop secondaries.
+  scaryface: E('partial', 'drops the target\'s Speed by 2 through the drop table, valued as stage points; a Speed drop does not reorder this turn', {where: 'turn/movedata#TARGET_DROP', test: 'cov:target-drop', limit: 'lim:speed-drop-order'}),
   // Pivots, forced switches (A9)
   uturn: E('partial', 'user leaves after a landed hit; later hits go to the replacement (mine: the chosen bench mon; theirs: an unknown mon, so no bench item, ability or Sash is read for the hit on it, and entry hazards use the mean over the unseen mons). Order of two mons of one side is a 50/50 split', {where: 'turn/pivot#SELF_SWITCH', test: 'cov:pivot', limit: 'lim:unknown-replacement'}),
   voltswitch: E('partial', 'user leaves after a landed hit and later hits go to the replacement, as for U-turn (a foe\'s replacement is an unknown mon)', {where: 'turn/pivot#SELF_SWITCH', test: 'cov:pivot', limit: 'lim:unknown-replacement'}),

@@ -63,6 +63,21 @@ describe('limits that the registry states (M7c C12a)', () => {
     expect(run(mv(0, 'Encore', FOE0))).toBeCloseTo(run(pass(0)), 6);
   });
 
+  it('lim:speed-drop-order Icy Wind does not let a slower partner move first in the same turn', () => {
+    const wind = mkSet('Sneasler', 'Jolly', [0, 0, 0, 0, 0, 32], {moves: ['Icy Wind', 'Protect']});
+    const slide = mkSet('Tyranitar', 'Adamant', [0, 32, 0, 0, 0, 16], {moves: ['Rock Slide', 'Protect']});
+    // Rock Slide can flinch Garchomp only if Tyranitar moves first: unboosted Garchomp is always faster, at -1 it is slower.
+    const taken = (a: ReturnType<typeof mv>, b: ReturnType<typeof mv>, events: Record<string, unknown>[] = []) => {
+      const s = scenario({me: [wind, slide, KING, KING], opp: ['Garchomp', 'Incineroar', 'Rillaboom', 'Gholdengo'], events});
+      return resolvePair(ctxOf(s), joint(a, b), [oppMove(s, 0, 'Dragon Claw', {kind: 'foe', slot: 1}), oppPass(1)]).taken[1];
+    };
+    const hit = mv(1, 'Rock Slide', FOE0), windy = mv(0, 'Icy Wind', FOE0);
+    const slowed = [{type: 'StatChanged', side: 'opp', species: 'Garchomp', stat: 'spe', delta: -1}];
+    expect(taken(pass(0), pass(1))).toBeGreaterThan(5);
+    expect(taken(pass(0), hit, slowed)).toBeLessThan(taken(pass(0), pass(1), slowed) - 0.5);
+    expect(taken(windy, hit)).toBeCloseTo(taken(windy, pass(1)), 6);
+  });
+
   it('lim:status-this-turn a faster Will-O-Wisp does not boost a Guts holder, and paralysis does not reorder the turn', () => {
     // Guts: the burn neither halves the hit (Champions scripts.ts:460-464) nor raises it; the resolver leaves it as it was.
     const guts = [{type: 'AbilityRevealed', side: 'opp', species: 'Conkeldurr', ability: 'Guts'}];
