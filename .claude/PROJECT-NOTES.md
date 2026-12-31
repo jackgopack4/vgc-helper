@@ -1,0 +1,70 @@
+# Project notes
+
+Decisions, confirmed game facts and known traps. Plans and handoffs hold the detail. This repo is public: no personal data, home paths, device or account identifiers, secrets, or internal URLs and tool names.
+
+Always say "product phase" or "stepped search phase". The two sets of numbers are different.
+
+## How we work
+
+- GitHub `main` is the only source of truth. Pull at the start of a session. At the end, list the unpushed commits and ask before each push.
+- The planner writes plans, reviews handoffs and writes prompts. Implementers write the code in separate sessions.
+- Plan each phase just before it is built.
+- One machine edits the Lens project, because `Scene.scene` is hard to merge.
+- Use one branch for each implementer when two work at the same time.
+- Ask before each push to the glasses. The user must be wearing them.
+- Plans go in `.claude/plans/`, handoffs in `.claude/handoffs/`, each with a row in `.claude/README.md`.
+
+## Rules for code
+
+- `packages/vgc-core/src` has no window, fetch, fs, process, timers, Date, performance or Math.random. `src/turn` also has no console. It never throws on game input and is deterministic.
+- Ask before changing the `TURN_CONFIG`, `PREVIEW_CONFIG` or `TURN_PROFILES` defaults. Do not change `GAP_GATE` (0.005) or the coverage gate rules.
+- Never write or edit a replay log by hand. Do not edit the frozen reference files in `tools/stepped/test`.
+- Each behaviour change needs a test that fails on the old source.
+- Gates: `npm test`, `npm run typecheck`, `npm run lint`, `npm run coverage:report`. Use Node 24.
+- No external hosting. Ask before choosing any hosting for product phase 3.
+
+## Confirmed game facts
+
+Confirmed by the user.
+
+- Consecutive Protect works at 100%, then 1/3, then 1/9. The chain resets when Protect fails for any reason. Protect fails if its user acts last in the turn. It does not fail only because nobody attacked.
+- Wide Guard and Quick Guard can be used every turn with no failure chance, but fail if the user acts last. A guard that works advances the chain for the next Protect-class move.
+- Teams with two Mega holders usually bring one. Charizard is rarely brought when the other Mega comes.
+- The game shows opponent HP as a whole percent: 1 HP shows 1%, full shows 100%. The rounding between is unconfirmed, so the in-game default stays `hpRounding: 'unknown'`. Use `'floor'` for Showdown logs only.
+- Aura Break has no legal holder.
+
+## Decisions
+
+- Target format: VGC 2026 Regulation M-D, Champions mechanics.
+- The calc tracks `smogon/damage-calc` master, not npm.
+- `itemLoss`, `screen`/`screenHorizon` and `cure` weights were fitted and then held back. This is settled.
+- The switch threat term is built and off. It missed its rule on fresh replays.
+- Turn advice on SPECS has two answers: a fast provisional one, then the full one. The move timer is 45 s.
+
+## Measured on SPECS
+
+- Taking the glasses off closes the Lens in about 22 to 29 s (5 of 5 runs). `TurnOffEvent` fires. The battle state is lost.
+- The diagnostic Lens ran at about 9 frames per second. In the C3 trace each frame's render call was followed by a wait of about 100 ms (p5 100.2, p50 100.3, p95 100.7), so this is a wait, not slow code. The cause of the wait is not known.
+- `advise`, device profile, slow turn 1: 8.0 to 10.3 s when run in one block. Bundle load: about 0.8 s.
+
+## Traps
+
+- The gen 0 dex `abilities` field is cut short. Check `legal-abilities.json` and `legal-mD.json` in `packages/vgc-core/data/` before you say that a species, ability or move is absent.
+- Never save the Lens project while `lens/Packages/` is missing. Saving then strips the package links from `Scene.scene`.
+- `lens/.gitattributes` ends with an override that turns Git LFS off. Keep it if Lens Studio rewrites its block.
+- The package ID `com.example.vgchelperlens` is a placeholder. Get the real one before any publish step.
+- The device trace puts about 91% of `advise` in `turn/resolve.ts`, but its attribution is doubtful. Confirm it before speed work.
+- Rebuild the bundles with `npm run build:bundle` after a core change. The header names the core commit.
+- Older documents use paths that no longer exist. They are historical. Leave them.
+
+## Open questions
+
+1. Frames per second while a search runs. Wait for the real frame rate.
+2. First-answer caps `{maxMyJoints: 60, oppTopK: 2, maxPairs: 120}`.
+3. A small "quick" mark on the first answer.
+4. Open or closed team sheets on the in-game ladder. This sets the scope of product phases 2 and 4.
+5. Whether the Lens must restore a battle after the glasses come off.
+
+## Dated work
+
+- Early January 2027: check for Smogon `stats/2026-12` with Reg M-D. If it exists, plan a `data:build` and a new evaluation. Fetch fresh replays before any new weight fit; the user runs that command.

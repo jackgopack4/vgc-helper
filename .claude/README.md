@@ -2,6 +2,8 @@
 
 Planning documents for the VGC Battle Helper, kept here for reference. Plans live in `plans/`, implementer handoffs in `handoffs/`. Paths written as `~/.claude/plans/<name>` in older documents refer to `plans/<name>` here.
 
+`PROJECT-NOTES.md` holds the working rules, decisions, confirmed game facts, known traps and open questions. Read it first.
+
 ## Plans
 
 | File | What it is |
