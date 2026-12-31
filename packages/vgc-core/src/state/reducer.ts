@@ -301,7 +301,7 @@ export function apply(state: BattleState, ev: BattleEvent): ApplyResult {
         return err('SlotOccupied', `${ev.side} slot ${slot} is occupied; say which Pokémon it replaces`);
       }
       actives[slot] = a.idx;
-      next = patchMon(next, ev.side, a.idx, {active: true, slot, turnsActive: 0, boosts: zeroBoosts(), ...withForm(a.mon, ev.species)});
+      next = patchMon(next, ev.side, a.idx, {active: true, slot, turnsActive: 0, enteredMidTurn: ev.replaces ? true : undefined, boosts: zeroBoosts(), ...withForm(a.mon, ev.species)});
       return done(enterField(syncCastform(patchSide(next, ev.side, {actives})), ev.side, a.idx, warn));
     }
 
@@ -562,7 +562,8 @@ export function apply(state: BattleState, ev: BattleEvent): ApplyResult {
         ...s,
         team: s.team.map((m, i) => ({
           ...m,
-          turnsActive: m.active ? m.turnsActive + 1 : m.turnsActive,
+          turnsActive: m.active && !m.enteredMidTurn ? m.turnsActive + 1 : m.turnsActive,
+          enteredMidTurn: undefined,
           protectStreak: m.usedProtectThisTurn && !m.protectFailed && !(last?.side === side && last.idx === i) ? m.protectStreak + 1 : 0,
           usedProtectThisTurn: false,
           movedThisTurn: undefined,

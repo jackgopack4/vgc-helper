@@ -71,6 +71,8 @@ export interface MonState {
   revealed: {moves: string[]; item?: string; itemConsumed: boolean; ability?: string};
   /** Turns since it last switched in; 0 on the turn it enters (Fake Out works only at 0). */
   turnsActive: number;
+  /** Switched in for a mon that was still on the field (switch, pivot, drag): it has had no move action, so this turn does not count. */
+  enteredMidTurn?: boolean;
   /** Consecutive turns a Protect-family move worked. A Protect that follows succeeds with chance 1/3^n. A failure resets it to 0. */
   protectStreak: number;
   /** Consecutive turns the mon used Ally Switch, 1 after the first use (M7c C7: success chance is 1/3 per earlier use in a row). */
