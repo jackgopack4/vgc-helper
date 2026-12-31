@@ -9,6 +9,8 @@ import {buildCases} from './cases';
 const root = resolve(__dirname, '../..');
 const out = resolve(process.argv[2] ?? join(root, '../Default/Assets/Scripts/Core'));
 const bundle = join(out, 'vgc-core.bundle.js');
+/** The caps of the first answer. The Lens driver passes the same ones as `first` (stepped search plan, step 3.1). */
+const FIRST = {maxMyJoints: 60, oppTopK: 2, maxPairs: 120};
 
 async function main(): Promise<void> {
   mkdirSync(out, {recursive: true});
@@ -24,12 +26,18 @@ async function main(): Promise<void> {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const core = require(bundle) as typeof import('../../packages/vgc-core/src');
   const {turns, preview} = buildCases(root);
+  const top = (state: Parameters<typeof core.advise>[0], opts: Parameters<typeof core.advise>[1]) => {
+    core.clearCalcCache();
+    return core.advise(state, {...opts, infer: {hpRounding: 'floor'}}).ranked[0].key;
+  };
   const expected = turns.map(c => ({
     ...c,
-    expect: Object.fromEntries((['cli', 'device'] as const).map(profile => {
-      core.clearCalcCache();
-      return [profile, core.advise(c.state, {profile, infer: {hpRounding: 'floor'}}).ranked[0].key];
-    })),
+    // `first` is the top move of the provisional answer: the device profile with the first caps.
+    expect: {
+      cli: top(c.state, {profile: 'cli'}),
+      device: top(c.state, {profile: 'device'}),
+      first: top(c.state, {profile: 'device', config: {search: FIRST}}),
+    },
   }));
   writeFileSync(join(out, 'vgc-cases.bundle.js'), `${header}\nmodule.exports=${JSON.stringify({turns: expected, preview})};\n`);
   for (const f of ['vgc-core.bundle.js', 'vgc-cases.bundle.js']) console.log(`${join(out, f)}: ${Math.round(statSync(join(out, f)).size / 1024)} KB`);
