@@ -59,3 +59,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ## Smogon usage statistics
 
 `packages/vgc-core/data/usage-regmc.json` is derived from the statistics at <https://www.smogon.com/stats/>.
+
+## Lens Studio template assets, Snap Inc.
+
+Files: `lens/Assets/Echopark.hdr`, and the Lens Studio default project files in `lens/`. Snap's Lens Studio terms apply to them.

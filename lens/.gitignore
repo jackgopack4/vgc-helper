@@ -1,0 +1,17 @@
+Cache/
+Support/
+Workspaces/
+PluginsUserPreferences/
+Packages/
+*.pem
+*.lock
+.mcp.json
+.claude/
+.codex/
+.cursor/
+.vscode/
+.run/
+.clad/
+ls-live-instance.json*
+AGENTS.md
+CLAUDE.md
