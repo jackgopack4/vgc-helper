@@ -1,0 +1,3 @@
+# Device logs stay out of git: they may hold team names and words said in the room.
+*.log
+!test/fixtures/*.log
