@@ -187,21 +187,22 @@ function scoreMove(x: Ctx, info: OppActionInfo): number {
   const damaging = moveCategory(a.move) !== 'Status';
   let s = 0;
   if (damaging && info.hits.length && a.target.kind !== 'ally') {
-    for (const h of info.hits) {
-      s += f.damage * Math.min(h.d.meanPct, h.hp) + f.ko * h.d.koProb;
-      if (f.typeEff && md?.type) s += f.typeEff * log2eff(typeEffectiveness(md.type, typesOf(state.sides.me.team[h.myIdx])));
-    }
     const pPos = oppPositivePriorityProb(state, a.idx, a.move, x.table.baseField);
-    if (pPos > 0) {
-      const psychic = x.table.baseField.terrain === 'Psychic' || x.table.baseField.terrain === 'psychic';
-      const blocked = (c.aware.terrain && psychic && info.hits.some(h => isGrounded(state, {side: 'me', idx: h.myIdx}) > 0.5))
-        || (c.aware.abilities && myOccupied(state).some(m => PRIORITY_BLOCKERS.has(toMyCalcMon(m.mon).ability ?? '')));
-      if (blocked) s -= f.damage * 50 * pPos;
-    }
+    // P(this level knows that the hit on my mon is blocked): the whole side's ability, or Psychic Terrain under a grounded target.
+    const psychic = /psychic/i.test(x.table.baseField.terrain ?? '');
+    const guarded = c.aware.abilities && myOccupied(state).some(m => PRIORITY_BLOCKERS.has(toMyCalcMon(m.mon).ability ?? ''));
+    const blocked = info.hits.map(h => pPos > 0 && (guarded || (c.aware.terrain && psychic && isGrounded(state, {side: 'me', idx: h.myIdx}) > 0.5)));
+    /** The part of a hit that is still worth something. */
+    const worth = (i: number): number => (blocked[i] ? 1 - pPos : 1);
+    info.hits.forEach((h, i) => {
+      s += worth(i) * (f.damage * Math.min(h.d.meanPct, h.hp) + f.ko * h.d.koProb);
+      if (f.typeEff && md?.type) s += f.typeEff * log2eff(typeEffectiveness(md.type, typesOf(state.sides.me.team[h.myIdx])));
+    });
+    if (blocked.some(Boolean)) s -= f.damage * 50 * pPos;
     if (id === 'fakeout') {
       const flinchBlocked = c.aware.abilities && info.hits.every(h => FLINCH_IMMUNE.has(toMyCalcMon(state.sides.me.team[h.myIdx]).ability ?? ''));
       if (flinchBlocked) s -= f.damage * 50;
-      else if (f.fakeOut) s += f.fakeOut * Math.max(...info.hits.map(h => flinchValue(x, h.myIdx)));
+      else if (f.fakeOut) s += f.fakeOut * Math.max(...info.hits.map((h, i) => worth(i) * flinchValue(x, h.myIdx)));
     }
   } else if (!damaging || a.target.kind === 'ally') {
     s += f.statusBase;
