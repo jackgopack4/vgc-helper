@@ -29,7 +29,7 @@ Kept by the planner. Updated when a session finishes and when work is merged.
 | Engine fixes from the test drive | `plans/engine-fixes.md` | Done, reviewed, merged |
 | Fixes from the first bug hunt | `plans/replay-fixes.md` | Done, reviewed, merged |
 | Second bug hunt (100 replays) | `handoffs/bughunt-report-2.md` | Done, merged. Its bugs are tasks below |
-| Voice input research | `plans/voice-input-research.md` | Done, the user's decisions are in. On its own branch, not merged |
+| Voice input research | `plans/voice-input-research.md` | Done, merged. The user's decisions are in |
 | License files for the calc package | upstream pull request | Open, waits for the maintainers |
 | Fake Out weight, and weights for closed sheets | none yet | Needs fresh replays, which the user fetches |
 | M9 walkthrough check | none yet | Plan not written |
@@ -39,11 +39,11 @@ Kept by the planner. Updated when a session finishes and when work is merged.
 
 | Wave | Task | Kind | Area | Status | Main files |
 |---|---|---|---|---|---|
-| 1 | `mega-after-ability` | Fix | Engine | Ready | `infer/evidence/reveal.ts`, `infer/update.ts` |
-| 1 | `closed-sheets-mode` | Feature | CLI and tools | Ready | `tools/replay/parse.ts` (one line), `tools/cli` |
-| 1 | `charge-and-fire` | Fix | Replay parsing | Ready | `tools/replay/parse.ts` (`-prepare`), `state/reducer.ts` |
-| 1 | `evidence-contradictions` | Investigation | Engine | Ready | `infer/` |
-| 1 | `reading-test-lens` | Feature | Voice | Ready | `lens/` |
+| 1 | `mega-after-ability` | Fix | Engine | In progress | `infer/evidence/reveal.ts`, `infer/update.ts` |
+| 1 | `closed-sheets-mode` | Feature | CLI and tools | In progress | `tools/replay/parse.ts` (one line), `tools/cli` |
+| 1 | `charge-and-fire` | Fix | Replay parsing | In progress | `tools/replay/parse.ts` (`-prepare`), `state/reducer.ts` |
+| 1 | `evidence-contradictions` | Investigation | Engine | Next, after `mega-after-ability` | `infer/` |
+| 1 | `reading-test-lens` | Feature | Voice | In progress | `lens/` |
 | 2 | `revival-blessing` | Fix | Replay parsing | Waits for wave 1 | `tools/replay/parse.ts` (`-heal`), `state/reducer.ts` |
 | 2 | `copied-ability` | Fix | Replay parsing | Waits for wave 1 | `tools/replay/parse.ts` (abilities) |
 | 2 | `sure-knockout-mark` | Fix | CLI and tools | Waits for wave 1 | `tools/cli/ranges.ts` |
