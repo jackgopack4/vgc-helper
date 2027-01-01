@@ -50,6 +50,7 @@ describe('bughunt range conflicts', () => {
     const figures = `${sure} | engine: 60% avg, KO 0%`;
     expect(rangeConflicts([figures], [{name: 'B', pct: 60, ko: 0}], [])).toHaveLength(1);
     expect(rangeConflicts([`${figures} (range is before other effects)`], [{name: 'B', pct: 60, ko: 0}], [])).toEqual([]);
+    expect(rangeConflicts([`${figures} (range is before other effects: Focus Sash)`], [{name: 'B', pct: 60, ko: 0}], [])).toEqual([]);
   });
 });
 
