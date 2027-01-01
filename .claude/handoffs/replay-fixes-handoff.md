@@ -19,7 +19,7 @@ Steps 2 to 4 were committed before step 1, while the step 1 question was open. T
 
 1. **"Balanced" instead of "spread"** (agreed with the planner). `k` times, take the play whose two actions have the most of their own chance still uncovered (each counted up to 1/k), then take 1/k off both; a tie goes to the likelier play; each pick weighs 1/k. No constant is tuned, and both slots are treated alike. Spread failed the stop rule on the holdout and did worse than the old rule there, and its second slot matched the full list worse than the old rule did. The rule is used at every cap, the first answer included.
 2. **The rule was found by comparing on the same replays it is reported on.** The 20 bug hunt replays are the check that it was not fitted to the saved ones.
-3. **"An action at 1/k or more is always kept" has one exception.** It holds when every action of one slot can be taken with every action of the other. Both slots switching to the same Pokémon cannot, and a made-up list then loses a switch (pinned in `turn/opponent.test.ts`). No violation in 23,040 real lists (both levels, `cli` and `device`, k 1, 2, 3, 4, 6, 8, 12, 16). The planner was told; the rule was left as measured.
+3. **"An action at 1/k or more is always kept" has one exception**, accepted by the planner: see Known limits.
 4. **Step 4 is in the CLI only.** The frozen `reference-advise.ts` holds its own `partsOf`, so `turn/job.ts` still gives a part the KO chance of the whole turn, and the JSON and the Lens show it. The pivot wording is also CLI only; `actionLabel` is unchanged.
 5. **A printed part ("Name: Move") without "(Mega)" now means no Mega** in `what if`. A typed part without a colon still matches either.
 6. Step 2 added an `outOfOrder` field to the `MoveUsed` event for Round. After You and Quash also change the order and are not handled.
@@ -117,6 +117,10 @@ Existing tests changed, each for intended behaviour:
 - `turn/opponent.test.ts`: the weighed list is no longer the head of the full list.
 - `tools/cli/test/display.test.ts`: `--level worst` compares with the full list of the worst level.
 - `tools/cli/test/reasons.test.ts`: `analyze` takes the turn options.
+
+## Known limits
+
+- **An action at 1/k or more can be missed** because both slots cannot switch to the same Pokémon, so that pair is not in the list. It holds wherever every pair exists. **0 violations in 23,040 real lists** (every decision state of the saved replays, both levels, `cli` and `device`, k 1, 2, 3, 4, 6, 8, 12, 16; a one-off sweep that is not in the suite). `turn/opponent.test.ts` pins a made-up list that shows it; the suite's real lists are those of one scenario, at both levels.
 
 ## Not verified
 

@@ -197,7 +197,9 @@ describe('the plays the search weighs (topOf)', () => {
   });
 
   it('can miss one when two actions cannot be taken together (both switching to one Pokémon)', () => {
-    // Every pair but s2|s2 exists, as in the policy. The switch of slot 0 has 22% and is not kept at k 6.
+    // Both slots cannot switch to the same Pokémon, so the policy's list has no s2|s2. The switch of slot 0 can then only be
+    // weighed beside an action whose own chance is already covered, and here it loses every pick: 22% at k 6, not kept.
+    // Accepted as a known limit of the rule.
     const full = listOf([['m1|m0', 2342], ['m2|m0', 2267], ['s2|m0', 2170], ['m1|s2', 1635], ['m2|s2', 1582], ['m0|m0', 3], ['m0|s2', 2]]);
     expect(lost(full, 6)).toEqual(['s2']);
   });
