@@ -4,10 +4,11 @@ import {compareOrder, movePriority} from '../calc/speed';
 import {lookupMove, lookupSpecies} from '../dex';
 import {oppAttacker} from '../infer/calcmon';
 import {speedOf} from '../infer/evidence/speed';
-import {abilityProbs, candidatesOf, itemProbs, outspeedProb, type DamageSummary, type MonRef} from '../infer/query';
+import {candidatesOf, itemProbs, outspeedProb, type DamageSummary, type MonRef} from '../infer/query';
 import {currentForme, heldItem, toMyCalcMon} from '../state/select';
 import type {BattleState} from '../state/types';
 import type {SideId} from '../types';
+import {oppAbilities} from './oppability';
 import type {TurnConfig} from './types';
 
 /** P(a Protect-family move works) after `streak` working uses in a row: 1, 1/3, 1/9, ... */
@@ -50,7 +51,7 @@ export function onPsychicTerrain(state: BattleState, ref: MonRef): boolean {
 }
 
 /** P(the Pokémon touches the ground). Opponents: the mixture over their candidates. */
-export function isGrounded(state: BattleState, ref: MonRef): number {
+export function isGrounded(state: BattleState, ref: MonRef, share = 0): number {
   const mon = state.sides[ref.side].team[ref.idx];
   if (!mon || state.field.gravity) return 1; // Gravity grounds everything (M7b A12)
   const types = (lookupSpecies(currentForme(mon)) as {types?: string[]} | undefined)?.types ?? [];
@@ -59,7 +60,7 @@ export function isGrounded(state: BattleState, ref: MonRef): number {
     const item = heldItem(mon);
     return mon.set?.ability === 'Levitate' || item === 'Air Balloon' ? 0 : 1;
   }
-  const lev = abilityProbs(state, ref.idx)['Levitate'] ?? 0;
+  const lev = oppAbilities(state, ref.idx, share)['Levitate'] ?? 0;
   const bal = mon.revealed.itemConsumed ? 0 : itemProbs(state, ref.idx)['Air Balloon'] ?? 0;
   return Math.max(0, 1 - Math.min(1, lev + bal));
 }
@@ -68,14 +69,14 @@ export function isGrounded(state: BattleState, ref: MonRef): number {
  * P(an opponent move has priority above 0 once its holder's ability counts): Prankster on a status move,
  * Gale Wings on a Flying move at full HP. A move with natural priority is 1 and a negative one is 0.
  */
-export function oppPositivePriorityProb(state: BattleState, oppIdx: number, move: string, field?: FieldState): number {
+export function oppPositivePriorityProb(state: BattleState, oppIdx: number, move: string, field?: FieldState, share = 1): number {
   const mon = state.sides.opp.team[oppIdx];
   if (!mon) return 0;
   const nat = movePriority({species: mon.species}, move, field);
   if (nat !== 0) return nat > 0 ? 1 : 0;
   const m = lookupMove(move) as {category?: string; basePower?: number; type?: string} | undefined;
   if (!m) return 0;
-  const ap = abilityProbs(state, oppIdx);
+  const ap = oppAbilities(state, oppIdx, share);
   const status = m.category === 'Status' || (!m.category && !m.basePower);
   if (status) return ap['Prankster'] ?? 0;
   if (m.type === 'Flying' && mon.hpPct >= 100) return ap['Gale Wings'] ?? 0;

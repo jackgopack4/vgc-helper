@@ -1,8 +1,9 @@
-import {abilityProbs, expectedDamage, moveProbs, outspeedProb} from '../infer/query';
+import {expectedDamage, moveProbs, outspeedProb} from '../infer/query';
 import {currentForme} from '../state/select';
 import type {BattleState, MonState, Slot} from '../state/types';
 import {FLINCH_IMMUNE, STALL_MOVES, moveId, targetClass} from './movedata';
 import type {OppActionInfo} from './opponent';
+import {oppAbilities} from './oppability';
 import {onPsychicTerrain, protectSuccess} from './order';
 import {resolvePair, type PairOutcome, type ResolveCtx} from './resolve';
 import {valueOf} from './value';
@@ -152,7 +153,7 @@ const fakeOutBlocked: RiskRule = ({rc, my, oppActives, attackValue}) => {
     if (a.kind !== 'move' || moveId(a.move) !== 'fakeout' || a.target.kind !== 'foe') continue;
     const o = oppActives.find(x => x.slot === (a.target as {slot: Slot}).slot);
     if (!o) continue;
-    const ap = abilityProbs(state, o.idx);
+    const ap = oppAbilities(state, o.idx, 1);
     let p = 0;
     for (const n of FLINCH_IMMUNE) p += ap[n] ?? 0;
     if (p >= 0.15) notes.push({code: 'FakeOutBlocked', text: `Fake Out blocked by Inner Focus (${plain(state, 'opp', o.idx)} ${pct(Math.min(1, p))}%)`, evLoss: p * (attackValue(slot) + 10)});

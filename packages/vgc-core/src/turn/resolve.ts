@@ -1,10 +1,8 @@
 import type {FieldState, Hazards} from '../calc/types';
 import {lookupItem, lookupMove, lookupSpecies} from '../dex';
-import {abilityProbs, itemProbs, moveProbs, type Boost, type DamageSummary} from '../infer/query';
+import {itemProbs, moveProbs, type Boost, type DamageSummary} from '../infer/query';
 import {isChoiceItem, moveCategory, typeEffectiveness} from '../infer/rules';
 import {movePriority} from '../calc/speed';
-import {candidatesOf} from '../infer/query';
-import {megaPossible} from '../infer/calcmon';
 import {currentForme, heldItem, isMegaForme, toMyCalcMon} from '../state/select';
 import type {BattleState, Slot} from '../state/types';
 import type {SideId} from '../types';
@@ -15,6 +13,7 @@ import {
 } from './movedata';
 import type {OppActionInfo} from './opponent';
 import {beforeProb, berryTail, sameSideBeforeProb, hitInterval, isGrounded, onPsychicTerrain, oppPositivePriorityProb, protectSuccess, sumUniformTail, thresholdHit, type OrderCtx} from './order';
+import {oppAbilitySplit, oppMegaShare, type AbilityDist} from './oppability';
 import {speedGain, tailwindSwapGain} from './speedcontrol';
 import {
   BREAKABLE_READ, COMPOUND_EYES, COMPOUND_EYES_ACC, CONTACT_STATUS, DARK_AURA, FAIRY_AURA, FRIEND_GUARD, LONG_REACH, MAGIC_BOUNCE, GUTS, MOLD_BREAKER, DAMP, INFILTRATOR, MOXIE, OWN_TEMPO,
@@ -126,6 +125,23 @@ const STATUS_IMMUNE: Record<string, string[]> = {
 export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [OppActionInfo, OppActionInfo]): PairOutcome {
   const {state, table, order} = ctx;
 
+  // ---- opposing abilities ----
+  /** The opposing Pokémon that use a move this turn: they may Mega Evolve first. */
+  const oppActing = SLOTS.flatMap(s => {
+    const i = state.sides.opp.actives[s];
+    return opp[s].action.kind === 'move' && i !== null && i !== undefined && !isCommanding(state, 'opp', s) ? [i] : [];
+  });
+  const megaShare = oppMegaShare(state, oppActing);
+  /** 0 for a mon that only stands or switches in (`oppability.ts`). */
+  const shareOf = (idx: number): number => (oppActing.includes(idx) ? megaShare : 0);
+  const splitMemo = new Map<number, ReturnType<typeof oppAbilitySplit>>();
+  const oppSplit = (idx: number): ReturnType<typeof oppAbilitySplit> => {
+    let s = splitMemo.get(idx);
+    if (!s) { s = oppAbilitySplit(state, idx, shareOf(idx)); splitMemo.set(idx, s); }
+    return s;
+  };
+  const oppAbil = (idx: number): AbilityDist => oppSplit(idx).all;
+
   // ---- actors ----
   const mk = (side: SideId, slot: Slot, idx: number): Actor => ({side, slot, idx, kind: 'pass', prio: 0, pPos: 0});
   const myAct = (slot: Slot): Actor => {
@@ -159,7 +175,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     const mon = a.side === 'me' ? state.sides.me.team[a.idx] : state.sides.opp.team[a.idx];
     const calc = a.side === 'me' ? toMyCalcMon(mon) : {species};
     const prio = movePriority(calc, a.move!, undefined);
-    const pPos = a.side === 'me' || prio !== 0 ? (prio > 0 ? 1 : 0) : oppPositivePriorityProb(state, a.idx, a.move!, undefined);
+    const pPos = a.side === 'me' || prio !== 0 ? (prio > 0 ? 1 : 0) : oppPositivePriorityProb(state, a.idx, a.move!, undefined, shareOf(a.idx));
     return {...a, id, kind, prio, pPos};
   }
   const actors: Record<SideId, [Actor, Actor]> = {me: [myAct(0), myAct(1)], opp: [oppAct(0), oppAct(1)]};
@@ -205,7 +221,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
   /** The most likely ability of a mon: mine from the calc set, the opponent's from the posterior. */
   const topAbility = (side: SideId, idx: number): string => {
     if (side === 'me') return toMyCalcMon(state.sides.me.team[idx], {}).ability ?? '';
-    const p = abilityProbs(state, idx);
+    const p = oppAbil(idx);
     let best = '', bp = 0;
     for (const [n, v] of Object.entries(p)) if (v > bp) { best = n; bp = v; }
     return best;
@@ -230,7 +246,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
       const mon = state.sides.me.team[idx];
       return names.has(toMyCalcMon(mon, mega ? {myForm: megaFormeOf(mon)} : {}).ability ?? '') ? 1 : 0;
     }
-    const p = abilityProbs(state, idx);
+    const p = oppAbil(idx);
     let t = 0;
     for (const n of names) t += p[n] ?? 0;
     return clamp01(t);
@@ -292,10 +308,10 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     const a = actors.opp[s];
     if (a.idx < 0 || a.kind === 'pass' || a.kind === 'switch') continue;
     const mon = state.sides.opp.team[a.idx];
-    if (mon.fainted || isMegaForme(currentForme(mon))) continue;
-    // An unrevealed Mega set Mega Evolves before moves: only the Mega candidates count.
-    const cands = candidatesOf(state, a.idx).filter(c => c.forme !== c.baseForme);
-    for (const [names, e] of SETTERS) if (cands.filter(c => names.has(c.ability ?? '')).reduce((x, c) => x + c.w, 0) >= 0.5) setField(e);
+    if (mon.fainted) continue;
+    // An unrevealed Mega set Mega Evolves before moves: only what the Mega brings counts here.
+    const brought = oppSplit(a.idx).mega;
+    for (const [names, e] of SETTERS) if ([...names].reduce((t, n) => t + (brought[n] ?? 0), 0) >= 0.5) setField(e);
   }
   for (const side of ['opp', 'me'] as SideId[]) {
     for (const s of SLOTS) {
@@ -310,9 +326,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     if (a.kind === 'pass') return false;
     if (a.kind === 'switch') return typeof a.switchTo === 'number' && abilityIs(a.side, a.switchTo, names) >= 0.5;
     if (a.idx < 0 || state.sides[a.side].team[a.idx].fainted) return false;
-    if (abilityIs(a.side, a.idx, names, a.mega) >= 0.5) return true;
-    if (a.side === 'me' || isMegaForme(currentForme(state.sides.opp.team[a.idx]))) return false;
-    return candidatesOf(state, a.idx).filter(c => c.forme !== c.baseForme && names.has(c.ability ?? '')).reduce((x, c) => x + c.w, 0) >= 0.5;
+    return abilityIs(a.side, a.idx, names, a.mega) >= 0.5;
   };
   const onField = [...actors.me, ...actors.opp];
   const fairyAura = onField.some(a => holds(a, FAIRY_AURA)), darkAura = onField.some(a => holds(a, DARK_AURA));
@@ -340,7 +354,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
       return Math.max(sashHolds, sturdyHolds);
     }
     const sash = (used ? 0 : itemProbs(state, idx)['Focus Sash'] ?? 0) * (1 - chip.item);
-    return clamp01(1 - (1 - sash) * (1 - (abilityProbs(state, idx)['Sturdy'] ?? 0) * (1 - ignored) * (1 - chip.any)));
+    return clamp01(1 - (1 - sash) * (1 - (oppAbil(idx)['Sturdy'] ?? 0) * (1 - ignored) * (1 - chip.any)));
   };
   // ---- entry hazards (M7c C8) ----
   const sideHz = (side: SideId): Hazards | undefined => state.field.sides[side].hazards;
@@ -525,7 +539,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
   const outOfReach = (X: Actor, tSide: SideId, tSlot: Slot): number => {
     const T = actors[tSide][tSlot];
     if (T === X || T.idx < 0 || T.kind !== 'attack' || !T.id || !SEMI_INVULNERABLE[T.id] || !X.id) return 0;
-    const sa = statusActs(state, T.side, T.idx, T.move);
+    const sa = statusActs(state, T.side, T.idx, T.move, shareOf(T.idx));
     const moves = (1 - (forcedP.get(T) ?? 0)) * (1 - flinch[T.side][T.slot]) * sa.pass * (1 - sa.selfHit) * sa.par;
     const held = striking(T) ? 1 - before(T, X) : chargesNow(T) ? before(T, X) * moves : 0;
     if (held <= 0 || SEMI_INVULNERABLE[T.id].includes(X.id)) return 0;
@@ -570,7 +584,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     // A two-turn move deals nothing on its charge turn; the strike turn lands as usual (M7c C10). Champions has no Power Herb (`lookupItem` finds none).
     if (chargesNow(X)) return NO_LAND;
     if (!ally) l *= 1 - outOfReach(X, tSide, tSlot);
-    if (!ally && X.pPos > 0 && /psychic/i.test(fieldNow.terrain ?? '') && o.idx !== 'unknown') l *= 1 - X.pPos * isGrounded(state, {side: tSide, idx: o.idx});
+    if (!ally && X.pPos > 0 && /psychic/i.test(fieldNow.terrain ?? '') && o.idx !== 'unknown') l *= 1 - X.pPos * isGrounded(state, {side: tSide, idx: o.idx}, tSide === 'opp' ? shareOf(o.idx) : 0);
     const bypass = contact(X) ? abilityIs(X.side, X.idx, BYPASS_PROTECT, X.mega) : 0;
     let open = 1, through = 1;
     const block = (b: number) => { open *= 1 - b; through *= 1 - b * (1 - bypass); };
@@ -580,7 +594,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     const notStopped = (g: Actor): number => {
       if (g.idx < 0) return 1 - (forcedP.get(g) ?? 0);
       if (lastMover(g)) return 0;
-      const sa = statusActs(state, g.side, g.idx, g.move);
+      const sa = statusActs(state, g.side, g.idx, g.move, shareOf(g.idx));
       return (1 - (forcedP.get(g) ?? 0)) * (1 - flinch[g.side][g.slot]) * sa.pass * (1 - sa.selfHit) * sa.par;
     };
     if (target.kind === 'protect' && target.idx >= 0 && !BREAKS_PROTECT.has(id)) block(protectSuccess(state.sides[tSide].team[target.idx].protectStreak) * notStopped(target));
@@ -738,7 +752,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
   const actors4 = [...actors.me, ...actors.opp];
   // Sleep, freeze, paralysis and confusion (M7b A4). Order in the game: sleep and freeze, flinch, confusion, paralysis.
   const stat = new Map<Actor, StatusActs>();
-  for (const a of actors4) if (a.kind !== 'switch' && a.kind !== 'pass' && a.idx >= 0 && !state.sides[a.side].team[a.idx].fainted) stat.set(a, statusActs(state, a.side, a.idx, a.move));
+  for (const a of actors4) if (a.kind !== 'switch' && a.kind !== 'pass' && a.idx >= 0 && !state.sides[a.side].team[a.idx].fainted) stat.set(a, statusActs(state, a.side, a.idx, a.move, shareOf(a.idx)));
   /** P(the mon gets to try its move): not asleep or frozen, not flinched, not KO'd first, not forced out. */
   const actsGiven = (A: Actor, tryP: number): number => {
     const s = stat.get(A);
@@ -874,9 +888,9 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
       const a = actors[holder][s];
       if (a.kind === 'switch' && typeof a.switchTo === 'number' && abilityIs(holder, a.switchTo, INTIMIDATE) >= 0.5) intimidates[other(holder)]++;
       else if (holder === 'me' && a.mega && a.kind !== 'switch' && abilityIs('me', a.idx, INTIMIDATE, true) >= 0.5) intimidates.opp++;
-      else if (holder === 'opp' && a.idx >= 0 && a.kind !== 'pass' && a.kind !== 'switch' && !isMegaForme(currentForme(state.sides.opp.team[a.idx]))) {
-        // P(Mega this turn with Intimidate): the candidate mass that can still Mega Evolve and would hold Intimidate (M5 `megaPossible`).
-        const mass = candidatesOf(state, a.idx).filter(c => c.forme !== c.baseForme && c.ability === 'Intimidate' && megaPossible(state, a.idx, c)).reduce((x, c) => x + c.w, 0);
+      else if (holder === 'opp' && a.idx >= 0 && a.kind !== 'pass' && a.kind !== 'switch') {
+        // P(Mega this turn with Intimidate).
+        const mass = oppSplit(a.idx).mega['Intimidate'] ?? 0;
         if (mass > 1e-9) megaIntimidate.me.push(clamp01(mass));
       }
     }
@@ -936,7 +950,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     const dm = state.sides[side].team[D.idx], tm = state.sides[side].team[T.switchTo];
     if (dm.fainted || tm.fainted || currentForme(dm) !== 'Dondozo' || !currentForme(tm).startsWith('Tatsugiri') || isMegaForme(currentForme(tm))) return false;
     if (isCommanding(state, side, partner(slot))) return false;
-    return side === 'me' ? !!tm.set && toMyCalcMon(tm).ability === 'Commander' : tm.revealed.ability === 'Commander' || (abilityProbs(state, T.switchTo).Commander ?? 0) >= 0.5;
+    return side === 'me' ? !!tm.set && toMyCalcMon(tm).ability === 'Commander' : tm.revealed.ability === 'Commander' || (oppAbil(T.switchTo).Commander ?? 0) >= 0.5;
   };
   for (const side of ['me', 'opp'] as const) for (const slot of SLOTS) {
     if (commandedNow(side, slot)) for (const k of ['atk', 'def', 'spa', 'spd', 'spe'] as const) addStage(side, slot, k, 2);
@@ -995,7 +1009,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
       mix.set(String(k), (mix.get(String(k)) ?? 0) + w);
     };
     if (X.side === 'me') add(toMyCalcMon(state.sides.me.team[X.idx], X.mega ? {myForm: megaFormeOf(state.sides.me.team[X.idx])} : {}).ability ?? '', 1);
-    else for (const [ab, w] of Object.entries(abilityProbs(state, X.idx))) add(ab, w);
+    else for (const [ab, w] of Object.entries(oppAbil(X.idx))) add(ab, w);
     const parts: {w: number; d: DamageSummary}[] = [];
     for (const [k, w] of mix) {
       const stage = Number(k) + cmdOff;
@@ -1527,7 +1541,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
         const mb = abilityVs(A, h.tSide, o.idx, MAGIC_BOUNCE);
         const w = a * h.share * coreOf(h);
         const abilityMix = (side: SideId, idx: number): [string, number][] => {
-          const abs: [string, number][] = side === 'me' ? [[toMyCalcMon(state.sides.me.team[idx]).ability ?? '', 1]] : Object.entries(abilityProbs(state, idx));
+          const abs: [string, number][] = side === 'me' ? [[toMyCalcMon(state.sides.me.team[idx]).ability ?? '', 1]] : Object.entries(oppAbil(idx));
           const tot = abs.reduce((t, [, x]) => t + x, 0) || 1;
           return abs.map(([ab, x]) => [ab, x / tot]);
         };
@@ -1553,7 +1567,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
         if (x.e.web <= 0) continue;
         const o = occ(side, ts, rep);
         const abs: [string, number][] = !o || o.idx === 'unknown' ? [['', 1]]
-          : side === 'me' ? [[toMyCalcMon(state.sides.me.team[o.idx]).ability ?? '', 1]] : Object.entries(abilityProbs(state, o.idx));
+          : side === 'me' ? [[toMyCalcMon(state.sides.me.team[o.idx]).ability ?? '', 1]] : Object.entries(oppAbil(o.idx));
         const tot = abs.reduce((t, [, w]) => t + w, 0) || 1;
         for (const [ab, w] of abs) {
           for (const [k, v] of Object.entries(dropStages(ab, {spe: -1})) as [StageStat, number][]) addStage(side, ts, k, v * x.w * x.e.web * w / tot);
@@ -1757,7 +1771,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
         dropP[h.tSide][h.tSlot] = Math.max(dropP[h.tSide][h.tSlot], p);
         const abs: [string, number][] = h.tSide === 'me'
           ? [[toMyCalcMon(state.sides.me.team[o.idx]).ability ?? '', 1]]
-          : Object.entries(abilityProbs(state, o.idx));
+          : Object.entries(oppAbil(o.idx));
         const tot = abs.reduce((t, [, w]) => t + w, 0) || 1;
         for (const [ab, w] of abs) {
           const net = dropStages(ab, want);

@@ -1,5 +1,6 @@
 import {confusionRolls} from '../calc/confusion';
-import {abilityProbs, candidatesOf} from '../infer/query';
+import {candidatesOf} from '../infer/query';
+import {oppAbilities} from './oppability';
 import {oppAttacker} from '../infer/calcmon';
 import {toMyCalcMon} from '../state/select';
 import type {BattleState} from '../state/types';
@@ -56,25 +57,24 @@ export interface StatusActs {
 }
 
 /** Early Bird share: 1 for my mon with the ability, the inferred share for an opponent. */
-function earlyBird(state: BattleState, side: SideId, idx: number): number {
+function earlyBird(state: BattleState, side: SideId, idx: number, share: number): number {
   const m = state.sides[side].team[idx];
   if (side === 'me') return toMyCalcMon(m).ability === 'Early Bird' ? 1 : 0;
-  if (m.revealed.ability) return m.revealed.ability === 'Early Bird' ? 1 : 0;
-  return Math.min(1, abilityProbs(state, idx)['Early Bird'] ?? 0);
+  return Math.min(1, oppAbilities(state, idx, share)['Early Bird'] ?? 0);
 }
 
 /**
  * What the mon's status and volatiles do to its attempt to move this turn. `move` lets Sleep Talk and Snore work asleep, and
  * a move that thaws the user (`DEFROST_MOVES`) work frozen.
  */
-export function statusActs(state: BattleState, side: SideId, idx: number, move?: string): StatusActs {
+export function statusActs(state: BattleState, side: SideId, idx: number, move?: string, share = 1): StatusActs {
   const m = state.sides[side].team[idx];
   const v = m.volatiles ?? {};
   let pass = 1;
   const id = move ? moveId(move) : '';
   if (m.status === 'slp' && !ASLEEP_OK.has(id)) {
     const k = Math.min(2, v.sleepTurns ?? 0);
-    const eb = earlyBird(state, side, idx);
+    const eb = earlyBird(state, side, idx, share);
     pass = (1 - eb) * SLEEP_WAKE[k] + eb * SLEEP_WAKE_EARLY_BIRD[k];
   } else if (m.status === 'frz') {
     pass = DEFROST_MOVES.has(id) ? 1 : FREEZE_THAW[Math.min(2, v.freezeTurns ?? 0)];

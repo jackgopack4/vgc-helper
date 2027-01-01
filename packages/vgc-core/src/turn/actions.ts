@@ -1,5 +1,5 @@
 import {lookupItem, lookupMove, lookupSpecies} from '../dex';
-import {abilityProbs} from '../infer/query';
+import {oppAbilities} from './oppability';
 import {isChoiceItem, moveCategory} from '../infer/rules';
 import {currentForme, heldItem, isMegaForme, megaUsed, toMyCalcMon} from '../state/select';
 import type {BattleState, MonState, Slot} from '../state/types';
@@ -56,7 +56,7 @@ function hasShadowTag(state: BattleState, holder: SideId): boolean {
     const m = i === null || i === undefined ? undefined : side.team[i];
     if (!m || m.fainted || !isMegaForme(currentForme(m))) return false;
     if (holder === 'me') return !!m.set && toMyCalcMon(m).ability === 'Shadow Tag';
-    return m.revealed.ability === 'Shadow Tag' || (i !== null && i !== undefined && SHADOW_TAG_SPECIES.has(currentForme(m)) && (abilityProbs(state, i)['Shadow Tag'] ?? 0) >= 0.5);
+    return m.revealed.ability === 'Shadow Tag' || (i !== null && i !== undefined && SHADOW_TAG_SPECIES.has(currentForme(m)) && (oppAbilities(state, i)['Shadow Tag'] ?? 0) >= 0.5);
   });
 }
 const SHADOW_TAG_SPECIES = new Set(['Gengar-Mega']);
@@ -83,7 +83,7 @@ export function isCommanding(state: BattleState, side: SideId, slot: Slot): bool
   const p = j === null || j === undefined ? undefined : s.team[j];
   if (!m || !p || m.fainted || p.fainted || !currentForme(m).startsWith('Tatsugiri') || isMegaForme(currentForme(m)) || currentForme(p) !== 'Dondozo') return false;
   if (side === 'me') return !!m.set && toMyCalcMon(m).ability === 'Commander';
-  return m.revealed.ability === 'Commander' || (i !== null && i !== undefined && (abilityProbs(state, i).Commander ?? 0) >= 0.5);
+  return m.revealed.ability === 'Commander' || (i !== null && i !== undefined && (oppAbilities(state, i).Commander ?? 0) >= 0.5);
 }
 
 /** Legal actions of my active in `slot`. Unknown moves are skipped with an UnknownEntity warning. */

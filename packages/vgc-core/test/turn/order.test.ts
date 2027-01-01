@@ -32,9 +32,12 @@ describe('order helpers (M7 step 5)', () => {
   it('grounded: Flying types are not, a Ground type is', () => {
     const s = scenario({opp: OPP});
     expect(isGrounded(s, {side: 'me', idx: 1})).toBe(0);
-    const g = isGrounded(s, {side: 'opp', idx: 0});
-    expect(g).toBeGreaterThan(0);
-    expect(g).toBeCloseTo(1 - (abilityProbs(s, 0)['Levitate'] ?? 0) - (itemProbs(s, 0)['Air Balloon'] ?? 0), 9);
+    // Closed sheets: Levitate is Garchomp's Mega ability, so it counts only for a Garchomp that moves (Mega Evolves) this turn.
+    const balloon = itemProbs(s, 0)['Air Balloon'] ?? 0;
+    expect(isGrounded(s, {side: 'opp', idx: 0})).toBeCloseTo(1 - balloon, 9);
+    const g = isGrounded(s, {side: 'opp', idx: 0}, 1);
+    expect(g).toBeLessThan(1);
+    expect(g).toBeCloseTo(1 - (abilityProbs(s, 0)['Levitate'] ?? 0) - balloon, 9);
     expect(isGrounded(s, {side: 'me', idx: 2})).toBe(1);
   });
 

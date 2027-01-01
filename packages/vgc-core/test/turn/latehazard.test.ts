@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest';
 import {resolvePair} from '../../src/turn/resolve';
-import {ctxOf, joint, mkSet, oppMove, oppPass, pass, scenario, FOE0, SIDE} from './helpers';
+import {ctxOf, joint, mkSet, oppMove, oppPass, pass, scenario, FOE0, FOE1, SIDE} from './helpers';
 import type {Action, TargetRef} from '../../src';
 
 /**
@@ -15,7 +15,8 @@ const then = (slot: 0 | 1, move: string, target: TargetRef, to: number): Action 
 
 describe('hazards laid earlier this turn hurt a mid-turn replacement (M7c C11)', () => {
   const s = scenario({me: [SNEAS, KING, ZARD, CHOMP], opp: ['Garchomp', 'Rillaboom', 'Incineroar', 'Gholdengo']});
-  const pivotKing = joint(pass(0), then(1, 'U-turn', FOE0, 2));
+  // Rillaboom takes the U-turn: a Garchomp that moves has Mega Evolved out of Rough Skin, one that passes has not.
+  const pivotKing = joint(pass(0), then(1, 'U-turn', FOE1, 2));
   it('cov:stealth-rock a foe that sets Stealth Rock before my slower pivot leaves hits the replacement on arrival', () => {
     const rocks = resolvePair(ctxOf(s), pivotKing, [oppMove(s, 0, 'Stealth Rock', SIDE), oppPass(1)]);
     const none = resolvePair(ctxOf(s), pivotKing, [oppPass(0), oppPass(1)]);
