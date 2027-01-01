@@ -75,7 +75,7 @@ advise
 npm run -s cli -- --battle <name> --replay <id from fixtures/replays, or a log file> --side p1 </dev/null
 ```
 
-Then run with only `--battle <name>`: `advise`, `why`, `what if ...`, `next`, `goto 4`, `undo`. `next` shows what the player did, its rank, the opponent's play, then the new board and advice. Typed events turn it into a what-if and stop `next`: copy the battle first, or `undo`.
+Then run with only `--battle <name>`: `advise`, `why`, `what if ...`, `next`, `goto 4`, `undo`. Add `--sheets closed` to hide the opponent's sheet, as on the in-game ladder; the battle keeps the mode. `next` shows what the player did, its rank, the opponent's play, then the new board and advice. Typed events turn it into a what-if and stop `next`: copy the battle first, or `undo`.
 
 ## Team sheets
 

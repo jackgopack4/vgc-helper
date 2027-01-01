@@ -110,7 +110,10 @@ export function createSession(flags: CliOptions, config: SessionConfig = {}): Se
   // A path is saved whole, so that a run from another folder finds the log.
   const asked = config.replay && !/^[A-Za-z0-9-]+$/.test(config.replay.ref) ? {...config.replay, ref: findLog(config.replay.ref) ?? config.replay.ref} : config.replay;
   const replayRef: ReplayRef | undefined = asked ?? loaded.file?.replay;
-  if (replayRef) replay = openReplay(replayRef);
+  if (replayRef) {
+    replay = openReplay(replayRef);
+    notices.push(`opponent sheets: ${replayRef.sheets ?? 'open'}`);
+  }
   if (loaded.file) {
     saved = loaded.file.options;
     opts = {...saved, json: flags.json, cold: flags.cold};
