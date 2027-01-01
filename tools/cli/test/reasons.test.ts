@@ -85,6 +85,17 @@ describe('advise, why and what if', () => {
     expect(rangeLines(state, mine as never, theirs)).toHaveLength(0);
   });
 
+  it('why shows no damage into Protect, or from a spread move into Wide Guard', () => {
+    const state = session().state!;
+    const hit = (move: string, kind: 'foe' | 'spreadFoes', guard?: string) => rangeLines(state, {key: '', actions: [
+      {kind: 'pass', slot: 0}, guard ? {kind: 'move', slot: 1, move: guard, target: {kind: 'self'}} : {kind: 'pass', slot: 1},
+    ]} as never, [{kind: 'move', slot: 0, idx: 0, move, target: kind === 'foe' ? {kind, slot: 1} : {kind}}, {kind: 'pass', slot: 1}] as never);
+    expect(hit('Dragon Claw', 'foe')).toHaveLength(1);
+    expect(hit('Dragon Claw', 'foe', 'Protect')).toHaveLength(0);
+    expect(hit('Rock Slide', 'spreadFoes')).toHaveLength(2);
+    expect(hit('Rock Slide', 'spreadFoes', 'Wide Guard')).toHaveLength(0);
+  });
+
   it('what if on the top choice gives rank 1 and the same value', () => {
     const s = session();
     const top = JSON.parse(session({...OPTS, json: true}).handle('advise')[0]).advise.top[0];

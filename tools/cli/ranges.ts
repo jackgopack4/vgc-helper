@@ -13,6 +13,7 @@ import {ITEM_FX} from '../../packages/vgc-core/src/turn/itemfx';
 import type {Action, OppAction} from '../../packages/vgc-core/src/turn/types';
 
 const GUARDS = new Set(['Armor Tail', 'Queenly Majesty', 'Dazzling']);
+const PROTECTS = new Set(['protect', 'detect', 'spikyshield', 'kingsshield', 'banefulbunker', 'silktrap', 'burningbulwark']);
 type Side = 'me' | 'opp';
 type Act = Action | OppAction;
 const other = (s: Side): Side => (s === 'me' ? 'opp' : 'me');
@@ -45,6 +46,10 @@ export function rangeLines(s: BattleState, mine: JointAction, theirs: readonly O
         if (a.kind !== 'move') continue;
         const t = a.target;
         if (!((t.kind === 'foe' && t.slot === slot) || t.kind === 'spreadFoes' || t.kind === 'spreadAll')) continue;
+        // A Protect stops the hit, and Wide Guard on either Pokémon stops a spread move.
+        const guard = acts[side][slot];
+        if (guard.kind === 'move' && PROTECTS.has(moveId(guard.move))) continue;
+        if ((t.kind === 'spreadFoes' || t.kind === 'spreadAll') && acts[side].some(x => x.kind === 'move' && moveId(x.move) === 'wideguard')) continue;
         // Armor Tail and the abilities like it stop priority moves aimed at either Pokémon on their side.
         if ((gen.moves.get(moveId(a.move) as never)?.priority ?? 0) > 0 && ([0, 1] as const).some(x => {
           const i = indexAt(s, side, x, acts[side]);
