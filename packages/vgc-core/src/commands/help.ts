@@ -30,6 +30,14 @@ export const HELP_TOPICS: Readonly<Record<string, readonly string[]>> = {
     'team <name>    team save <name>   load or save your team',
     'Start the CLI with --battle <name> to keep the battle. --from <name> copies one, --list shows them.',
   ],
+  set: [
+    'set turn 4                     set tailwind opp 2              set trick room 3      (turns left; off ends it)',
+    'set weather sun 4              set terrain electric 3          set reflect me 2',
+    'set my A hp 60 (or 80/135)     set A atk +2                    set A burned | cured',
+    'set A item none | <item>       set A fresh (just in)           set A settled (has been out a turn)',
+    'set field A, B vs C, D         yours first; no entry effects happen',
+    'An edit tells the engine nothing about the opponent\'s sets. What you saw them do or hold, say with the normal commands.',
+  ],
   field: [
     'weather sun|rain|sand|snow|none          terrain electric|grassy|misty|psychic|none',
     'trickroom on|off    gravity on|off    magic room on|off    wonder room on|off',
@@ -39,7 +47,7 @@ export const HELP_TOPICS: Readonly<Record<string, readonly string[]>> = {
   ],
 };
 
-const OVERVIEW: readonly string[] = ['Topics: help setup, help turn, help status, help field, help battle', ...HELP_TOPICS.turn];
+const OVERVIEW: readonly string[] = ['Topics: help setup, help turn, help status, help field, help set, help battle', ...HELP_TOPICS.turn];
 
 export function helpText(topic?: string): string[] {
   if (!topic) return [...OVERVIEW];

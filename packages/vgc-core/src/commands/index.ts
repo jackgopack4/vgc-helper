@@ -3,3 +3,4 @@ export {resolveName, editDistance, legalSpeciesNames, type NameKind, type NameRe
 export {impliedEvents, knownAbility, STATUS_WORDS, type Implied} from './effects';
 export {helpText, HELP_TOPICS} from './help';
 export {splitLine} from './split';
+export type {Edit, Room, SideCondition} from './edit';

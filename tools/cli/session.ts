@@ -9,8 +9,9 @@ import {
 } from '../../packages/vgc-core/src';
 import {resolveTurnConfig} from '../../packages/vgc-core/src/turn/config';
 import {board, describeState} from './board';
+import {applyEdit} from './position';
 import {
-  FILE_VERSION, NAME_HELP, loadBattle, readTeam, saveBattle, validName, writeTeam, type Entry, type SavedOptions,
+  FILE_VERSION, NAME_HELP, loadBattle, readTeam, saveBattle, validName, writeTeam, type Entry, type Op, type SavedOptions,
 } from './store';
 
 export interface CliOptions extends SavedOptions {
@@ -104,6 +105,13 @@ export function createSession(flags: CliOptions, config: SessionConfig = {}): Se
   function fold(from: BattleState, events: Entry['events'], out: string[]): BattleState | undefined {
     let cur = from;
     for (const e of events) {
+      if (e.type === 'Edit') {
+        const r = applyEdit(cur, e.edit);
+        if (!r.ok) { out.push(`! ${r.error}`); return undefined; }
+        cur = r.state;
+        out.push(...r.notes);
+        continue;
+      }
       const o = observe(cur, e, tOpts);
       if (!o.ok) { out.push(`! ${o.error.message}`); return undefined; }
       cur = o.state;
@@ -137,6 +145,12 @@ export function createSession(flags: CliOptions, config: SessionConfig = {}): Se
     const done = (bad: boolean, events: Entry['events'] = [], next = state): Step => ({state: next as BattleState, events, out, failed: bad});
     if (parsed.echo) out.push(`> ${parsed.echo}`);
     for (const w of parsed.warnings) out.push(`! ${w.message}`);
+    if (parsed.command?.kind === 'set') {
+      if (!state) { out.push('! no battle yet: paste "team ..." first'); return done(true); }
+      const ops: Op[] = [{type: 'Edit', edit: parsed.command.edit}];
+      const edited = fold(state, ops, out);
+      return edited ? done(false, ops, edited) : done(true);
+    }
     if (parsed.command) { out.push(`! "${part}" cannot be used here`); return done(true); }
     if (parsed.noop) return done(false);
     if (!parsed.events.length || parsed.warnings.some(w => w.code === 'InvalidEvent')) return done(true);
@@ -278,7 +292,7 @@ export function createSession(flags: CliOptions, config: SessionConfig = {}): Se
       if (parts.length === 1) { json.echo = parsed.echo; json.warnings = parsed.warnings; }
       const c = parsed.command;
       let ok: boolean;
-      if (c) {
+      if (c && c.kind !== 'set') {
         if (c.kind === 'team' && parsed.echo) out.push(`> ${parsed.echo}`);
         for (const w of parsed.warnings) out.push(`! ${w.message}`);
         if (EDITS.has(c.kind) && parts.length > 1) { out.push(`! "${part}" must be on its own line`); ok = false; }

@@ -1,13 +1,15 @@
 /** Saved battles and teams: private files in `tools/cli/battles` and `tools/cli/teams`, which git ignores. */
 import {existsSync, mkdirSync, readFileSync, readdirSync, renameSync, statSync, writeFileSync} from 'node:fs';
 import {join} from 'node:path';
-import {validateEvent, type BattleEvent, type Level, type PokemonSet, type TurnProfile} from '../../packages/vgc-core/src';
+import {validateEvent, type BattleEvent, type Edit, type Level, type PokemonSet, type TurnProfile} from '../../packages/vgc-core/src';
 
 export const FILE_VERSION = 1;
 /** The options that change results. */
 export interface SavedOptions {profile: TurnProfile; level?: Level | 'worst'; view?: 'actual' | 'worst'; hpRounding?: 'floor' | 'unknown'}
-/** One typed line and the events it gave. */
-export interface Entry {text: string; events: BattleEvent[]}
+/** A change that a line makes: an event to fold, or a `set` edit of the board. */
+export type Op = BattleEvent | {type: 'Edit'; edit: Edit};
+/** One typed line and what it did. */
+export interface Entry {text: string; events: Op[]}
 export interface BattleFile {version: number; options: SavedOptions; team: PokemonSet[] | null; entries: Entry[]}
 
 export const validName = (name: string): boolean => /^[A-Za-z0-9-]{1,64}$/.test(name);
@@ -31,6 +33,10 @@ export function saveBattle(dir: string, name: string, file: BattleFile): void {
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
+const EDITS = new Set(['turn', 'side', 'room', 'weather', 'terrain', 'hp', 'boost', 'status', 'item', 'presence', 'field']);
+const isEdit = (e: unknown): boolean => isObject(e) && EDITS.has(e.what as string)
+  && (e.what !== 'field' || (Array.isArray(e.me) && Array.isArray(e.opp)));
+
 /** The battle, `undefined` when there is none, or why the file cannot be used. A file that cannot be used is never written over. */
 export function loadBattle(dir: string, name: string): {file?: BattleFile; error?: string} {
   const path = battlePath(dir, name);
@@ -46,7 +52,7 @@ export function loadBattle(dir: string, name: string): {file?: BattleFile; error
   if (data.version > FILE_VERSION) return bad(`it was saved by a newer version (${data.version})`);
   const {options, team, entries} = data as Record<string, unknown>;
   if (data.version !== FILE_VERSION || !isObject(options) || !(team === null || Array.isArray(team)) || !Array.isArray(entries)) return bad('the file is damaged');
-  const good = (e: unknown): boolean => isObject(e) && typeof e.text === 'string' && Array.isArray(e.events) && e.events.every(x => validateEvent(x).ok);
+  const good = (e: unknown): boolean => isObject(e) && typeof e.text === 'string' && Array.isArray(e.events) && e.events.every(x => (isObject(x) && x.type === 'Edit' ? isEdit(x.edit) : validateEvent(x).ok));
   if (!entries.every(good)) return bad('an entry is damaged');
   return {file: data as unknown as BattleFile};
 }

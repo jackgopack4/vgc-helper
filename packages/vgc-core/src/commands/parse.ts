@@ -3,6 +3,7 @@ import {normalizeTerrain, normalizeWeather} from '../calc/build';
 import {validateEvent} from '../events';
 import {apply} from '../state/reducer';
 import {impliedEvents, STATUS_WORDS} from './effects';
+import type {Edit, Room, SideCondition} from './edit';
 import {toId} from '../format';
 import {canonicalName} from '../dex';
 import {parsePaste} from '../parse';
@@ -22,7 +23,8 @@ export type Command =
   | {kind: 'undo'; count?: number}
   | {kind: 'log'} | {kind: 'fix'; n: number; text: string} | {kind: 'drop'; n: number}
   | {kind: 'teamLoad'; name: string} | {kind: 'teamSave'; name: string}
-  | {kind: 'help'; topic?: string};
+  | {kind: 'help'; topic?: string}
+  | {kind: 'set'; edit: Edit};
 
 export interface ParseResult {
   events: BattleEvent[];
@@ -48,6 +50,7 @@ const base = {source: 'cli' as const, confidence: 1};
 const STATUS_OF: Record<string, 'brn' | 'par' | 'psn' | 'tox' | 'slp' | 'frz' | null> = {
   burned: 'brn', burnt: 'brn', paralyzed: 'par', paralysed: 'par', poisoned: 'psn', 'badly poisoned': 'tox', asleep: 'slp', frozen: 'frz', cured: null,
 };
+const STAT_NAME = '(atk|attack|def|defense|defence|spa|sp\\.? ?atk|special attack|spd|sp\\.? ?def|special defen[sc]e|spe|speed)';
 function statId(name: string): BoostId {
   const n = name.replace(/[. ]/g, '');
   if (n === 'atk' || n === 'attack') return 'atk';
@@ -109,6 +112,22 @@ function describeField(e: FieldChanged, state?: BattleState): string {
   const ends = e.value === false || e.value === 0 || (room && !!state?.field[e.kind === 'trickroom' ? 'trickRoom' : e.kind === 'magicroom' ? 'magicRoom' : 'wonderRoom']);
   if (HAZARD_KINDS.has(e.kind)) return ends ? `${name} gone from ${sideLabel(e.side!)} side` : `${name} on ${sideLabel(e.side!)} side${typeof e.value === 'number' ? ` (${e.value})` : ''}`;
   return `${e.side ? `${sideLabel(e.side)} ` : ''}${name} ${ends ? 'ends' : 'up'}`;
+}
+
+function describeEdit(e: Edit): string {
+  const turns = (n: number): string => (n > 0 ? ` (${n} turns left)` : ' off');
+  switch (e.what) {
+    case 'turn': return `set turn ${e.turn}`;
+    case 'side': return `set ${sideLabel(e.side)} ${e.condition}${turns(e.turns)}`;
+    case 'room': return `set ${e.room}${turns(e.turns)}`;
+    case 'weather': case 'terrain': return e.name ? `set ${e.name} ${e.what}${turns(e.turns)}` : `set ${e.what} off`;
+    case 'hp': return `set ${label(e.side, e.species)} HP ${Math.round(e.hpPct * 10) / 10}%`;
+    case 'boost': return `set ${label(e.side, e.species)} ${e.stat} ${e.stage > 0 ? '+' : ''}${e.stage}`;
+    case 'status': return `set ${label(e.side, e.species)} ${e.status ? STATUS_WORDS[e.status] : 'cured'}`;
+    case 'item': return `set ${label(e.side, e.species)} item ${e.item ?? 'none'}`;
+    case 'presence': return `set ${label(e.side, e.species)} ${e.fresh ? 'fresh' : 'settled'}`;
+    case 'field': return `set field: ${e.me.join(', ')} (me) vs ${e.opp.join(', ')} (opp)`;
+  }
 }
 
 function describe(e: BattleEvent, state?: BattleState): string {
@@ -303,11 +322,121 @@ function parseInner(text: string, state: BattleState | undefined, res: ParseResu
     return undefined;
   };
 
+  /** `set ...`: the words after `set`. Returns the edit, or warns. */
+  const parseSet = (words: string): Edit | undefined => {
+    const bad = (): undefined => { warn('BadSyntax', 'see "help set"'); return undefined; };
+    const turnsOf = (text: string | undefined, dflt: number): number | undefined => {
+      if (text === undefined) return dflt;
+      if (text === 'off') return 0;
+      const n = Number(text);
+      if (!Number.isInteger(n) || n < 0 || n > 8) { warn('BadNumber', 'turns left is 0 to 8'); return undefined; }
+      return n;
+    };
+    let m = /^turn (\d+)$/.exec(words);
+    if (m) {
+      const n = Number(m[1]);
+      if (n < 1 || n > 99) { warn('BadNumber', 'the turn is 1 to 99'); return undefined; }
+      return {what: 'turn', turn: n};
+    }
+    m = /^(?:trick ?room|(gravity)|(magic ?room)|(wonder ?room))(?: (\d+|off))?$/.exec(words);
+    if (m) {
+      const roomName: Room = m[1] ? 'gravity' : m[2] ? 'magicRoom' : m[3] ? 'wonderRoom' : 'trickRoom';
+      const turns = turnsOf(m[4], 5);
+      return turns === undefined ? undefined : {what: 'room', room: roomName, turns};
+    }
+    m = /^(weather|terrain) ([a-z]+)(?: (\d+))?$/.exec(words);
+    if (m) {
+      const kind = m[1] as 'weather' | 'terrain';
+      const off = m[2] === 'none' || m[2] === 'clear';
+      const named = off ? undefined : kind === 'weather' ? normalizeWeather(m[2]) : normalizeTerrain(m[2]);
+      if (!off && !named) { warn('BadSyntax', `unknown ${kind} "${m[2]}"`); return undefined; }
+      const turns = off ? 0 : turnsOf(m[3], 5);
+      return turns === undefined ? undefined : {what: kind, name: turns ? named ?? null : null, turns};
+    }
+    m = /^field (.+)$/.exec(words);
+    if (m) {
+      const halves = m[1].split(/\s+(?:vs\.?|against)\s+/);
+      if (halves.length !== 2) { warn('BadSyntax', 'say "set field A, B vs C, D" (yours first)'); return undefined; }
+      const st = needState();
+      if (!st) return undefined;
+      const sides: string[][] = [];
+      for (const [i, side] of (['me', 'opp'] as const).entries()) {
+        const names = halves[i].replace(/^(?:my|me|opp|opponent|their)\s+/, '').split(/\s*(?:,|&|\band\b)\s*/).filter(Boolean);
+        if (names.length < 1 || names.length > 2) { warn('BadSyntax', 'each side has one or two Pokémon, separated by a comma'); return undefined; }
+        const found: string[] = [];
+        for (const n of names) {
+          const ref = monRef(`${side === 'me' ? 'my' : 'opp'} ${n}`);
+          if (!ref) return undefined;
+          found.push(ref.mon.species);
+        }
+        if (found.length === 2 && found[0] === found[1]) { warn('SameMon', 'the two Pokémon of a side must differ'); return undefined; }
+        sides.push(found);
+      }
+      return {what: 'field', me: sides[0], opp: sides[1]};
+    }
+    const cond = sidedField(words);
+    if (cond) {
+      const key = ({tailwind: 'tailwind', reflect: 'reflect', lightscreen: 'lightScreen', auroraveil: 'auroraVeil'} as Partial<Record<SidedKind, SideCondition>>)[cond.kind];
+      if (!key) { warn('BadSyntax', 'hazards have no timer: use "spikes me 2" or "stealth rock opp off"'); return undefined; }
+      if (!cond.side) { warn('MissingArg', 'say whose side: "set tailwind opp 2"'); return undefined; }
+      const turns = turnsOf(cond.arg === undefined || cond.arg === 'on' ? undefined : String(cond.arg), key === 'tailwind' ? 4 : 5);
+      return turns === undefined ? undefined : {what: 'side', side: cond.side, condition: key, turns};
+    }
+    // A property of one Pokémon: the property is at the end of the line.
+    const of = (re: RegExp): [MonRef, RegExpExecArray] | undefined | null => {
+      const hit = re.exec(words);
+      if (!hit) return null;
+      const ref = monRef(hit[1]);
+      return ref ? [ref, hit] : undefined;
+    };
+    const who = (r: MonRef) => ({side: r.side, species: r.mon.species});
+    let r = of(/^(.+?) hp (\d+(?:\.\d+)?)(?:\s*\/\s*(\d+))?\s*%?$/);
+    if (r !== null) {
+      if (!r) return undefined;
+      const [ref, h] = r;
+      let n = Number(h[2]);
+      if (h[3] !== undefined) {
+        if (ref.side !== 'me') { warn('BadNumber', 'exact HP is for my side only: give a percentage for the opponent'); return undefined; }
+        n = Number(h[3]) > 0 ? n / Number(h[3]) * 100 : NaN;
+      }
+      if (!(n >= 0 && n <= 100)) { warn('BadNumber', 'HP is a percentage from 0 to 100'); return undefined; }
+      return {what: 'hp', ...who(ref), hpPct: n};
+    }
+    r = of(new RegExp(`^(.+?) ${STAT_NAME} ([+-]?\\d)$`));
+    if (r !== null) {
+      if (!r) return undefined;
+      const stage = Number(r[1][3]);
+      if (Math.abs(stage) > 6) { warn('BadNumber', 'a stat stage is -6 to +6'); return undefined; }
+      return {what: 'boost', ...who(r[0]), stat: statId(r[1][2]), stage};
+    }
+    r = of(/^(.+?) item (.+)$/);
+    if (r !== null) {
+      if (!r) return undefined;
+      const [ref, h] = r;
+      if (h[2] === 'none') return {what: 'item', ...who(ref), item: null};
+      const name = resolveName('item', h[2]);
+      if (!name.ok) { fail(name); return undefined; }
+      guessed(h[2], name);
+      return {what: 'item', ...who(ref), item: name.name};
+    }
+    r = of(/^(.+?) (?:is )?(burned|burnt|paralyzed|paralysed|badly poisoned|poisoned|asleep|frozen|cured)$/);
+    if (r !== null) return r && {what: 'status', ...who(r[0]), status: STATUS_OF[r[1][2]]};
+    r = of(/^(.+?) (?:is )?(fresh|settled)$/);
+    if (r !== null) return r && {what: 'presence', ...who(r[0]), fresh: r[1][2] === 'fresh'};
+    return bad();
+  };
+
   /** A condition that is already up: saying so again must not restart its timer. */
   const already = (what: string): void => {
     res.noop = true;
     warn('AlreadyUp', `${what} is already up: nothing changed`);
   };
+
+  if (head === 'set') {
+    const edit = parseSet(rest.toLowerCase().replace(/\s+/g, ' '));
+    if (edit) { res.command = {kind: 'set', edit}; res.echo = describeEdit(edit); }
+    return;
+  }
 
   // ---- setup commands ----
   if (head === 'team') {
@@ -349,9 +478,8 @@ function parseInner(text: string, state: BattleState | undefined, res: ParseResu
   const fainted = /^(.+?)\s+(?:fainted|faints|faint)$/.exec(norm);
   const mega = /^(.+?)\s+mega(?:\s+evolves?|\s+evolved)?(?:\s+([xyz]))?$/.exec(norm);
   const status = used ? null : /^(.+?)\s+(?:(?:is|was|got|gets|has been|fell)\s+)?(burned|burnt|paralyzed|paralysed|badly poisoned|poisoned|asleep|frozen|cured)$/.exec(norm);
-  const statName = '(atk|attack|def|defense|defence|spa|sp\\.? ?atk|special attack|spd|sp\\.? ?def|special defen[sc]e|spe|speed)';
-  const statA = used ? null : new RegExp(`^(.+?)\\s+${statName}\\s+([+-]\\d)$`).exec(norm);
-  const statB = used || statA ? null : new RegExp(`^(.+?)\\s+([+-]\\d)\\s+${statName}$`).exec(norm);
+  const statA = used ? null : new RegExp(`^(.+?)\\s+${STAT_NAME}\\s+([+-]\\d)$`).exec(norm);
+  const statB = used || statA ? null : new RegExp(`^(.+?)\\s+([+-]\\d)\\s+${STAT_NAME}$`).exec(norm);
   const vol = used || item || ability ? null : VOLATILE.map(v => ({v, m: v.re.exec(norm)})).find(x => x.m);
   const fieldCmd = used ? undefined : sidedField(norm);
   const room = /^(gravity|magic ?room|wonder ?room)(?:\s+(on|off))?$/.exec(norm);
