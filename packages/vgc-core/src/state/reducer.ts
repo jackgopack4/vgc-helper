@@ -221,6 +221,20 @@ function enterField(state: BattleState, side: SideId, idx: number, warn: (code: 
   return field === state.field ? state : {...state, field};
 }
 
+/**
+ * Does this move spend a turn charging before it strikes? Sun and rain skip the charge of some moves, and the holder of Mega Sol sees sun
+ * whatever the weather is. The tracker and the search (`chargesNow`) both use this. Champions has no Power Herb.
+ */
+export function needsCharge(moveId: string, weather: string, megaSol: boolean): boolean {
+  const ch = CHARGE_MOVES[moveId];
+  const seen = megaSol ? 'sun' : weather;
+  return !!ch && !(ch === 'unlessSun' && /sun/i.test(seen)) && !(ch === 'unlessRain' && /rain/i.test(seen));
+}
+
+/** Mega Sol, as far as it is known. My set may list the Mega's ability before the Mega Evolution, so mine must be in that forme. */
+const hasMegaSol = (side: SideId, m: MonState): boolean =>
+  (side === 'opp' || isMegaForme(m.form ?? m.species)) && toId(abilityNow(side, m) ?? '') === 'megasol';
+
 /** Did this event turn the mon into a Mega forme? */
 const becameMega = (before: MonState, state: BattleState, side: SideId, idx: number): boolean => {
   const now = state.sides[side].team[idx];
@@ -319,15 +333,14 @@ export function apply(state: BattleState, ev: BattleEvent): ApplyResult {
         moves.push(move);
       }
       const isProtect = PROTECT_MOVES.has(id);
-      // A two-turn move (M7c C10): the first use charges, the next one (the volatile has ticked once) strikes. Sun and rain skip the charge of
-      // Solar Beam and Electro Shot.
+      // A two-turn move (M7c C10): the first use charges, the next one (the volatile has ticked once) strikes. `needsCharge` says when the
+      // first use fires at once instead.
       let vols = a.mon.volatiles;
-      const ch = CHARGE_MOVES[id];
-      if (ch && !ev.failed) {
+      if (CHARGE_MOVES[id] && !ev.failed) {
         const wx = state.field.weather?.name ?? '';
         const cur = vols?.charging;
         if (cur && toId(cur.move) === id && cur.turns === 1) vols = tidy({...vols, charging: undefined});
-        else if (!(cur && toId(cur.move) === id) && !(ch === 'unlessSun' && /sun/i.test(wx)) && !(ch === 'unlessRain' && /rain/i.test(wx))) {
+        else if (!(cur && toId(cur.move) === id) && needsCharge(id, wx, hasMegaSol(ev.side, {...a.mon, ...withForm(a.mon, ev.species)}))) {
           const foe = ev.target === undefined || ev.targetAlly ? -1 : findMon(state, ev.side === 'me' ? 'opp' : 'me', ev.target);
           const slot = foe < 0 ? undefined : state.sides[ev.side === 'me' ? 'opp' : 'me'].team[foe].slot;
           vols = {...vols, charging: {move, turns: 2, ...(slot === undefined ? {} : {target: slot})}};
