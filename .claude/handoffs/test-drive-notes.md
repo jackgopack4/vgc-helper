@@ -23,6 +23,7 @@ Replay: `fixtures/replays/gen9championsvgc2026regmdbo3-2736801094.log`, as `p1`,
 | 13 | 6 | The top two choices are the same play: Moonblast with Ally Switch, listed once for each target. | `Ally Switch → Incineroar` and `→ Basculegion`, both EV -2.2. | `turn` legal actions, or merge them in the list. |
 | 14 | 6 | Refusing Hyper Voice after Throat Chop says only `the engine does not allow it here`. | It is a sound move, so Throat Chop blocks it. | `whyNot` in `tools/cli/reasons.ts`: give the Throat Chop reason. |
 | 15 | 7 | **Engine:** their Raichu's Fake Out is given no chance at all, on its first turn out. | None of the 14 weighed plays has it. It is on the open sheet and `turnsActive` is 0. From reading `turn/opponent.ts`, it likely scores too low to reach the kept plays. | The opponent model's Fake Out score and `oppTopK`. A faster Fake Out also stops mine. |
+| 16 | 8 | `next` says only `you did: (nothing seen)` when an action was blocked. | Sylveon was fully paralyzed and Farigiraf fainted first; the log says so for Sylveon. | `tools/cli` replay output: say why each of my actions is missing. |
 
 ## Fixed during the drive
 
