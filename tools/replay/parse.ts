@@ -537,6 +537,11 @@ export function parseReplay(log: string, opts: ParseOptions = {}): ParsedReplay 
         const i = info(id);
         if (hp.fainted) i.fainted = true;
         const from = tags.from;
+        if (from === 'move: Revival Blessing') {
+          Object.assign(i, newInfo(i.species), {fainted: false});
+          emit(s => ({type: 'Revived', side: s(id.player), species: i.species, hpPct: hp.pct}));
+          break;
+        }
         const crit = kind === '-damage' && !from && crits.delete(keyOf(id));
         emit(s => ({type: 'HpChanged', side: s(id.player), species: i.species, hpPct: hp.pct, ...(from ? {from} : {}), ...(crit ? {crit} : {})}));
         // A `-damage` effect's `[of]` is the holder of the item or ability (Rough Skin, Rocky Helmet), and so is Hospitality's heal of a partner.

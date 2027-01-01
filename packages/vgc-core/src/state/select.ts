@@ -58,9 +58,9 @@ function abilityIn(set: NonNullable<MonState['set']>, forme: string): string | u
   return isMegaForme(set.species) ? first ?? set.ability : set.ability;
 }
 
-/** Fainted Pokémon on `side`. The calc reads it for Supreme Overlord, and Last Respects uses it for power. */
+/** Faints on `side` so far, revived ones included. The calc reads it for Supreme Overlord, and Last Respects uses it for power. */
 export function faintedCount(state: BattleState, side: SideId): number {
-  return state.sides[side].team.filter(m => m.fainted).length;
+  return state.sides[side].team.filter(m => m.fainted).length + (state.sides[side].revived ?? 0);
 }
 
 export interface MyCalcCtx {

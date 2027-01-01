@@ -59,11 +59,17 @@ export interface VolatileChanged extends Base { type: 'VolatileChanged'; side: S
 /** A mon changes forme outside a switch or a move: a Mega Evolution that was followed by a flinch or a faint before the move. */
 export interface FormeChanged extends Base { type: 'FormeChanged'; side: SideId; species: string; forme: string }
 export interface Fainted extends Base { type: 'Fainted'; side: SideId; species: string }
+/** Revival Blessing: a fainted Pokémon is back on the bench with this HP. An `HpChanged` for a fainted Pokémon stays an error. */
+export interface Revived extends Base {
+  type: 'Revived'; side: SideId; species: string; hpPct: number;
+  /** Exact HP points, when the source shows them (my mons). */
+  hp?: number;
+}
 export interface TurnEnded extends Base { type: 'TurnEnded' }
 
 export type BattleEvent =
   | OpponentTeamSeen | OpponentSheetSeen | BroughtRevealed | SwitchedIn | MoveUsed | HpChanged
-  | StatusChanged | StatChanged | VolatileChanged | ItemRevealed | AbilityRevealed | FieldChanged | FormeChanged | Fainted | TurnEnded;
+  | StatusChanged | StatChanged | VolatileChanged | ItemRevealed | AbilityRevealed | FieldChanged | FormeChanged | Fainted | Revived | TurnEnded;
 
 export type EventType = BattleEvent['type'];
 export {validateEvent} from './validate';
