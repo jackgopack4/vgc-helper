@@ -11,6 +11,7 @@ import {valueOf} from '../../packages/vgc-core/src/turn/value';
 import {currentForme} from '../../packages/vgc-core/src/state/select';
 import {moveId} from '../../packages/vgc-core/src/turn/movedata';
 import {moveCategory} from '../../packages/vgc-core/src/infer/rules';
+import {lookupMove} from '../../packages/vgc-core/src/dex';
 import {sideName} from './names';
 import {rangeLines, type EngineFigures} from './ranges';
 import type {Action, Level, OppAction, OppJointProb} from '../../packages/vgc-core/src/turn/types';
@@ -144,6 +145,7 @@ function whyNot(s: BattleState, slot: 0 | 1, o: ObservedMine): string {
   if (o.mega) return `${who} cannot Mega Evolve now`;
   if (FIRST_TURN_ONLY.has(id) && mon.turnsActive > 0) return `${o.move} only works on the first turn out`;
   if (v?.taunt && moveCategory(o.move) === 'Status') return `${who} is taunted`;
+  if (v?.throatChop && lookupMove(o.move)?.flags.sound) return `${who} was hit by Throat Chop, so it cannot use a sound move such as ${o.move}`;
   if (v?.disable && moveId(v.disable.move) === id) return `${o.move} is disabled`;
   if (v?.encore && moveId(v.encore.move) !== id) return `${who} is encored into ${v.encore.move}`;
   if (mon.lastMove && moveId(mon.lastMove) !== id && /^Choice /.test(mon.set?.item ?? '')) return `${who} is locked into ${mon.lastMove} by its item`;

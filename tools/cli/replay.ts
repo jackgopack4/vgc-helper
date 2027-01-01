@@ -26,12 +26,15 @@ export function findLog(ref: string): string | undefined {
   return existsSync(ref) ? resolve(ref) : undefined;
 }
 
+/** A Pokémon of mine that the log says could not act, with the log's word for why. */
+export interface Cant {species: string; reason: string}
+
 export interface OpenReplay {
   sets: PokemonSet[];
   side: Player;
   start: BattleEvent[];
   /** The events of turn `n`, or undefined past the end. */
-  turn(n: number): {events: BattleEvent[]; real: [ObservedMine | undefined, ObservedMine | undefined]; complete: 'full' | 'partial' | 'none'; unreliable: boolean} | undefined;
+  turn(n: number): {events: BattleEvent[]; cant: Cant[]; real: [ObservedMine | undefined, ObservedMine | undefined]; complete: 'full' | 'partial' | 'none'; unreliable: boolean} | undefined;
   /** True when `n` is the last turn: only then may the result be told. */
   isLast(n: number): boolean;
   won: boolean | undefined;
@@ -49,7 +52,8 @@ export function openReplay({ref, side}: ReplayRef): OpenReplay {
     turn(n) {
       const t = turns.find(x => x.n === n);
       if (!t) return undefined;
-      return {events: t.events[viewOf(side)], real: t.observed[side].slots, complete: t.observed[side].complete, unreliable: t.unreliable};
+      const cant = t.actions[side].flatMap(a => (a.kind === 'cant' && a.reason ? [{species: a.species, reason: a.reason}] : []));
+      return {events: t.events[viewOf(side)], cant, real: t.observed[side].slots, complete: t.observed[side].complete, unreliable: t.unreliable};
     },
     isLast: n => n >= Math.max(0, ...turns.map(t => t.n)),
     won: r.winner === null ? undefined : r.winner === side,
@@ -61,10 +65,29 @@ const activeName = (s: BattleState, side: 'me' | 'opp', slot: number): string =>
   return i === null || i === undefined ? '(empty)' : sideName(s, side, currentForme(s.sides[side].team[i]));
 };
 
-/** What I really did, on the state before the turn. */
-export function realText(s: BattleState, real: readonly (ObservedMine | undefined)[]): string {
+const CANT_WORDS: Readonly<Record<string, string>> = {
+  par: 'fully paralyzed', flinch: 'flinched', slp: 'asleep', frz: 'frozen', recharge: 'recharging', Disable: 'the move was disabled',
+};
+
+/** Why a slot of mine has no action: it fainted before it moved, or the log says what stopped it. */
+export function missingWhy(
+  s: BattleState, real: readonly (ObservedMine | undefined)[], events: readonly BattleEvent[], cant: readonly Cant[] = [],
+): (string | undefined)[] {
+  return [0, 1].map(slot => {
+    const i = s.sides.me.actives[slot];
+    if (real[slot] || i === null || i === undefined) return undefined;
+    const is = (species: string): boolean => plain(species) === plain(currentForme(s.sides.me.team[i]));
+    if (events.some(e => e.type === 'Fainted' && e.side === 'me' && is(e.species))) return 'fainted before it could act';
+    // An `ability:` line names the holder of the ability that stopped a move, not a Pokémon that lost its turn.
+    const line = cant.find(c => is(c.species) && !c.reason.startsWith('ability:'));
+    return line ? CANT_WORDS[line.reason] ?? `stopped by ${line.reason.replace(/^move: /, '')}` : undefined;
+  });
+}
+
+/** What I really did, on the state before the turn. `missing` says why a slot has nothing. */
+export function realText(s: BattleState, real: readonly (ObservedMine | undefined)[], missing: readonly (string | undefined)[] = []): string {
   const parts = real.flatMap((o, slot) => {
-    if (!o) return [];
+    if (!o) return missing[slot] ? [`${activeName(s, 'me', slot)}: no action (${missing[slot]})`] : [];
     const who = activeName(s, 'me', slot);
     if (o.kind === 'switch') return [`${who}: switch to ${o.to === undefined ? '?' : plain(currentForme(s.sides.me.team[o.to]))}`];
     const t = o.target;

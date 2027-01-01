@@ -5,6 +5,8 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {board, describeState} from '../board';
 import {createSession, turnOptions, type Session} from '../index';
+import {whatIf} from '../reasons';
+import {advise, parsePlay} from '../../../packages/vgc-core/src';
 import {rangeLines} from '../ranges';
 import {resolveTurnConfig} from '../../../packages/vgc-core/src/turn/config';
 
@@ -96,5 +98,34 @@ describe('names', () => {
     expect(advice).not.toMatch(/Volcarona: .*opp Volcarona|opp Volcarona/);
     const next = s.handle('next').join('\n');
     expect(next).toMatch(/they did: .*opp Incineroar/);
+  });
+});
+
+describe('messages', () => {
+  it('says that Throat Chop is why a sound move is refused', () => {
+    const state = structuredClone(replay().state!);
+    const slot = state.sides.me.team.findIndex(m => m.species === 'Sylveon');
+    state.sides.me.actives = [slot, state.sides.me.actives[1]];
+    Object.assign(state.sides.me.team[slot], {active: true, slot: 0, turnsActive: 1, volatiles: {...state.sides.me.team[slot].volatiles, throatChop: 1}});
+    const opts = turnOptions({profile: 'cli', json: false, cold: false});
+    const play = parsePlay(state, 'Sylveon Hyper Voice');
+    expect(play.ok).toBe(true);
+    if (!play.ok) return;
+    const w = whatIf(state, play.play, advise(state, {...opts, keepOutcomes: true}), opts);
+    expect(w.ok ? '' : w.message).toContain('Throat Chop');
+  });
+
+  it('says why an action is missing', () => {
+    // Turn 5 of this replay: one of my Pokémon could not act.
+    const s = replay();
+    const seen: string[] = [];
+    for (let n = 1; n <= 20 && !s.handle('next').join('\n').startsWith('! '); n++) seen.push(...s.handle('report'));
+    expect(seen.join('\n')).toMatch(/no action \((fainted before it could act|fully paralyzed|flinched)\)/);
+  });
+
+  it('says that the replay is over, not that nobody is on the field', () => {
+    const s = replay();
+    s.handle('goto 99');
+    for (const line of ['why', 'advise']) expect(s.handle(line).join('\n')).toMatch(/^! the replay is over/);
   });
 });

@@ -12,7 +12,7 @@ import {board, describeState, teamLines} from './board';
 import {oppName} from './names';
 import {applyEdit} from './position';
 import {detail, detailLines, likelyPlays, myText, whatIf} from './reasons';
-import {findLog, openReplay, opponentText, type OpenReplay, type ReplayRef} from './replay';
+import {findLog, missingWhy, openReplay, opponentText, type OpenReplay, type ReplayRef} from './replay';
 import {observedMine, reportLines, review, type Comment, type ReportTurn} from './report';
 import {
   FILE_VERSION, NAME_HELP, loadBattle, readTeam, saveBattle, validName, writeTeam, type Entry, type Op, type SavedOptions,
@@ -281,7 +281,9 @@ export function createSession(flags: CliOptions, config: SessionConfig = {}): Se
     return true;
   }
 
-  const result = (): string => `the replay is over: ${replay!.won === undefined ? 'no winner in the log' : replay!.won ? 'you won' : 'you lost'}`;
+  /** Every turn of the replay is folded, and nothing typed came after it. */
+  const over = (): boolean => !!replay && entries.length > 0 && entries.every(e => e.replayTurn !== undefined) && replay.isLast(entries.length);
+  const overText = (): string => `the replay is over: ${replay!.won === undefined ? 'no winner in the log' : replay!.won ? 'you won' : 'you lost'}`;
 
   function nextTurn(out: string[], json: Record<string, unknown>): boolean {
     if (!canMove(out)) return false;
@@ -291,11 +293,13 @@ export function createSession(flags: CliOptions, config: SessionConfig = {}): Se
     out.push(`turn ${n}, what happened:`);
     if (t.unreliable) out.push('  ! this turn is marked unreliable (a replaced or transformed Pokémon): it is not ranked, and the advice may be wrong');
     const info: Record<string, unknown> = {turn: n, unreliable: t.unreliable, complete: t.complete, opponent: opponentText(state, t.events)};
-    const r = review(state, t.real, t, tOpts, opts.cold);
+    const r = review(state, t.real, {...t, missing: missingWhy(state, t.real, t.events, t.cant)}, tOpts, opts.cold);
     if (r.top) out.push(`  engine's first choice: ${r.top}`);
     info.real = r.real;
     out.push(`  you did: ${r.real}`);
-    if (t.complete === 'partial') out.push('  (only part of your action was seen)');
+    // A slot with a known reason is not a gap in the log.
+    const gaps = missingWhy(state, t.real, t.events, t.cant);
+    if (t.complete === 'partial' && [0, 1].some(k => !t.real[k] && !gaps[k] && state.sides.me.actives[k] !== null)) out.push('  (only part of your action was seen)');
     out.push(`  ${r.verdict}`);
     if (r.rank !== undefined) { info.rank = r.rank; info.of = r.of; }
     if (r.unmatched) info.unmatched = r.unmatched;
@@ -304,7 +308,7 @@ export function createSession(flags: CliOptions, config: SessionConfig = {}): Se
     if (!foldTurn(n, out)) return false;
     save();
     out.push(...board(current()!));
-    if (replay!.isLast(n)) out.push(result());
+    if (replay!.isLast(n)) out.push(overText());
     else {
       advice(current()!, out, json);
       if (replay!.turn(n + 1)?.unreliable) out.push('! the next turn is marked unreliable: its advice may be wrong');
@@ -325,13 +329,13 @@ export function createSession(flags: CliOptions, config: SessionConfig = {}): Se
     save();
     const reached = entries.length;
     out.push(...board(current()!));
-    if (replay.isLast(reached)) out.push(result());
+    if (replay.isLast(reached)) out.push(overText());
     else if (replay.turn(reached + 1)?.unreliable) out.push('! this turn is marked unreliable: its advice may be wrong');
     boardShown = true;
     return true;
   }
 
-  interface Decision {turn: number; before: BattleState; real: ReturnType<typeof observedMine>; complete: 'full' | 'partial' | 'none'; unreliable: boolean; they: string}
+  interface Decision {turn: number; before: BattleState; missing: (string | undefined)[]; real: ReturnType<typeof observedMine>; complete: 'full' | 'partial' | 'none'; unreliable: boolean; they: string}
 
   /** Each turn with actions: the state at its start, and what both sides did in it. */
   function decisions(): Decision[] {
@@ -342,13 +346,13 @@ export function createSession(flags: CliOptions, config: SessionConfig = {}): Se
       const real = observedMine(open.before, open.events);
       const seen = real.filter(Boolean).length;
       const want = open.before.sides.me.actives.filter(a => a !== null).length;
-      turns.push({turn: open.before.turn, before: open.before, real, complete: !seen ? 'none' : seen >= want ? 'full' : 'partial', unreliable: false, they: opponentText(open.before, open.events)});
+      turns.push({turn: open.before.turn, before: open.before, missing: missingWhy(open.before, real, open.events), real, complete: !seen ? 'none' : seen >= want ? 'full' : 'partial', unreliable: false, they: opponentText(open.before, open.events)});
       open = undefined;
     };
     for (const [i, e] of entries.entries()) {
       if (e.replayTurn !== undefined) {
         const t = replay!.turn(e.replayTurn)!;
-        turns.push({turn: e.replayTurn, before: states[i], real: t.real, complete: t.complete, unreliable: t.unreliable, they: opponentText(states[i], t.events)});
+        turns.push({turn: e.replayTurn, before: states[i], missing: missingWhy(states[i], t.real, t.events, t.cant), real: t.real, complete: t.complete, unreliable: t.unreliable, they: opponentText(states[i], t.events)});
         continue;
       }
       let cur = states[i];
@@ -432,9 +436,8 @@ export function createSession(flags: CliOptions, config: SessionConfig = {}): Se
       case 'flag': case 'note': return addComment(c.kind, c.text, c.turn, state, out);
       case 'report': {
         const turns = reportTurns();
-        const over = replay && entries.length && entries.every(e => e.replayTurn !== undefined) && replay.isLast(entries.length);
         const title = `Battle ${battle ?? '(not saved)'}${replayRef ? `: replay ${replayRef.ref.replace(/^.*\//, '')}, as ${replayRef.side}` : ''}`;
-        out.push(...reportLines(title, turns, comments, over ? result() : undefined));
+        out.push(...reportLines(title, turns, comments, over() ? overText() : undefined));
         json.report = {turns, comments};
         return true;
       }
@@ -461,12 +464,14 @@ export function createSession(flags: CliOptions, config: SessionConfig = {}): Se
       }
       case 'advise': {
         if (!state) return no('! no battle yet: paste "team ..." first');
+        if (over()) return no(`! ${overText()}`);
         if (!state.sides.me.actives.some(a => a !== null) || !state.sides.opp.actives.some(a => a !== null)) return no('! nobody is on the field: "lead A, B" and "opp lead C, D"');
         advice(state, out, json);
         return true;
       }
       case 'why': case 'whatIf': {
         if (!state) return no('! no battle yet: paste "team ..." first');
+        if (over()) return no(`! ${overText()}`);
         if (!state.sides.me.actives.some(a => a !== null) || !state.sides.opp.actives.some(a => a !== null)) return no('! nobody is on the field: "lead A, B" and "opp lead C, D"');
         if (opts.cold) clearCalcCache();
         const result = advise(state, {...tOpts, keepOutcomes: true});

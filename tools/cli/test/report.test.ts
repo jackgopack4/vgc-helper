@@ -42,7 +42,7 @@ describe('flags, notes and the report', () => {
     expect(turn(2)).toContain('- played: Whimsicott: Moonblast → Garchomp | Kingambit: Kowtow Cleave → Garchomp');
     expect(turn(4)).toContain('- played: Whimsicott: switch to Sneasler | Kingambit: Sucker Punch → Dragonite');
     // The second Kingambit choice was lost to a faint: only part of the turn was played.
-    expect(turn(5)).toContain('- played: Sneasler: Close Combat → Incineroar');
+    expect(turn(5)).toContain('- played: Sneasler: Close Combat → Incineroar | Kingambit: no action (fainted before it could act)');
     expect(report).not.toContain('### Turn 6');
   }, 30_000);
 

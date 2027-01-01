@@ -30,9 +30,9 @@ const signed = (x: number): string => `${x >= 0 ? '+' : ''}${x.toFixed(1)}`;
 
 /** Compare what I really did with the engine's list for the state before the turn. */
 export function review(
-  state: BattleState, real: Real, how: {complete: 'full' | 'partial' | 'none'; unreliable: boolean}, opts: TurnOptions, cold: boolean,
+  state: BattleState, real: Real, how: {complete: 'full' | 'partial' | 'none'; unreliable: boolean; missing?: (string | undefined)[]}, opts: TurnOptions, cold: boolean,
 ): Review {
-  const out: Review = {real: realText(state, real), verdict: 'not ranked'};
+  const out: Review = {real: realText(state, real, how.missing), verdict: 'not ranked'};
   if (state.sides.me.actives.every(a => a === null) || state.sides.opp.actives.every(a => a === null)) return out;
   if (cold) clearCalcCache();
   const found = advise(state, {...opts, keepOutcomes: true});
