@@ -43,6 +43,15 @@ Planning documents for the VGC Battle Helper, kept here for reference. Plans liv
 | `handoffs/charge-and-fire.md` | Two-turn moves that fire at once no longer stay charging |
 | `handoffs/closed-sheets-mode.md` | `--sheets closed` for the replay tools, with open and closed scores |
 | `handoffs/reading-test-lens.md` | The voice reading test Lens: state, log format, notes for the scorer |
+| `handoffs/revival-blessing.md` | The `Revived` event and command; what a revival changes |
+| `handoffs/copied-ability.md` | A copied or swapped ability is not read as the Pokémon's own |
+| `handoffs/mega-sol-typed-charge.md` | One rule for when a two-turn move charges |
+| `handoffs/sure-knockout-mark.md` | When a knockout range gets the "before other effects" mark |
+| `handoffs/volt-switch-mirror-test.md` | Tests for Volt Switch at a species that both teams have |
+| `handoffs/reading-test-scorer.md` | The scorer for the voice reading test, and what to fit on real speech |
+| `handoffs/evidence-contradictions.md` | Investigation: why evidence rules out every candidate |
+| `handoffs/closed-sheets-warnings.md` | Investigation: which closed-sheet warnings are faults |
+| `handoffs/refused-plays.md` | Investigation: real plays that the engine refused |
 
 ## Handoffs
 
