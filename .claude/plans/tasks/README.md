@@ -1,11 +1,11 @@
 # Single-task plans
 
-Each file here is one task for one session: one fix, one feature or one investigation. The planner writes them and reviews the result. Written 2027-01-01 against `main` at `b39e779`.
+Each file here is one task: one fix, one feature or one investigation. A session does one task at a time and keeps to one area of concern. It may take a follow-up in its own area, such as the fix for what it investigated; another concern goes to another session. The planner writes the plans and reviews the results. Written 2027-01-01 against `main` at `b39e779`.
 
 ## Rules for every task
 
 - Read `.claude/PROJECT-NOTES.md` in full, then your task file. Do that task only. Report anything else you notice; do not fix it.
-- Work on your own branch in your own worktree. Never push, never merge. Use the git email that is already configured.
+- Work on a new branch from `main` for each task, in your own worktree. Never push, never merge. Use the git email that is already configured.
 - **Fix or feature:** one commit for the change and one for the handoff. Each behaviour change has a test that fails on the old source; check that it does. `npm test`, `npm run typecheck`, `npm run lint` and `npm run coverage:report` pass.
 - **Investigation:** no product code changes. Throwaway edits are fine if they are not committed. The result is a report: cause, evidence (replay, turn, file and line), how often it happens, and the smallest fix you would suggest. "Not found" with what was ruled out is a good result.
 - Write the result in `.claude/handoffs/<task>.md`, at most a page. Do not edit `.claude/README.md` or this file: several tasks run at once, and the planner adds the rows.
@@ -37,20 +37,20 @@ Kept by the planner. Updated when a session finishes and when work is merged.
 
 ## Tasks
 
-| Wave | Task | Kind | Status | Main files |
-|---|---|---|---|---|
-| 1 | `mega-after-ability` | Fix | Ready | `infer/evidence/reveal.ts`, `infer/update.ts` |
-| 1 | `closed-sheets-mode` | Feature | Ready | `tools/replay/parse.ts` (one line), `tools/cli` |
-| 1 | `charge-and-fire` | Fix | Ready | `tools/replay/parse.ts` (`-prepare`), `state/reducer.ts` |
-| 1 | `evidence-contradictions` | Investigation | Ready | `infer/` |
-| 1 | `reading-test-lens` | Feature | Ready | `lens/` |
-| 2 | `revival-blessing` | Fix | Waits for wave 1 | `tools/replay/parse.ts` (`-heal`), `state/reducer.ts` |
-| 2 | `copied-ability` | Fix | Waits for wave 1 | `tools/replay/parse.ts` (abilities) |
-| 2 | `sure-knockout-mark` | Fix | Waits for wave 1 | `tools/cli/ranges.ts` |
-| 2 | `volt-switch-mirror-test` | Test | Waits for wave 1 | `test/commands`, perhaps `commands/play.ts` |
-| 2 | `closed-sheets-warnings` | Investigation | Waits for wave 1 | needs `closed-sheets-mode` and `mega-after-ability` |
-| 2 | `refused-plays` | Investigation | Waits for wave 1 | `turn/actions.ts`, `commands/` |
-| 2 | `reading-test-scorer` | Feature | Waits for wave 1 | `tools/` (new); needs the log format of `reading-test-lens` |
-| 3 | `bundles-and-scores` | Measurement | Waits for wave 2 | after the others are merged |
+| Wave | Task | Kind | Area | Status | Main files |
+|---|---|---|---|---|---|
+| 1 | `mega-after-ability` | Fix | Engine | Ready | `infer/evidence/reveal.ts`, `infer/update.ts` |
+| 1 | `closed-sheets-mode` | Feature | CLI and tools | Ready | `tools/replay/parse.ts` (one line), `tools/cli` |
+| 1 | `charge-and-fire` | Fix | Replay parsing | Ready | `tools/replay/parse.ts` (`-prepare`), `state/reducer.ts` |
+| 1 | `evidence-contradictions` | Investigation | Engine | Ready | `infer/` |
+| 1 | `reading-test-lens` | Feature | Voice | Ready | `lens/` |
+| 2 | `revival-blessing` | Fix | Replay parsing | Waits for wave 1 | `tools/replay/parse.ts` (`-heal`), `state/reducer.ts` |
+| 2 | `copied-ability` | Fix | Replay parsing | Waits for wave 1 | `tools/replay/parse.ts` (abilities) |
+| 2 | `sure-knockout-mark` | Fix | CLI and tools | Waits for wave 1 | `tools/cli/ranges.ts` |
+| 2 | `volt-switch-mirror-test` | Test | CLI and tools | Waits for wave 1 | `test/commands`, perhaps `commands/play.ts` |
+| 2 | `closed-sheets-warnings` | Investigation | Engine | Waits for wave 1 | needs `closed-sheets-mode` and `mega-after-ability` |
+| 2 | `refused-plays` | Investigation | Engine | Waits for wave 1 | `turn/actions.ts`, `commands/` |
+| 2 | `reading-test-scorer` | Feature | Voice | Waits for wave 1 | `tools/` (new); needs the log format of `reading-test-lens` |
+| 3 | `bundles-and-scores` | Measurement | Measurement | Waits for wave 2 | after the others are merged |
 
-Tasks of one wave can run at the same time. The planner merges a wave before the next one starts.
+One session for each area. Different areas can run at the same time; tasks of one area run one after another. The planner merges a wave before the next one starts.

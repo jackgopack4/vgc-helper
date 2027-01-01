@@ -11,7 +11,7 @@ Always say "product phase" or "stepped search phase". The two sets of numbers ar
 - Plan each phase just before it is built.
 - One machine edits the Lens project, because `Scene.scene` is hard to merge.
 - Use one branch for each implementer when two work at the same time.
-- The planner writes one plan for each task (`plans/tasks/`), and one session does one task: an investigation, a fix or a feature (2027-01-01).
+- The planner writes one plan for each task (`plans/tasks/`), each an investigation, a fix or a feature. Child sessions keep concerns apart: one area each, one task at a time. A session may be reused for a follow-up in its area (2027-01-01).
 - Ask before each push to the glasses. The user must be wearing them.
 - Plans go in `.claude/plans/`, handoffs in `.claude/handoffs/`, each with a row in `.claude/README.md`.
 
