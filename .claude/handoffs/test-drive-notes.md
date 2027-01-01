@@ -1,0 +1,31 @@
+# Replay test drive: problems found
+
+Kept while the user steps through replays. Dig into the open ones after the drive. Add a row as each problem shows up.
+
+Replay: `fixtures/replays/gen9championsvgc2026regmdbo3-2736801094.log`, as `p1`, saved as `drive-1` (private; its `report` holds the turn flags).
+
+## Open
+
+| # | Turn | Problem | What is known | To look at |
+|---|---|---|---|---|
+| 1 | all | A replay shows no moves, and not the opponent's six. | `state` prints items and abilities only. The teams were read by hand from the log's lines before the first turn. | A command that prints both open sheets. |
+| 2 | 1 | The opponent model gives 7% to Fake Out aimed at a side with Armor Tail. | The move is blocked, so the play is wasted. The engine scores it as no damage. | `turn/opponent.ts`: how blocked priority moves are weighted. |
+| 3 | 1 | Damage ranges ignore what happens earlier in the turn. | Ancient Power reads 98-117% while the average reads 72%, after Struggle Bug lowers Special Attack. A header line says so. | Whether the ranges can use the engine's own per-hit figures. |
+| 4 | 1 | Two hits on one target get a combined range and no chance. | `tools/cli/ranges.ts` does not work out turn order. The engine's figure appears only as `KO n%` on the average line. | Print the engine's `koMe` next to the combined range. |
+| 5 | 2 | The advice label says `(KO 0%)`. | `turn/job.ts` gives a KO range for every attack, zero included. | Leave it out when both ends are zero. |
+| 6 | 1 | Usage data is for another regulation. | `data/usage-regmc.json` is M-C; the replay is M-D. Not checked: how much this moves the opponent model. | Whether M-D usage is available. |
+
+## Fixed during the drive
+
+| Turn | Problem | Commit |
+|---|---|---|
+| 1 | `why` showed only average damage, with no range or knockout chance. | `2db44f0` |
+| 1 | Sitrus Berry healed between two hits whatever the order, so a real knockout read 0%. It was also ignored in the chance of being knocked out before moving. | `a816058`, bundles `6e80af0` |
+| 1 | The new ranges showed damage from a priority move that Armor Tail blocks. | `2db44f0` |
+| 2 | The new ranges showed damage through Protect and Wide Guard. | `41b8ba5` |
+
+## Not verified after the Sitrus fix
+
+- `eval:replays` was not run again.
+- The Lens was not tried on a device or in Lens Studio.
+- With three or more hits on one holder, only the first two are combined with the berry.
