@@ -10,6 +10,8 @@ Checked: both scripts type-check against the Lens declarations (the same setting
 
 Not checked: anything Lens Studio or the glasses do. That includes UIKit layout, pinch, `AsrModule`, `textBefore`, `require('./own-team')` with and without the file, the persistent store, and how long a printed line may be (the longest in the Node run was 406 characters).
 
+`AsrModule` facts, checked in Lens Studio's documentation search: nothing contradicts the research. A new transcription starts in the same session after a final result, a second `startTranscribing` cancels the first, and `stopTranscribing` discards it. That search does not list `textBefore` or `language`; the installed 5.26 declarations have both. They say speech is transcribed as an edit of `textBefore`, so in `hint` the scorer should check whether results repeat the names. The API is marked wearable only, so expect no real speech in Preview.
+
 ## Log format
 
 Each line is `[VRT] ` + one JSON object. All have `v` (1), `sid` (launch time, ms), `at` (ms since 1970) and `type`.
