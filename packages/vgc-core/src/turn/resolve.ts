@@ -14,7 +14,7 @@ import {
   STALL_MOVES, STATUS_VALUE, TARGET_DROP, FLINCH_IMMUNE, FIELD_MOVE_EFFECT, WEATHER_ACCURACY, accuracyOf, moveId, targetClass, type SpeedKind,
 } from './movedata';
 import type {OppActionInfo} from './opponent';
-import {beforeProb, hitInterval, isGrounded, onPsychicTerrain, oppPositivePriorityProb, protectSuccess, sumUniformTail, thresholdHit, type OrderCtx} from './order';
+import {beforeProb, berryTail, sameSideBeforeProb, hitInterval, isGrounded, onPsychicTerrain, oppPositivePriorityProb, protectSuccess, sumUniformTail, thresholdHit, type OrderCtx} from './order';
 import {speedGain, tailwindSwapGain} from './speedcontrol';
 import {
   BREAKABLE_READ, COMPOUND_EYES, COMPOUND_EYES_ACC, CONTACT_STATUS, DARK_AURA, FAIRY_AURA, FRIEND_GUARD, LONG_REACH, MAGIC_BOUNCE, GUTS, MOLD_BREAKER, DAMP, INFILTRATOR, MOXIE, OWN_TEMPO,
@@ -1298,6 +1298,19 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     const lo = lands * itemIs(side, X.idx, 'Life Orb') * (1 - guard);
     return {item: clamp01(first * noLO), any: clamp01(first * (1 - (1 - noLO) * (1 - lo)))};
   };
+  /**
+   * P(X's hit and then Y's knock out a holder with `hp` left, plus any pool). The Sitrus Berry, held with probability
+   * `x` after X and `y` after Y, heals between them only when the hit that lands first takes it to its threshold.
+   */
+  const pairTail = (hp: number, X: Actor, ivX: [number, number], x: number, Y: Actor, ivY: [number, number], y: number): number => {
+    const plain = sumUniformTail(hp, ivX, ivY);
+    if (x <= 0 && y <= 0) return plain;
+    const form = (Z: Actor): string | undefined => (Z.side === 'me' ? myFormOf(Z.slot) : undefined);
+    const first = X.side !== Y.side ? before(X, Y) : sameSideBeforeProb(order, X.side, X.idx, Y.idx, X.move, Y.move, form(X), form(Y), field);
+    const heal = ITEM_FX.sitrus.heal * 100, at = ITEM_FX.sitrus.at;
+    const order2 = (s: number, a: [number, number], b: [number, number]): number => (1 - s) * plain + s * berryTail(hp, at, heal, a, b);
+    return first * order2(x, ivX, ivY) + (1 - first) * order2(y, ivY, ivX);
+  };
   const koBeforeOf = (A: Actor): number => {
     const thr: {pb: number; k: number; iv: [number, number]; hp: number; multi: boolean; by: Actor; idx: number | 'unknown'}[] = [];
     for (const X of attackers) {
@@ -1316,7 +1329,8 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     const hold = live1.length === 1 && !live1[0].multi && live1[0].hp >= 100 && live1[0].idx !== 'unknown' ? 1 - sashP(A.side, live1[0].idx as number, live1[0].by) : 1;
     if (thr.length === 1) return thr[0].pb * thr[0].k * hold;
     const [a, b] = thr.sort((x, y) => y.pb * y.k - x.pb * x.k);
-    let p = a.pb * b.pb * sumUniformTail(a.hp, a.iv, b.iv) + a.pb * (1 - b.pb) * a.k + b.pb * (1 - a.pb) * b.k;
+    const berry = a.idx === 'unknown' ? 0 : itemIs(A.side, a.idx, 'Sitrus Berry');
+    let p = a.pb * b.pb * pairTail(a.hp, a.by, a.iv, berry, b.by, b.iv, berry) + a.pb * (1 - b.pb) * a.k + b.pb * (1 - a.pb) * b.k;
     for (const c of thr.slice(2)) p = 1 - (1 - p) * (1 - c.pb * c.k);
     return clamp01(p) * hold;
   };
@@ -1380,9 +1394,9 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
       else {
         hits.sort((x, y) => y.p * kp(y) - x.p * kp(x));
         const [a, b] = hits;
-        // Sitrus Berry (M7c C7): when the first hit takes the holder to the berry threshold without a KO, the berry heals before the second hit.
-        const pSit = o.idx !== 'unknown' && a.p > 0 ? itemIs(tSide, o.idx, 'Sitrus Berry') * (1 - itemGone(b.by, tSide, ts, rep)) * Math.min(1, thresholdHit(hp, [{p: a.p, iv: hitInterval(a.d)}], ITEM_FX.sitrus.at) / a.p) : 0;
-        const tail = (1 - pSit) * sumUniformTail(hpK, hitInterval(a.d), hitInterval(b.d)) + pSit * sumUniformTail(hpK + ITEM_FX.sitrus.heal * 100, hitInterval(a.d), hitInterval(b.d));
+        // Sitrus Berry (M7c C7): it heals between the two hits only after the one that lands first.
+        const sit = (second: Actor): number => (o.idx === 'unknown' ? 0 : itemIs(tSide, o.idx, 'Sitrus Berry') * (1 - itemGone(second, tSide, ts, rep)));
+        const tail = pairTail(hpK, a.by, hitInterval(a.d), sit(b.by), b.by, hitInterval(b.d), sit(a.by));
         ko = a.p * b.p * tail + a.p * (1 - b.p) * kp(a) + b.p * (1 - a.p) * kp(b);
         for (const c of hits.slice(2)) ko = 1 - (1 - ko) * (1 - c.p * kp(c));
       }

@@ -1,10 +1,13 @@
 import {fieldKey} from '../calc';
-import type {FieldState} from '../calc/types';
-import {movePriority} from '../calc/speed';
+import type {CalcMon, FieldState} from '../calc/types';
+import {compareOrder, movePriority} from '../calc/speed';
 import {lookupMove, lookupSpecies} from '../dex';
-import {abilityProbs, itemProbs, outspeedProb, type DamageSummary, type MonRef} from '../infer/query';
-import {currentForme, heldItem} from '../state/select';
+import {oppAttacker} from '../infer/calcmon';
+import {speedOf} from '../infer/evidence/speed';
+import {abilityProbs, candidatesOf, itemProbs, outspeedProb, type DamageSummary, type MonRef} from '../infer/query';
+import {currentForme, heldItem, toMyCalcMon} from '../state/select';
 import type {BattleState} from '../state/types';
+import type {SideId} from '../types';
 import type {TurnConfig} from './types';
 
 /** P(a Protect-family move works) after `streak` working uses in a row: 1, 1/3, 1/9, ... */
@@ -101,6 +104,48 @@ export function beforeProb(ctx: OrderCtx, oppIdx: number, myIdx: number, oppMove
   if (hit !== undefined) return hit;
   const o = outspeedProb(ctx.state, oppIdx, {side: 'me', idx: myIdx}, {oppMove, myMove, field: f, forms: ctx.cfg.view, myForm, consumes});
   const v = o.oppFirst + 0.5 * o.tie;
+  ctx.cache.set(key, v);
+  return v;
+}
+
+/**
+ * P(the holder of a berry is knocked out by hit `a` and then hit `b`), uniform rolls in HP%. A first hit that takes it from
+ * above `at` to `at` or lower without a KO makes the berry heal `heal` before the second one.
+ */
+export function berryTail(hp: number, at: number, heal: number, a: readonly [number, number], b: readonly [number, number]): number {
+  const t = hp - at;
+  if (t <= 0) return sumUniformTail(hp, a, b);
+  const lo = Math.min(a[0], a[1]), hi = Math.max(a[0], a[1]);
+  if (hi === lo) return lo >= hp ? 1 : sumUniformTail(lo >= t ? hp + heal : hp, a, b);
+  const part = (from: number, to: number, f: (iv: [number, number]) => number): number => {
+    const x = Math.max(lo, from), y = Math.min(hi, to);
+    return y > x ? (y - x) / (hi - lo) * f([x, y]) : 0;
+  };
+  return part(lo, t, iv => sumUniformTail(hp, iv, b)) + part(t, hp, iv => sumUniformTail(hp + heal, iv, b)) + part(hp, hi, () => 1);
+}
+
+/** What decides when a Pokémon moves, one entry per candidate set (my own: one). */
+function movers(ctx: OrderCtx, side: SideId, idx: number, move: string | undefined, myForm: string | undefined, field: FieldState): {w: number; priority: number; speed: number}[] {
+  const of = (w: number, m: CalcMon) => ({w, priority: move ? movePriority(m, move, field) : 0, speed: speedOf(m, field, side)});
+  if (side === 'me') return [of(1, toMyCalcMon(ctx.state.sides.me.team[idx], {myForm}))];
+  return candidatesOf(ctx.state, idx).map(c => of(c.w, oppAttacker(ctx.state, idx, c)));
+}
+
+/** P(Pokémon `i` moves before its own partner `j`), a tie counting half. `beforeProb` covers opposite sides. */
+export function sameSideBeforeProb(ctx: OrderCtx, side: SideId, i: number, j: number, moveI?: string, moveJ?: string, formI?: string, formJ?: string, field?: FieldState): number {
+  const f = field ?? ctx.field;
+  const key = `same|${side}|${i}|${j}|${moveI ?? ''}|${moveJ ?? ''}|${formI ?? ''}|${formJ ?? ''}|${orderFieldKey(f)}`;
+  const hit = ctx.cache.get(key);
+  if (hit !== undefined) return hit;
+  let first = 0, all = 0;
+  for (const a of movers(ctx, side, i, moveI, formI, f)) {
+    for (const b of movers(ctx, side, j, moveJ, formJ, f)) {
+      const r = compareOrder(a, b, !!f.trickRoom);
+      first += a.w * b.w * (r === 'a' ? 1 : r === 'tie' ? 0.5 : 0);
+      all += a.w * b.w;
+    }
+  }
+  const v = all > 0 ? first / all : 0.5;
   ctx.cache.set(key, v);
   return v;
 }
