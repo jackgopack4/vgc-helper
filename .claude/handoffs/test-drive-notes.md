@@ -21,6 +21,7 @@ Replay: `fixtures/replays/gen9championsvgc2026regmdbo3-2736801094.log`, as `p1`,
 | 11 | 4 | **Engine:** the resolver ignores No Guard from a Mega forme, before and after the Mega. Zap Cannon still hits 50% of the time and Focus Blast 70%. | `opp Raichu mega y` changes nothing in the knockout chances (50% and 70%). It reads the candidate set's base ability. Likely true of other Mega abilities in `turn/resolve.ts`: not checked. | Assume the opponent's Raichu will Mega Evolve into Y. The user's reason to stay un-Mega'd: keeping Lightning Rod against a threatening Electric attacker (Archaludon, Raichu, Regieleki). |
 | 12 | 4 | A target whose name is on both teams reads the same either way: `Throat Chop → Incineroar`. | The player hit the opponent's Incineroar; the line could be read as their own. | Target labels in `tools/cli`: say `opp` when both teams have the name. |
 | 13 | 6 | The top two choices are the same play: Moonblast with Ally Switch, listed once for each target. | `Ally Switch → Incineroar` and `→ Basculegion`, both EV -2.2. | `turn` legal actions, or merge them in the list. |
+| 14 | 6 | Refusing Hyper Voice after Throat Chop says only `the engine does not allow it here`. | It is a sound move, so Throat Chop blocks it. | `whyNot` in `tools/cli/reasons.ts`: give the Throat Chop reason. |
 
 ## Fixed during the drive
 
