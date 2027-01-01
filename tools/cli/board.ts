@@ -74,6 +74,22 @@ export function describeState(s: BattleState, cfg: TurnConfig): string[] {
   return lines;
 }
 
+/** Both team sheets: item, ability and moves of every Pokémon. The opponent's is the open sheet, where there is one. */
+export function teamLines(s: BattleState): string[] {
+  const out: string[] = [];
+  for (const side of SIDES) {
+    out.push(side === 'me' ? 'my team:' : 'opp team:');
+    for (const m of s.sides[side].team) {
+      const sheet = side === 'me' ? m.set : m.sheet;
+      out.push(sheet
+        ? `  ${m.species} @ ${sheet.item ?? 'no item'} | ${sheet.ability ?? 'ability not listed'} | ${sheet.moves.join(', ')}`
+        : `  ${m.species} (no team sheet)`);
+    }
+    if (!s.sides[side].team.length) out.push('  (none yet)');
+  }
+  return out;
+}
+
 const short = (m: MonState): string => [
   nameOf(m), hpText(m), ...boostText(m), ...volatileText(m), ...(m.revealed.itemConsumed ? ['item used'] : []),
 ].join(' ');

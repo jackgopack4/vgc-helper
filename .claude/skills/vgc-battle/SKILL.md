@@ -77,6 +77,10 @@ npm run -s cli -- --battle <name> --replay <id from fixtures/replays, or a log f
 
 Then run with only `--battle <name>`: `advise`, `why`, `what if ...`, `next`, `goto 4`, `undo`. `next` shows what the player did, its rank, the opponent's play, then the new board and advice. Typed events turn it into a what-if and stop `next`: copy the battle first, or `undo`.
 
+## Team sheets
+
+- `teams`: both teams with item, ability and moves (the opponent's from its open sheet). Use it for any question about what a team holds. Never read a replay log for this.
+
 ## Reasons and review
 
 - `why`, `why 2`: what a choice does against the likely plays.

@@ -8,7 +8,7 @@ import {
   type TurnOptions,
 } from '../../packages/vgc-core/src';
 import {resolveTurnConfig} from '../../packages/vgc-core/src/turn/config';
-import {board, describeState} from './board';
+import {board, describeState, teamLines} from './board';
 import {applyEdit} from './position';
 import {detail, detailLines, likelyPlays, myText, whatIf} from './reasons';
 import {findLog, openReplay, opponentText, type OpenReplay, type ReplayRef} from './replay';
@@ -504,6 +504,12 @@ export function createSession(flags: CliOptions, config: SessionConfig = {}): Se
     const events: Entry['events'] = [];
     let working = current();
     for (const part of parts) {
+      // `teams` is a command of the CLI alone.
+      if (part.trim().toLowerCase() === 'teams') {
+        if (!working) { failed = true; return ['! no battle yet: paste "team ..." first']; }
+        out.push(...teamLines(working));
+        continue;
+      }
       const parsed = parseCommand(part, working);
       if (parts.length === 1) { json.echo = parsed.echo; json.warnings = parsed.warnings; }
       const c = parsed.command;
