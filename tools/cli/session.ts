@@ -9,6 +9,7 @@ import {
 } from '../../packages/vgc-core/src';
 import {resolveTurnConfig} from '../../packages/vgc-core/src/turn/config';
 import {board, describeState, teamLines} from './board';
+import {oppName} from './names';
 import {applyEdit} from './position';
 import {detail, detailLines, likelyPlays, myText, whatIf} from './reasons';
 import {findLog, openReplay, opponentText, type OpenReplay, type ReplayRef} from './replay';
@@ -38,8 +39,9 @@ export function turnOptions(o: CliOptions): TurnOptions {
 const signed = (x: number): string => `${x >= 0 ? '+' : ''}${x.toFixed(1)}`;
 /** No range, or one of zero alone, is not printed. The JSON keeps it. */
 const pct = (r?: [number, number]): string => (r && r[1] > 0 ? ` (KO ${r[0] === r[1] ? r[0] : `${r[0]}-${r[1]}`}%)` : '');
-function recLine(r: Recommendation): string {
-  const parts = r.parts.map(p => `${p.species}: ${p.label}${p.target ? ` → ${p.target}` : ''}${pct(p.koPct)}`).join(' | ');
+function recLine(s: BattleState, r: Recommendation): string {
+  // A target is a foe, or words such as `both foes`.
+  const parts = r.parts.map(p => `${p.species}: ${p.label}${p.target ? ` → ${oppName(s, p.target)}` : ''}${pct(p.koPct)}`).join(' | ');
   return `${parts}   EV ${r.ev >= 0 ? '+' : ''}${r.ev.toFixed(1)}`;
 }
 
@@ -288,7 +290,7 @@ export function createSession(flags: CliOptions, config: SessionConfig = {}): Se
     const state = current()!;
     out.push(`turn ${n}, what happened:`);
     if (t.unreliable) out.push('  ! this turn is marked unreliable (a replaced or transformed Pokémon): it is not ranked, and the advice may be wrong');
-    const info: Record<string, unknown> = {turn: n, unreliable: t.unreliable, complete: t.complete, opponent: opponentText(t.events)};
+    const info: Record<string, unknown> = {turn: n, unreliable: t.unreliable, complete: t.complete, opponent: opponentText(state, t.events)};
     const r = review(state, t.real, t, tOpts, opts.cold);
     if (r.top) out.push(`  engine's first choice: ${r.top}`);
     info.real = r.real;
@@ -340,13 +342,13 @@ export function createSession(flags: CliOptions, config: SessionConfig = {}): Se
       const real = observedMine(open.before, open.events);
       const seen = real.filter(Boolean).length;
       const want = open.before.sides.me.actives.filter(a => a !== null).length;
-      turns.push({turn: open.before.turn, before: open.before, real, complete: !seen ? 'none' : seen >= want ? 'full' : 'partial', unreliable: false, they: opponentText(open.events)});
+      turns.push({turn: open.before.turn, before: open.before, real, complete: !seen ? 'none' : seen >= want ? 'full' : 'partial', unreliable: false, they: opponentText(open.before, open.events)});
       open = undefined;
     };
     for (const [i, e] of entries.entries()) {
       if (e.replayTurn !== undefined) {
         const t = replay!.turn(e.replayTurn)!;
-        turns.push({turn: e.replayTurn, before: states[i], real: t.real, complete: t.complete, unreliable: t.unreliable, they: opponentText(t.events)});
+        turns.push({turn: e.replayTurn, before: states[i], real: t.real, complete: t.complete, unreliable: t.unreliable, they: opponentText(states[i], t.events)});
         continue;
       }
       let cur = states[i];
@@ -376,7 +378,7 @@ export function createSession(flags: CliOptions, config: SessionConfig = {}): Se
       comment.board = board(state);
       if (state.sides.me.actives.some(a => a !== null) && state.sides.opp.actives.some(a => a !== null)) {
         if (opts.cold) clearCalcCache();
-        comment.top = advise(state, tOpts).top.map(recLine);
+        comment.top = advise(state, tOpts).top.map(r => recLine(state, r));
       }
     }
     comments = [...comments, comment];
@@ -580,7 +582,7 @@ function adviceLines(s: BattleState, a: SearchResult, ms: number, o: CliOptions)
   const lines = [`advice for turn ${s.turn} (${o.profile} profile${o.cold ? ', cold' : ''}): ${ms.toFixed(0)} ms, ${st.calcComputed} calcs, ${st.myJoints}x${st.oppJoints} joints${st.truncated ? ', truncated' : ''}`];
   if (!a.top.length) lines.push('  (no legal action found)');
   a.top.forEach((r, i) => {
-    lines.push(`  ${i + 1}. ${recLine(r)}`);
+    lines.push(`  ${i + 1}. ${recLine(s, r)}`);
     if (r.risk) lines.push(`     risk: ${r.risk.text} (costs ${r.risk.evLoss.toFixed(1)} EV)`);
   });
   for (const w of a.warnings) lines.push(`! ${w.message}`);

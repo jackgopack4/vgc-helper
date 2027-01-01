@@ -15,13 +15,13 @@ import {oppAbilities} from '../../packages/vgc-core/src/turn/oppability';
 import {sumUniformTail} from '../../packages/vgc-core/src/turn/order';
 import {ITEM_FX} from '../../packages/vgc-core/src/turn/itemfx';
 import type {Action, OppAction} from '../../packages/vgc-core/src/turn/types';
+import {plain, sideName} from './names';
 
 const GUARDS = new Set(['Armor Tail', 'Queenly Majesty', 'Dazzling']);
 const PROTECTS = new Set(['protect', 'detect', 'spikyshield', 'kingsshield', 'banefulbunker', 'silktrap', 'burningbulwark']);
 type Side = 'me' | 'opp';
 type Act = Action | OppAction;
 const other = (s: Side): Side => (s === 'me' ? 'opp' : 'me');
-const plain = (n: string): string => n.replace(/-Mega(-[XYZ])?$/, '');
 
 /** The team index in `slot` once the switches are done; undefined when it is empty or not seen yet. */
 function indexAt(s: BattleState, side: Side, slot: 0 | 1, acts: readonly Act[]): number | undefined {
@@ -38,7 +38,7 @@ export interface EngineFigures {dealt: readonly number[]; koOpp: readonly number
 
 export function rangeLines(s: BattleState, mine: JointAction, theirs: readonly OppAction[], engine?: EngineFigures): string[] {
   const acts: Record<Side, readonly Act[]> = {me: mine.actions, opp: theirs};
-  const name = (side: Side, i: number): string => plain(currentForme(s.sides[side].team[i]));
+  const name = (side: Side, i: number): string => sideName(s, side, currentForme(s.sides[side].team[i]));
   const priorityOf = (move: string): number => gen.moves.get(moveId(move) as never)?.priority ?? 0;
   /** The slot a single-target move lands on: Ally Switch swaps the two first, and Follow Me or Rage Powder draws it. */
   const landsOn = (side: Side, slot: 0 | 1, attacker: number, move: string): 0 | 1 => {

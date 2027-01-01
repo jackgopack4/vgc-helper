@@ -1,4 +1,5 @@
 /** The board in text: the full `state` command, and the short board after a saved batch. */
+import {knownAbility} from '../../packages/vgc-core/src/commands/effects';
 import {describeLevels, STATUS_WORDS, type BattleState, type TurnConfig} from '../../packages/vgc-core/src';
 import type {MonState, SideFieldState, SideId} from '../../packages/vgc-core/src';
 
@@ -45,6 +46,8 @@ function volatileText(m: MonState): string[] {
 }
 
 const nameOf = (m: MonState): string => m.form ?? m.species;
+/** The item that is gone, by name when it is known. */
+const usedItem = (m: MonState): string => `${m.revealed.item ?? m.set?.item ?? m.sheet?.item ?? 'item'} used`;
 const shown = (s: BattleState, side: SideId): MonState[] => {
   const team = s.sides[side].team;
   const brought = team.filter(m => m.brought);
@@ -60,12 +63,12 @@ export function describeState(s: BattleState, cfg: TurnConfig): string[] {
     const mons = side === 'me' ? team : team.filter(m => m.brought);
     if (!mons.length) lines.push(`${side}: (none brought yet)`);
     for (const m of mons) {
-      const item = m.revealed.itemConsumed ? `item used` : side === 'me' ? m.held === null ? 'no item' : m.held ?? m.revealed.item ?? m.set?.item : m.revealed.item ?? m.sheet?.item;
-      const ability = m.revealed.ability ?? (side === 'me' ? m.set?.ability : m.sheet?.ability);
+      const item = m.revealed.itemConsumed ? usedItem(m) : side === 'me' ? m.held === null ? 'no item' : m.held ?? m.revealed.item ?? m.set?.item : m.revealed.item ?? m.sheet?.item;
+      const ability = knownAbility(side, m);
       const moves = m.revealed.moves.length ? `moves seen: ${m.revealed.moves.join(', ')}` : '';
       const bits = [
         m.active ? `slot ${m.slot}` : '', ...boostText(m), ...volatileText(m),
-        item ? (item === 'item used' || item === 'no item' ? item : `item ${item}`) : '', ability ? `ability ${ability}` : '', moves,
+        item ? (m.revealed.itemConsumed || item === 'no item' ? item : `item ${item}`) : '', ability ? `ability ${ability}` : '', moves,
       ].filter(Boolean);
       lines.push(`${side}: ${nameOf(m)} ${hpText(m)}${bits.length ? ` | ${bits.join(' | ')}` : ''}`);
     }
@@ -91,7 +94,7 @@ export function teamLines(s: BattleState): string[] {
 }
 
 const short = (m: MonState): string => [
-  nameOf(m), hpText(m), ...boostText(m), ...volatileText(m), ...(m.revealed.itemConsumed ? ['item used'] : []),
+  nameOf(m), hpText(m), ...boostText(m), ...volatileText(m), ...(m.revealed.itemConsumed ? [usedItem(m)] : []),
 ].join(' ');
 
 /** At most 8 lines: what the user checks after typing a turn. */

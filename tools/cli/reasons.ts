@@ -11,14 +11,14 @@ import {valueOf} from '../../packages/vgc-core/src/turn/value';
 import {currentForme} from '../../packages/vgc-core/src/state/select';
 import {moveId} from '../../packages/vgc-core/src/turn/movedata';
 import {moveCategory} from '../../packages/vgc-core/src/infer/rules';
+import {sideName} from './names';
 import {rangeLines, type EngineFigures} from './ranges';
 import type {Action, Level, OppAction, OppJointProb} from '../../packages/vgc-core/src/turn/types';
 
 /** As in `legalActions`. */
 const FIRST_TURN_ONLY = new Set(['fakeout', 'firstimpression']);
-const plain = (n: string): string => n.replace(/-Mega(-[XYZ])?$/, '');
 type Side = 'me' | 'opp';
-const nameAt = (s: BattleState, side: Side, idx: number): string => plain(currentForme(s.sides[side].team[idx]));
+const nameAt = (s: BattleState, side: Side, idx: number): string => sideName(s, side, currentForme(s.sides[side].team[idx]));
 const activeName = (s: BattleState, side: Side, slot: number): string => {
   const i = s.sides[side].actives[slot];
   return i === null || i === undefined ? '(empty)' : nameAt(s, side, i);

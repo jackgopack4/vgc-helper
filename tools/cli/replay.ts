@@ -8,6 +8,7 @@ import {parseReplay, type ParsedReplay, type Player} from '../replay/parse';
 import {currentForme} from '../../packages/vgc-core/src/state/select';
 import type {BattleEvent, BattleState, ObservedMine, PokemonSet} from '../../packages/vgc-core/src';
 import {startEvents, viewOf} from './replay-common';
+import {oppName, plain, sideName} from './names';
 
 export interface ReplayRef {ref: string; side: Player}
 
@@ -55,10 +56,9 @@ export function openReplay({ref, side}: ReplayRef): OpenReplay {
   };
 }
 
-const plain = (n: string): string => n.replace(/-Mega(-[XYZ])?$/, '');
 const activeName = (s: BattleState, side: 'me' | 'opp', slot: number): string => {
   const i = s.sides[side].actives[slot];
-  return i === null || i === undefined ? '(empty)' : plain(currentForme(s.sides[side].team[i]));
+  return i === null || i === undefined ? '(empty)' : sideName(s, side, currentForme(s.sides[side].team[i]));
 };
 
 /** What I really did, on the state before the turn. */
@@ -75,10 +75,10 @@ export function realText(s: BattleState, real: readonly (ObservedMine | undefine
 }
 
 /** What the opponent really did: their moves and voluntary switches in the turn's events. */
-export function opponentText(events: readonly BattleEvent[]): string {
+export function opponentText(s: BattleState, events: readonly BattleEvent[]): string {
   const parts = events.flatMap(e => {
-    if (e.type === 'MoveUsed' && e.side === 'opp') return [`${plain(e.species)}: ${e.move}${e.target ? ` → ${plain(e.target)}` : ''}${e.failed ? ' (failed)' : ''}`];
-    if (e.type === 'SwitchedIn' && e.side === 'opp') return [`${plain(e.species)} came in${e.replaces ? ` for ${plain(e.replaces)}` : ''}`];
+    if (e.type === 'MoveUsed' && e.side === 'opp') return [`${oppName(s, e.species)}: ${e.move}${e.target ? ` → ${sideName(s, e.targetAlly ? 'opp' : 'me', e.target)}` : ''}${e.failed ? ' (failed)' : ''}`];
+    if (e.type === 'SwitchedIn' && e.side === 'opp') return [`${oppName(s, e.species)} came in${e.replaces ? ` for ${oppName(s, e.replaces)}` : ''}`];
     return [];
   });
   return parts.join(', ') || '(no action seen)';

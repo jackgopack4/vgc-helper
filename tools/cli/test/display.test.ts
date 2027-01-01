@@ -3,8 +3,10 @@ import {afterEach, beforeEach, describe, expect, it} from 'vitest';
 import {mkdtempSync, rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {createSession, type Session} from '../index';
+import {board, describeState} from '../board';
+import {createSession, turnOptions, type Session} from '../index';
 import {rangeLines} from '../ranges';
+import {resolveTurnConfig} from '../../../packages/vgc-core/src/turn/config';
 
 const REPLAY = {ref: 'gen9championsvgc2026regmdbo3-2736801094', side: 'p1'} as const;
 
@@ -67,5 +69,32 @@ describe('a KO range of zero', () => {
     // A range that says something is still printed.
     s.handle('goto 4');
     expect((JSON.parse(s.handle('advise')[0]).output as string[]).join('\n')).toMatch(/\(KO ([1-9]|0-[1-9])/);
+  });
+});
+
+describe('names', () => {
+  const cfg = resolveTurnConfig(turnOptions({profile: 'cli', json: false, cold: false})).config;
+
+  it('names the item that is used up', () => {
+    const state = structuredClone(replay().state!);
+    const mon = state.sides.me.team.find(m => m.species === 'Incineroar')!;
+    mon.revealed.itemConsumed = true;
+    for (const out of [describeState(state, cfg), board(state)]) expect(out.join('\n')).toContain('White Herb used');
+  });
+
+  it('shows the Mega forme\'s ability', () => {
+    const state = structuredClone(replay().state!);
+    state.sides.me.team.find(m => m.species === 'Camerupt')!.form = 'Camerupt-Mega';
+    const line = describeState(state, cfg).find(l => l.startsWith('me: Camerupt-Mega'));
+    expect(line).toContain('ability Sheer Force');
+  });
+
+  it('says `opp` for a species that both teams have', () => {
+    const s = replay();
+    const advice = s.handle('why').join('\n');
+    expect(advice).toContain('opp Incineroar: Throat Chop → Farigiraf');
+    expect(advice).not.toMatch(/Volcarona: .*opp Volcarona|opp Volcarona/);
+    const next = s.handle('next').join('\n');
+    expect(next).toMatch(/they did: .*opp Incineroar/);
   });
 });
