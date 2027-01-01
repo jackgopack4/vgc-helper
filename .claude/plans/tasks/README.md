@@ -1,0 +1,36 @@
+# Single-task plans
+
+Each file here is one task for one session: one fix, one feature or one investigation. The planner writes them and reviews the result. Written 2027-01-01 against `main` at `b39e779`.
+
+## Rules for every task
+
+- Read `.claude/PROJECT-NOTES.md` in full, then your task file. Do that task only. Report anything else you notice; do not fix it.
+- Work on your own branch in your own worktree. Never push, never merge. Use the git email that is already configured.
+- **Fix or feature:** one commit for the change and one for the handoff. Each behaviour change has a test that fails on the old source; check that it does. `npm test`, `npm run typecheck`, `npm run lint` and `npm run coverage:report` pass.
+- **Investigation:** no product code changes. Throwaway edits are fine if they are not committed. The result is a report: cause, evidence (replay, turn, file and line), how often it happens, and the smallest fix you would suggest. "Not found" with what was ruled out is a good result.
+- Write the result in `.claude/handoffs/<task>.md`, at most a page. Do not edit `.claude/README.md` or this file: several tasks run at once, and the planner adds the rows.
+- Do not rebuild the Lens bundles, except in `bundles-and-scores`.
+- Do not change a `TURN_CONFIG`, `PREVIEW_CONFIG` or `TURN_PROFILES` default, a weight, a search cap, `GAP_GATE` or the coverage gate rules. Do not edit the frozen files in `tools/stepped/test`, or any replay log. Do not run `data:build`. Never pass `--report PHASE1-RESULTS.md` to `eval:replays`.
+- The repository is public: no home paths, personal data, device or account identifiers, secrets or internal URLs, and no GitHub @-mentions. Name the CPU next to a timing.
+- Stop and ask the planner when the plan is wrong or unclear, or a product choice comes up.
+
+Logs: 50 in `fixtures/replays`. The 120 bug hunt logs are ignored by git, in `tools/cli/out/bughunt/logs/batch-1` to `batch-3` of the main checkout. Copy them; do not change them, and do not fetch others.
+
+## Tasks
+
+| Wave | Task | Kind | Main files |
+|---|---|---|---|
+| 1 | `mega-after-ability` | Fix | `infer/evidence/reveal.ts`, `infer/update.ts` |
+| 1 | `closed-sheets-mode` | Feature | `tools/replay/parse.ts` (one line), `tools/cli` |
+| 1 | `charge-and-fire` | Fix | `tools/replay/parse.ts` (`-prepare`), `state/reducer.ts` |
+| 1 | `evidence-contradictions` | Investigation | `infer/` |
+| 1 | `reading-test-lens` | Feature | `lens/` |
+| 2 | `revival-blessing` | Fix | `tools/replay/parse.ts` (`-heal`), `state/reducer.ts` |
+| 2 | `copied-ability` | Fix | `tools/replay/parse.ts` (abilities) |
+| 2 | `sure-knockout-mark` | Fix | `tools/cli/ranges.ts` |
+| 2 | `closed-sheets-warnings` | Investigation | needs `closed-sheets-mode` and `mega-after-ability` |
+| 2 | `refused-plays` | Investigation | `turn/actions.ts`, `commands/` |
+| 2 | `reading-test-scorer` | Feature | `tools/` (new); needs the log format of `reading-test-lens` |
+| 3 | `bundles-and-scores` | Measurement | after the others are merged |
+
+Tasks of one wave can run at the same time. The planner merges a wave before the next one starts.
