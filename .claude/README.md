@@ -30,6 +30,7 @@ Planning documents for the VGC Battle Helper, kept here for reference. Plans liv
 | `handoffs/stepped-search-phase1-handoff.md` | Stepped search phase 1: the turn job, unit costs, departures, what phase 2 needs |
 | `handoffs/stepped-search-phase2-handoff.md` | Stepped search step 2.2: the team preview job, unit costs, what the device check looks at |
 | `handoffs/cli-chat-handoff.md` | CLI through chat: what was built, the command list, advice changes, timings, departures, the trial of the skill |
+| `handoffs/engine-fixes-handoff.md` | Engine and CLI display fixes from the test drive: replay numbers before and after, departures, what is not verified |
 | `handoffs/test-drive-notes.md` | Replay test drive through chat: open and fixed problems |
 | `handoffs/device-probe-handoff.md` | Device probe: frame rate with a UI, stepped search times on SPECS, `observe` and preview units, what happens with the glasses off |
 
