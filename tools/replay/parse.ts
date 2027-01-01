@@ -509,7 +509,15 @@ export function parseReplay(log: string, opts: ParseOptions = {}): ParsedReplay 
         if (!id) break;
         const i = info(id);
         const move = canon('move', a[1] ?? '');
-        emit(s => ({type: 'VolatileChanged', side: s(id.player), species: i.species, volatile: 'twoturn', value: move}));
+        // A move that fires at once (rain, sun, Power Herb) logs its own `-anim` before the next action. Then nothing is charging, and a charge
+        // that `MoveUsed` set, not knowing why the move fired, is cleared.
+        let fired = false;
+        for (let j = idx + 1; j < lines.length && !fired; j++) {
+          const p = lines[j].split('|');
+          if (['', 'move', 'switch', 'drag', 'cant', 'upkeep', 'turn'].includes(p[1] ?? '')) break;
+          fired = p[1] === '-anim' && p[2] === a[0];
+        }
+        emit(s => ({type: 'VolatileChanged', side: s(id.player), species: i.species, volatile: 'twoturn', value: fired ? false : move}));
         break;
       }
       case '-crit': {
