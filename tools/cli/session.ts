@@ -256,7 +256,7 @@ export function createSession(flags: CliOptions, config: SessionConfig = {}): Se
     const a = advise(state, tOpts);
     const ms = clock() - t0;
     out.push(...adviceLines(state, a, ms, opts));
-    const likely = likelyPlays(state, a);
+    const likely = likelyPlays(state, a, tOpts);
     if (likely.length) out.push('  likely from the opponent:', ...likely.map(x => `  ${String(Math.round(100 * x.p)).padStart(5)}%  ${x.text}`));
     json.advise = {ms, stats: a.stats, posterior: a.opponent.posterior, top: a.top.map(x => ({ev: x.ev, key: x.key, risk: x.risk ?? null, parts: x.parts.map(p => ({slot: p.slot, species: p.species, label: p.label, target: p.target ?? null, dmgPct: p.dmgPct ?? null, koPct: p.koPct ?? null}))})), oppPlays: likely, warnings: a.warnings};
   }
@@ -480,7 +480,7 @@ export function createSession(flags: CliOptions, config: SessionConfig = {}): Se
           if (c.n > result.ranked.length) return no(`! there are ${result.ranked.length} choices`);
           const r = result.ranked[c.n - 1];
           const i = result.outcomes!.joints.findIndex(j => j.key === r.key);
-          const a = detail(state, result, i);
+          const a = detail(state, result, i, tOpts);
           const text = myText(state, result.outcomes!.joints[i]);
           out.push(`why ${c.n}: ${text}   EV ${signed(r.ev)}`, ...detailLines(a));
           json.why = {rank: c.n, of: result.ranked.length, text, ev: r.ev, evFromPlays: a.ev, total: a.total, plays: a.plays};
