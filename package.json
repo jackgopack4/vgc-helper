@@ -9,6 +9,7 @@
     "typecheck": "tsc -p packages/vgc-core --noEmit && tsc -p tools --noEmit",
     "build:bundle": "tsx tools/build-bundle/build.ts",
     "cli": "tsx tools/cli/index.ts",
+    "bughunt": "tsx tools/cli/bughunt.ts",
     "data:build": "tsx tools/data-build/index.ts",
     "eval:replays": "tsx tools/cli/eval-replays.ts",
     "replays:fetch": "tsx tools/replay/fetch.ts",
