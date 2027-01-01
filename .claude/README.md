@@ -39,6 +39,10 @@ Planning documents for the VGC Battle Helper, kept here for reference. Plans liv
 | `handoffs/bughunt-report.md` | Automated bug hunt over 20 replays (`npm run bughunt`): bugs by cause |
 | `handoffs/replay-fixes-handoff.md` | Fixes from the bug hunt: the opponent plays the search weighs, replay parsing, `what if`, wording; numbers before and after, departures, what is not verified |
 | `handoffs/bughunt-report-2.md` | Second round over 100 replays: new bugs and which known ones recur |
+| `handoffs/mega-after-ability.md` | A base forme's ability no longer rules out the Mega on closed sheets |
+| `handoffs/charge-and-fire.md` | Two-turn moves that fire at once no longer stay charging |
+| `handoffs/closed-sheets-mode.md` | `--sheets closed` for the replay tools, with open and closed scores |
+| `handoffs/reading-test-lens.md` | The voice reading test Lens: state, log format, notes for the scorer |
 
 ## Handoffs
 

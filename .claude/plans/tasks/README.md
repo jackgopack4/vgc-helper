@@ -39,18 +39,19 @@ Kept by the planner. Updated when a session finishes and when work is merged.
 
 | Wave | Task | Kind | Area | Status | Main files |
 |---|---|---|---|---|---|
-| 1 | `mega-after-ability` | Fix | Engine | In progress | `infer/evidence/reveal.ts`, `infer/update.ts` |
-| 1 | `closed-sheets-mode` | Feature | CLI and tools | In progress | `tools/replay/parse.ts` (one line), `tools/cli` |
-| 1 | `charge-and-fire` | Fix | Replay parsing | In progress | `tools/replay/parse.ts` (`-prepare`), `state/reducer.ts` |
-| 1 | `evidence-contradictions` | Investigation | Engine | Next, after `mega-after-ability` | `infer/` |
-| 1 | `reading-test-lens` | Feature | Voice | In progress | `lens/` |
-| 2 | `revival-blessing` | Fix | Replay parsing | Waits for wave 1 | `tools/replay/parse.ts` (`-heal`), `state/reducer.ts` |
-| 2 | `copied-ability` | Fix | Replay parsing | Waits for wave 1 | `tools/replay/parse.ts` (abilities) |
-| 2 | `sure-knockout-mark` | Fix | CLI and tools | Waits for wave 1 | `tools/cli/ranges.ts` |
-| 2 | `volt-switch-mirror-test` | Test | CLI and tools | Waits for wave 1 | `test/commands`, perhaps `commands/play.ts` |
-| 2 | `closed-sheets-warnings` | Investigation | Engine | Waits for wave 1 | needs `closed-sheets-mode` and `mega-after-ability` |
-| 2 | `refused-plays` | Investigation | Engine | Waits for wave 1 | `turn/actions.ts`, `commands/` |
-| 2 | `reading-test-scorer` | Feature | Voice | Waits for wave 1 | `tools/` (new); needs the log format of `reading-test-lens` |
+| 1 | `mega-after-ability` | Fix | Engine | Done, reviewed, merged | `infer/evidence/reveal.ts`, `infer/update.ts` |
+| 1 | `closed-sheets-mode` | Feature | CLI and tools | Done, reviewed, merged | `tools/replay/parse.ts` (one line), `tools/cli` |
+| 1 | `charge-and-fire` | Fix | Replay parsing | Done, reviewed, merged | `tools/replay/parse.ts` (`-prepare`), `state/reducer.ts` |
+| 1 | `evidence-contradictions` | Investigation | Engine | In progress | `infer/` |
+| 1 | `reading-test-lens` | Feature | Voice | Built, reviewed, merged. Waits for the user and the glasses | `lens/` |
+| 2 | `revival-blessing` | Fix | Replay parsing | In progress | `tools/replay/parse.ts` (`-heal`), `state/reducer.ts` |
+| 2 | `copied-ability` | Fix | Replay parsing | Next, after `revival-blessing` | `tools/replay/parse.ts` (abilities) |
+| 2 | `sure-knockout-mark` | Fix | CLI and tools | In progress | `tools/cli/ranges.ts` |
+| 2 | `volt-switch-mirror-test` | Test | CLI and tools | Next, after `sure-knockout-mark` | `test/commands`, perhaps `commands/play.ts` |
+| 2 | `closed-sheets-warnings` | Investigation | Engine | Ready, after `evidence-contradictions` | needs `closed-sheets-mode` and `mega-after-ability` |
+| 2 | `refused-plays` | Investigation | Engine | Ready, after `evidence-contradictions` | `turn/actions.ts`, `commands/` |
+| 2 | `reading-test-scorer` | Feature | Voice | In progress | `tools/` (new); needs the log format of `reading-test-lens` |
+| 2 | `mega-sol-typed-charge` | Fix | Replay parsing | Ready, after `copied-ability` | `state/reducer.ts` (`MoveUsed`), `turn/resolve.ts` |
 | 3 | `bundles-and-scores` | Measurement | Measurement | Waits for wave 2 | after the others are merged |
 
 One session for each area. Different areas can run at the same time; tasks of one area run one after another. The planner merges a wave before the next one starts.
