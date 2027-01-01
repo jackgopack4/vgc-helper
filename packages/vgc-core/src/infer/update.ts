@@ -4,6 +4,7 @@ import {findMon} from '../state/reducer';
 import {faintedCount, toMyCalcMon} from '../state/select';
 import type {BattleState, MonState, StateIssue} from '../state/types';
 import type {SideId, Warning} from '../types';
+import {abilityFits} from './abilities';
 import {buildMonInference} from './candidates';
 import {INFER_CONFIG, withConfig, type InferConfig} from './config';
 import {sameId, type Ctx} from './ctx';
@@ -45,7 +46,7 @@ function seedFromReveals(mon: MonInference, m: MonState): MonInference {
     out = {...out, candidates: kept.map(c => ({...c, w: c.w / t}))};
   };
   if (m.revealed.item) keep(c => sameId(c.item, m.revealed.item));
-  if (m.revealed.ability) keep(c => sameId(c.ability, m.revealed.ability));
+  if (m.revealed.ability) keep(c => abilityFits(c, m.revealed.ability!));
   return out;
 }
 

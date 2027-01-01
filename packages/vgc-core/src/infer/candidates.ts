@@ -2,6 +2,7 @@ import {canonicalName, gen, lookupItem, lookupSpecies} from '../dex';
 import {toId} from '../format';
 import {usageFor, usageSources, type SpreadArr, type UsageSource} from '../data/usage';
 import type {OpponentSheet, Warning} from '../types';
+import {formeCanHave} from './abilities';
 import type {InferConfig} from './config';
 import {defaultMoves, genericSpreads} from './generic';
 import type {Candidate, MonInference} from './types';
@@ -51,7 +52,9 @@ function sourceCombos(src: UsageSource, srcIdx: number, preview: string, fixed: 
   if (fixed?.item !== undefined) items = [[fixed.item, 1]];
   let abilities: [string | undefined, number][] = renorm(e.abilities.slice(0, cfg.topAbilities));
   if (!abilities.length) abilities = [[undefined, 1]];
-  if (fixed?.ability !== undefined) abilities = [[fixed.ability, 1]];
+  // A Mega entry keeps its own ability when the fixed one is the base forme's, which it had before it Mega Evolved.
+  const baseOnly = (a: string) => e.isMega && formeCanHave(preview, a) && !abilities.some(([x]) => toId(x ?? '') === toId(a));
+  if (fixed?.ability !== undefined && !baseOnly(fixed.ability)) abilities = [[fixed.ability, 1]];
 
   const required = new Set<string>();
   for (const [i, w] of items) if (w >= cfg.guaranteeShare) required.add(`i:${i ?? ''}`);

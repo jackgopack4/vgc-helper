@@ -49,7 +49,9 @@ describe('item and ability reveals', () => {
   });
   it('AbilityRevealed eliminates other abilities', () => {
     const s = run(leads(fresh(OPP)), {type: 'AbilityRevealed', side: 'opp', species: 'Garchomp', ability: 'Rough Skin'});
-    expect(inf(s, G).candidates.every(c => c.ability === 'Rough Skin')).toBe(true);
+    // Mega Garchomp (Sand Force) stays: Rough Skin is the ability it has before it Mega Evolves.
+    expect(inf(s, G).candidates.filter(c => c.forme === c.baseForme).every(c => c.ability === 'Rough Skin')).toBe(true);
+    expect(weightOf(inf(s, G), c => c.forme !== c.baseForme)).toBeGreaterThan(0);
   });
   it('an item that is not in any candidate rebuilds the set and warns InferenceReset', () => {
     const r = step(leads(fresh(OPP)), ev({type: 'ItemRevealed', side: 'opp', species: 'Garchomp', item: 'Mystic Water'}));

@@ -1,6 +1,7 @@
 import {canonicalName, lookupSpecies} from '../../dex';
 import {toId} from '../../format';
 import type {BattleEvent} from '../../events';
+import {abilityFits} from '../abilities';
 import {applyConflict, sameId, setMon, warn, type Ctx} from '../ctx';
 import {softUpdate} from '../normalize';
 import {isChoiceItem, itemForbidsMove, silentTriggers, triggerApplies} from '../rules';
@@ -45,7 +46,7 @@ export function onAbilityRevealed(c: Ctx, ev: Extract<BattleEvent, {type: 'Abili
   const idx = oppIdx(c, ev.species);
   if (idx < 0 || sheetFixed(c, idx)) return;
   const ability = canonicalName('ability', ev.ability) ?? ev.ability;
-  applyConflict(c, idx, cand => !sameId(cand.ability, ability), ev.confidence, {ability});
+  applyConflict(c, idx, cand => !abilityFits(cand, ability), ev.confidence, {ability});
 }
 
 /** An opponent move: record it, then rule out items that cannot have chosen it. */
