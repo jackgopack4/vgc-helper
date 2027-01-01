@@ -24,7 +24,7 @@ Replay: `fixtures/replays/gen9championsvgc2026regmdbo3-2736801094.log`, as `p1`,
 | 1 | Sitrus Berry healed between two hits whatever the order, so a real knockout read 0%. It was also ignored in the chance of being knocked out before moving. | `a816058`, bundles `6e80af0` |
 | 1 | The new ranges showed damage from a priority move that Armor Tail blocks. | `2db44f0` |
 | 2 | The new ranges showed damage through Protect and Wide Guard. | `41b8ba5` |
-| 3 | Range lines added the damage of a Pokémon that a Fake Out flinches, and warned of a knockout that could not happen. | FLINCH |
+| 3 | Range lines added the damage of a Pokémon that a Fake Out flinches, and warned of a knockout that could not happen. | `87a726f` |
 
 ## Not verified after the Sitrus fix
 
