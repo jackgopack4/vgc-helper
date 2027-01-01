@@ -7,6 +7,7 @@
     - !<own> 041f09b3-0fb4-4410-9f16-f4d7427acf2d
     - !<own> 130ff643-52b1-45db-858a-effae9536064
     - !<own> 98d083cc-b453-4852-9621-6ddf2e905261
+    - !<own> ca9eadb9-e3c3-43ca-a07b-fe7da0679aaa
   layers: !<Layers/267ee9a7-aff2-4f9d-9a49-f71214747d03>
     userLayers:
       []
@@ -342,6 +343,22 @@
   ScriptTypes:
     "":
       {}
+- !<ScriptComponent/541ff298-04b5-4886-a6d1-19aba6829ceb>
+  PrefabRemaps:
+    []
+  Name: VgcReadingTest
+  Enabled: true
+  ScriptAsset: !<reference> 4cf54ea6-de3f-444c-b812-f539ba966748
+  ScriptInputsDefault:
+    {}
+  ScriptTypesDefault:
+    {}
+  ScriptInputs:
+    "":
+      cameraObject: !<reference.SceneObject> 00000000-0000-0065-0000-000000000064
+  ScriptTypes:
+    "":
+      {}
 - !<SceneObject/67bb928d-6ea0-40e0-b8e8-65da5fbf8e06>
   PrefabRemaps:
     []
@@ -541,6 +558,21 @@
   ScriptTypes:
     "":
       {}
+- !<SceneObject/ca9eadb9-e3c3-43ca-a07b-fe7da0679aaa>
+  PrefabRemaps:
+    []
+  Name: VgcReadingTest
+  Enabled: false
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 541ff298-04b5-4886-a6d1-19aba6829ceb
 - !<ScriptComponent/d781b1f4-3178-4b8c-b3d8-17235a187cc7>
   PrefabRemaps:
     []
