@@ -28,6 +28,7 @@ Logs: 50 in `fixtures/replays`. The 120 bug hunt logs are ignored by git, in `to
 | 2 | `revival-blessing` | Fix | `tools/replay/parse.ts` (`-heal`), `state/reducer.ts` |
 | 2 | `copied-ability` | Fix | `tools/replay/parse.ts` (abilities) |
 | 2 | `sure-knockout-mark` | Fix | `tools/cli/ranges.ts` |
+| 2 | `volt-switch-mirror-test` | Test | `test/commands`, perhaps `commands/play.ts` |
 | 2 | `closed-sheets-warnings` | Investigation | needs `closed-sheets-mode` and `mega-after-ability` |
 | 2 | `refused-plays` | Investigation | `turn/actions.ts`, `commands/` |
 | 2 | `reading-test-scorer` | Feature | `tools/` (new); needs the log format of `reading-test-lens` |
