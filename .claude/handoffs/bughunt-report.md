@@ -11,6 +11,24 @@ npm run bughunt -- --fetch 20   # add 20 replays not seen before, then run all
 
 Logs, `findings.md` and `findings.json` are in `tools/cli/out/bughunt/` (ignored by git). A finding is a lead, not a proven bug.
 
+## After the fixes (2027-01-01, `replay-fixes`)
+
+The same 20 replays. The engine fixes alone gave 183 findings; `replay-fixes` gives 110, over 155 turns instead of 152 because two replays now run to the end. The numbers under the next heading are from the first run, before both.
+
+| Bug | State |
+|---|---|
+| B1 | Fixed: the search picks the opponent plays it weighs by slot (`topOf`). Moves given no weight went from 23 to 8, and under 1% from 2 to 1. |
+| B2 | Fixed: an item or ability fact about a fainted Pokémon is recorded. |
+| B3 | Fixed: `what if` takes the printed plays. 0 unreadable (58 with the engine fixes alone). |
+| B4, B5, B6 | Marked. All 87 range conflicts say "range is before other effects", and 57 name the cause (Encore 28, Sucker Punch 15, Focus Sash 8, may leave first 6). |
+| B7 | Fixed: Hospitality belongs to its holder. |
+| B8 | Fixed in the CLI: no KO chance on a move that does no damage. The JSON and `turn/job.ts` still hold it. |
+| B9, B10, B12 | Fixed by the engine fixes. |
+| B11 | Fixed in the CLI: "Volt Switch → target, then X comes in". |
+| Weather Ball contradiction | Fixed: a partner's Round moves out of speed order, so it is no speed evidence. |
+
+Still there: 6 hits outside the assumed range, 4 moves with no effect on the visible target, 3 surprise knockouts and the Flash Fire parser warning.
+
 ## Bugs, most serious first
 
 Replay numbers are the last seven digits of `gen9championsvgc2026regmdbo3-273…`.

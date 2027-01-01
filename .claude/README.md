@@ -35,6 +35,7 @@ Planning documents for the VGC Battle Helper, kept here for reference. Plans liv
 | `handoffs/test-drive-notes.md` | Replay test drive through chat: open and fixed problems |
 | `handoffs/device-probe-handoff.md` | Device probe: frame rate with a UI, stepped search times on SPECS, `observe` and preview units, what happens with the glasses off |
 | `handoffs/bughunt-report.md` | Automated bug hunt over 20 replays (`npm run bughunt`): bugs by cause |
+| `handoffs/replay-fixes-handoff.md` | Fixes from the bug hunt: the opponent plays the search weighs, replay parsing, `what if`, wording; numbers before and after, departures, what is not verified |
 
 ## Handoffs
 
