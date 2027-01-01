@@ -19,6 +19,7 @@ Replay: `fixtures/replays/gen9championsvgc2026regmdbo3-2736801094.log`, as `p1`,
 | 9 | 3 | Range lines ignore which of two Fake Outs moves first. | Only Fake Out against a non-Fake Out user is treated as flinching. | `tools/cli/ranges.ts`. |
 | 10 | 4 | Ally Switch reads `Ally Switch → Incineroar (KO 0%)`, as if it were an attack on the partner. | Same family as row 5. | Labels in `turn/job.ts` and `tools/cli`. |
 | 11 | 4 | **Engine:** the resolver ignores No Guard from a Mega forme, before and after the Mega. Zap Cannon still hits 50% of the time and Focus Blast 70%. | `opp Raichu mega y` changes nothing in the knockout chances (50% and 70%). It reads the candidate set's base ability. Likely true of other Mega abilities in `turn/resolve.ts`: not checked. | Assume the opponent's Raichu will Mega Evolve into Y. The user's reason to stay un-Mega'd: keeping Lightning Rod against a threatening Electric attacker (Archaludon, Raichu, Regieleki). |
+| 12 | 4 | A target whose name is on both teams reads the same either way: `Throat Chop → Incineroar`. | The player hit the opponent's Incineroar; the line could be read as their own. | Target labels in `tools/cli`: say `opp` when both teams have the name. |
 
 ## Fixed during the drive
 
