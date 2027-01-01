@@ -49,13 +49,14 @@ Kept by the planner. Updated when a session finishes and when work is merged.
 | 2 | `sure-knockout-mark` | Fix | CLI and tools | Done, reviewed, not merged | `tools/cli/ranges.ts` |
 | 2 | `volt-switch-mirror-test` | Test | CLI and tools | Done, reviewed, not merged | `test/commands`, perhaps `commands/play.ts` |
 | 2 | `closed-sheets-warnings` | Investigation | Engine | Done, reviewed, not merged | needs `closed-sheets-mode` and `mega-after-ability` |
-| 2 | `refused-plays` | Investigation | Engine | In progress | `turn/actions.ts`, `commands/` |
+| 2 | `refused-plays` | Investigation | Engine | Done, reviewed, not merged | `turn/actions.ts`, `commands/` |
 | 2 | `reading-test-scorer` | Feature | Voice | Built, reviewed, not merged | `tools/` (new); needs the log format of `reading-test-lens` |
-| 2 | `mega-sol-typed-charge` | Fix | Replay parsing | Ready, after `copied-ability` | `state/reducer.ts` (`MoveUsed`), `turn/resolve.ts` |
+| 2 | `mega-sol-typed-charge` | Fix | Replay parsing | In progress | `state/reducer.ts` (`MoveUsed`), `turn/resolve.ts` |
 | 2 | `speed-order-moment` | Fix | Engine | Planned, waits for the user's go-ahead | `infer/evidence/speed.ts`, `infer/update.ts`, `infer/types.ts` |
 | 2 | `guessed-stat-points` | Fix | Engine | Planned, after `speed-order-moment` | `infer/config.ts`, `infer/evidence`, `tools/cli` |
 | 2 | `illusion-replace` | Fix | Replay parsing | Planned, waits for the user's go-ahead | `tools/replay/parse.ts` |
-| 2 | `revival-target` | Fix | Engine | Planned, waits for the user's go-ahead | `turn/actions.ts` |
+| 2 | `move-targets` | Fix | Engine | Planned, waits for the user's go-ahead | `turn/movedata.ts`, `turn/actions.ts` |
+| 2 | `refused-play-fixes` | Fix | CLI and tools | Planned, waits for the user's go-ahead | `turn/actions.ts` (`matchJoint`), `tools/cli` |
 | 2 | `field-ability-warning` | Fix | Engine | Planned, waits for the user's go-ahead | `state/reducer.ts` (`enterField`) |
 | 2 | `reveals-without-usage-data` | Fix | Engine | Planned, waits for the user's go-ahead | `infer/evidence/reveal.ts` |
 | 2 | `detect-as-protect` | Fix | Engine | Planned, waits for the user's go-ahead | `turn/levels.ts` |
