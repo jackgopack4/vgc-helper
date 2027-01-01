@@ -89,3 +89,10 @@ The fixes have tests, and the skill's live example was run again. No second fres
 - A name on both teams needs `my` or `opp`, also when only one of the two is on the field.
 - Reminders do not look at Clear Amulet or Rattled, and move drops do not follow Mirror Armor.
 - From the trial, not changed: a replay's "they did" line is in log order and can read oddly after a pivot move; nothing says which of my Pokémon replaced a fainted one; the preview score and EV have no stated scale in the output.
+
+## After the handoff: changes from the user's test drive
+
+- `2db44f0`: `why` and `what if` show each hit's damage range and knockout chance (`tools/cli/ranges.ts`).
+- `a816058`, an engine change the user approved: Sitrus Berry between two hits now heals only after the hit that lands first, and it counts in the chance of being knocked out before moving. On turn 1 of the first replay the top choice is the same, with EV 86.9 to 84.3.
+- `6e80af0`: Lens bundles rebuilt.
+- Not done: `eval:replays` was not run again, and the Lens was not tried on a device or in Lens Studio.
