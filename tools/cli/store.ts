@@ -2,6 +2,7 @@
 import {existsSync, mkdirSync, readFileSync, readdirSync, renameSync, statSync, writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {validateEvent, type BattleEvent, type Edit, type Level, type PokemonSet, type TurnProfile} from '../../packages/vgc-core/src';
+import type {ReplayRef} from './replay';
 
 export const FILE_VERSION = 1;
 /** The options that change results. */
@@ -9,8 +10,17 @@ export interface SavedOptions {profile: TurnProfile; level?: Level | 'worst'; vi
 /** A change that a line makes: an event to fold, or a `set` edit of the board. */
 export type Op = BattleEvent | {type: 'Edit'; edit: Edit};
 /** One typed line and what it did. */
-export interface Entry {text: string; events: Op[]}
-export interface BattleFile {version: number; options: SavedOptions; team: PokemonSet[] | null; entries: Entry[]}
+export interface Entry {
+  text: string;
+  events: Op[];
+  /** A turn of the replay that was reached. Its events are read from the log on load, and are not saved. */
+  replayTurn?: number;
+}
+export interface BattleFile {
+  version: number; options: SavedOptions; team: PokemonSet[] | null; entries: Entry[];
+  /** A replay battle: the team is the replay's, and is not saved. */
+  replay?: ReplayRef;
+}
 
 export const validName = (name: string): boolean => /^[A-Za-z0-9-]{1,64}$/.test(name);
 export const NAME_HELP = 'a name is letters, digits and "-" only';
@@ -54,6 +64,8 @@ export function loadBattle(dir: string, name: string): {file?: BattleFile; error
   if (data.version !== FILE_VERSION || !isObject(options) || !(team === null || Array.isArray(team)) || !Array.isArray(entries)) return bad('the file is damaged');
   const good = (e: unknown): boolean => isObject(e) && typeof e.text === 'string' && Array.isArray(e.events) && e.events.every(x => (isObject(x) && x.type === 'Edit' ? isEdit(x.edit) : validateEvent(x).ok));
   if (!entries.every(good)) return bad('an entry is damaged');
+  const replay = (data as Record<string, unknown>).replay;
+  if (replay !== undefined && !(isObject(replay) && typeof replay.ref === 'string' && (replay.side === 'p1' || replay.side === 'p2'))) return bad('the file is damaged');
   return {file: data as unknown as BattleFile};
 }
 

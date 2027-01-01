@@ -11,6 +11,8 @@ import {resolveTurnConfig} from '../../packages/vgc-core/src/turn/config';
 import {board, describeState} from './board';
 import {applyEdit} from './position';
 import {detail, detailLines, likelyPlays, myText, whatIf} from './reasons';
+import {findLog, openReplay, opponentText, realText, type OpenReplay, type ReplayRef} from './replay';
+import {rankOf} from './replay-common';
 import {
   FILE_VERSION, NAME_HELP, loadBattle, readTeam, saveBattle, validName, writeTeam, type Entry, type Op, type SavedOptions,
 } from './store';
@@ -52,6 +54,8 @@ export interface Session {
   readonly notices: string[];
   /** The short board, or nothing when there is no battle. */
   board(): string[];
+  /** The last output already showed the board. */
+  readonly boardShown: boolean;
 }
 
 export interface SessionConfig {
@@ -59,6 +63,8 @@ export interface SessionConfig {
   /** The folder that holds `battles` and `teams`. */
   dataDir?: string;
   battle?: string;
+  /** Start `battle` from a replay. The battle must be new. */
+  replay?: ReplayRef;
   /** The flags that were typed: with a saved battle these apply to this run only. */
   given?: ReadonlySet<keyof SavedOptions>;
 }
@@ -87,10 +93,20 @@ export function createSession(flags: CliOptions, config: SessionConfig = {}): Se
   let states: BattleState[] = [];
   let failed = false;
   let changed = false;
+  let boardShown = false;
+  let replay: OpenReplay | undefined;
 
   if (battle !== undefined && !validName(battle)) throw new Error(`"${battle}": ${NAME_HELP}`);
   const loaded = battle === undefined ? {} : loadBattle(dataDir, battle);
   if (loaded.error) throw new Error(loaded.error);
+  if (config.replay && battle === undefined) throw new Error('a replay needs --battle <name>');
+  if (config.replay && loaded.file) throw new Error(`battle "${battle}" is already there: pick a new name for the replay`);
+  // The evaluation reads Showdown logs with this rounding.
+  if (config.replay && !config.given?.has('hpRounding')) { opts = {...opts, hpRounding: 'floor'}; saved = savedPart(opts); }
+  // A path is saved whole, so that a run from another folder finds the log.
+  const asked = config.replay && !/^[A-Za-z0-9-]+$/.test(config.replay.ref) ? {...config.replay, ref: findLog(config.replay.ref) ?? config.replay.ref} : config.replay;
+  const replayRef: ReplayRef | undefined = asked ?? loaded.file?.replay;
+  if (replayRef) replay = openReplay(replayRef);
   if (loaded.file) {
     saved = loaded.file.options;
     opts = {...saved, json: flags.json, cold: flags.cold};
@@ -123,13 +139,27 @@ export function createSession(flags: CliOptions, config: SessionConfig = {}): Se
     return cur;
   }
 
-  if (loaded.file) {
-    team = loaded.file.team ?? undefined;
-    entries = loaded.file.entries;
-    if (team) states = [initBattle({me: team})];
+  /** What an entry does: its own events, or those of the replay turn it stands for. */
+  const opsOf = (e: Entry): Entry['events'] => (e.replayTurn === undefined ? e.events : replay?.turn(e.replayTurn)?.events ?? []);
+
+  /** The state before any entry. A replay starts with its sheets, leads and my four. */
+  const startState = (sets: PokemonSet[]): BattleState => {
+    const empty = initBattle({me: sets});
+    if (!replay) return empty;
+    const out: string[] = [];
+    const s = fold(empty, replay.start, out);
+    if (!s) throw new Error(`the replay cannot be used: ${out.join('; ')}`);
+    return s;
+  };
+
+  if (loaded.file || replay) {
+    team = replay ? replay.sets : loaded.file!.team ?? undefined;
+    entries = loaded.file?.entries ?? [];
+    if (team) states = [startState(team)];
     for (const [i, e] of entries.entries()) {
       const quiet: string[] = [];
-      const next = states.length ? fold(states[i], e.events, quiet) : undefined;
+      const ops = opsOf(e);
+      const next = states.length && (e.replayTurn === undefined || replay?.turn(e.replayTurn)) ? fold(states[i], ops, quiet) : undefined;
       if (!next) throw new Error(`battle "${battle}" cannot be used: entry ${i + 1} ("${e.text}") no longer applies. The file is left as it is`);
       states.push(next);
     }
@@ -138,8 +168,12 @@ export function createSession(flags: CliOptions, config: SessionConfig = {}): Se
   const current = (): BattleState | undefined => states[states.length - 1];
   const save = (): void => {
     changed = true;
-    if (battle !== undefined) saveBattle(dataDir, battle, {version: FILE_VERSION, options: saved, team: team ?? null, entries});
+    if (battle !== undefined) {
+      saveBattle(dataDir, battle, {version: FILE_VERSION, options: saved, team: replayRef ? null : team ?? null, entries, ...(replayRef ? {replay: replayRef} : {})});
+    }
   };
+  // A new replay battle is on disk from the start, so that the next run finds it.
+  if (config.replay) { save(); changed = false; }
 
   /** Apply one line that gives events (not a command) to `state`. */
   function step(state: BattleState | undefined, part: string, parsed = parseCommand(part, state)): Step {
@@ -164,6 +198,7 @@ export function createSession(flags: CliOptions, config: SessionConfig = {}): Se
   }
 
   function setTeam(sets: PokemonSet[], out: string[]): boolean {
+    if (replay) { out.push('! a replay battle has its own team'); return false; }
     if (battle !== undefined && entries.length) {
       out.push(`! battle "${battle}" already has entries: a new team needs a new battle name`);
       return false;
@@ -180,6 +215,7 @@ export function createSession(flags: CliOptions, config: SessionConfig = {}): Se
   function edit(n: number, text: string | undefined, out: string[]): boolean {
     if (n < 1 || n > entries.length) { out.push(`! there is no entry ${n}: "log" lists ${entries.length}`); return false; }
     const i = n - 1;
+    if (entries[i].replayTurn !== undefined) { out.push('! a turn of a replay cannot be changed: "undo" goes back'); return false; }
     const newEntries = entries.slice(0, i);
     const newStates = states.slice(0, i + 1);
     const later = [...(text === undefined ? [] : [{text, edited: true}]), ...entries.slice(i + 1).map(e => ({text: e.text, edited: false}))];
@@ -207,8 +243,104 @@ export function createSession(flags: CliOptions, config: SessionConfig = {}): Se
     return true;
   }
 
+  /** Advice for the present turn of `state`, with the likely opponent plays. */
+  function advice(state: BattleState, out: string[], json: Record<string, unknown>): void {
+    if (opts.cold) clearCalcCache();
+    const t0 = clock();
+    const a = advise(state, tOpts);
+    const ms = clock() - t0;
+    out.push(...adviceLines(state, a, ms, opts));
+    const likely = likelyPlays(state, a);
+    if (likely.length) out.push('  likely from the opponent:', ...likely.map(x => `  ${String(Math.round(100 * x.p)).padStart(5)}%  ${x.text}`));
+    json.advise = {ms, stats: a.stats, posterior: a.opponent.posterior, top: a.top.map(x => ({ev: x.ev, key: x.key, risk: x.risk ?? null, parts: x.parts.map(p => ({slot: p.slot, species: p.species, label: p.label, target: p.target ?? null, dmgPct: p.dmgPct ?? null, koPct: p.koPct ?? null}))})), oppPlays: likely, warnings: a.warnings};
+  }
+
+  /** The replay is not at its end, and nothing typed has changed the board since its last turn. */
+  function canMove(out: string[]): boolean {
+    if (!replay) { out.push('! "next" and "goto" are for a replay: start with --battle <name> --replay <id> --side p1|p2'); return false; }
+    if (entries.some(e => e.replayTurn === undefined)) {
+      out.push(`! this battle has typed lines (a what-if), so the replay cannot go on. To keep them, copy it first: --battle <new name> --from ${battle ?? '<this one>'}. Then "undo" them here`);
+      return false;
+    }
+    if (!replay.turn(entries.length + 1)) { out.push('! the replay has no more turns'); return false; }
+    return true;
+  }
+
+  /** Fold turn `n` of the replay. Returns false when the state refuses it. */
+  function foldTurn(n: number, out: string[]): boolean {
+    const next = fold(current()!, replay!.turn(n)!.events, out);
+    if (!next) return false;
+    entries = [...entries, {text: 'next', events: [], replayTurn: n}];
+    states = [...states, next];
+    return true;
+  }
+
+  const result = (): string => `the replay is over: ${replay!.won === undefined ? 'no winner in the log' : replay!.won ? 'you won' : 'you lost'}`;
+
+  function nextTurn(out: string[], json: Record<string, unknown>): boolean {
+    if (!canMove(out)) return false;
+    const n = entries.length + 1;
+    const t = replay!.turn(n)!;
+    const state = current()!;
+    out.push(`turn ${n}, what happened:`);
+    if (t.unreliable) out.push('  ! this turn is marked unreliable (a replaced or transformed Pokémon): it is not ranked, and the advice may be wrong');
+    const info: Record<string, unknown> = {turn: n, unreliable: t.unreliable, complete: t.complete, opponent: opponentText(t.events)};
+    if (opts.cold) clearCalcCache();
+    const found = advise(state, {...tOpts, keepOutcomes: true});
+    const key = found.ranked[0]?.key;
+    const top = found.outcomes?.joints.find(j => j.key === key);
+    if (top) out.push(`  engine's first choice: ${myText(state, top)}   EV ${signed(found.ranked[0].ev)}`);
+    const real = realText(state, t.real);
+    info.real = real;
+    out.push(`  you did: ${real}`);
+    if (t.complete === 'partial') out.push('  (only part of your action was seen)');
+    if (t.unreliable || !found.ranked.length) out.push('  not ranked');
+    else if (t.complete === 'none') out.push('  not ranked: none of your actions was seen');
+    else {
+      const k = rankOf(state, found, t.real);
+      if ('rank' in k) {
+        info.rank = k.rank;
+        info.of = found.ranked.length;
+        out.push(`  rank ${k.rank} of ${found.ranked.length} in the engine's list, EV ${signed(found.ranked[k.rank - 1].ev)}`);
+      } else {
+        info.unmatched = k.unmatched;
+        out.push(`  not in the engine's list: ${k.unmatched === 'pruned' ? 'the search limits left it out' : k.unmatched === 'unknown-move' ? 'a move that is not on the sheet' : 'the engine does not allow it here'}`);
+      }
+    }
+    out.push(`  they did: ${info.opponent as string}`);
+    json.next = info;
+    if (!foldTurn(n, out)) return false;
+    save();
+    out.push(...board(current()!));
+    if (replay!.isLast(n)) out.push(result());
+    else {
+      advice(current()!, out, json);
+      if (replay!.turn(n + 1)?.unreliable) out.push('! the next turn is marked unreliable: its advice may be wrong');
+    }
+    boardShown = true;
+    return true;
+  }
+
+  function goTo(turn: number, out: string[]): boolean {
+    if (!replay) return canMove(out);
+    const now = entries.length + 1;
+    if (turn <= now) { out.push(`! you are at turn ${now}: "goto" moves forward only, "undo" goes back one turn`); return false; }
+    if (!canMove(out)) return false;
+    const [oldEntries, oldStates] = [entries, states];
+    for (let n = now; n < turn && replay.turn(n); n++) {
+      if (!foldTurn(n, [])) { entries = oldEntries; states = oldStates; out.push(`! turn ${n} of the replay cannot be folded`); return false; }
+    }
+    save();
+    const reached = entries.length;
+    out.push(...board(current()!));
+    if (replay.isLast(reached)) out.push(result());
+    else if (replay.turn(reached + 1)?.unreliable) out.push('! this turn is marked unreliable: its advice may be wrong');
+    boardShown = true;
+    return true;
+  }
+
   /** Commands that change the battle or the files. They stand alone on their line. Returns false when rejected. */
-  function editCommand(c: Command, out: string[]): boolean {
+  function editCommand(c: Command, out: string[], json: Record<string, unknown>): boolean {
     switch (c.kind) {
       case 'team': return setTeam(c.sets, out);
       case 'teamLoad': {
@@ -233,8 +365,11 @@ export function createSession(flags: CliOptions, config: SessionConfig = {}): Se
         states = states.slice(0, -n);
         save();
         out.push(n === 1 ? 'undone' : `undone ${n} entries`);
+        if (replay) out.push(`now at turn ${current()!.turn}`);
         return true;
       }
+      case 'next': return nextTurn(out, json);
+      case 'goto': return goTo(c.turn, out);
       case 'fix': return edit(c.n, c.text, out);
       case 'drop': return edit(c.n, undefined, out);
       default: return false;
@@ -270,14 +405,7 @@ export function createSession(flags: CliOptions, config: SessionConfig = {}): Se
       case 'advise': {
         if (!state) return no('! no battle yet: paste "team ..." first');
         if (!state.sides.me.actives.some(a => a !== null) || !state.sides.opp.actives.some(a => a !== null)) return no('! nobody is on the field: "lead A, B" and "opp lead C, D"');
-        if (opts.cold) clearCalcCache();
-        const t0 = clock();
-        const a = advise(state, tOpts);
-        const ms = clock() - t0;
-        out.push(...adviceLines(state, a, ms, opts));
-        const likely = likelyPlays(state, a);
-        if (likely.length) out.push('  likely from the opponent:', ...likely.map(x => `  ${String(Math.round(100 * x.p)).padStart(5)}%  ${x.text}`));
-        json.advise = {ms, stats: a.stats, posterior: a.opponent.posterior, top: a.top.map(x => ({ev: x.ev, key: x.key, risk: x.risk ?? null, parts: x.parts.map(p => ({slot: p.slot, species: p.species, label: p.label, target: p.target ?? null, dmgPct: p.dmgPct ?? null, koPct: p.koPct ?? null}))})), oppPlays: likely, warnings: a.warnings};
+        advice(state, out, json);
         return true;
       }
       case 'why': case 'whatIf': {
@@ -314,7 +442,7 @@ export function createSession(flags: CliOptions, config: SessionConfig = {}): Se
     }
   }
 
-  const EDITS = new Set<Command['kind']>(['team', 'teamLoad', 'teamSave', 'undo', 'fix', 'drop']);
+  const EDITS = new Set<Command['kind']>(['team', 'teamLoad', 'teamSave', 'undo', 'fix', 'drop', 'next', 'goto']);
 
   function run(line: string, json: Record<string, unknown>): string[] {
     const parts = splitLine(line);
@@ -330,7 +458,7 @@ export function createSession(flags: CliOptions, config: SessionConfig = {}): Se
         if (c.kind === 'team' && parsed.echo) out.push(`> ${parsed.echo}`);
         for (const w of parsed.warnings) out.push(`! ${w.message}`);
         if (EDITS.has(c.kind) && parts.length > 1) { out.push(`! "${part}" must be on its own line`); ok = false; }
-        else ok = EDITS.has(c.kind) ? editCommand(c, out) : viewCommand(c, working, out, json);
+        else ok = EDITS.has(c.kind) ? editCommand(c, out, json) : viewCommand(c, working, out, json);
       } else {
         const s = step(working, part, parsed);
         out.push(...s.out);
@@ -358,6 +486,7 @@ export function createSession(flags: CliOptions, config: SessionConfig = {}): Se
     const json: Record<string, unknown> = {input: line};
     let out: string[];
     failed = false;
+    boardShown = false;
     try {
       out = run(line, json);
     } catch (e) {
@@ -372,6 +501,7 @@ export function createSession(flags: CliOptions, config: SessionConfig = {}): Se
     get state() { return current(); },
     get failed() { return failed; },
     get changed() { return changed; },
+    get boardShown() { return boardShown; },
     board: () => { const s = current(); return s ? board(s) : []; },
   };
 }

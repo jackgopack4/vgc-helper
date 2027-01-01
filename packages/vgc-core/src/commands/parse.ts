@@ -26,6 +26,8 @@ export type Command =
   | {kind: 'teamLoad'; name: string} | {kind: 'teamSave'; name: string}
   | {kind: 'help'; topic?: string}
   | {kind: 'set'; edit: Edit}
+  /** Replay battles: fold the next real turn, or move forward to a turn. */
+  | {kind: 'next'} | {kind: 'goto'; turn: number}
   /** Why option `n` of the advice ranks where it does. */
   | {kind: 'why'; n: number}
   | {kind: 'whatIf'; play: Play; text: string};
@@ -256,6 +258,14 @@ function parseInner(text: string, state: BattleState | undefined, res: ParseResu
     const r = parsePlay(state, text);
     if (!r.ok) { warn(r.code, r.message); return; }
     res.command = {kind: 'whatIf', play: r.play, text};
+    res.echo = norm;
+    return;
+  }
+  if (norm === 'next') { res.command = {kind: 'next'}; res.echo = norm; return; }
+  if (head === 'goto') {
+    const m = /^(?:turn )?(\d+)$/.exec(rest.toLowerCase());
+    if (!m || Number(m[1]) < 1) { warn('BadSyntax', 'say "goto 4"'); return; }
+    res.command = {kind: 'goto', turn: Number(m[1])};
     res.echo = norm;
     return;
   }

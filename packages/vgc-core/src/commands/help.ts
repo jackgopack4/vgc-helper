@@ -36,6 +36,13 @@ export const HELP_TOPICS: Readonly<Record<string, readonly string[]>> = {
     'what if A Move Target, B Move  your own play: its value, rank and difference from the best',
     '        also: "B switch to C", "mega"',
   ],
+  replay: [
+    'Start with --battle <name> --replay <id or file> --side p1|p2.',
+    'advise, why, what if           as in any battle',
+    'next                           what you really did and its rank, their real play, then the new turn',
+    'goto 4                         move forward to turn 4; "undo" goes back one turn',
+    'Typed lines make a what-if: "next" is refused until they are undone. Copy it first with --from.',
+  ],
   set: [
     'set turn 4                     set tailwind opp 2              set trick room 3      (turns left; off ends it)',
     'set weather sun 4              set terrain electric 3          set reflect me 2',
@@ -53,7 +60,7 @@ export const HELP_TOPICS: Readonly<Record<string, readonly string[]>> = {
   ],
 };
 
-const OVERVIEW: readonly string[] = ['Topics: help setup, help turn, help status, help field, help advice, help set, help battle', ...HELP_TOPICS.turn];
+const OVERVIEW: readonly string[] = ['Topics: help setup, help turn, help status, help field, help advice, help replay, help set, help battle', ...HELP_TOPICS.turn];
 
 export function helpText(topic?: string): string[] {
   if (!topic) return [...OVERVIEW];

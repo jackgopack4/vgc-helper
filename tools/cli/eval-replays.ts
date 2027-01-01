@@ -11,8 +11,8 @@ import {existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync} from 'n
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {
-  advise, clearCalcCache, initBattle, legalActions, matchJoint, observe, oppPolicy, selectPreview, TURN_CONFIG,
-  type BattleEvent, type BattleState, type JointAction, type Level, type ObservedMine, type PokemonSet, type TurnOptions,
+  advise, clearCalcCache, initBattle, legalActions, observe, oppPolicy, selectPreview, TURN_CONFIG,
+  type BattleEvent, type BattleState, type Level, type ObservedMine, type TurnOptions,
 } from '../../packages/vgc-core/src';
 import {resolveTurnConfig} from '../../packages/vgc-core/src/turn/config';
 import {LEVELS, type LevelTracker, type OppJointProb, type SearchResult} from '../../packages/vgc-core/src/turn/types';
@@ -20,17 +20,14 @@ import {levelLikelihood, obsMatches, observedInList} from '../../packages/vgc-co
 import {STALL_MOVES, moveId} from '../../packages/vgc-core/src/turn/movedata';
 import {parseReplay, warningCounts, type ParsedReplay, type Player} from '../replay/parse';
 import type {SpRule} from '../replay/statpoints';
+import {OPTS, rankOf, revealedBring, startEvents, viewOf, type UnmatchedReason} from './replay-common';
 import {bootstrapRate, mean, median, type Count, type Rate} from './eval-stats';
 
-export const OPTS: TurnOptions = {infer: {hpRounding: 'floor'}};
+export {OPTS, rankOf, revealedBring, type UnmatchedReason} from './replay-common';
 const PLAYERS: readonly Player[] = ['p1', 'p2'];
 const other = (p: Player): Player => (p === 'p1' ? 'p2' : 'p1');
-const plain = (s: string): string => s.replace(/-Mega(-[XYZ])?$/, '');
 /** A replay with more than this share of unreliable turns is left out of the S7 fit. */
 const UNRELIABLE_LIMIT = 0.05;
-
-/** `unknown-move`: not in the sheet. `illegal-in-engine`: no legal action of that slot agrees. `pruned`: legal, but not evaluated. */
-export type UnmatchedReason = 'unknown-move' | 'illegal-in-engine' | 'pruned';
 
 export interface LevelScore {logLikelihood: number; top1: boolean}
 
@@ -80,28 +77,6 @@ export interface EvalHooks {
   keep?: (rec: TurnRecord, outcomes: NonNullable<SearchResult['outcomes']>, state: BattleState) => void;
 }
 
-/** The index in `sets` of a species from a switch line, which may name a Mega or another forme. */
-function setIndex(sets: readonly PokemonSet[], species: string): number {
-  const exact = sets.findIndex(s => s.species === species);
-  if (exact >= 0) return exact;
-  const base = (s: string) => plain(s).split('-')[0];
-  return sets.findIndex(s => base(s.species) === base(species));
-}
-
-/** The mons of `side` that entered the field, as team indices, and the two leads. */
-export function revealedBring(r: ParsedReplay, side: Player): {bring: number[]; leads: number[]} {
-  const sets = r.sheets![side].sets;
-  const bring: number[] = [];
-  for (const t of r.turns) {
-    for (const a of t.actions[side]) {
-      if (a.kind !== 'switch') continue;
-      const i = setIndex(sets, a.species);
-      if (i >= 0 && !bring.includes(i)) bring.push(i);
-    }
-  }
-  return {bring, leads: r.leads[side].filter(Boolean).map(s => setIndex(sets, s)).filter(i => i >= 0)};
-}
-
 function previewRecord(r: ParsedReplay, side: Player): PreviewRecord | undefined {
   const me = r.sheets![side].sets, foe = r.sheets![other(side)];
   const {bring, leads} = revealedBring(r, side);
@@ -115,27 +90,6 @@ function previewRecord(r: ParsedReplay, side: Player): PreviewRecord | undefined
     leadTop1: sameLead(top.lead2),
     leadTop3: options.slice(0, 3).some(o => sameLead(o.lead2)),
   };
-}
-
-/** The rank of the real joint among the evaluated joints, or why it has none. */
-export function rankOf(
-  state: BattleState, result: SearchResult, real: readonly [ObservedMine | undefined, ObservedMine | undefined],
-): {rank: number} | {unmatched: UnmatchedReason} {
-  const joints = new Map((result.outcomes?.joints ?? []).map(j => [j.key, j]));
-  const i = result.ranked.findIndex(x => matchJoint(real, joints.get(x.key) as JointAction));
-  if (i >= 0) return {rank: i + 1};
-  for (const slot of [0, 1] as const) {
-    const o = real[slot];
-    if (!o) continue;
-    const alone: [ObservedMine | undefined, ObservedMine | undefined] = slot === 0 ? [o, undefined] : [undefined, o];
-    const fits = legalActions(state, slot).some(a => matchJoint(alone, {actions: slot === 0 ? [a, a] : [a, a], key: ''}));
-    if (fits) continue;
-    const mi = state.sides.me.actives[slot];
-    const set = mi === null || mi === undefined ? undefined : state.sides.me.team[mi].set;
-    const known = o.kind !== 'move' || !set || set.moves.some(m => moveId(m) === moveId(o.move));
-    return {unmatched: known ? 'illegal-in-engine' : 'unknown-move'};
-  }
-  return {unmatched: 'pruned'};
 }
 
 /** Likelihood and top-1 of each level for the opponent's observed actions, from the policies `observe` built at the decision. */
@@ -175,7 +129,7 @@ export function evaluateSide(r: ParsedReplay, side: Player, hooks: EvalHooks = {
 
   const sets = r.sheets[side].sets;
   let state = initBattle({me: sets});
-  const view = side === 'p1' ? 'p1View' : 'p2View';
+  const view = viewOf(side);
   const fold = (ev: BattleEvent): boolean => {
     const x = observe(state, ev, opts);
     if (!x.ok) { rec.foldError = `${x.error.code}: ${x.error.message}`; return false; }
@@ -183,12 +137,10 @@ export function evaluateSide(r: ParsedReplay, side: Player, hooks: EvalHooks = {
     state = x.state;
     return true;
   };
-  // The player knows the four they brought; the log shows those that entered.
-  const brought: BattleEvent = {type: 'BroughtRevealed', side: 'me', species: revealedBring(r, side).bring.map(i => sets[i].species), source: 'replay', confidence: 1};
 
   for (const t of r.turns) {
     if (t.n === 0) {
-      for (const ev of [...t.events[view], brought]) if (!fold(ev)) return rec;
+      for (const ev of startEvents(r, side)) if (!fold(ev)) return rec;
       continue;
     }
     const obs = t.observed[side];
