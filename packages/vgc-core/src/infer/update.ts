@@ -124,7 +124,8 @@ export function updateInference(before: BattleState, after: BattleState, ev: Bat
       break;
     case 'MoveUsed': {
       const idx = findMon(after, ev.side, ev.species);
-      if (idx >= 0) speedEvidence(c, {side: ev.side, idx, move: canonicalName('move', ev.move) ?? ev.move, confidence: ev.confidence});
+      const moved = {side: ev.side, idx, move: canonicalName('move', ev.move) ?? ev.move, confidence: ev.confidence, ...(ev.outOfOrder ? {outOfOrder: true} : {})};
+      if (idx >= 0) speedEvidence(c, moved);
       if (ev.side === 'opp') onOppMove(c, ev);
       if (!c.inf.turn.moves.length) c.inf = {...c.inf, turn: {...c.inf.turn, notFull: notFullActives(before)}};
       if (idx >= 0 && !ev.failed && sameId(ev.move, 'Helping Hand')) {
@@ -132,7 +133,7 @@ export function updateInference(before: BattleState, after: BattleState, ev: Bat
         const ally = named >= 0 ? named : before.sides[ev.side].actives.find((i): i is number => i !== null && i !== idx);
         if (ally !== undefined) c.inf = {...c.inf, turn: {...c.inf.turn, helped: [...(c.inf.turn.helped ?? []), {side: ev.side, idx: ally}]}};
       }
-      if (idx >= 0) c.inf = {...c.inf, turn: {...c.inf.turn, moves: [...c.inf.turn.moves, {side: ev.side, idx, move: canonicalName('move', ev.move) ?? ev.move, confidence: ev.confidence}]}};
+      if (idx >= 0) c.inf = {...c.inf, turn: {...c.inf.turn, moves: [...c.inf.turn.moves, moved]}};
       const p = makePending(c, ev);
       if (p) c.inf = {...c.inf, pending: p};
       break;

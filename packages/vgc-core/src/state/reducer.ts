@@ -164,11 +164,11 @@ const MOVE_CATEGORY = (move: string) => (lookupMove(move) as {category?: string}
 type Ctx = {state: BattleState; side: SideId; idx: number; mon: MonState};
 
 /** Resolve the acting mon and reject events from unknown or fainted Pokémon. */
-function actor(state: BattleState, side: SideId, species: string, need: 'active' | 'brought' | 'any'): Ctx | ApplyResult {
+function actor(state: BattleState, side: SideId, species: string, need: 'active' | 'brought' | 'any', orFainted = false): Ctx | ApplyResult {
   const idx = findMon(state, side, species);
   if (idx < 0) return err('UnknownMon', `${species} is not on ${side}'s team`);
   const mon = state.sides[side].team[idx];
-  if (mon.fainted) return err('ActorFainted', `${mon.species} (${side}) has fainted`);
+  if (mon.fainted) return orFainted ? {state, side, idx, mon} : err('ActorFainted', `${mon.species} (${side}) has fainted`);
   if (need === 'active' && !mon.active) return err('NotActive', `${mon.species} (${side}) is not on the field`);
   if (need === 'brought' && !mon.brought) {
     const r = ensureBrought(state, side, idx);
@@ -417,13 +417,15 @@ export function apply(state: BattleState, ev: BattleEvent): ApplyResult {
     }
 
     case 'ItemRevealed': {
-      const a = actor(state, ev.side, ev.species, 'brought');
+      // A Pokémon that has just fainted can still show its item: Knock Off takes it from one at 0 HP, and the log says so before `faint`.
+      const a = actor(state, ev.side, ev.species, 'brought', true);
       if (!isCtx(a)) return a;
       const item = canonicalName('item', ev.item) ?? ev.item;
       if (!canonicalName('item', ev.item)) warn('UnknownEntity', `item "${ev.item}" is not in Champions data`);
       const known = a.mon.set?.item ?? a.mon.sheet?.item;
       if (!ev.swapped && known && toId(known) !== toId(item)) warn('ItemMismatch', `${a.mon.species} is listed with ${known}, not ${item}`);
       let next = patchMon(a.state, ev.side, a.idx, {revealed: {...a.mon.revealed, item, itemConsumed: ev.consumed ?? a.mon.revealed.itemConsumed}, ...(ev.swapped && ev.side === 'me' ? {held: item} : {})});
+      if (a.mon.fainted) return done(next);
       // An extending item is shown when the field starts: a field still at its first-turn length becomes 8 turns long (M7b A12).
       const f = next.field;
       // Only the mon that set the field extends it, in the turn it was set; a field with no named setter never extends on a reveal (M7c C4).
@@ -444,7 +446,7 @@ export function apply(state: BattleState, ev: BattleEvent): ApplyResult {
     }
 
     case 'AbilityRevealed': {
-      const a = actor(state, ev.side, ev.species, 'brought');
+      const a = actor(state, ev.side, ev.species, 'brought', true);
       if (!isCtx(a)) return a;
       const ability = canonicalName('ability', ev.ability) ?? ev.ability;
       if (!canonicalName('ability', ev.ability)) warn('UnknownEntity', `ability "${ev.ability}" is not in Champions data`);
