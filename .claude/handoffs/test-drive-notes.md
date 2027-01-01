@@ -33,7 +33,7 @@ Replay: `fixtures/replays/gen9championsvgc2026regmdbo3-2736801094.log`, as `p1`,
 | 3 | Range lines added the damage of a Pokémon that a Fake Out flinches, and warned of a knockout that could not happen. | `87a726f` |
 | 4 | Range lines gave a knockout chance without the move's accuracy (Zap Cannon read as 95%, and hits half the time). | `1f351c5` |
 | 4 | Range lines gave a miss chance that No Guard removes after the Mega. | `14c44b7` |
-| 6 | Range lines ignored Ally Switch (and Follow Me, Rage Powder), showing hits on the wrong Pokémon. | ALLY |
+| 6 | Range lines ignored Ally Switch (and Follow Me, Rage Powder), showing hits on the wrong Pokémon. | `d5f5f3e` |
 
 ## Not verified after the Sitrus fix
 
