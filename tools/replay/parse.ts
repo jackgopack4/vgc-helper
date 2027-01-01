@@ -109,8 +109,8 @@ export function parseHp(s: string | undefined): {pct: number; status?: string; f
   return {pct, status: m[3], fainted: m[3] === 'fnt'};
 }
 
-interface MonInfo {species: string; boosts: Record<Stat, number>; status: string | null; fainted?: boolean}
-const newInfo = (species: string): MonInfo => ({species, boosts: {atk: 0, def: 0, spa: 0, spd: 0, spe: 0}, status: null});
+interface MonInfo {species: string; boosts: Record<Stat, number>; status: string | null; fainted?: boolean; /** Its ability is copied or swapped (Trace, Skill Swap) until it leaves the field. */ borrowed?: boolean}
+const newInfo = (species: string): MonInfo => ({species, boosts: {atk: 0, def: 0, spa: 0, spd: 0, spe: 0}, status: null, borrowed: false});
 
 interface TurnBuilder {
   n: number; p1View: BattleEvent[]; p2View: BattleEvent[];
@@ -313,6 +313,8 @@ export function parseReplay(log: string, opts: ParseOptions = {}): ParsedReplay 
     const i = info(owner);
     // The core takes no events for a fainted mon (Toxic Debris activates on the hit that knocks its holder out).
     if (i.fainted) return;
+    // What a copied or swapped ability does says nothing about the Pokémon's own.
+    if (m[1] === 'ability' && i.borrowed) return;
     if (m[1] === 'item') {
       const item = canon('item', m[2]);
       emit(s => ({type: 'ItemRevealed', side: s(owner.player), species: i.species, item}));
@@ -716,15 +718,18 @@ export function parseReplay(log: string, opts: ParseOptions = {}): ParsedReplay 
         break;
       }
       case '-ability': {
-        // `-ability|POKEMON|ABILITY|tags`, SIM-PROTOCOL.md:512. With `[from] ability:` (Trace) the holder has the `[from]` ability and
-        // the `[of]` mon has ABILITY. Other `[from]` lines (Role Play) show a copied ability and reveal nothing.
+        // `-ability|POKEMON|ABILITY|tags`, SIM-PROTOCOL.md:512. A line with `[from]` is a change of ability (sim/pokemon.ts setAbility): the
+        // holder's ability is borrowed from then on. With `[from] ability:` (Trace, Receiver) the holder had the `[from]` ability and the
+        // `[of]` mon has ABILITY. A `[from] move:` line (Role Play, Doodle, Entrainment) reveals nothing.
         const id = parseIdent(a[0]);
         if (!id) { warn('BadIdent', `cannot read ${a[0]}`); break; }
         const of = parseIdent(tags.of);
         if (tags.from) {
-          if (!tags.from.startsWith('ability: ')) break;
-          reveal(id, tags.from);
-          if (of) reveal(of, `ability: ${a[1] ?? ''}`);
+          if (tags.from.startsWith('ability: ')) {
+            reveal(id, tags.from);
+            if (of) reveal(of, `ability: ${a[1] ?? ''}`);
+          }
+          info(id).borrowed = true;
           break;
         }
         reveal(id, `ability: ${a[1] ?? ''}`);
@@ -739,6 +744,15 @@ export function parseReplay(log: string, opts: ParseOptions = {}): ParsedReplay 
       case '-activate': {
         const id = parseIdent(a[0]);
         if (id && a[1]?.startsWith('ability: ')) reveal(id, a[1]);
+        // Skill Swap (and Wandering Spirit, which swaps the same way): both abilities change hands. `[of]` is the other Pokémon.
+        if (id && /^(move: )?Skill Swap$/.test(a[1] ?? '')) {
+          info(id).borrowed = true;
+          const of = parseIdent(tags.of);
+          if (of) info(of).borrowed = true;
+        }
+        // `-activate|HOLDER|ability: Mummy|ATTACKER`: the attacker's ability becomes the holder's.
+        const taker = /^ability: (Mummy|Lingering Aroma)$/.test(a[1] ?? '') ? parseIdent(a[2]) : undefined;
+        if (taker) info(taker).borrowed = true;
         break;
       }
       case '-block': {
@@ -769,6 +783,8 @@ export function parseReplay(log: string, opts: ParseOptions = {}): ParsedReplay 
         const forme = canon('species', (a[1] ?? '').split(',')[0].trim());
         const from = i.species;
         i.species = forme;
+        // A lasting forme change (Mega Evolution) gives the forme's own ability.
+        if (kind === 'detailschange') i.borrowed = false;
         lastActor = keyOf(id);
         emit(s => ({type: 'FormeChanged', side: s(id.player), species: from, forme}));
         break;
@@ -776,6 +792,8 @@ export function parseReplay(log: string, opts: ParseOptions = {}): ParsedReplay 
       case 'replace': case '-transform': {
         // SIM-PROTOCOL.md:284 (Illusion) and 533 (Transform): the engine cannot model them
         cur.unreliable = true;
+        const copier = kind === '-transform' ? parseIdent(a[0]) : undefined;
+        if (copier) info(copier).borrowed = true;
         warn('Unmodeled', `${kind} makes turn ${cur.n} unreliable`);
         break;
       }
