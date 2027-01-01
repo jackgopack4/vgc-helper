@@ -1,0 +1,41 @@
+/** The text of `help` and `help <topic>`. Pure, so voice and the CLI can share it. */
+export const HELP_TOPICS: Readonly<Record<string, readonly string[]>> = {
+  setup: [
+    'team <paste>, then /end        your six (stat points on the EVs lines)',
+    'opp A, B, C, D, E, F           the opponent\'s six',
+    'oppsheet <paste>, then /end    the opponent\'s open team sheet',
+    'preview                        which four to bring',
+    'brought A, B, C, D             the four you brought',
+    'lead A, B                      your two leads',
+    'opp lead A, B                  the opponent\'s two leads',
+  ],
+  turn: [
+    'A used Move on B               also: "failed", "mega", "on all", "on ally"',
+    'A hp 45                        a percentage; "my A hp 80/135" for exact HP of yours',
+    'A hp 45 crit                   also: "from sandstorm"',
+    'A fainted                      switch B in for A                 A mega (x|y)',
+    'end turn                       advise                            state',
+    'Several events in one line: separate them with ";". "my" or "opp" before a name picks the side.',
+  ],
+  status: [
+    'A burned | paralyzed | poisoned | badly poisoned | asleep | frozen | cured',
+    'A atk -1        A +2 spe        (atk, def, spa, spd, spe)',
+    'A item Sitrus Berry [used]      A ability Rough Skin',
+    'A taunted | encored Move | disabled Move | confused | seeded | yawned | substitute | perish 3   (add "off" to end one)',
+  ],
+  field: [
+    'weather sun|rain|sand|snow|none          terrain electric|grassy|misty|psychic|none',
+    'trickroom on|off    gravity on|off    magic room on|off    wonder room on|off',
+    'tailwind me|opp [off]    reflect me|opp [off]    light screen me|opp [off]    aurora veil me|opp [off]',
+    'stealth rock me|opp [off]    sticky web me|opp [off]    spikes me|opp [1-3|off]    toxic spikes me|opp [1-2|off]',
+    'The side of a hazard is the side whose Pokémon it hurts.',
+  ],
+};
+
+const OVERVIEW: readonly string[] = ['Topics: help setup, help turn, help status, help field', ...HELP_TOPICS.turn, 'undo                           step back'];
+
+export function helpText(topic?: string): string[] {
+  if (!topic) return [...OVERVIEW];
+  const t = HELP_TOPICS[topic.toLowerCase()];
+  return t ? [...t] : [`no help topic "${topic}". Topics: ${Object.keys(HELP_TOPICS).join(', ')}`];
+}

@@ -161,6 +161,12 @@ describe('walkthrough script (M8 S9)', () => {
     const onField = s.state!.sides.me.actives.map(i => s.state!.sides.me.team[i!].species);
     expect(onField).toEqual(['Sneasler', 'Basculegion']);
 
+    // Tailwind goes up when the move is typed, which changes the turn 2 choice (it was Protect + Sucker Punch without it).
+    expect(s.state!.turn).toBeGreaterThan(2);
+    expect(log.find(l => l.startsWith('> Whimsicott (me) used Tailwind'))).toBe('> Whimsicott (me) used Tailwind; my Tailwind up');
+    const second = log.findIndex(l => l.startsWith('advice for turn 2'));
+    expect(log[second + 1]).toMatch(/1\. Whimsicott: Protect \| Kingambit: Low Kick → Incineroar/);
+
     const expected = [
       /^! Regidrago has no EVs line/, /^! the evidence contradicts every candidate/,
       /^! opponent slot \d action is outside the modeled list/, /^! Charizard may have Drought/,

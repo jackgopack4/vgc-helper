@@ -6,7 +6,7 @@
 import {createInterface} from 'node:readline';
 import {pathToFileURL} from 'node:url';
 import {
-  advise, clearCalcCache, describeLevels, initBattle, observe, parseCommand, selectPreview, undo,
+  advise, clearCalcCache, describeLevels, helpText, initBattle, observe, parseCommand, selectPreview, undo,
   type BattleState, type Level, type PokemonSet, type PreviewResult, type Recommendation, type SearchResult, type TurnConfigOverride, type TurnOptions, type TurnProfile,
 } from '../../packages/vgc-core/src';
 import {resolveTurnConfig} from '../../packages/vgc-core/src/turn/config';
@@ -87,6 +87,7 @@ export function createSession(opts: CliOptions, clock: () => number = () => Numb
       const r = parseCommand(line, state);
       if (r.echo && (!r.command || r.command.kind === 'team')) say(`> ${r.echo}`);
       for (const w of r.warnings) say(`! ${w.message}`);
+      if (r.command?.kind === 'help') for (const l of helpText(r.command.topic)) say(l);
       json.echo = r.echo;
       json.warnings = r.warnings;
 
@@ -142,6 +143,8 @@ export function createSession(opts: CliOptions, clock: () => number = () => Numb
           }
           state = cur;
           json.turn = state.turn;
+          for (const m of r.reminders) say(`reminder: ${m}`);
+          if (r.reminders.length) json.reminders = r.reminders;
         }
       }
     } catch (e) {

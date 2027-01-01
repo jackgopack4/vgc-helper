@@ -2,7 +2,7 @@ import legalData from '../../data/legal-mD.json';
 import {canonicalName, gen} from '../dex';
 import {toId} from '../format';
 
-export type NameKind = 'species' | 'move';
+export type NameKind = 'species' | 'move' | 'item' | 'ability';
 export type NameResult =
   | {ok: true; name: string; guessed: boolean}
   | {ok: false; code: 'UnknownName' | 'AmbiguousName'; message: string; candidates: string[]};
@@ -16,6 +16,11 @@ let allMoves: Entry[] | undefined;
 export const legalSpeciesNames = (): readonly string[] => (legalSpecies ??= entries(
   (legalData as {species: string[]}).species.map(s => canonicalName('species', s) ?? s))).map(e => e.name);
 const moveNames = (): Entry[] => (allMoves ??= entries([...(gen.moves as Iterable<{name: string}>)].map(m => m.name).filter(n => n !== '(No Move)')));
+
+let allItems: Entry[] | undefined;
+let allAbilities: Entry[] | undefined;
+const itemNames = (): Entry[] => (allItems ??= entries([...(gen.items as Iterable<{name: string}>)].map(i => i.name)));
+const abilityNames = (): Entry[] => (allAbilities ??= entries([...(gen.abilities as Iterable<{name: string}>)].map(a => a.name).filter(n => n !== 'No Ability')));
 
 /** Optimal string alignment distance (insert, delete, substitute, swap two neighbors). */
 export function editDistance(a: string, b: string): number {
@@ -80,7 +85,8 @@ export function resolveName(kind: NameKind, input: string, ...pools: (readonly s
     if (c) return {ok: true, name: c, guessed: false};
   }
   legalSpeciesNames();
-  const list = [...pools.map(entries), kind === 'species' ? legalSpecies! : moveNames()];
+  const all = kind === 'species' ? legalSpecies! : kind === 'move' ? moveNames() : kind === 'item' ? itemNames() : abilityNames();
+  const list = [...pools.map(entries), all];
   let ambiguous: NameResult | undefined;
   for (const pool of list) {
     const r = fuzzy(kind, input, id, pool);

@@ -1,11 +1,14 @@
-import type {BattleEvent} from '../events';
+import type {BattleEvent, FieldChanged, VolatileKind} from '../events';
+import {normalizeTerrain, normalizeWeather} from '../calc/build';
 import {validateEvent} from '../events';
+import {apply} from '../state/reducer';
+import {impliedEvents, STATUS_WORDS} from './effects';
 import {toId} from '../format';
 import {canonicalName} from '../dex';
 import {parsePaste} from '../parse';
 import {findMon} from '../state';
 import {isMegaForme} from '../state/select';
-import type {BattleState, MonState} from '../state/types';
+import type {BattleState, BoostId, MonState} from '../state/types';
 import {megaFormeOf, type ObservedMine} from '../turn/actions';
 import type {TargetRef} from '../turn/types';
 import type {OpponentSheet, PokemonSet, SideId, Warning} from '../types';
@@ -14,7 +17,8 @@ import {legalSpeciesNames, resolveName, type NameResult} from './names';
 /** A command that is not a battle event. */
 export type Command =
   | {kind: 'team'; sets: PokemonSet[]}
-  | {kind: 'preview'} | {kind: 'advise'} | {kind: 'undo'} | {kind: 'state'};
+  | {kind: 'preview'} | {kind: 'advise'} | {kind: 'undo'} | {kind: 'state'}
+  | {kind: 'help'; topic?: string};
 
 export interface ParseResult {
   events: BattleEvent[];
@@ -22,6 +26,10 @@ export interface ParseResult {
   action?: ObservedMine;
   command?: Command;
   warnings: Warning[];
+  /** Things to check on screen after a move or an entry; each names the command to type. */
+  reminders: string[];
+  /** The command was understood and changes nothing (a condition that is already up). */
+  noop?: boolean;
   /** The parsed command in words, so the user can check it. Empty when nothing was parsed. */
   echo: string;
 }
@@ -32,22 +40,91 @@ const WEATHER = new Set(['sun', 'sunny', 'rain', 'sand', 'sandstorm', 'snow', 'h
 interface MonRef { side: SideId; idx: number; mon: MonState; typed: string }
 
 const base = {source: 'cli' as const, confidence: 1};
+
+const STATUS_OF: Record<string, 'brn' | 'par' | 'psn' | 'tox' | 'slp' | 'frz' | null> = {
+  burned: 'brn', burnt: 'brn', paralyzed: 'par', paralysed: 'par', poisoned: 'psn', 'badly poisoned': 'tox', asleep: 'slp', frozen: 'frz', cured: null,
+};
+function statId(name: string): BoostId {
+  const n = name.replace(/[. ]/g, '');
+  if (n === 'atk' || n === 'attack') return 'atk';
+  if (n === 'spa' || n === 'spatk' || n === 'specialattack') return 'spa';
+  if (n === 'spd' || n === 'spdef' || n.startsWith('specialdefen')) return 'spd';
+  if (n === 'spe' || n === 'speed') return 'spe';
+  return 'def';
+}
+
+/** `<mon> [is] <word> [argument] [off]`: group 1 the Pokémon, 2 the argument, 3 "off". */
+const volatileRe = (words: string, arg = '()'): RegExp => new RegExp(`^(.+?)\\s+(?:(?:is|was|got)\\s+)?(?:${words})${arg}(\\s+off)?$`);
+const VOLATILE: readonly {kind: VolatileKind; re: RegExp}[] = [
+  {kind: 'taunt', re: volatileRe('taunted|taunt')},
+  {kind: 'encore', re: volatileRe('encored|encore', '(?:\\s+((?!off$).+?))?')},
+  {kind: 'disable', re: volatileRe('disabled|disable', '(?:\\s+((?!off$).+?))?')},
+  {kind: 'confusion', re: volatileRe('confused|confusion')},
+  {kind: 'leechseed', re: volatileRe('seeded|leech seeded|leech seed')},
+  {kind: 'yawn', re: volatileRe('yawned|yawn|drowsy')},
+  {kind: 'substitute', re: volatileRe('substitute|sub')},
+  {kind: 'perish', re: volatileRe('perish(?: song)?', '(?:\\s+(\\d))?')},
+];
+
+const SIDE_WORD = /^(me|my|mine|our|us|opp|opponent|opposing|their|foe|enemy)$/;
+const SIDED: readonly [RegExp, SidedKind][] = [
+  [/\btoxic ?spikes\b/, 'toxicspikes'], [/\bspikes\b/, 'spikes'], [/\bstealth ?rocks?\b/, 'stealthrock'], [/\bsticky ?web\b/, 'stickyweb'],
+  [/\btailwind\b/, 'tailwind'], [/\breflect\b/, 'reflect'], [/\blight ?screen\b/, 'lightscreen'], [/\baurora ?veil\b/, 'auroraveil'],
+];
+type SidedKind = 'tailwind' | 'reflect' | 'lightscreen' | 'auroraveil' | 'stealthrock' | 'spikes' | 'toxicspikes' | 'stickyweb';
+/** A side condition or hazard command, in either word order. Undefined when the line holds other words. */
+function sidedField(norm: string): {kind: SidedKind; side?: SideId; arg?: 'on' | 'off' | number} | undefined {
+  const hit = SIDED.find(([re]) => re.test(norm));
+  if (!hit) return undefined;
+  let side: SideId | undefined, arg: 'on' | 'off' | number | undefined;
+  for (const w of norm.replace(hit[0], ' ').split(' ').filter(Boolean)) {
+    const word = w.replace(/['’]s$/, '');
+    if (SIDE_WORD.test(word) && !side) side = /^(me|my|mine|our|us)$/.test(word) ? 'me' : 'opp';
+    else if (word === 'side') continue;
+    else if ((word === 'on' || word === 'off' || word === 'up' || word === 'down') && arg === undefined) arg = word === 'off' || word === 'down' ? 'off' : 'on';
+    else if (/^\d$/.test(word) && arg === undefined) arg = Number(word);
+    else return undefined;
+  }
+  return {kind: hit[1], side, arg};
+}
 const other = (s: SideId): SideId => (s === 'me' ? 'opp' : 'me');
 const label = (side: SideId, species: string): string => `${species} (${side})`;
 
-function describe(e: BattleEvent): string {
+const FIELD_LABEL: Record<string, string> = {
+  trickroom: 'Trick Room', magicroom: 'Magic Room', wonderroom: 'Wonder Room', gravity: 'Gravity', tailwind: 'Tailwind', reflect: 'Reflect',
+  lightscreen: 'Light Screen', auroraveil: 'Aurora Veil', stealthrock: 'Stealth Rock', spikes: 'Spikes', toxicspikes: 'Toxic Spikes', stickyweb: 'Sticky Web',
+};
+const HAZARD_KINDS = new Set(['stealthrock', 'spikes', 'toxicspikes', 'stickyweb']);
+const sideLabel = (s: SideId): string => (s === 'me' ? 'my' : 'opp');
+
+function describeField(e: FieldChanged, state?: BattleState): string {
+  if (e.kind === 'weather' || e.kind === 'terrain') return e.value === 'none' ? `${e.kind} cleared` : `${String(e.value)} ${e.kind} up`;
+  const name = FIELD_LABEL[e.kind] ?? e.kind;
+  const room = e.kind === 'trickroom' || e.kind === 'magicroom' || e.kind === 'wonderroom';
+  // `true` on a room that is up ends it.
+  const ends = e.value === false || e.value === 0 || (room && !!state?.field[e.kind === 'trickroom' ? 'trickRoom' : e.kind === 'magicroom' ? 'magicRoom' : 'wonderRoom']);
+  if (HAZARD_KINDS.has(e.kind)) return ends ? `${name} gone from ${sideLabel(e.side!)} side` : `${name} on ${sideLabel(e.side!)} side${typeof e.value === 'number' ? ` (${e.value})` : ''}`;
+  return `${e.side ? `${sideLabel(e.side)} ` : ''}${name} ${ends ? 'ends' : 'up'}`;
+}
+
+function describe(e: BattleEvent, state?: BattleState): string {
   switch (e.type) {
     case 'OpponentTeamSeen': return `opponent team: ${e.species.join(', ')}`;
     case 'OpponentSheetSeen': return `opponent sheet: ${e.sheets.map(s => s.species).join(', ')}`;
     case 'BroughtRevealed': return `${e.side} brought ${e.species.join(', ')}`;
     case 'SwitchedIn': return `${label(e.side, e.species)} switched in${e.replaces ? ` for ${e.replaces}` : ''}`;
     case 'MoveUsed': return `${label(e.side, e.species)} used ${e.move}${e.target ? ` on ${e.target}` : ''}${e.failed ? ' (failed)' : ''}`;
-    case 'HpChanged': return `${label(e.side, e.species)} HP ${e.hpPct}%`;
+    case 'HpChanged': return `${label(e.side, e.species)} HP ${e.hp === undefined ? '' : `${e.hp} = `}${Math.round(e.hpPct * 10) / 10}%${e.crit ? ' (crit)' : ''}${e.from ? ` from ${e.from}` : ''}`;
+    case 'StatusChanged': return `${label(e.side, e.species)} ${e.status ? STATUS_WORDS[e.status] : 'cured'}`;
+    case 'StatChanged': return `${label(e.side, e.species)} ${e.stat} ${e.delta > 0 ? '+' : ''}${e.delta}`;
+    case 'VolatileChanged': return `${label(e.side, e.species)} ${e.volatile}${e.value === false ? ' off' : typeof e.value === 'boolean' ? '' : ` ${e.value}`}`;
+    case 'ItemRevealed': return `${label(e.side, e.species)} item ${e.item}${e.consumed ? ' (used)' : ''}`;
+    case 'AbilityRevealed': return `${label(e.side, e.species)} ability ${e.ability}`;
     case 'FormeChanged': return `${label(e.side, e.species)} became ${e.forme}`;
     case 'Fainted': return `${label(e.side, e.species)} fainted`;
-    case 'FieldChanged': return `${e.kind} ${String(e.value)}`;
+    case 'FieldChanged': return describeField(e, state);
     case 'TurnEnded': return 'end of turn';
-    default: return e.type;
+    default: return (e as BattleEvent).type;
   }
 }
 
@@ -56,7 +133,7 @@ function describe(e: BattleEvent): string {
  * `state` is needed for every command that names a Pokémon in play; the setup commands (`team`, `oppsheet`, `opp`) work without it.
  */
 export function parseCommand(text: string, state?: BattleState): ParseResult {
-  const res: ParseResult = {events: [], warnings: [], echo: ''};
+  const res: ParseResult = {events: [], warnings: [], echo: '', reminders: []};
   try {
     parseInner(typeof text === 'string' ? text : '', state, res);
     const good: BattleEvent[] = [];
@@ -67,11 +144,49 @@ export function parseCommand(text: string, state?: BattleState): ParseResult {
     }
     res.events = good;
     if (!res.events.length && !res.command) { delete res.action; res.echo = ''; }
-    else if (!res.echo) res.echo = res.events.map(describe).join('; ');
+    else if (!res.echo) res.echo = withEffects(res, state);
   } catch (e) {
-    return {events: [], warnings: [{code: 'ParseFailed', message: `could not parse the command: ${(e as Error)?.message ?? 'unknown error'}`}], echo: ''};
+    return {events: [], reminders: [], warnings: [{code: 'ParseFailed', message: `could not parse the command: ${(e as Error)?.message ?? 'unknown error'}`}], echo: ''};
   }
   return res;
+}
+
+/**
+ * The name that says which forme a Pokémon has now. A team lists my Mega holder under its Mega name, and an event with that name would
+ * Mega Evolve it: until it does, the base name is sent.
+ */
+function presentName(m: MonState): string {
+  return isMegaForme(m.species) && m.form && !isMegaForme(m.form) ? m.form : m.species;
+}
+
+/** Add what follows from the typed events (`effects.ts`) and return the echo that names all of them. */
+function withEffects(res: ParseResult, state: BattleState | undefined): string {
+  const said: string[] = [];
+  const added: BattleEvent[] = [];
+  let cur = state;
+  for (const e of res.events) {
+    const fx = cur ? impliedEvents(cur, e) : undefined;
+    said.push(describe(e, cur));
+    added.push(e);
+    const step = (x: BattleEvent): void => {
+      const r = cur && apply(cur, x);
+      if (r?.ok) cur = r.state;
+    };
+    const before = cur;
+    step(e);
+    // A move that the state refuses (its user is not on the field) has no effects.
+    if (!fx || (e.type === 'MoveUsed' && before === cur)) continue;
+    for (const x of fx.events) {
+      if (!validateEvent(x).ok) continue;
+      said.push(describe(x, cur).replace(/^(.*) \((me|opp)\) (atk|def|spa|spd|spe) /, '$1 ($2) $3 '));
+      added.push(x);
+      step(x);
+    }
+    res.reminders.push(...fx.reminders);
+    for (const n of fx.notes) res.warnings.push({code: 'NoEffect', message: n});
+  }
+  res.events = added;
+  return said.join('; ');
 }
 
 function parseInner(text: string, state: BattleState | undefined, res: ParseResult): void {
@@ -90,6 +205,11 @@ function parseInner(text: string, state: BattleState | undefined, res: ParseResu
   const rest = (hm[2] ?? '').trim();
 
   // ---- bare words ----
+  if (head === 'help') {
+    res.command = {kind: 'help', ...(rest ? {topic: rest.toLowerCase()} : {})};
+    res.echo = norm;
+    return;
+  }
   if (norm === 'preview' || norm === 'advise' || norm === 'undo' || norm === 'state') {
     res.command = {kind: norm};
     res.echo = norm;
@@ -131,8 +251,7 @@ function parseInner(text: string, state: BattleState | undefined, res: ParseResu
     const idx = findMon(st, side, r.name);
     return {side, idx, mon: st.sides[side].team[idx], typed: r.name};
   };
-  /** The species name an event carries: the team name, or the Mega forme when the user typed it. */
-  const evName = (m: MonRef): string => (isMegaForme(m.typed) && toId(m.typed) !== toId(m.mon.species) ? m.typed : m.mon.species);
+  const evName = (m: MonRef): string => (isMegaForme(m.typed) && toId(m.typed) !== toId(m.mon.species) ? m.typed : presentName(m.mon));
   const knownMoves = (m: MonState): string[] => [...new Set([...(m.set?.moves ?? m.sheet?.moves ?? []), ...m.revealed.moves])];
 
   /** The Mega forme a Pokémon takes. `xy` picks between Mega X and Y. */
@@ -150,6 +269,12 @@ function parseInner(text: string, state: BattleState | undefined, res: ParseResu
     if (all.length > 1) warn('AmbiguousMega', `${baseName} has ${all.join(' and ')}: say "mega x" or "mega y"`);
     else warn('NoMega', `${baseName} has no Mega forme`);
     return undefined;
+  };
+
+  /** A condition that is already up: saying so again must not restart its timer. */
+  const already = (what: string): void => {
+    res.noop = true;
+    warn('AlreadyUp', `${what} is already up: nothing changed`);
   };
 
   // ---- setup commands ----
@@ -185,11 +310,21 @@ function parseInner(text: string, state: BattleState | undefined, res: ParseResu
   }
 
   // ---- event shapes ----
-  const used = /^(.+?)\s+(?:used|uses)\s+(.+)$/.exec(norm);
-  const hp = /^(.+?)\s+hp\s+(\d+(?:\.\d+)?)\s*%?$/.exec(norm);
+  const item = /^(.+?)\s+item\s+(.+?)(\s+(?:used|consumed|eaten|gone))?$/.exec(norm);
+  const ability = /^(.+?)\s+ability\s+(.+)$/.exec(norm);
+  const used = item || ability ? null : /^(.+?)\s+(?:used|uses)\s+(.+)$/.exec(norm);
+  const hp = /^(.+?)\s+hp\s+(\d+(?:\.\d+)?)(?:\s*\/\s*(\d+))?\s*%?((?:\s+(?:crit(?:ical(?: hit)?)?|from\s+(?:(?!crit)\S)+(?:\s+(?!crit)\S+)*))*)$/.exec(norm);
   const fainted = /^(.+?)\s+(?:fainted|faints|faint)$/.exec(norm);
   const mega = /^(.+?)\s+mega(?:\s+evolves?|\s+evolved)?(?:\s+([xyz]))?$/.exec(norm);
-  const isEvent = !!(used || hp || fainted || mega);
+  const status = used ? null : /^(.+?)\s+(?:(?:is|was|got|gets|has been|fell)\s+)?(burned|burnt|paralyzed|paralysed|badly poisoned|poisoned|asleep|frozen|cured)$/.exec(norm);
+  const statName = '(atk|attack|def|defense|defence|spa|sp\\.? ?atk|special attack|spd|sp\\.? ?def|special defen[sc]e|spe|speed)';
+  const statA = used ? null : new RegExp(`^(.+?)\\s+${statName}\\s+([+-]\\d)$`).exec(norm);
+  const statB = used || statA ? null : new RegExp(`^(.+?)\\s+([+-]\\d)\\s+${statName}$`).exec(norm);
+  const vol = used || item || ability ? null : VOLATILE.map(v => ({v, m: v.re.exec(norm)})).find(x => x.m);
+  const fieldCmd = used ? undefined : sidedField(norm);
+  const room = /^(gravity|magic ?room|wonder ?room)(?:\s+(on|off))?$/.exec(norm);
+  const oppLead = /^(my|me|mine|opp|opponent|their|foe|enemy)?\s*lead(?:\s+(my|me|mine|opp|opponent|their|foe|enemy)\b)?\s+(.+)$/.exec(norm);
+  const isEvent = !!(used || hp || fainted || mega || status || statA || statB || vol || item || ability || fieldCmd || room || oppLead);
 
   if (head === 'opp' && !isEvent) {
     const parts = rest.split(/\s*(?:,|&|\band\b)\s*/).map(s => s.trim()).filter(Boolean);
@@ -227,11 +362,13 @@ function parseInner(text: string, state: BattleState | undefined, res: ParseResu
     return;
   }
 
-  if (head === 'lead') {
+  if (oppLead && !used) {
     const st = needState();
     if (!st) return;
-    const pool = poolOf(st, ['me']);
-    let parts = rest.split(/\s*(?:,|&|\band\b)\s*/).map(s => s.trim()).filter(Boolean);
+    const word = oppLead[2] ?? oppLead[1];
+    const side: SideId = word && !/^(my|me|mine)$/.test(word) ? 'opp' : 'me';
+    const pool = poolOf(st, [side]);
+    let parts = oppLead[3].split(/\s*(?:,|&|\band\b)\s*/).map(s => s.trim()).filter(Boolean);
     if (parts.length === 1) {
       // "lead a b": try every place to cut the words. Prefer cuts where both halves are exact names.
       const words = parts[0].split(' ');
@@ -251,14 +388,14 @@ function parseInner(text: string, state: BattleState | undefined, res: ParseResu
     for (const p of parts) {
       const r = resolveName('species', p, pool);
       if (!r.ok) { fail(r); continue; }
-      const i = findMon(st, 'me', r.name);
-      if (i < 0) { warn('NotInBattle', `${r.name} is not on my team`); continue; }
+      const i = findMon(st, side, r.name);
+      if (i < 0) { warn('NotInBattle', `${r.name} is not on ${side === 'me' ? 'my' : 'the opponent'} team`); continue; }
       guessed(p, r);
-      names.push(st.sides.me.team[i].species);
+      names.push(presentName(st.sides[side].team[i]));
     }
     if (names.length !== 2) return;
     if (toId(names[0]) === toId(names[1])) { warn('SameMon', 'the two leads must differ'); return; }
-    names.forEach((species, slot) => res.events.push({...base, type: 'SwitchedIn', side: 'me', species, slot: slot as 0 | 1}));
+    names.forEach((species, slot) => res.events.push({...base, type: 'SwitchedIn', side, species, slot: slot as 0 | 1}));
     return;
   }
 
@@ -282,19 +419,56 @@ function parseInner(text: string, state: BattleState | undefined, res: ParseResu
   if (head === 'weather') {
     const w = rest.toLowerCase().replace(/\s+/g, ' ');
     if (!WEATHER.has(w)) { warn('BadSyntax', `weather is one of ${[...WEATHER].join(', ')}`); return; }
+    const wx = normalizeWeather(w === 'clear' ? 'none' : w);
+    if (wx && state?.field.weather?.name === wx) { already(`${wx} weather`); return; }
     res.events.push({...base, type: 'FieldChanged', kind: 'weather', value: w === 'clear' ? 'none' : w});
     return;
   }
   if (head === 'terrain') {
     const t = rest.toLowerCase().replace(/\s+/g, ' ').replace(/ terrain$/, '');
     if (!['electric', 'grassy', 'misty', 'psychic', 'none', 'clear'].includes(t)) { warn('BadSyntax', 'terrain is one of electric, grassy, misty, psychic, none'); return; }
+    const tn = normalizeTerrain(t === 'clear' ? 'none' : t);
+    if (tn && state?.field.terrain?.name === tn) { already(`${tn} Terrain`); return; }
     res.events.push({...base, type: 'FieldChanged', kind: 'terrain', value: t === 'clear' ? 'none' : t});
     return;
   }
   if (head === 'trickroom' || (head === 'trick' && /^room\b/.test(rest.toLowerCase()))) {
     const arg = (head === 'trick' ? rest.replace(/^room\s*/i, '') : rest).toLowerCase().trim();
     if (arg !== '' && arg !== 'on' && arg !== 'off') { warn('BadSyntax', 'say "trickroom on" or "trickroom off"'); return; }
+    if (arg !== 'off' && state?.field.trickRoom) { already('Trick Room'); return; }
     res.events.push({...base, type: 'FieldChanged', kind: 'trickroom', value: arg !== 'off'});
+    return;
+  }
+  if (room) {
+    const kind = room[1].replace(' ', '') as 'gravity' | 'magicroom' | 'wonderroom';
+    const on = room[2] !== 'off';
+    const up = state?.field[kind === 'gravity' ? 'gravity' : kind === 'magicroom' ? 'magicRoom' : 'wonderRoom'];
+    if (on && up) { already(FIELD_LABEL[kind]); return; }
+    res.events.push({...base, type: 'FieldChanged', kind, value: on});
+    return;
+  }
+  if (fieldCmd) {
+    const {kind, side, arg} = fieldCmd;
+    if (!side) { warn('MissingArg', `say whose side: "${FIELD_LABEL[kind].toLowerCase()} me" or "${FIELD_LABEL[kind].toLowerCase()} opp"`); return; }
+    const off = arg === 'off';
+    if (kind === 'spikes' || kind === 'toxicspikes') {
+      const max = kind === 'spikes' ? 3 : 2;
+      const st = needState();
+      if (!st) return;
+      const cur = st.field.sides[side].hazards?.[kind === 'spikes' ? 'spikes' : 'toxicSpikes'] ?? 0;
+      // With no number it is one more layer, as the move adds.
+      const n = off ? 0 : typeof arg === 'number' ? arg : cur + 1;
+      if (n < 0 || n > max) { warn('BadNumber', `${FIELD_LABEL[kind]} takes 0 to ${max} layers`); return; }
+      if (n === cur && n > 0) { already(`${FIELD_LABEL[kind]} (${n})`); return; }
+      res.events.push({...base, type: 'FieldChanged', kind, value: n, side});
+      return;
+    }
+    if (typeof arg === 'number') { warn('BadSyntax', `${FIELD_LABEL[kind]} takes "on" or "off", not a number`); return; }
+    const sf = state?.field.sides[side];
+    const up = kind === 'stealthrock' ? sf?.hazards?.stealthRock : kind === 'stickyweb' ? sf?.hazards?.stickyWeb
+      : sf?.[kind === 'tailwind' ? 'tailwind' : kind === 'reflect' ? 'reflect' : kind === 'lightscreen' ? 'lightScreen' : 'auroraVeil'];
+    if (!off && up) { already(`${sideLabel(side)} ${FIELD_LABEL[kind]}`); return; }
+    res.events.push({...base, type: 'FieldChanged', kind, value: !off, side});
     return;
   }
 
@@ -326,7 +500,7 @@ function parseInner(text: string, state: BattleState | undefined, res: ParseResu
         tref = {kind: 'ally'};
         const sd = state!.sides[actor.side];
         const j = sd.actives.find(i => i !== null && i !== actor.idx);
-        if (j !== undefined && j !== null) { target = sd.team[j].species; targetAlly = true; }
+        if (j !== undefined && j !== null) { target = presentName(sd.team[j]); targetAlly = true; }
       } else {
         const tm = monRef(targetText, other(actor.side));
         if (!tm) return;
@@ -348,9 +522,71 @@ function parseInner(text: string, state: BattleState | undefined, res: ParseResu
   if (hp) {
     const m = monRef(hp[1]);
     if (!m) return;
-    const n = Number(hp[2]);
+    let n = Number(hp[2]);
+    let points: number | undefined;
+    if (hp[3] !== undefined) {
+      const max = Number(hp[3]);
+      if (m.side !== 'me') { warn('BadNumber', 'exact HP is for my side only: give a percentage for the opponent'); return; }
+      if (!(max > 0) || n > max) { warn('BadNumber', `HP ${hp[2]}/${hp[3]} is not a possible value`); return; }
+      points = n;
+      n = n / max * 100;
+    }
     if (!(n >= 0 && n <= 100)) { warn('BadNumber', 'HP is a percentage from 0 to 100'); return; }
-    res.events.push({...base, type: 'HpChanged', side: m.side, species: m.mon.species, hpPct: n});
+    const tail = hp[4] ?? '';
+    const crit = /\bcrit/.test(tail);
+    const from = /\bfrom\s+(.+?)(?:\s+crit(?:ical(?: hit)?)?)?$/.exec(tail)?.[1];
+    res.events.push({...base, type: 'HpChanged', side: m.side, species: m.mon.species, hpPct: n, ...(points === undefined ? {} : {hp: points}), ...(crit ? {crit: true} : {}), ...(from ? {from} : {})});
+    return;
+  }
+  if (item) {
+    const m = monRef(item[1]);
+    if (!m) return;
+    const known = m.side === 'me' ? m.mon.set?.item : m.mon.revealed.item ?? m.mon.sheet?.item;
+    const r = resolveName('item', item[2], known ? [known] : []);
+    if (!r.ok) { fail(r); return; }
+    guessed(item[2], r);
+    res.events.push({...base, type: 'ItemRevealed', side: m.side, species: m.mon.species, item: r.name, ...(item[3] ? {consumed: true} : {})});
+    return;
+  }
+  if (ability) {
+    const m = monRef(ability[1]);
+    if (!m) return;
+    const r = resolveName('ability', ability[2]);
+    if (!r.ok) { fail(r); return; }
+    guessed(ability[2], r);
+    res.events.push({...base, type: 'AbilityRevealed', side: m.side, species: m.mon.species, ability: r.name});
+    return;
+  }
+  if (status) {
+    const m = monRef(status[1]);
+    if (!m) return;
+    res.events.push({...base, type: 'StatusChanged', side: m.side, species: m.mon.species, status: STATUS_OF[status[2]]});
+    return;
+  }
+  if (statA || statB) {
+    const [who, name, delta] = statA ? [statA[1], statA[2], statA[3]] : [statB![1], statB![3], statB![2]];
+    const m = monRef(who);
+    if (!m) return;
+    const d = Number(delta);
+    if (d === 0 || Math.abs(d) > 6) { warn('BadNumber', 'a stat changes by 1 to 6 stages'); return; }
+    res.events.push({...base, type: 'StatChanged', side: m.side, species: m.mon.species, stat: statId(name), delta: d});
+    return;
+  }
+  if (vol) {
+    const {v, m: hit} = vol;
+    const m = monRef(hit![1]);
+    if (!m) return;
+    const off = !!hit![3];
+    const arg = hit![2]?.trim();
+    let value: boolean | number | string = !off;
+    if (!off && (v.kind === 'encore' || v.kind === 'disable')) {
+      if (!arg) { warn('MissingArg', `say which move: "${m.mon.species} ${v.kind === 'encore' ? 'encored' : 'disabled'} <move>"`); return; }
+      const mr = resolveName('move', arg, knownMoves(m.mon));
+      if (!mr.ok) { fail(mr); return; }
+      guessed(arg, mr);
+      value = mr.name;
+    } else if (!off && v.kind === 'perish') value = arg ? Number(arg) : 3;
+    res.events.push({...base, type: 'VolatileChanged', side: m.side, species: m.mon.species, volatile: v.kind, value});
     return;
   }
   if (fainted) {
@@ -366,5 +602,5 @@ function parseInner(text: string, state: BattleState | undefined, res: ParseResu
     return;
   }
 
-  warn('UnknownCommand', `did not understand "${raw.length > 60 ? `${raw.slice(0, 60)}…` : raw}". Try: advise, preview, <mon> used <move> on <mon>, <mon> hp 50%, switch <mon> in for <mon>, end turn, undo`);
+  warn('UnknownCommand', `did not understand "${raw.length > 60 ? `${raw.slice(0, 60)}…` : raw}". Try: advise, preview, <mon> used <move> on <mon>, <mon> hp 50%, switch <mon> in for <mon>, end turn, undo. "help" lists every command`);
 }
