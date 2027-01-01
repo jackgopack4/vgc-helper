@@ -44,17 +44,24 @@ function myActionText(s: BattleState, a: Action): string {
 export const myText = (s: BattleState, j: JointAction): string => j.actions.map(a => myActionText(s, a)).join(' | ');
 
 export interface LikelyPlay {p: number; text: string}
-/** The opponent plays with the most weight, as the engine weights its levels. Plays that read the same are added up. */
+/**
+ * The opponent plays with the most weight, as the engine weights its levels. Plays that read the same are added up. In the worst
+ * case the weight is all on the level that does worst against the first choice, as in `why`.
+ */
 export function likelyPlays(s: BattleState, result: SearchResult, count = 3): LikelyPlay[] {
-  const {byLevel, posterior} = result.opponent;
+  const {byLevel, posterior, mode} = result.opponent;
+  const first = result.top.find(r => r.key === result.ranked[0]?.key) ?? result.top[0];
+  const values = Object.entries(first?.evByLevel ?? {}) as [Level, number][];
+  const worst = mode.kind === 'worstCase' && values.length ? values.reduce((a, b) => (b[1] < a[1] ? b : a))[0] : undefined;
   const sum = new Map<string, number>();
   for (const [level, list] of Object.entries(byLevel) as [Level, OppJointProb[]][]) {
     for (const e of list) {
       const text = oppText(s, e.joint.actions);
-      sum.set(text, (sum.get(text) ?? 0) + posterior[level] * e.p);
+      const w = worst === undefined ? posterior[level] : level === worst ? 1 : 0;
+      sum.set(text, (sum.get(text) ?? 0) + w * e.p);
     }
   }
-  return [...sum].map(([text, p]) => ({text, p})).sort((a, b) => b.p - a.p || (a.text < b.text ? -1 : 1)).slice(0, count);
+  return [...sum].filter(([, p]) => p > 0).map(([text, p]) => ({text, p})).sort((a, b) => b.p - a.p || (a.text < b.text ? -1 : 1)).slice(0, count);
 }
 
 export interface Hit {name: string; pct: number; ko: number}
