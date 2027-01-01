@@ -32,6 +32,7 @@ Confirmed by the user.
 - Teams with two Mega holders usually bring one. Charizard is rarely brought when the other Mega comes.
 - The game shows opponent HP as a whole percent: 1 HP shows 1%, full shows 100%. The rounding between is unconfirmed, so the in-game default stays `hpRounding: 'unknown'`. Use `'floor'` for Showdown logs only.
 - Aura Break has no legal holder.
+- An ability shows when a Pokémon comes out, and it Mega Evolves after that. So a base forme's ability says nothing against the Mega (2027-01-01).
 - The in-game ladder uses closed team sheets (2027-01-01). Showdown's Reg M-D format, and so every saved replay, uses open ones.
 
 ## Decisions

@@ -28,6 +28,7 @@ Planning documents for the VGC Battle Helper, kept here for reference. Plans liv
 | `plans/cli-chat.md` | CLI for test driving the advice through a Claude session: full command set, saved battles, positions, reasons, replays |
 | `plans/engine-fixes.md` | Engine faults found in the replay test drive (Mega abilities, Armor Tail, blocked Fake Out, Ally Switch), then the CLI display fixes |
 | `plans/replay-fixes.md` | Fixes from the 20-replay bug hunt: which opponent plays the search weighs, replay parsing, `what if`, wording |
+| `plans/closed-sheets.md` | Closed team sheets: a base ability no longer rules out the Mega, `--sheets closed` for the tools, and the bugs of the second bug hunt |
 | `handoffs/stepped-search-phase1-handoff.md` | Stepped search phase 1: the turn job, unit costs, departures, what phase 2 needs |
 | `handoffs/stepped-search-phase2-handoff.md` | Stepped search step 2.2: the team preview job, unit costs, what the device check looks at |
 | `handoffs/cli-chat-handoff.md` | CLI through chat: what was built, the command list, advice changes, timings, departures, the trial of the skill |
