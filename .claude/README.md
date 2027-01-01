@@ -25,6 +25,7 @@ Planning documents for the VGC Battle Helper, kept here for reference. Plans liv
 | `plans/m8-batch3.md` | M8 batch 3: S8 `advanced` decision, S9 results and handoff |
 | `plans/m8-results.md` | M8 results: limit ranking, decisions, departures, handed to M9 |
 | `plans/stepped-search.md` | Stepped search on SPECS: Lens stop checks, step API, Lens driver |
+| `plans/cli-chat.md` | CLI for test driving the advice through a Claude session: full command set, saved battles, positions, reasons, replays |
 | `handoffs/stepped-search-phase1-handoff.md` | Stepped search phase 1: the turn job, unit costs, departures, what phase 2 needs |
 | `handoffs/stepped-search-phase2-handoff.md` | Stepped search step 2.2: the team preview job, unit costs, what the device check looks at |
 | `handoffs/device-probe-handoff.md` | Device probe: frame rate with a UI, stepped search times on SPECS, `observe` and preview units, what happens with the glasses off |

@@ -44,6 +44,7 @@ Confirmed by the user.
 - First-answer caps: `{maxMyJoints: 60, oppTopK: 2, maxPairs: 120}`, passed by the Lens. Not a default change.
 - The first answer has a small "quick" mark until the full answer replaces it.
 - The Lens saves the battle after every input and restores it when it opens again.
+- The CLI is test driven through a Claude session, with live games, replays and made-up positions. It calls no AI itself. Plan: `plans/cli-chat.md`.
 - Not needed now: `observe` reusing the search policy (plan step 2.1, point 3) and splitting `rank` (step 2.2, point 4). Each is one pause of 75 ms or less.
 
 ## Measured on SPECS
@@ -57,6 +58,7 @@ Confirmed by the user.
 
 ## Traps
 
+- `MoveUsed` does not set Tailwind, screens, rooms, weather moves or hazards. The event producer must send `FieldChanged` too. Until `plans/cli-chat.md` step 1 is built, CLI advice after such a move is wrong.
 - The gen 0 dex `abilities` field is cut short. Check `legal-abilities.json` and `legal-mD.json` in `packages/vgc-core/data/` before you say that a species, ability or move is absent.
 - Never save the Lens project while `lens/Packages/` is missing. Saving then strips the package links from `Scene.scene`.
 - `lens/.gitattributes` ends with an override that turns Git LFS off. Keep it if Lens Studio rewrites its block.
