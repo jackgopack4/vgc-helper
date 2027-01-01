@@ -68,7 +68,8 @@ export function loadBattle(dir: string, name: string): {file?: BattleFile; error
   const good = (e: unknown): boolean => isObject(e) && typeof e.text === 'string' && Array.isArray(e.events) && e.events.every(x => (isObject(x) && x.type === 'Edit' ? isEdit(x.edit) : validateEvent(x).ok));
   if (!entries.every(good)) return bad('an entry is damaged');
   const replay = (data as Record<string, unknown>).replay;
-  if (replay !== undefined && !(isObject(replay) && typeof replay.ref === 'string' && (replay.side === 'p1' || replay.side === 'p2'))) return bad('the file is damaged');
+  if (replay !== undefined && !(isObject(replay) && typeof replay.ref === 'string' && (replay.side === 'p1' || replay.side === 'p2')
+    && (replay.sheets === undefined || replay.sheets === 'open' || replay.sheets === 'closed'))) return bad('the file is damaged');
   const comments = (data as Record<string, unknown>).comments;
   const goodComment = (c: unknown): boolean => isObject(c) && (c.kind === 'flag' || c.kind === 'note') && typeof c.text === 'string' && typeof c.turn === 'number'
     && [c.board, c.top].every(l => l === undefined || (Array.isArray(l) && l.every(x => typeof x === 'string')));

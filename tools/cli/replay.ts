@@ -4,13 +4,14 @@
  */
 import {existsSync, readFileSync} from 'node:fs';
 import {join, resolve} from 'node:path';
-import {parseReplay, type ParsedReplay, type Player} from '../replay/parse';
+import {parseReplay, type ParsedReplay, type Player, type SheetMode} from '../replay/parse';
 import {currentForme} from '../../packages/vgc-core/src/state/select';
 import type {BattleEvent, BattleState, ObservedMine, PokemonSet} from '../../packages/vgc-core/src';
 import {startEvents, viewOf} from './replay-common';
 import {oppName, plain, sideName} from './names';
 
-export interface ReplayRef {ref: string; side: Player}
+/** `sheets` is kept only when closed, so a battle saved before it existed stays open. */
+export interface ReplayRef {ref: string; side: Player; sheets?: SheetMode}
 
 const root = resolve(__dirname, '../..');
 const FOLDERS = ['fixtures/replays', 'fixtures/replays-fresh'];
@@ -41,10 +42,10 @@ export interface OpenReplay {
 }
 
 /** Throws with a message when the log cannot be used. */
-export function openReplay({ref, side}: ReplayRef): OpenReplay {
+export function openReplay({ref, side, sheets}: ReplayRef): OpenReplay {
   const path = findLog(ref);
   if (!path) throw new Error(`no replay "${ref}": give an id from fixtures/replays or a path to a .log file`);
-  const r: ParsedReplay = parseReplay(readFileSync(path, 'utf8'), {id: ref});
+  const r: ParsedReplay = parseReplay(readFileSync(path, 'utf8'), {id: ref, ...(sheets ? {sheets} : {})});
   if (!r.sheets) throw new Error(`replay "${ref}" has no open team sheets, so it cannot be used`);
   const turns = r.turns.filter(t => t.n > 0);
   return {

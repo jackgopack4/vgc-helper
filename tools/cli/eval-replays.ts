@@ -18,7 +18,7 @@ import {resolveTurnConfig} from '../../packages/vgc-core/src/turn/config';
 import {LEVELS, type LevelTracker, type OppJointProb, type SearchResult} from '../../packages/vgc-core/src/turn/types';
 import {levelLikelihood, obsMatches, observedInList} from '../../packages/vgc-core/src/turn/levels';
 import {STALL_MOVES, moveId} from '../../packages/vgc-core/src/turn/movedata';
-import {parseReplay, warningCounts, type ParsedReplay, type Player} from '../replay/parse';
+import {parseReplay, warningCounts, type ParsedReplay, type Player, type SheetMode} from '../replay/parse';
 import type {SpRule} from '../replay/statpoints';
 import {OPTS, rankOf, revealedBring, startEvents, viewOf, type UnmatchedReason} from './replay-common';
 import {bootstrapRate, mean, median, type Count, type Rate} from './eval-stats';
@@ -77,10 +77,12 @@ export interface EvalHooks {
   keep?: (rec: TurnRecord, outcomes: NonNullable<SearchResult['outcomes']>, state: BattleState) => void;
 }
 
-function previewRecord(r: ParsedReplay, side: Player): PreviewRecord | undefined {
+function previewRecord(r: ParsedReplay, side: Player, mode: SheetMode): PreviewRecord | undefined {
   const me = r.sheets![side].sets, foe = r.sheets![other(side)];
   const {bring, leads} = revealedBring(r, side);
-  const {options} = selectPreview({me, opp: foe.sets.map(s => s.species), oppSheets: foe.opp});
+  // Closed: the opponent's six are the ones team preview shows.
+  const six = mode === 'closed' && r.preview[other(side)].length ? r.preview[other(side)] : foe.sets.map(s => s.species);
+  const {options} = selectPreview({me, opp: six, ...(mode === 'closed' ? {} : {oppSheets: foe.opp})});
   if (!options.length || !bring.length) return undefined;
   const top = options[0];
   const sameLead = (lead2: readonly number[]) => leads.length === 2 && leads.every(i => lead2.includes(i));
@@ -118,14 +120,17 @@ export function levelScores(pending: LevelTracker['pending']): Partial<Record<Le
 const legalMoveIds = (actions: readonly {kind: string; move?: string}[]): string[] =>
   [...new Set(actions.flatMap(a => (a.kind === 'move' && a.move ? [moveId(a.move)] : [])))].sort();
 
-/** Score one replay from one side. Needs open team sheets. `opts` lets the S7 fit run the engine with other weights. */
-export function evaluateSide(r: ParsedReplay, side: Player, hooks: EvalHooks = {}, opts: TurnOptions = OPTS): SideRecord {
+/**
+ * Score one replay from one side. Needs open team sheets, for my own sets. `opts` lets the S7 fit run the engine with other
+ * weights. With `mode` closed, `r` must be parsed the same way, and the preview gets no opposing sheet.
+ */
+export function evaluateSide(r: ParsedReplay, side: Player, hooks: EvalHooks = {}, opts: TurnOptions = OPTS, mode: SheetMode = 'open'): SideRecord {
   const cfg = resolveTurnConfig(opts).config;
   const now = hooks.now ?? (() => 0);
   const rec: SideRecord = {replay: r.id, side, winner: r.winner === side, turns: [], warnings: {}};
   const warn = (code: string) => { rec.warnings[code] = (rec.warnings[code] ?? 0) + 1; };
   if (!r.sheets) { rec.foldError = 'no open team sheets'; return rec; }
-  rec.preview = previewRecord(r, side);
+  rec.preview = previewRecord(r, side, mode);
 
   const sets = r.sheets[side].sets;
   let state = initBattle({me: sets});
@@ -276,14 +281,14 @@ export interface Sensitivity {replays: string[]; turns: number; changed: number}
 
 /** How often the engine's first choice differs between the two stat-point rules for "me" (Decision 4). */
 export function sensitivity(
-  base: readonly SideRecord[], logs: ReadonlyMap<string, string>, ids: readonly string[], rule: SpRule = 'archetype', opts: TurnOptions = OPTS,
+  base: readonly SideRecord[], logs: ReadonlyMap<string, string>, ids: readonly string[], rule: SpRule = 'archetype', opts: TurnOptions = OPTS, mode: SheetMode = 'open',
 ): Sensitivity {
   let turns = 0, changed = 0;
   for (const id of ids) {
-    const r = parseReplay(logs.get(id)!, {id, spRule: rule});
+    const r = parseReplay(logs.get(id)!, {id, spRule: rule, sheets: mode});
     for (const side of PLAYERS) {
       const was = new Map(base.filter(s => s.replay === id && s.side === side).flatMap(s => s.turns).map(t => [t.turn, t.topKey]));
-      for (const t of evaluateSide(r, side, {}, opts).turns) {
+      for (const t of evaluateSide(r, side, {}, opts, mode).turns) {
         const before = was.get(t.turn);
         if (before === undefined || t.topKey === undefined) continue;
         turns++;
@@ -297,7 +302,7 @@ export function sensitivity(
 const pct = (x: number): string => `${(100 * x).toFixed(1)}%`;
 const rate = (r: Rate): string => (r.total ? `${pct(r.rate)} [${pct(r.lo)}, ${pct(r.hi)}] (${r.hits}/${r.total})` : 'no data');
 
-export function report(s: Summary, sides: readonly SideRecord[], sens: Sensitivity | undefined, runId: string, machine: string): string {
+export function report(s: Summary, sides: readonly SideRecord[], sens: Sensitivity | undefined, runId: string, machine: string, mode: SheetMode = 'open'): string {
   const row = (cells: (string | number)[]) => `| ${cells.join(' | ')} |`;
   const table = (head: string[], rows: (string | number)[][]) => [row(head), row(head.map(() => '---')), ...rows.map(row)].join('\n');
   const who = ['winner', 'loser'] as const;
@@ -312,7 +317,7 @@ export function report(s: Summary, sides: readonly SideRecord[], sens: Sensitivi
     '',
     `## Baseline (run \`${runId}\`)`,
     '',
-    `${s.replays} replays, ${s.sides} sides. Machine: ${machine}. Stat points for "me" are guessed. Intervals are 95% seeded bootstrap over replays.`,
+    `${s.replays} replays, ${s.sides} sides. Opponent sheets: ${mode}. Machine: ${machine}. Stat points for "me" are guessed. Intervals are 95% seeded bootstrap over replays.`,
     '',
     '### Turn agreement',
     '',
@@ -362,11 +367,11 @@ export function report(s: Summary, sides: readonly SideRecord[], sens: Sensitivi
   ].join('\n');
 }
 
-export interface EvalArgs {runId: string; dir: string; out: string; limit?: number; sensitivity: number; report?: string; machine: string; cache: boolean}
+export interface EvalArgs {runId: string; dir: string; out: string; limit?: number; sensitivity: number; report?: string; machine: string; cache: boolean; sheets: SheetMode}
 
 /** Parse the command line. A bad flag comes back as a message. */
 export function parseEvalArgs(argv: readonly string[]): EvalArgs | string {
-  const a: EvalArgs = {runId: '', dir: 'fixtures/replays', out: 'tools/cli/out', sensitivity: 5, machine: 'not named', cache: true};
+  const a: EvalArgs = {runId: '', dir: 'fixtures/replays', out: 'tools/cli/out', sensitivity: 5, machine: 'not named', cache: true, sheets: 'open'};
   for (let i = 0; i < argv.length; i++) {
     const f = argv[i];
     if (f === '--no-cache') { a.cache = false; continue; }
@@ -377,6 +382,10 @@ export function parseEvalArgs(argv: readonly string[]): EvalArgs | string {
     else if (f === '--out') a.out = v;
     else if (f === '--report') a.report = v;
     else if (f === '--machine') a.machine = v;
+    else if (f === '--sheets') {
+      if (v !== 'open' && v !== 'closed') return `--sheets is open or closed, not ${v}`;
+      a.sheets = v;
+    }
     else if (f === '--limit' || f === '--sensitivity') {
       const n = Number(v);
       if (!Number.isInteger(n) || n < 0) return `${f} is a whole number, not ${v}`;
@@ -409,7 +418,7 @@ export function runEval(argv: readonly string[], print: (line: string) => void, 
     const id = file.slice(0, -'.log'.length);
     const log = readFileSync(join(args.dir, file), 'utf8');
     logs.set(id, log);
-    const r = parseReplay(log, {id});
+    const r = parseReplay(log, {id, sheets: args.sheets});
     perReplayWarnings[id] = warningCounts(r.warnings);
     for (const [k, v] of Object.entries(perReplayWarnings[id])) bump(parserWarnings, k, v);
     const played = r.turns.filter(t => t.n > 0);
@@ -418,19 +427,19 @@ export function runEval(argv: readonly string[], print: (line: string) => void, 
       const rec = evaluateSide(r, side, {
         now,
         ...(args.cache ? {keep: (t, outcomes) => writeFileSync(join(cacheDir, `${id}-${side}-t${t.turn}.json`), JSON.stringify(outcomes))} : {}),
-      });
+      }, OPTS, args.sheets);
       sides.push({...rec, ...(splits.has(id) ? {split: splits.get(id)} : {})});
     }
     print(`${n + 1}/${files.length} ${id}`);
   }
 
   const sens = args.sensitivity > 0
-    ? sensitivity(sides, logs, files.slice(0, args.sensitivity).map(f => f.slice(0, -'.log'.length)))
+    ? sensitivity(sides, logs, files.slice(0, args.sensitivity).map(f => f.slice(0, -'.log'.length)), 'archetype', OPTS, args.sheets)
     : undefined;
   const summary = summarize(sides, parserWarnings, excluded);
   const json = join(args.out, `eval-${args.runId}.json`);
-  writeFileSync(json, JSON.stringify({runId: args.runId, machine: args.machine, summary, sensitivity: sens, parserWarnings: perReplayWarnings, sides}, null, 1));
-  const md = report(summary, sides, sens, args.runId, args.machine);
+  writeFileSync(json, JSON.stringify({runId: args.runId, sheets: args.sheets, machine: args.machine, summary, sensitivity: sens, parserWarnings: perReplayWarnings, sides}, null, 1));
+  const md = report(summary, sides, sens, args.runId, args.machine, args.sheets);
   if (args.report) writeFileSync(args.report, md);
   print(md);
   print(`wrote ${json}`);

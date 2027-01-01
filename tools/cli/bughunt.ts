@@ -1,7 +1,7 @@
 /**
  * Automated replay drive: steps through replays turn by turn as a user would (`next`, `why`, `what if`) and checks the engine's
  * top choices against itself and against what the log shows happened next. Each finding is a lead to look at, not a proven bug.
- * Run with `npm run bughunt -- [--fetch N] [--logs dir] [--out dir] [--limit N]`. Logs and results stay in `tools/cli/out` (ignored).
+ * Run with `npm run bughunt -- [--fetch N] [--logs dir] [--out dir] [--limit N] [--sheets open|closed]`. Logs and results stay in `tools/cli/out` (ignored).
  */
 import {existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -18,7 +18,7 @@ import {megaFormeOf} from '../../packages/vgc-core/src/turn';
 import {moveId} from '../../packages/vgc-core/src/turn/movedata';
 import type {Level, OppAction, OppJointProb} from '../../packages/vgc-core/src/turn/types';
 import {fetchReplays, rankRows, searchReplays, throttle} from '../replay/fetch';
-import {parseReplay, type Player} from '../replay/parse';
+import {parseReplay, type Player, type SheetMode, type SideSheet} from '../replay/parse';
 import {detail, myText, whatIf} from './reasons';
 import {createSession, turnOptions, type CliOptions} from './session';
 
@@ -216,7 +216,7 @@ const STATUS_LIKE = new Set([
 /** Checks of what really happened in turn `n` against what the engine thought possible before it. */
 function checkOutcome(
   s: BattleState, result: SearchResult, side: Player, real: readonly (ObservedMine | undefined)[], theirs: readonly (ObservedMine | undefined)[],
-  log: {lines: string[][]; hp: Map<string, number>}, add: Add,
+  log: {lines: string[][]; hp: Map<string, number>}, add: Add, theirSheet: SideSheet['opp'],
 ): void {
   const foe: Player = side === 'p1' ? 'p2' : 'p1';
   const entries = posteriorEntries(result);
@@ -225,7 +225,9 @@ function checkOutcome(
     const idx = s.sides.opp.actives[slot];
     if (!o || o.kind !== 'move' || idx === null || idx === undefined) continue;
     const p = entries.reduce((t, x) => t + (x.e.joint.actions[slot].kind === 'move' && moveId((x.e.joint.actions[slot] as {move: string}).move) === moveId(o.move) ? x.p : 0), 0);
-    const onSheet = s.sides.opp.team[idx].sheet?.moves.some(m => moveId(m) === moveId(o.move));
+    // The sheet judges the finding even when the engine was not given it.
+    const species = plain(s.sides.opp.team[idx].species);
+    const onSheet = theirSheet.find(x => plain(x.species) === species)?.moves.some(m => moveId(m) === moveId(o.move));
     if (onSheet && p < 0.01) add(p === 0 ? 'opp-move-unmodelled' : 'opp-move-under-1pct', `${nameAt(s, 'opp', slot)} used ${o.move}; the model gave it ${(100 * p).toFixed(1)}%`);
   }
   const joints = result.outcomes!.joints;
@@ -281,7 +283,7 @@ function checkDamage(s: BattleState, side: Player, log: {lines: string[][]; hp: 
 }
 
 /** Step through one replay as `side`. */
-export function hunt(path: string, side: Player, dataDir: string): {findings: Finding[]; turns: number} {
+export function hunt(path: string, side: Player, dataDir: string, sheets: SheetMode = 'open'): {findings: Finding[]; turns: number} {
   const replay = basename(path, '.log');
   const findings: Finding[] = [];
   let turn = 0, turns = 0;
@@ -293,7 +295,7 @@ export function hunt(path: string, side: Player, dataDir: string): {findings: Fi
   const parsed = parseReplay(log, {id: replay});
   for (const w of parsed.warnings) add('parser-warning', `line ${w.line} ${w.code}: ${w.message}`);
   const lines = turnLines(log);
-  const session = attempt('open', () => createSession(OPTS, {battle: `${replay}-${side}`, dataDir, replay: {ref: resolve(path), side}, given: new Set()}));
+  const session = attempt('open', () => createSession(OPTS, {battle: `${replay}-${side}`, dataDir, replay: {ref: resolve(path), side, ...(sheets === 'closed' ? {sheets} : {})}, given: new Set()}));
   if (!session) return {findings, turns};
   for (const t of parsed.turns.filter(x => x.n > 0)) {
     turn = t.n;
@@ -312,7 +314,7 @@ export function hunt(path: string, side: Player, dataDir: string): {findings: Fi
     const here = lines.get(t.n);
     if (result?.outcomes && here) {
       const theirs = t.observed[side === 'p1' ? 'p2' : 'p1'].slots;
-      attempt('outcome check', () => checkOutcome(s, result!, side, t.observed[side].slots, theirs, here, add));
+      attempt('outcome check', () => checkOutcome(s, result!, side, t.observed[side].slots, theirs, here, add, parsed.sheets?.[side === 'p1' ? 'p2' : 'p1'].opp ?? []));
       attempt('damage check', () => checkDamage(s, side, here, add));
     }
   }
@@ -322,11 +324,11 @@ export function hunt(path: string, side: Player, dataDir: string): {findings: Fi
   return {findings, turns};
 }
 
-export function summary(findings: readonly Finding[], logs: number, turns: number): string[] {
+export function summary(findings: readonly Finding[], logs: number, turns: number, sheets: SheetMode = 'open'): string[] {
   const by = new Map<string, Finding[]>();
   for (const f of findings) by.set(f.code, [...(by.get(f.code) ?? []), f]);
   return [
-    `# Bug hunt: ${logs} replays, ${turns} turns, ${findings.length} findings`, '', '| Check | Findings | Replays |', '|---|---|---|',
+    `# Bug hunt: ${logs} replays, ${turns} turns, ${findings.length} findings`, '', `Opponent sheets: ${sheets}.`, '', '| Check | Findings | Replays |', '|---|---|---|',
     ...[...by].sort((a, b) => b[1].length - a[1].length).map(([code, x]) => `| ${code} | ${x.length} | ${new Set(x.map(f => f.replay)).size} |`),
     ...[...by].sort().flatMap(([code, x]) => ['', `## ${code}`, '', ...x.map(f => `- ${f.replay.replace(/^.*-/, '')} ${f.side} t${f.turn}: ${f.detail}`)]),
   ];
@@ -355,6 +357,8 @@ async function main(argv: readonly string[]): Promise<void> {
   const value = (flag: string): string | undefined => { const i = argv.indexOf(flag); return i < 0 ? undefined : argv[i + 1]; };
   const out = resolve(value('--out') ?? join(__dirname, 'out/bughunt'));
   const dir = resolve(value('--logs') ?? join(out, 'logs'));
+  const sheets = value('--sheets') ?? 'open';
+  if (sheets !== 'open' && sheets !== 'closed') { console.log(`--sheets is open or closed, not ${sheets}`); process.exitCode = 2; return; }
   mkdirSync(dir, {recursive: true});
   const fetchCount = Number(value('--fetch') ?? 0);
   if (fetchCount > 0) await fetchNew(fetchCount, dir, l => console.log(l));
@@ -368,15 +372,15 @@ async function main(argv: readonly string[]): Promise<void> {
       // Sides alternate, so that both seats of the parser and the sheets are used.
       const side: Player = i % 2 ? 'p2' : 'p1';
       const t0 = Date.now();
-      const r = hunt(path, side, dataDir);
+      const r = hunt(path, side, dataDir, sheets);
       findings.push(...r.findings);
       turns += r.turns;
       console.log(`${i + 1}/${logs.length} ${basename(path)} ${side}: ${r.turns} turns, ${r.findings.length} findings, ${Math.round((Date.now() - t0) / 1000)} s`);
-      writeFileSync(join(out, 'findings.json'), `${JSON.stringify({logs: i + 1, turns, findings}, null, 2)}\n`);
-      writeFileSync(join(out, 'findings.md'), `${summary(findings, i + 1, turns).join('\n')}\n`);
+      writeFileSync(join(out, 'findings.json'), `${JSON.stringify({logs: i + 1, sheets, turns, findings}, null, 2)}\n`);
+      writeFileSync(join(out, 'findings.md'), `${summary(findings, i + 1, turns, sheets).join('\n')}\n`);
     }
   } finally { rmSync(dataDir, {recursive: true, force: true}); }
-  console.log(summary(findings, logs.length, turns).slice(0, 40).join('\n'));
+  console.log(summary(findings, logs.length, turns, sheets).slice(0, 40).join('\n'));
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) void main(process.argv.slice(2));

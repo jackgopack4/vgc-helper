@@ -77,7 +77,14 @@ export function describeState(s: BattleState, cfg: TurnConfig): string[] {
   return lines;
 }
 
-/** Both team sheets: item, ability and moves of every Pokémon. The opponent's is the open sheet, where there is one. */
+/** An opposing Pokémon with no sheet: what the battle has shown of it. */
+function shownText(m: MonState): string {
+  const {item, ability, moves} = m.revealed;
+  const rest = moves.length >= 4 ? '' : moves.length ? ' (others not revealed)' : 'moves not revealed';
+  return `  ${m.species} @ ${item ?? 'item not revealed'} | ${ability ?? 'ability not revealed'} | ${moves.join(', ')}${rest}`;
+}
+
+/** Both team sheets: item, ability and moves of every Pokémon. Without an opposing sheet, what has been shown. */
 export function teamLines(s: BattleState): string[] {
   const out: string[] = [];
   for (const side of SIDES) {
@@ -86,7 +93,7 @@ export function teamLines(s: BattleState): string[] {
       const sheet = side === 'me' ? m.set : m.sheet;
       out.push(sheet
         ? `  ${m.species} @ ${sheet.item ?? 'no item'} | ${sheet.ability ?? 'ability not listed'} | ${sheet.moves.join(', ')}`
-        : `  ${m.species} (no team sheet)`);
+        : side === 'opp' ? shownText(m) : `  ${m.species} (no team sheet)`);
     }
     if (!s.sides[side].team.length) out.push('  (none yet)');
   }

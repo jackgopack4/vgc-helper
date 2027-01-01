@@ -52,7 +52,9 @@ export interface ParsedReplay {
   turns: ReplayTurn[];
   warnings: ReplayWarning[];
 }
-export interface ParseOptions {id?: string; spRule?: SpRule}
+/** `closed` keeps the opponent's sheet out of the events, as on the in-game ladder. */
+export type SheetMode = 'open' | 'closed';
+export interface ParseOptions {id?: string; spRule?: SpRule; sheets?: SheetMode}
 
 type Draft = BattleEvent extends infer E ? E extends BattleEvent ? Omit<E, 'source' | 'confidence'> : never : never;
 type Stat = 'atk' | 'def' | 'spa' | 'spd' | 'spe';
@@ -211,7 +213,7 @@ export function parseReplay(log: string, opts: ParseOptions = {}): ParsedReplay 
       const o = other(view);
       const seen = preview[o].length ? preview[o] : sheets ? sheets[o].sets.map(s => s.species) : [];
       if (seen.length) emitTo(view, {type: 'OpponentTeamSeen', species: seen});
-      if (sheets) emitTo(view, {type: 'OpponentSheetSeen', sheets: sheets[o].opp});
+      if (sheets && opts.sheets !== 'closed') emitTo(view, {type: 'OpponentSheetSeen', sheets: sheets[o].opp});
     }
   };
 

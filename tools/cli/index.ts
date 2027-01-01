@@ -1,7 +1,7 @@
 /**
  * VGC Battle Helper CLI. It keeps one battle (`session.ts`), turns each line into events with `parseCommand`, folds them in with
  * `observe` (so the opponent level posterior is tracked), and prints the bring-4 and turn advice.
- * Run with `npm run cli -- [--battle name] [--from name] [--replay id|file --side p1|p2] [--list] [--profile cli|device] [--level beginner|intermediate|worst]
+ * Run with `npm run cli -- [--battle name] [--from name] [--replay id|file --side p1|p2 [--sheets open|closed]] [--list] [--profile cli|device] [--level beginner|intermediate|worst]
  * [--view actual|worst] [--hp-rounding floor|unknown] [--json] [--cold]`.
  */
 import {createInterface} from 'node:readline';
@@ -28,7 +28,7 @@ export function parseArgs(argv: readonly string[]): CliArgs {
   const opts: CliOptions = {profile: 'cli', json: false, cold: false};
   const res: CliArgs = {opts, given: new Set()};
   const fail = (error: string) => ({...res, error});
-  let ref: string | undefined, side: string | undefined;
+  let ref: string | undefined, side: string | undefined, sheets: string | undefined;
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     const val = (): string | undefined => argv[++i];
@@ -39,6 +39,7 @@ export function parseArgs(argv: readonly string[]): CliArgs {
       ref = val();
       if (ref === undefined) return fail('--replay needs a replay id or a log file');
     } else if (a === '--side') side = val() ?? '';
+    else if (a === '--sheets') sheets = val() ?? '';
     else if (a === '--battle' || a === '--from') {
       const v = val();
       if (v === undefined || !validName(v)) return fail(`${a} needs a battle name: ${NAME_HELP}`);
@@ -66,12 +67,14 @@ export function parseArgs(argv: readonly string[]): CliArgs {
     } else return fail(`unknown option ${a}`);
   }
   if (res.from !== undefined && res.battle === undefined) return fail('--from needs --battle <new name>');
+  if (sheets !== undefined && sheets !== 'open' && sheets !== 'closed') return fail('--sheets is open or closed');
+  if (sheets !== undefined && ref === undefined) return fail('--sheets goes with --replay: a saved battle keeps its mode');
   if (ref !== undefined || side !== undefined) {
     if (ref === undefined) return fail('--side goes with --replay');
     if (side !== 'p1' && side !== 'p2') return fail('--replay needs --side p1 or --side p2');
     if (res.battle === undefined) return fail('--replay needs --battle <new name>');
     if (res.from !== undefined) return fail('--replay and --from cannot be used together');
-    res.replay = {ref, side};
+    res.replay = {ref, side, ...(sheets === 'closed' ? {sheets} : {})};
   }
   return res;
 }
