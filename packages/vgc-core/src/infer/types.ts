@@ -46,6 +46,8 @@ export interface TurnMove {
   idx: number;
   move: string;
   confidence: number;
+  /** Moved out of the order that speed gives (a partner's Round). */
+  outOfOrder?: boolean;
   /** Pokémon whose queued move changed after this move (Encore): their order against it says nothing. */
   requeued?: {side: SideId; idx: number}[];
 }

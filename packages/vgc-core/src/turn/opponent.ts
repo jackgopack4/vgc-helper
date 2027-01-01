@@ -274,11 +274,36 @@ function jointTerm(x: Ctx, a: OppActionInfo, b: OppActionInfo): number {
   return t;
 }
 
-/** The first `k` entries (at least one) of a full distribution, renormalized. */
+const byChance = (a: OppJointProb, b: OppJointProb): number => b.p - a.p || (a.joint.key < b.joint.key ? -1 : a.joint.key > b.joint.key ? 1 : 0);
+
+/**
+ * The `k` plays (at least one) that the search weighs, standing for the whole of `full`, which is sorted by chance and then key.
+ * The likeliest `k` pairs leave out actions that are likely alone, so the pick is by slot: `k` times, take the play whose two
+ * actions still have the most of their own chance uncovered, each counted up to 1/k, and take 1/k off both. A tie goes to the
+ * likelier play. Each pick weighs 1/k, so a play picked twice weighs twice. With `k` plays or fewer the list is kept as it is.
+ */
 export function topOf(full: readonly OppJointProb[], k: number): OppJointProb[] {
-  const head = full.slice(0, Math.max(1, k));
-  const hs = head.reduce((a, b) => a + b.p, 0) || 1;
-  return head.map(e => ({joint: e.joint, p: e.p / hs}));
+  const n = Math.max(1, Math.floor(k));
+  const total = full.reduce((a, b) => a + b.p, 0) || 1;
+  if (full.length <= n) return full.map(e => ({joint: e.joint, p: e.p / total}));
+  const share = 1 / n;
+  /** Per slot, the chance of each action that no pick covers yet. */
+  const left = [new Map<string, number>(), new Map<string, number>()];
+  const keys = full.map(e => e.joint.key.split('|'));
+  full.forEach((e, i) => {
+    for (const s of SLOTS) left[s].set(keys[i][s], (left[s].get(keys[i][s]) ?? 0) + e.p / total);
+  });
+  const picks = new Map<number, number>();
+  for (let j = 0; j < n; j++) {
+    let best = 0, most = -Infinity;
+    for (let i = 0; i < full.length; i++) {
+      const covers = Math.min(left[0].get(keys[i][0])!, share) + Math.min(left[1].get(keys[i][1])!, share);
+      if (covers > most + 1e-12) { most = covers; best = i; }
+    }
+    picks.set(best, (picks.get(best) ?? 0) + 1);
+    for (const s of SLOTS) left[s].set(keys[best][s], left[s].get(keys[best][s])! - share);
+  }
+  return [...picks].map(([i, times]) => ({joint: full[i].joint, p: times / n})).sort(byChance);
 }
 
 /** One DamageTable call, to be made ahead of the code that reads it. */
@@ -334,7 +359,7 @@ export function policyPrefetch(view: BattleState, level: Level, cfg: TurnConfig,
 export interface OppPolicy {
   /** Every joint, p descending then key ascending. Sums to 1. */
   full: OppJointProb[];
-  /** The first `search.oppTopK` entries, renormalized. */
+  /** The `search.oppTopK` plays the search weighs (`topOf`). */
   top: OppJointProb[];
   /** Per-slot actions with what the resolver needs, keyed by joint key. */
   info: Map<string, [OppActionInfo, OppActionInfo]>;

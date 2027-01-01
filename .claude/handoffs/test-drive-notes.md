@@ -9,8 +9,7 @@ Replay: `fixtures/replays/gen9championsvgc2026regmdbo3-2736801094.log`, as `p1`,
 | # | Turn | Problem | What is known | To look at |
 |---|---|---|---|---|
 | 6 | 1 | Usage data is for another regulation. | `data/usage-regmc.json` is M-C; the replay is M-D. Not checked: how much this moves the opponent model. | Whether M-D usage is available. |
-| 15 | 7 | **Engine:** their Raichu's Fake Out is given no chance at all, on its first turn out. | None of the 14 weighed plays has it. It is on the open sheet and `turnsActive` is 0. From reading `turn/opponent.ts`, it likely scores too low to reach the kept plays. | The opponent model's Fake Out score and `oppTopK`. A faster Fake Out also stops mine. |
-| 17 | 10 | The top choice needs a 1%, paralyzed Sylveon to move after two faster opponents. The user rejected it outright. | The opponent model gives real weight to plays that ignore the 1% Sylveon (11% each for Focus Blast into a protecting Camerupt). No Guard (row 11) adds to it. | How the opponent model weighs a certain knockout on a nearly fainted target. |
+| 17 | 10 | The top choice needs a 1%, paralyzed Sylveon to move after two faster opponents. The user rejected it outright. | Not a fault of which plays are weighed: the choice stays first when 48 are weighed (+28.1), and reads +33.8 after `replay-fixes`. The opponent model gives real weight to plays that ignore the 1% Sylveon. No Guard (row 11) adds to it. | How the opponent model weighs a certain knockout on a nearly fainted target. |
 
 ## Fixed during the drive
 
@@ -47,6 +46,7 @@ Row numbers are those of the open list as it was. See `engine-fixes-handoff.md`.
 | 16 | 8 | `next` said only `(nothing seen)` when an action was blocked. | `7995738` |
 | 18 | end | After the last turn, `why` said nobody was on the field. | `7995738` |
 | | | With `--level worst`, the likely opponent plays were not weighed as `why` weighs them. | `1f74907` |
+| 15 | 7 | **Engine:** their Raichu's Fake Out was given no chance at all on its first turn out. 2 of the 14 weighed plays now have it; the full list gives it 11%. | `4c87eaf` |
 
 ## Not verified
 

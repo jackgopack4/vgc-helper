@@ -479,6 +479,7 @@ export function parseReplay(log: string, opts: ParseOptions = {}): ParsedReplay 
         const evs = held ? [] : emit(s => ({
           type: 'MoveUsed', side: s(id.player), species: i.species, move, ...(tinfo ? {target: tinfo.species} : {}),
           ...(tinfo && tid!.player === id.player ? {targetAlly: true} : {}),
+          ...(tags.from === 'move: Round' ? {outOfOrder: true} : {}),
         }));
         if (held) allySwitch = {player: id.player, species: i.species, move};
         lastMove = {events: evs, key, move};
@@ -528,8 +529,9 @@ export function parseReplay(log: string, opts: ParseOptions = {}): ParsedReplay 
         const from = tags.from;
         const crit = kind === '-damage' && !from && crits.delete(keyOf(id));
         emit(s => ({type: 'HpChanged', side: s(id.player), species: i.species, hpPct: hp.pct, ...(from ? {from} : {}), ...(crit ? {crit} : {})}));
-        // A `-damage` effect's `[of]` is the holder of the item or ability (Rough Skin, Rocky Helmet); a heal's is the attacker, so its owner is the healed mon.
-        const of = kind === '-damage' ? parseIdent(tags.of) : undefined;
+        // A `-damage` effect's `[of]` is the holder of the item or ability (Rough Skin, Rocky Helmet), and so is Hospitality's heal of a partner.
+        // Any other heal's `[of]` is the attacker (drain), so its owner is the healed mon.
+        const of = kind === '-damage' || from === 'ability: Hospitality' ? parseIdent(tags.of) : undefined;
         reveal(of ?? id, from);
         break;
       }

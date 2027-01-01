@@ -29,12 +29,13 @@ export function speedOf(m: CalcMon, f: FieldState, side: 'me' | 'opp'): number {
  * Turn-order evidence. `L` is the move that just happened; every earlier move this turn by the other
  * side was observed before it. For each candidate the likelihood is 1 when its speed predicts that order,
  * 0.5 on an exact tie, and `orderEpsilon` when it contradicts it. Only my-vs-opponent pairs with the same
- * priority are informative (opponent-vs-opponent speeds are both unknown). Called and copied moves,
+ * priority are informative (opponent-vs-opponent speeds are both unknown). Called and copied moves, moves a partner's Round pulled forward,
  * Pokémon that left the field since, and moves made before an Encore changed L's queued move, are skipped.
  */
 export function speedEvidence(c: Ctx, L: TurnMove): void {
   if (c.applyWarnings.some(w => w.code === 'MoveNotInSet')) return;
-  const earlier = c.inf.turn.moves.filter(e => e.side !== L.side && !e.requeued?.some(r => r.side === L.side && r.idx === L.idx));
+  if (L.outOfOrder) return;
+  const earlier = c.inf.turn.moves.filter(e => e.side !== L.side && !e.outOfOrder && !e.requeued?.some(r => r.side === L.side && r.idx === L.idx));
   if (!earlier.length) return;
   const field = inferField(c.before);
   const tr = !!field.trickRoom;

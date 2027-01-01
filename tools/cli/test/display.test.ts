@@ -6,7 +6,8 @@ import {join} from 'node:path';
 import {board, describeState} from '../board';
 import {createSession, turnOptions, type Session} from '../index';
 import {analyze, likelyPlays, whatIf} from '../reasons';
-import {advise, parsePlay} from '../../../packages/vgc-core/src';
+import {advise, oppPolicy, parsePlay} from '../../../packages/vgc-core/src';
+import type {Level} from '../../../packages/vgc-core/src/turn/types';
 import {rangeLines} from '../ranges';
 import {resolveTurnConfig} from '../../../packages/vgc-core/src/turn/config';
 
@@ -131,14 +132,18 @@ describe('messages', () => {
 });
 
 describe('--level worst', () => {
-  it('lists the likely plays with the weights `why` uses', () => {
+  it('lists the likely plays with the chances `why` shows: those of the worst level, from the full list', () => {
     const state = replay().state!;
-    const result = advise(state, {...turnOptions({profile: 'cli', level: 'worst', json: false, cold: false}), keepOutcomes: true});
+    const opts = turnOptions({profile: 'cli', level: 'worst', json: false, cold: false});
+    const result = advise(state, {...opts, keepOutcomes: true});
     const i = result.outcomes!.joints.findIndex(j => j.key === result.ranked[0].key);
-    const why = new Map<string, number>();
-    for (const x of analyze(state, result, i).all) why.set(x.text, (why.get(x.text) ?? 0) + x.p);
-    const likely = likelyPlays(state, result);
+    const [worst] = (Object.entries(result.top[0].evByLevel) as [Level, number][]).sort((a, b) => a[1] - b[1])[0];
+    const full = new Map(oppPolicy(state, worst, resolveTurnConfig(opts).config).full.map(e => [e.joint.key, e.p]));
+    const {all} = analyze(state, result, i, opts);
+    const keys = result.outcomes!.oppKeys.filter(k => (result.outcomes!.dists[worst] ?? []).some(e => e.joint.key === k));
+    expect(all.map(x => x.p)).toEqual(keys.map(k => full.get(k)));
+    const likely = likelyPlays(state, result, opts);
     expect(likely.length).toBeGreaterThan(0);
-    for (const l of likely) expect(l.p).toBeCloseTo(why.get(l.text) ?? 0, 6);
+    for (const l of likely) expect(l.p).toBeGreaterThanOrEqual(Math.max(0, ...all.filter(x => x.text === l.text).map(x => x.p)) - 1e-9);
   });
 });

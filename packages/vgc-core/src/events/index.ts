@@ -21,6 +21,8 @@ export interface MoveUsed extends Base {
   targetAlly?: boolean;
   /** The move failed ("But it failed!"). Matters for Protect: a failed Protect resets its chain. */
   failed?: boolean;
+  /** Another move pulled this one forward (a partner's Round), so its place in the turn says nothing about speed. */
+  outOfOrder?: boolean;
 }
 export interface HpChanged extends Base {
   type: 'HpChanged'; side: SideId; species: string; hpPct: number;

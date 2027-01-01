@@ -190,7 +190,7 @@ function checkAdvice(s: BattleState, add: Add): SearchResult | undefined {
         }
       }
     }
-    const a = detail(s, result, i);
+    const a = detail(s, result, i, opts);
     if (Math.abs(a.ev - r.ev) > 0.15) add('why-ev-mismatch', `choice ${n + 1} ${text}: ranked ${r.ev.toFixed(2)}, plays add to ${a.ev.toFixed(2)}`);
     for (const x of a.plays) {
       for (const c of rangeConflicts(x.ranges ?? [], x.dealt, x.taken)) add('range-vs-engine', `choice ${n + 1} ${text} vs ${x.text}: ${c}`);

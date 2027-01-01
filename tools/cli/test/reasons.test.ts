@@ -37,7 +37,7 @@ describe('the chance times value over the opponent plays is the value of the cho
     expect(result.ranked.length).toBeGreaterThan(0);
     for (const rank of [0, 1, 2]) {
       const i = result.outcomes!.joints.findIndex(j => j.key === result.ranked[rank].key);
-      expect(Math.abs(analyze(state, result, i).ev - result.ranked[rank].ev)).toBeLessThan(0.05);
+      expect(Math.abs(analyze(state, result, i, EVAL).ev - result.ranked[rank].ev)).toBeLessThan(0.05);
     }
   }, 30_000);
 });

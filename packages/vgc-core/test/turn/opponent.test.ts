@@ -4,6 +4,7 @@ import {DamageTable} from '../../src/turn/table';
 import {withTopCandidates} from '../../src/turn/view';
 import {TURN_CONFIG, withTurnConfig} from '../../src/turn/config';
 import type {BattleState} from '../../src';
+import type {OppJointProb} from '../../src/turn/types';
 import {mkSet, mySets, run, scenario} from './helpers';
 
 const OPP = ['Garchomp', 'Rillaboom', 'Incineroar', 'Sneasler'];
@@ -13,14 +14,13 @@ const marginal = (s: BattleState, level: 'beginner' | 'intermediate', slot: 0 | 
   oppPolicy(s, level, cfg).full.filter(e => e.joint.key.split('|')[slot] === key).reduce((a, b) => a + b.p, 0);
 
 describe('opponent policy (M7 step 6)', () => {
-  it('the full list sums to 1, the top-K list has at most 8 entries and sums to 1', () => {
+  it('the full list sums to 1, the weighed list has at most 8 entries and sums to 1', () => {
     const s = scenario({opp: OPP});
     for (const lv of ['beginner', 'intermediate'] as const) {
       const p = oppPolicy(s, lv);
       expect(sum(p.full)).toBeCloseTo(1, 9);
       expect(p.top.length).toBeLessThanOrEqual(8);
       expect(sum(p.top)).toBeCloseTo(1, 9);
-      expect(p.top.map(e => e.joint.key)).toEqual(p.full.slice(0, p.top.length).map(e => e.joint.key));
       const ps = p.full.map(e => e.p);
       expect(ps).toEqual([...ps].sort((a, b) => b - a));
     }
@@ -106,16 +106,12 @@ describe('policy pieces for the stepped search', () => {
     'charged move': () => run(scenario({opp: OPP}), ...FLY),
   };
 
-  it('topOf is the slice oppPolicy takes, renormalized', () => {
+  it('topOf is what oppPolicy weighs', () => {
     const s = scenario({opp: OPP});
     const full = oppPolicy(s, 'intermediate').full;
     for (const k of [0, 1, 3, 8, 10000]) {
       const cfg = withTurnConfig({search: {oppTopK: k}}).config;
-      const top = topOf(full, k);
-      expect(top).toEqual(oppPolicy(s, 'intermediate', cfg).top);
-      expect(top.length).toBe(Math.min(full.length, Math.max(1, k)));
-      expect(sum(top)).toBeCloseTo(1, 9);
-      expect(top[0].p).toBeCloseTo(full[0].p / sum(full.slice(0, top.length)), 12);
+      expect(topOf(full, k)).toEqual(oppPolicy(s, 'intermediate', cfg).top);
     }
   });
 
@@ -139,4 +135,72 @@ describe('policy pieces for the stepped search', () => {
       });
     }
   }
+});
+
+/** A made-up list as `oppPolicy` returns it: sorted by chance and then key, summing to 1. */
+const listOf = (entries: [string, number][]): OppJointProb[] => {
+  const total = entries.reduce((a, e) => a + e[1], 0);
+  return entries.map(([key, p]) => ({joint: {key, actions: [{kind: 'pass' as const, slot: 0 as const}, {kind: 'pass' as const, slot: 1 as const}] as const}, p: p / total}))
+    .sort((a, b) => b.p - a.p || (a.joint.key < b.joint.key ? -1 : 1)) as OppJointProb[];
+};
+/** Every pair of two slots' actions, with chances from `seed`. */
+const product = (seed: number): OppJointProb[] => {
+  let x = seed;
+  const next = () => ((x = (x * 48271) % 2147483647) / 2147483647) ** 2;
+  const a = Array.from({length: 2 + (seed % 5)}, next), b = Array.from({length: 2 + (seed % 7)}, next);
+  return listOf(a.flatMap((pa, i) => b.map((pb, j): [string, number] => [`a${i}|b${j}`, pa * pb])));
+};
+/** Actions with a chance of 1/k or more in `full` that no weighed play has. */
+const lost = (full: readonly OppJointProb[], k: number): string[] => [0, 1].flatMap(slot => {
+  const m = new Map<string, number>();
+  for (const e of full) { const key = e.joint.key.split('|')[slot]; m.set(key, (m.get(key) ?? 0) + e.p); }
+  const kept = new Set(topOf(full, k).map(e => e.joint.key.split('|')[slot]));
+  return [...m].filter(([key, p]) => p >= 1 / k - 1e-12 && !kept.has(key)).map(([key]) => key);
+});
+
+describe('the plays the search weighs (topOf)', () => {
+  const lists = (): OppJointProb[][] => [
+    ...['beginner', 'intermediate'].map(l => oppPolicy(scenario({opp: OPP}), l as 'beginner' | 'intermediate').full),
+    ...Array.from({length: 200}, (_, i) => product(i + 1)),
+  ];
+  const ordered = (xs: readonly OppJointProb[]) => [...xs].sort((a, b) => b.p - a.p || (a.joint.key < b.joint.key ? -1 : 1));
+
+  it('are plays of the full list, sum to 1, come out by weight and then key, and are the same each time', () => {
+    for (const full of lists()) {
+      const keys = new Set(full.map(e => e.joint.key));
+      for (const k of [1, 2, 6, 8]) {
+        const top = topOf(full, k);
+        expect(top.length).toBeLessThanOrEqual(k);
+        expect(sum(top)).toBeCloseTo(1, 9);
+        expect(top.every(e => keys.has(e.joint.key))).toBe(true);
+        expect(new Set(top.map(e => e.joint.key)).size).toBe(top.length);
+        expect(top).toEqual(ordered(top));
+        expect(topOf(full, k)).toEqual(top);
+        if (full.length > k) for (const e of top) expect(e.p * k).toBeCloseTo(Math.round(e.p * k), 9);
+      }
+    }
+  });
+
+  it('are the whole list, unchanged, when it has k plays or fewer', () => {
+    const full = listOf([['a0|b0', 5], ['a1|b0', 3], ['a0|b1', 2]]);
+    for (const k of [3, 8]) expect(topOf(full, k)).toEqual(full);
+  });
+
+  it('keep an action that is likely alone but is in none of the k likeliest pairs', () => {
+    // b1 has a 25% chance, but none of its pairs is among the three likeliest.
+    const full = listOf([['a0|b0', 30], ['a1|b0', 30], ['a2|b0', 15], ['a0|b1', 10], ['a1|b1', 10], ['a2|b1', 5]]);
+    expect(topOf(full, 3).map(e => e.joint.key.split('|')[1])).toContain('b1');
+  });
+
+  it('keep every action with a chance of 1/k or more, in real lists and wherever every pair exists', () => {
+    for (const full of lists()) for (let k = 1; k <= 12; k++) expect(lost(full, k), `k ${k}`).toEqual([]);
+  });
+
+  it('can miss one when two actions cannot be taken together (both switching to one Pokémon)', () => {
+    // Both slots cannot switch to the same Pokémon, so the policy's list has no s2|s2. The switch of slot 0 can then only be
+    // weighed beside an action whose own chance is already covered, and here it loses every pick: 22% at k 6, not kept.
+    // Accepted as a known limit of the rule.
+    const full = listOf([['m1|m0', 2342], ['m2|m0', 2267], ['s2|m0', 2170], ['m1|s2', 1635], ['m2|s2', 1582], ['m0|m0', 3], ['m0|s2', 2]]);
+    expect(lost(full, 6)).toEqual(['s2']);
+  });
 });
