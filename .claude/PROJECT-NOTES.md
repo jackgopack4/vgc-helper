@@ -48,7 +48,8 @@ Confirmed by the user.
 - The first answer has a small "quick" mark until the full answer replaces it.
 - The Lens saves the battle after every input and restores it when it opens again.
 - The CLI is test driven through a Claude session, with live games, replays and made-up positions. It calls no AI itself. Plan: `plans/cli-chat.md`.
-- Input on the glasses: voice is investigated first, because Pokémon and move names may be hard to transcribe. Typing what happened is the fallback, and how the text would reach the Lens is open (2027-01-01).
+- Input on the glasses: voice is investigated first, because Pokémon and move names may be hard to transcribe. The first fallback is a tap picker. For typed text, try the phone keyboard first. Prefer built-in speech; an outside service only if necessary. One hand, either one, is free between inputs. Logs hold transcripts, never full audio (2027-01-01). Research: `plans/voice-input-research.md`.
+- Nothing is published until the whole flow works, vision included. Only test features and probes may use things that could not be published (2027-01-01).
 - Not needed now: `observe` reusing the search policy (plan step 2.1, point 3) and splitting `rank` (step 2.2, point 4). Each is one pause of 75 ms or less.
 
 ## Measured on SPECS
