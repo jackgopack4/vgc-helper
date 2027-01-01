@@ -32,6 +32,7 @@ Confirmed by the user.
 - Teams with two Mega holders usually bring one. Charizard is rarely brought when the other Mega comes.
 - The game shows opponent HP as a whole percent: 1 HP shows 1%, full shows 100%. The rounding between is unconfirmed, so the in-game default stays `hpRounding: 'unknown'`. Use `'floor'` for Showdown logs only.
 - Aura Break has no legal holder.
+- The in-game ladder uses closed team sheets (2027-01-01). Showdown's Reg M-D format, and so every saved replay, uses open ones.
 
 ## Decisions
 
@@ -45,6 +46,7 @@ Confirmed by the user.
 - The first answer has a small "quick" mark until the full answer replaces it.
 - The Lens saves the battle after every input and restores it when it opens again.
 - The CLI is test driven through a Claude session, with live games, replays and made-up positions. It calls no AI itself. Plan: `plans/cli-chat.md`.
+- Input on the glasses: voice is investigated first, because Pokémon and move names may be hard to transcribe. Typing what happened is the fallback, and how the text would reach the Lens is open (2027-01-01).
 - Not needed now: `observe` reusing the search policy (plan step 2.1, point 3) and splitting `rank` (step 2.2, point 4). Each is one pause of 75 ms or less.
 
 ## Measured on SPECS
@@ -69,8 +71,9 @@ Confirmed by the user.
 
 ## Open questions
 
-1. Open or closed team sheets on the in-game ladder. This sets the scope of product phases 2 and 4.
-2. The real package ID, before any publish step.
+1. How well speech input on SPECS hears species, move and item names with game sound on. Not measured.
+2. How good the advice is with closed sheets. The replay evaluation, the test drive and the bug hunts all used open ones.
+3. The real package ID, before any publish step.
 
 ## Dated work
 
