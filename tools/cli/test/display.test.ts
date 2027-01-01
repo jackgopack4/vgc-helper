@@ -4,6 +4,7 @@ import {mkdtempSync, rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {createSession, type Session} from '../index';
+import {rangeLines} from '../ranges';
 
 const REPLAY = {ref: 'gen9championsvgc2026regmdbo3-2736801094', side: 'p1'} as const;
 
@@ -20,5 +21,37 @@ describe('teams', () => {
     const opp = out.slice(out.indexOf('opp team:'));
     expect(opp.split('\n')).toHaveLength(7);
     expect(opp).toMatch(/Raichu @ Raichunite Y \| Lightning Rod \| .*Zap Cannon/);
+  });
+});
+
+describe('ranges', () => {
+  /** Turn 1 of the replay: my Farigiraf and Camerupt against Incineroar and Volcarona. */
+  const pass = (slot: 0 | 1) => ({kind: 'pass' as const, slot});
+  const theirs = [{kind: 'move' as const, slot: 0 as const, idx: 3, move: 'Flare Blitz', target: {kind: 'foe' as const, slot: 0 as const}}, pass(1)];
+
+  it('puts the engine\'s average and KO chance beside a range, and marks a range they disagree with', () => {
+    const state = replay().state!;
+    const line = (taken: number, ko: number) => rangeLines(state, {key: '', actions: [pass(0), pass(1)]}, theirs,
+      {dealt: [0, 0], koOpp: [0, 0], taken: [taken, 0], koMe: [ko, 0]})[0];
+    const [lo, hi] = /(\d+)-(\d+)%/.exec(line(0, 0))!.slice(1).map(Number);
+    const inside = Math.round((lo + hi) / 2);
+    expect(line(inside, 0)).toContain(`| engine: ${inside}% avg, KO 0%`);
+    expect(line(inside, 0)).not.toContain('before other effects');
+    // A KO chance that the hit alone cannot have.
+    expect(line(inside, 0.25)).toContain('KO 25% (range is before other effects)');
+    expect(line(lo - 20, 0)).toContain('KO 0% (range is before other effects)');
+  });
+
+  it('counts an Intimidate that switches in', () => {
+    const state = structuredClone(replay().state!);
+    const bench = state.sides.me.team.findIndex(m => m.species === 'Incineroar');
+    const line = (move: 'stays' | 'switches') => rangeLines(state, {key: '', actions: [pass(0),
+      move === 'switches' ? {kind: 'switch', slot: 1, to: bench} : pass(1)]}, theirs)[0];
+    const top = (l: string) => Number(/-(\d+)%/.exec(l)![1]);
+    expect(top(line('switches'))).toBeLessThan(top(line('stays')));
+  });
+
+  it('why carries them on its range lines', () => {
+    expect(replay().handle('why').join('\n')).toMatch(/→ \S+ \d+-\d+%.*\| engine: \d+% avg, KO/);
   });
 });

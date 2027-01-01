@@ -1,6 +1,7 @@
 /**
  * The damage ranges of one pair of plays: each attack from its lowest to its highest roll, with the chance that it knocks out
- * alone or on a second use. The figures are for the board as it stands: nothing that happens earlier in the turn changes them.
+ * alone or on a second use. The range is for that attack alone, on the board as it stands plus any Intimidate that switches
+ * in. Turn order is not worked out here: beside it stand the engine's own figures, and a range they disagree with is marked.
  */
 import type {BattleState, JointAction} from '../../packages/vgc-core/src';
 import {formChoices} from '../../packages/vgc-core/src/infer/calcmon';
@@ -9,6 +10,8 @@ import {currentForme, toFieldState} from '../../packages/vgc-core/src/state/sele
 import {gen} from '../../packages/vgc-core/src/dex';
 import {accuracyOf, moveId} from '../../packages/vgc-core/src/turn/movedata';
 import {megaFormeOf} from '../../packages/vgc-core/src/turn';
+import {INTIMIDATE_RESPONSE} from '../../packages/vgc-core/src/turn/movedata';
+import {oppAbilities} from '../../packages/vgc-core/src/turn/oppability';
 import {sumUniformTail} from '../../packages/vgc-core/src/turn/order';
 import {ITEM_FX} from '../../packages/vgc-core/src/turn/itemfx';
 import type {Action, OppAction} from '../../packages/vgc-core/src/turn/types';
@@ -28,8 +31,12 @@ function indexAt(s: BattleState, side: Side, slot: 0 | 1, acts: readonly Act[]):
 }
 
 const percent = (p: number): string => (p > 0.995 ? '100%' : p < 0.01 ? 'under 1%' : `${Math.round(100 * p)}%`);
+const percent0 = (p: number): string => (p <= 0.0005 ? '0%' : percent(p));
 
-export function rangeLines(s: BattleState, mine: JointAction, theirs: readonly OppAction[]): string[] {
+/** The engine's figures for one pair of plays, by slot: average damage and KO chance, on their side and on mine. */
+export interface EngineFigures {dealt: readonly number[]; koOpp: readonly number[]; taken: readonly number[]; koMe: readonly number[]}
+
+export function rangeLines(s: BattleState, mine: JointAction, theirs: readonly OppAction[], engine?: EngineFigures): string[] {
   const acts: Record<Side, readonly Act[]> = {me: mine.actions, opp: theirs};
   const name = (side: Side, i: number): string => plain(currentForme(s.sides[side].team[i]));
   const priorityOf = (move: string): number => gen.moves.get(moveId(move) as never)?.priority ?? 0;
@@ -53,6 +60,21 @@ export function rangeLines(s: BattleState, mine: JointAction, theirs: readonly O
     const i = indexAt(s, side, x, acts[side]);
     return i !== undefined && !s.sides[side].team[i].fainted && GUARDS.has(ability(side, i));
   });
+  /** How many Pokémon with Intimidate switch in on `side`. */
+  const intimidates = (side: Side): number => ([0, 1] as const).filter(x => {
+    const a = acts[side][x];
+    if (a.kind !== 'switch' || a.to === 'unknown') return false;
+    return side === 'me' || ability(side, a.to) ? ability(side, a.to) === 'Intimidate' : (oppAbilities(s, a.to)['Intimidate'] ?? 0) >= 0.5;
+  }).length;
+  /** The stat stages those add to the attacker. A White Herb undoes one of them. */
+  const afterIntimidate = (side: Side, i: number): {atk?: number; spa?: number} | undefined => {
+    const m = s.sides[side].team[i];
+    let n = intimidates(other(side));
+    if (n && (m.set?.item ?? m.sheet?.item ?? m.revealed.item) === 'White Herb' && !m.revealed.itemConsumed) n--;
+    if (!n) return undefined;
+    const r = INTIMIDATE_RESPONSE[ability(side, i)] ?? {atk: -1};
+    return {atk: n * r.atk, ...(r.spa ? {spa: n * r.spa} : {})};
+  };
   const abilityOfForme = (f: string): string => (gen.species.get(moveId(f) as never)?.abilities as Record<string, string> | undefined)?.['0'] ?? '';
   /** No Guard now (`is`), or after a Mega Evolution the opponent has not made yet (`may`). */
   const noGuard = (side: Side, i: number): 'is' | 'may' | undefined => {
@@ -79,7 +101,9 @@ export function rangeLines(s: BattleState, mine: JointAction, theirs: readonly O
       if (idx === undefined) continue;
       const mon = s.sides[side].team[idx];
       const hp = mon.hpPct;
-      const hits: {who: string; lo: number; hi: number}[] = [];
+      const hits: {who: string; lo: number; hi: number; acc: number}[] = [];
+      /** This target's lines, by position in `out`: the engine's figures go on all of them once the hits are summed. */
+      const mineAt: number[] = [];
       for (const s2 of [0, 1] as const) {
         const a = acts[from][s2];
         if (a.kind !== 'move') continue;
@@ -99,7 +123,7 @@ export function rangeLines(s: BattleState, mine: JointAction, theirs: readonly O
         if (partner.kind === 'move' && partner.move === 'Helping Hand') field.sides = {...field.sides, [from]: {...field.sides?.[from], helpingHand: true}};
         const alive = ([0, 1] as const).filter(x => { const i = indexAt(s, side, x, acts[side]); return i === undefined || !s.sides[side].team[i].fainted; }).length;
         const d = expectedDamage(s, {side: from, idx: attacker}, a.move, {side, idx}, {
-          field, targets: t.kind === 'foe' ? 1 : alive > 1 ? 2 : 1,
+          field, targets: t.kind === 'foe' ? 1 : alive > 1 ? 2 : 1, boost: afterIntimidate(from, attacker),
           ...(from === 'me' && 'mega' in a && a.mega ? {myForm: megaFormeOf(s.sides.me.team[attacker])} : {}),
         });
         if (d.maxPct <= 0) continue;
@@ -113,13 +137,23 @@ export function rangeLines(s: BattleState, mine: JointAction, theirs: readonly O
           ...(twice > 0 && d.koProb <= 0 ? [`2HKO ${percent(twice)}`] : []),
         ];
         const line = `${who} → ${name(side, idx)} ${Math.round(d.minPct)}-${Math.round(d.maxPct)}%`;
+        mineAt.push(out.length);
         if (flinched(from, s2)) { out.push(`${line}, but Fake Out flinches ${name(from, attacker)}`); continue; }
         // The chances are for a hit that connects.
         const acc = accuracyOf(a.move, {weather: field.weather ?? undefined});
         const sure = [noGuard(from, attacker), noGuard(side, idx)];
         if (acc < 1 && !sure.includes('is')) chances.push(`hits ${percent(acc)}${sure.includes('may') ? ' unless Mega Evolved' : ''}`);
         out.push(`${line}${chances.length ? ` (${chances.join(', ')})` : ''}`);
-        hits.push({who, lo: d.minPct, hi: d.maxPct});
+        hits.push({who, lo: d.minPct, hi: d.maxPct, acc: sure.includes('is') ? 1 : acc});
+      }
+      if (engine && mineAt.length) {
+        const avg = (side === 'opp' ? engine.dealt : engine.taken)[slot];
+        const ko = (side === 'opp' ? engine.koOpp : engine.koMe)[slot];
+        // A miss lowers the average, and the line already says how often the move hits.
+        const lo = hits.reduce((t, h) => t + h.lo * h.acc, 0), hi = hits.reduce((t, h) => t + h.hi, 0);
+        // The engine's average can only sit outside the hits when something else in the turn changes them.
+        const differs = avg < Math.min(lo, hp) - 1 || avg > Math.min(hi, hp) + 1 || (ko > 0.005 && hi < hp - 1);
+        for (const at of mineAt) out[at] += ` | engine: ${Math.round(avg)}% avg, KO ${percent0(ko)}${differs ? ' (range is before other effects)' : ''}`;
       }
       if (hits.length < 2) continue;
       const lo = hits[0].lo + hits[1].lo, hi = hits[0].hi + hits[1].hi;

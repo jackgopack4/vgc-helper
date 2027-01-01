@@ -11,7 +11,7 @@ import {valueOf} from '../../packages/vgc-core/src/turn/value';
 import {currentForme} from '../../packages/vgc-core/src/state/select';
 import {moveId} from '../../packages/vgc-core/src/turn/movedata';
 import {moveCategory} from '../../packages/vgc-core/src/infer/rules';
-import {rangeLines} from './ranges';
+import {rangeLines, type EngineFigures} from './ranges';
 import type {Action, Level, OppAction, OppJointProb} from '../../packages/vgc-core/src/turn/types';
 
 /** As in `legalActions`. */
@@ -59,7 +59,7 @@ export function likelyPlays(s: BattleState, result: SearchResult, count = 3): Li
 export interface Hit {name: string; pct: number; ko: number}
 export interface Exchange {p: number; value: number; text: string; dealt: Hit[]; taken: Hit[]; ranges?: string[]; worst?: true}
 /** An exchange with the opponent actions behind it, kept until the shown plays are chosen. */
-type Pair = Exchange & {theirs: readonly OppAction[]};
+type Pair = Exchange & {theirs: readonly OppAction[]; engine: EngineFigures};
 export interface Analysis {ev: number; plays: Exchange[]; total: number}
 
 const round = (x: number): number => Math.round(x * 10) / 10;
@@ -91,7 +91,7 @@ export function analyze(s: BattleState, result: SearchResult, i: number): {ev: n
       const name = a.kind === 'switch' ? (a.to === 'unknown' ? 'the one not seen yet' : nameAt(s, side, a.to)) : activeName(s, side, slot);
       return pct[slot] > 0.5 || ko[slot] > 0.005 ? [{name, pct: Math.round(pct[slot]), ko: Math.round(100 * ko[slot])}] : [];
     });
-    return {theirs, p: chance.get(key) ?? 0, value: values[k], text: oppText(s, theirs), dealt: hits('opp', pair.dealt, pair.koOpp), taken: hits('me', pair.taken, pair.koMe)};
+    return {theirs, engine: pair, p: chance.get(key) ?? 0, value: values[k], text: oppText(s, theirs), dealt: hits('opp', pair.dealt, pair.koOpp), taken: hits('me', pair.taken, pair.koMe)};
   });
   return {ev: all.reduce((t, x) => t + x.p * x.value, 0), all: all.filter(x => x.p > 0)};
 }
@@ -106,8 +106,8 @@ export function detail(s: BattleState, result: SearchResult, i: number): Analysi
   if (!shown.includes(worst)) shown.push(worst);
   const mine = result.outcomes!.joints[i];
   const plays = shown.sort((a, b) => b.p - a.p).map(x => {
-    const {theirs, ...rest} = x;
-    return {...rest, ranges: rangeLines(s, mine, theirs), ...(x === worst ? {worst: true as const} : {})};
+    const {theirs, engine, ...rest} = x;
+    return {...rest, ranges: rangeLines(s, mine, theirs, engine), ...(x === worst ? {worst: true as const} : {})};
   });
   return {ev, total: all.length, plays};
 }
@@ -117,7 +117,7 @@ const hitText = (hits: readonly Hit[]): string => hits.map(h => `${h.name} ${h.p
 export function detailLines(a: Analysis): string[] {
   return [
     `  against their plays (${a.plays.length} of ${a.total}; chance, value to you):`,
-    '  (each hit range is before anything else this turn, such as a stat drop, changes it)',
+    '  (a range is that attack alone; "engine" is its average and KO chance for that Pokémon, with turn order and the rest of the turn)',
     ...a.plays.flatMap(x => [
       `  ${String(Math.round(100 * x.p)).padStart(3)}%  ${signed(x.value)}  ${x.text}${x.worst ? '   <- worst' : ''}`,
       `          you deal: ${hitText(x.dealt)}  |  you take: ${hitText(x.taken)}`,
