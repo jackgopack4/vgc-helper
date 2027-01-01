@@ -9,7 +9,7 @@ import {
 } from '../../packages/vgc-core/src';
 import {resolveTurnConfig} from '../../packages/vgc-core/src/turn/config';
 import {board, describeState, teamLines} from './board';
-import {oppName} from './names';
+import {actionText, oppName} from './names';
 import {applyEdit} from './position';
 import {detail, detailLines, likelyPlays, myText, whatIf} from './reasons';
 import {findLog, missingWhy, openReplay, opponentText, type OpenReplay, type ReplayRef} from './replay';
@@ -37,11 +37,11 @@ export function turnOptions(o: CliOptions): TurnOptions {
 }
 
 const signed = (x: number): string => `${x >= 0 ? '+' : ''}${x.toFixed(1)}`;
-/** No range, or one of zero alone, is not printed. The JSON keeps it. */
-const pct = (r?: [number, number]): string => (r && r[1] > 0 ? ` (KO ${r[0] === r[1] ? r[0] : `${r[0]}-${r[1]}`}%)` : '');
-function recLine(s: BattleState, r: Recommendation): string {
+/** No range, or one of zero alone, is not printed, nor is one on a move that does no damage to its target. The JSON keeps it. */
+const pct = (r?: [number, number], dmg?: [number, number]): string => (r && r[1] > 0 && dmg?.[1] !== 0 ? ` (KO ${r[0] === r[1] ? r[0] : `${r[0]}-${r[1]}`}%)` : '');
+export function recLine(s: BattleState, r: Recommendation): string {
   // A target is a foe, or words such as `both foes`.
-  const parts = r.parts.map(p => `${p.species}: ${p.label}${p.target ? ` → ${oppName(s, p.target)}` : ''}${pct(p.koPct)}`).join(' | ');
+  const parts = r.parts.map(p => `${p.species}: ${actionText(p.label, p.target && oppName(s, p.target))}${pct(p.koPct, p.dmgPct)}`).join(' | ');
   return `${parts}   EV ${r.ev >= 0 ? '+' : ''}${r.ev.toFixed(1)}`;
 }
 

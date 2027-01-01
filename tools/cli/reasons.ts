@@ -12,7 +12,7 @@ import {currentForme} from '../../packages/vgc-core/src/state/select';
 import {moveId} from '../../packages/vgc-core/src/turn/movedata';
 import {moveCategory} from '../../packages/vgc-core/src/infer/rules';
 import {lookupMove} from '../../packages/vgc-core/src/dex';
-import {sideName} from './names';
+import {actionText, sideName} from './names';
 import {rangeLines, type EngineFigures} from './ranges';
 import type {Action, Level, OppAction, OppJointProb} from '../../packages/vgc-core/src/turn/types';
 
@@ -38,8 +38,8 @@ export const oppText = (s: BattleState, actions: readonly OppAction[]): string =
 
 function myActionText(s: BattleState, a: Action): string {
   const label = actionLabel(s, a);
-  const target = a.kind === 'move' && a.target.kind === 'foe' ? ` → ${activeName(s, 'opp', a.target.slot)}` : a.kind === 'move' && a.target.kind === 'ally' ? ' → partner' : '';
-  return `${activeName(s, 'me', a.slot)}: ${label}${target}`;
+  const target = a.kind === 'move' && a.target.kind === 'foe' ? activeName(s, 'opp', a.target.slot) : a.kind === 'move' && a.target.kind === 'ally' ? 'partner' : undefined;
+  return `${activeName(s, 'me', a.slot)}: ${actionText(label, target)}`;
 }
 export const myText = (s: BattleState, j: JointAction): string => j.actions.map(a => myActionText(s, a)).join(' | ');
 

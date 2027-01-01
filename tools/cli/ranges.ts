@@ -14,6 +14,8 @@ import {INTIMIDATE_RESPONSE} from '../../packages/vgc-core/src/turn/movedata';
 import {oppAbilities} from '../../packages/vgc-core/src/turn/oppability';
 import {sumUniformTail} from '../../packages/vgc-core/src/turn/order';
 import {ITEM_FX} from '../../packages/vgc-core/src/turn/itemfx';
+import {SELF_SWITCH} from '../../packages/vgc-core/src/turn/pivot';
+import {moveCategory} from '../../packages/vgc-core/src/infer/rules';
 import type {Action, OppAction} from '../../packages/vgc-core/src/turn/types';
 import {plain, sideName} from './names';
 
@@ -102,6 +104,8 @@ export function rangeLines(s: BattleState, mine: JointAction, theirs: readonly O
       const mon = s.sides[side].team[idx];
       const hp = mon.hpPct;
       const hits: {who: string; lo: number; hi: number; acc: number}[] = [];
+      /** What in this turn can keep the engine's figures from the ranges, for the attacks on this target. */
+      const causes: string[] = [];
       /** This target's lines, by position in `out`: the engine's figures go on all of them once the hits are summed. */
       const mineAt: number[] = [];
       for (const s2 of [0, 1] as const) {
@@ -127,6 +131,9 @@ export function rangeLines(s: BattleState, mine: JointAction, theirs: readonly O
           ...(from === 'me' && 'mega' in a && a.mega ? {myForm: megaFormeOf(s.sides.me.team[attacker])} : {}),
         });
         if (d.maxPct <= 0) continue;
+        const their = acts[side][slot];
+        if (moveId(a.move) === 'suckerpunch' && !(their.kind === 'move' && moveCategory(their.move) !== 'Status')) causes.push(`Sucker Punch fails, as ${name(side, idx)} is not attacking`);
+        if (acts[other(from)].some(x => x.kind === 'move' && moveId(x.move) === 'encore' && x.target.kind === 'foe' && x.target.slot === s2)) causes.push(`Encore on ${name(from, attacker)}`);
         const item = mon.set?.item ?? mon.sheet?.item ?? mon.revealed.item;
         // A second use: Sitrus Berry heals after a first hit that takes the holder to its threshold.
         const heal = item === 'Sitrus Berry' && !mon.revealed.itemConsumed && hp > ITEM_FX.sitrus.at && hp - d.meanPct <= ITEM_FX.sitrus.at ? ITEM_FX.sitrus.heal * 100 : 0;
@@ -153,7 +160,14 @@ export function rangeLines(s: BattleState, mine: JointAction, theirs: readonly O
         const lo = hits.reduce((t, h) => t + h.lo * h.acc, 0), hi = hits.reduce((t, h) => t + h.hi, 0);
         // The engine's average can only sit outside the hits when something else in the turn changes them.
         const differs = avg < Math.min(lo, hp) - 1 || avg > Math.min(hi, hp) + 1 || (ko > 0.005 && hi < hp - 1);
-        for (const at of mineAt) out[at] += ` | engine: ${Math.round(avg)}% avg, KO ${percent0(ko)}${differs ? ' (range is before other effects)' : ''}`;
+        const held = mon.revealed.itemConsumed ? undefined : mon.set?.item ?? mon.sheet?.item ?? mon.revealed.item;
+        // From full HP a Focus Sash or Sturdy leaves 1 HP after a hit that would knock out.
+        const survives = held === 'Focus Sash' ? held : ability(side, idx) === 'Sturdy' ? 'Sturdy' : undefined;
+        if (survives && hp >= 100 && hi >= hp) causes.push(survives);
+        const their = acts[side][slot];
+        if (their.kind === 'move' && SELF_SWITCH.has(moveId(their.move)) && avg < lo - 1) causes.push(`${name(side, idx)} may leave first`);
+        const why = causes.length ? `: ${[...new Set(causes)].join('; ')}` : '';
+        for (const at of mineAt) out[at] += ` | engine: ${Math.round(avg)}% avg, KO ${percent0(ko)}${differs ? ` (range is before other effects${why})` : ''}`;
       }
       if (hits.length < 2) continue;
       const lo = hits[0].lo + hits[1].lo, hi = hits[0].hi + hits[1].hi;

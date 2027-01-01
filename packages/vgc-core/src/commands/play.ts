@@ -87,12 +87,18 @@ function benchIndex(st: BattleState, text: string): number | string {
 const ARROW = /\s*(?:→|->)\s*/;
 
 /**
- * What follows a move: its target, and for a pivot the Pokémon that comes in. The output writes "Volt Switch → Incoming → Target".
- * A name that is only on my bench is the one that comes in.
+ * What follows a move: its target, and for a pivot the Pokémon that comes in. The output writes "Volt Switch → Target, then Incoming
+ * comes in". After an arrow, a name that is only on my bench is also the one that comes in.
  */
 function afterMove(st: BattleState, slot: Slot, text: string): {target?: TargetRef; then?: number} | string {
   const out: {target?: TargetRef; then?: number} = {};
-  const parts = text.split(ARROW).filter(Boolean);
+  const [aimed, incoming] = text.split(/\s*then>/);
+  if (incoming !== undefined) {
+    const bench = benchIndex(st, incoming);
+    if (typeof bench === 'string') return bench;
+    out.then = bench;
+  }
+  const parts = aimed.split(ARROW).filter(Boolean);
   for (const [n, part] of parts.entries()) {
     const t = n < parts.length - 1 ? undefined : targetOf(st, slot, part);
     if (t !== undefined && typeof t !== 'string') { out.target = t; continue; }
@@ -155,7 +161,9 @@ function oneAction(st: BattleState, text: string): One | string {
 
 export function parsePlay(state: BattleState, text: string): PlayResult {
   // A printed recommendation also carries knockout chances, its value, and "Pass" for a slot with nothing to do.
-  const said = text.toLowerCase().replace(/\(ko [^)]*\)/g, '').replace(/\s+ev\s+[+-]?\d+(?:\.\d+)?\s*$/, '');
+  // "then Heatran comes in" after a pivot holds a comma, so it is read before the line is split.
+  const said = text.toLowerCase().replace(/\(ko [^)]*\)/g, '').replace(/\s+ev\s+[+-]?\d+(?:\.\d+)?\s*$/, '')
+    .replace(/,?\s+then\s+([^,|+]+?)\s+comes\s+in\b/g, ' then>$1');
   const parts = said.split(/\s*(?:,|\+|\||\band\b)\s*/).map(p => p.trim()).filter(p => p && !/(?:^|:\s*)pass$/.test(p));
   if (!parts.length || parts.length > 2) return no(HELP);
   const done: One[] = [];
