@@ -32,6 +32,20 @@ export function rangeLines(s: BattleState, mine: JointAction, theirs: readonly O
   const acts: Record<Side, readonly Act[]> = {me: mine.actions, opp: theirs};
   const name = (side: Side, i: number): string => plain(currentForme(s.sides[side].team[i]));
   const out: string[] = [];
+  const ability = (side: Side, i: number): string => { const m = s.sides[side].team[i]; return (m.set?.ability ?? m.sheet?.ability ?? m.revealed.ability ?? '') as string; };
+  const guarded = (side: Side): boolean => ([0, 1] as const).some(x => {
+    const i = indexAt(s, side, x, acts[side]);
+    return i !== undefined && !s.sides[side].team[i].fainted && GUARDS.has(ability(side, i));
+  });
+  /** A Fake Out that gets through: it moves first, so its target does not attack. */
+  const flinched = (side: Side, slot: 0 | 1): boolean => {
+    const i = indexAt(s, side, slot, acts[side]);
+    const own = acts[side][slot];
+    if (i === undefined || own.kind !== 'move' || moveId(own.move) === 'fakeout' || PROTECTS.has(moveId(own.move))) return false;
+    const m = s.sides[side].team[i];
+    if (ability(side, i) === 'Inner Focus' || ability(side, i) === 'Shield Dust' || (m.set?.item ?? m.sheet?.item ?? m.revealed.item) === 'Covert Cloak' || guarded(side)) return false;
+    return acts[other(side)].some(a => a.kind === 'move' && moveId(a.move) === 'fakeout' && a.target.kind === 'foe' && a.target.slot === slot);
+  };
   for (const side of ['me', 'opp'] as const) {
     // `side` is hit; `from` attacks.
     const from = other(side);
@@ -51,11 +65,7 @@ export function rangeLines(s: BattleState, mine: JointAction, theirs: readonly O
         if (guard.kind === 'move' && PROTECTS.has(moveId(guard.move))) continue;
         if ((t.kind === 'spreadFoes' || t.kind === 'spreadAll') && acts[side].some(x => x.kind === 'move' && moveId(x.move) === 'wideguard')) continue;
         // Armor Tail and the abilities like it stop priority moves aimed at either Pokémon on their side.
-        if ((gen.moves.get(moveId(a.move) as never)?.priority ?? 0) > 0 && ([0, 1] as const).some(x => {
-          const i = indexAt(s, side, x, acts[side]);
-          const m = i === undefined ? undefined : s.sides[side].team[i];
-          return !!m && !m.fainted && GUARDS.has((m.set?.ability ?? m.sheet?.ability ?? m.revealed.ability) as string);
-        })) continue;
+        if ((gen.moves.get(moveId(a.move) as never)?.priority ?? 0) > 0 && guarded(side)) continue;
         const attacker = indexAt(s, from, s2, acts[from])!;
         const field = toFieldState(s);
         const partner = acts[from][s2 === 0 ? 1 : 0];
@@ -75,7 +85,9 @@ export function rangeLines(s: BattleState, mine: JointAction, theirs: readonly O
           ...(d.koProb > 0 ? [`OHKO ${percent(d.koProb)}`] : []),
           ...(twice > 0 && d.koProb <= 0 ? [`2HKO ${percent(twice)}`] : []),
         ];
-        out.push(`${who} → ${name(side, idx)} ${Math.round(d.minPct)}-${Math.round(d.maxPct)}%${chances.length ? ` (${chances.join(', ')})` : ''}`);
+        const line = `${who} → ${name(side, idx)} ${Math.round(d.minPct)}-${Math.round(d.maxPct)}%`;
+        if (flinched(from, s2)) { out.push(`${line}, but Fake Out flinches ${name(from, attacker)}`); continue; }
+        out.push(`${line}${chances.length ? ` (${chances.join(', ')})` : ''}`);
         hits.push({who, lo: d.minPct, hi: d.maxPct});
       }
       if (hits.length < 2) continue;

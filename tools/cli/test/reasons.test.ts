@@ -96,6 +96,21 @@ describe('advise, why and what if', () => {
     expect(hit('Rock Slide', 'spreadFoes', 'Wide Guard')).toHaveLength(0);
   });
 
+  it('why leaves a Pokémon flinched by Fake Out out of the combined hits', () => {
+    const state = structuredClone(session().state!);
+    state.sides.me.team[state.sides.me.actives[0]!].hpPct = 5;
+    const theirs = [
+      {kind: 'move', slot: 0, idx: 0, move: 'Rock Slide', target: {kind: 'foe', slot: 0}},
+      {kind: 'move', slot: 1, idx: 1, move: 'Flare Blitz', target: {kind: 'foe', slot: 0}},
+    ] as never;
+    const lines = (move: string) => rangeLines(state, {key: '', actions: [
+      {kind: 'pass', slot: 0}, {kind: 'move', slot: 1, move, target: {kind: 'foe', slot: 0}},
+    ]} as never, theirs).join('\n');
+    expect(lines('Sucker Punch')).toMatch(/both hits/);
+    expect(lines('Fake Out')).toMatch(/Garchomp Rock Slide → .*, but Fake Out flinches Garchomp/);
+    expect(lines('Fake Out')).not.toMatch(/both hits/);
+  });
+
   it('what if on the top choice gives rank 1 and the same value', () => {
     const s = session();
     const top = JSON.parse(session({...OPTS, json: true}).handle('advise')[0]).advise.top[0];

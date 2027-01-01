@@ -14,6 +14,7 @@ Replay: `fixtures/replays/gen9championsvgc2026regmdbo3-2736801094.log`, as `p1`,
 | 4 | 1 | Two hits on one target get a combined range and no chance. | `tools/cli/ranges.ts` does not work out turn order. The engine's figure appears only as `KO n%` on the average line. | Print the engine's `koMe` next to the combined range. |
 | 5 | 2 | The advice label says `(KO 0%)`. | `turn/job.ts` gives a KO range for every attack, zero included. | Leave it out when both ends are zero. |
 | 6 | 1 | Usage data is for another regulation. | `data/usage-regmc.json` is M-C; the replay is M-D. Not checked: how much this moves the opponent model. | Whether M-D usage is available. |
+| 7 | 3 | The board says `item used` without naming the item. | Seen on Incineroar after it switched in (White Herb). | `tools/cli/board.ts`. |
 
 ## Fixed during the drive
 
@@ -23,6 +24,7 @@ Replay: `fixtures/replays/gen9championsvgc2026regmdbo3-2736801094.log`, as `p1`,
 | 1 | Sitrus Berry healed between two hits whatever the order, so a real knockout read 0%. It was also ignored in the chance of being knocked out before moving. | `a816058`, bundles `6e80af0` |
 | 1 | The new ranges showed damage from a priority move that Armor Tail blocks. | `2db44f0` |
 | 2 | The new ranges showed damage through Protect and Wide Guard. | `41b8ba5` |
+| 3 | Range lines added the damage of a Pokémon that a Fake Out flinches, and warned of a knockout that could not happen. | FLINCH |
 
 ## Not verified after the Sitrus fix
 
