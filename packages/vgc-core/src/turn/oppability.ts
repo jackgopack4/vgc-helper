@@ -6,12 +6,12 @@
  * the revealed or sheet ability, otherwise the candidate's, which for a Mega candidate is its base forme's. Above 0 the Pokémon
  * uses a move this turn, and that share of the candidates that can still Mega Evolve has the Mega forme's ability.
  */
-import {usageFor} from '../data/usage';
-import {canonicalName, lookupMove, lookupSpecies} from '../dex';
+import {canonicalName, lookupMove} from '../dex';
+import {baseAbilities, holdsStone} from '../infer/abilities';
 import {megaPossible} from '../infer/calcmon';
 import {candidatesOf} from '../infer/query';
 import {moveCategory} from '../infer/rules';
-import {currentForme, isMegaForme, megaAbility} from '../state/select';
+import {currentForme, megaAbility} from '../state/select';
 import type {BattleState} from '../state/types';
 import {DRAW_ABILITY} from './movedata';
 
@@ -19,14 +19,6 @@ export type AbilityDist = Record<string, number>;
 
 const NONE = '(none)';
 const add = (d: AbilityDist, k: string, w: number): void => { if (w > 0) d[k] = (d[k] ?? 0) + w; };
-
-/** The base forme's abilities from usage data, else the species' first ability. Shares sum to 1. */
-function baseAbilities(species: string): [string, number][] {
-  const list = usageFor(species)?.abilities ?? [];
-  const total = list.reduce((t, [, w]) => t + w, 0);
-  if (total > 0) return list.map(([a, w]) => [a, w / total]);
-  return [[(lookupSpecies(species) as {abilities?: Record<string, string>} | undefined)?.abilities?.['0'] ?? NONE, 1]];
-}
 
 /**
  * The user's rule: a Pokémon does not Mega Evolve out of an ability that draws a type while one of my active Pokémon has a
@@ -52,8 +44,8 @@ export function oppAbilitySplit(state: BattleState, idx: number, share = 0): {al
   const raw = mon.revealed.ability ?? mon.sheet?.ability;
   const known = raw ? canonicalName('ability', raw) ?? raw : undefined;
   for (const c of state.inference?.opp[idx]?.candidates ?? candidatesOf(state, idx)) {
-    const holdsStone = isMegaForme(c.forme) && c.forme !== c.baseForme;
-    const now: [string, number][] = known ? [[known, 1]] : holdsStone ? baseAbilities(c.baseForme) : [[c.ability ?? NONE, 1]];
+    const base = holdsStone(c) ? baseAbilities(c.baseForme) : [];
+    const now: [string, number][] = known ? [[known, 1]] : holdsStone(c) ? (base.length ? base : [[NONE, 1]]) : [[c.ability ?? NONE, 1]];
     const to = share > 0 && megaPossible(state, idx, c) ? megaAbility(c.forme) : undefined;
     for (const [ability, q] of now) {
       const m = to && !keepsBase(state, ability) ? share : 0;

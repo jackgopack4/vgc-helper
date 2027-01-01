@@ -65,21 +65,30 @@ describe('M7c C3 opponent spread moves hit their own partner', () => {
 
 describe('M7c C3 opponent Mega Intimidate', () => {
   const SN = mk('Sneasler', 'Jolly', [0, 32, 0, 0, 0, 32], undefined, ['Close Combat', 'Protect']);
-  const dealt = (ability?: string) => {
+  const dealt = (ability?: string, noMega = false) => {
     const ev = ability ? [{type: 'AbilityRevealed', side: 'opp', species: 'Manectric', ability}] : [];
-    const s = scenario({me: [SN, POOL[1], POOL[0], POOL[2]], opp: ['Manectric', 'Garchomp', 'Incineroar', 'Rillaboom'], events: ev});
+    let s = scenario({me: [SN, POOL[1], POOL[0], POOL[2]], opp: ['Manectric', 'Garchomp', 'Incineroar', 'Rillaboom'], events: ev});
+    if (noMega) {
+      // The same candidates without the Mega ones. A base ability such as Lightning Rod no longer removes them.
+      const opp = s.inference!.opp.map((m, i) => {
+        if (i !== 0) return m;
+        const kept = m.candidates.filter(c => c.forme === c.baseForme), t = kept.reduce((a, c) => a + c.w, 0);
+        return {...m, candidates: kept.map(c => ({...c, w: c.w / t}))};
+      });
+      s = {...s, inference: {...s.inference!, opp}};
+    }
     const r = resolvePair(ctxOf(s), joint(mv(0, 'Close Combat', FOE1), pass(1)), [oppMove(s, 0, 'Thunderbolt', FOE0), oppPass(1)]);
     return {d: r.dealt[1], s};
   };
   it('cov:intimidate the Mega Intimidate drop is weighted by the Mega candidate mass, not rounded at 1/2', () => {
-    const base = dealt(), mega = dealt('Intimidate'), rod = dealt('Lightning Rod');
+    const base = dealt(), mega = dealt('Intimidate'), none = dealt(undefined, true);
     const p = candidatesOf(base.s, 0).filter(c => c.ability === 'Intimidate').reduce((t, c) => t + c.w, 0);
     expect(p).toBeGreaterThan(0.5);
     expect(p).toBeLessThan(1);
-    expect(mega.d).toBeLessThan(rod.d);
+    expect(mega.d).toBeLessThan(none.d);
     // Not exact since C12b: the foe's Thunderbolt can paralyse the slower Sneasler, and the Mega candidate has a different Speed, so
     // P(par before) and the damage move together. The first-order mix is within 1e-3 of the candidate mix.
-    expect(Math.abs(base.d - (p * mega.d + (1 - p) * rod.d))).toBeLessThan(0.01);
+    expect(Math.abs(base.d - (p * mega.d + (1 - p) * none.d))).toBeLessThan(0.01);
   });
 });
 
