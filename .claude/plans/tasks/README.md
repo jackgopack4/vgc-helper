@@ -16,22 +16,41 @@ Each file here is one task for one session: one fix, one feature or one investig
 
 Logs: 50 in `fixtures/replays`. The 120 bug hunt logs are ignored by git, in `tools/cli/out/bughunt/logs/batch-1` to `batch-3` of the main checkout. Copy them; do not change them, and do not fetch others.
 
+## Status (2027-01-01)
+
+Kept by the planner. Updated when a session finishes and when work is merged.
+
+| Work | Plan | Status |
+|---|---|---|
+| Stepped search, steps 1 to 2.2 | `plans/stepped-search.md` | Done, merged |
+| Device probe on SPECS | `plans/stepped-search.md` | Done, merged |
+| Turn driver for the Lens (steps 3.1 and 3.3) | `plans/stepped-search.md` | Planned, on hold by the user |
+| CLI for test drives | `plans/cli-chat.md` | Done, merged. Test drives go on |
+| Engine fixes from the test drive | `plans/engine-fixes.md` | Done, reviewed, merged |
+| Fixes from the first bug hunt | `plans/replay-fixes.md` | Done, reviewed, merged |
+| Second bug hunt (100 replays) | `handoffs/bughunt-report-2.md` | Done, merged. Its bugs are tasks below |
+| Voice input research | `plans/voice-input-research.md` | Done, the user's decisions are in. On its own branch, not merged |
+| License files for the calc package | upstream pull request | Open, waits for the maintainers |
+| Fake Out weight, and weights for closed sheets | none yet | Needs fresh replays, which the user fetches |
+| M9 walkthrough check | none yet | Plan not written |
+| Usage data for Reg M-D | none yet | Look for the December 2026 statistics |
+
 ## Tasks
 
-| Wave | Task | Kind | Main files |
-|---|---|---|---|
-| 1 | `mega-after-ability` | Fix | `infer/evidence/reveal.ts`, `infer/update.ts` |
-| 1 | `closed-sheets-mode` | Feature | `tools/replay/parse.ts` (one line), `tools/cli` |
-| 1 | `charge-and-fire` | Fix | `tools/replay/parse.ts` (`-prepare`), `state/reducer.ts` |
-| 1 | `evidence-contradictions` | Investigation | `infer/` |
-| 1 | `reading-test-lens` | Feature | `lens/` |
-| 2 | `revival-blessing` | Fix | `tools/replay/parse.ts` (`-heal`), `state/reducer.ts` |
-| 2 | `copied-ability` | Fix | `tools/replay/parse.ts` (abilities) |
-| 2 | `sure-knockout-mark` | Fix | `tools/cli/ranges.ts` |
-| 2 | `volt-switch-mirror-test` | Test | `test/commands`, perhaps `commands/play.ts` |
-| 2 | `closed-sheets-warnings` | Investigation | needs `closed-sheets-mode` and `mega-after-ability` |
-| 2 | `refused-plays` | Investigation | `turn/actions.ts`, `commands/` |
-| 2 | `reading-test-scorer` | Feature | `tools/` (new); needs the log format of `reading-test-lens` |
-| 3 | `bundles-and-scores` | Measurement | after the others are merged |
+| Wave | Task | Kind | Status | Main files |
+|---|---|---|---|---|
+| 1 | `mega-after-ability` | Fix | Ready | `infer/evidence/reveal.ts`, `infer/update.ts` |
+| 1 | `closed-sheets-mode` | Feature | Ready | `tools/replay/parse.ts` (one line), `tools/cli` |
+| 1 | `charge-and-fire` | Fix | Ready | `tools/replay/parse.ts` (`-prepare`), `state/reducer.ts` |
+| 1 | `evidence-contradictions` | Investigation | Ready | `infer/` |
+| 1 | `reading-test-lens` | Feature | Ready | `lens/` |
+| 2 | `revival-blessing` | Fix | Waits for wave 1 | `tools/replay/parse.ts` (`-heal`), `state/reducer.ts` |
+| 2 | `copied-ability` | Fix | Waits for wave 1 | `tools/replay/parse.ts` (abilities) |
+| 2 | `sure-knockout-mark` | Fix | Waits for wave 1 | `tools/cli/ranges.ts` |
+| 2 | `volt-switch-mirror-test` | Test | Waits for wave 1 | `test/commands`, perhaps `commands/play.ts` |
+| 2 | `closed-sheets-warnings` | Investigation | Waits for wave 1 | needs `closed-sheets-mode` and `mega-after-ability` |
+| 2 | `refused-plays` | Investigation | Waits for wave 1 | `turn/actions.ts`, `commands/` |
+| 2 | `reading-test-scorer` | Feature | Waits for wave 1 | `tools/` (new); needs the log format of `reading-test-lens` |
+| 3 | `bundles-and-scores` | Measurement | Waits for wave 2 | after the others are merged |
 
 Tasks of one wave can run at the same time. The planner merges a wave before the next one starts.

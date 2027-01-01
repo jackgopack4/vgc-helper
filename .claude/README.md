@@ -28,7 +28,7 @@ Planning documents for the VGC Battle Helper, kept here for reference. Plans liv
 | `plans/cli-chat.md` | CLI for test driving the advice through a Claude session: full command set, saved battles, positions, reasons, replays |
 | `plans/engine-fixes.md` | Engine faults found in the replay test drive (Mega abilities, Armor Tail, blocked Fake Out, Ally Switch), then the CLI display fixes |
 | `plans/replay-fixes.md` | Fixes from the 20-replay bug hunt: which opponent plays the search weighs, replay parsing, `what if`, wording |
-| `plans/tasks/README.md` | Single-task plans: the rules for every task, the list and the order. One file for each fix, feature or investigation |
+| `plans/tasks/README.md` | **Status of all current work**, and the single-task plans: the rules for every task, the list and the order. One file for each fix, feature or investigation |
 | `handoffs/stepped-search-phase1-handoff.md` | Stepped search phase 1: the turn job, unit costs, departures, what phase 2 needs |
 | `handoffs/stepped-search-phase2-handoff.md` | Stepped search step 2.2: the team preview job, unit costs, what the device check looks at |
 | `handoffs/cli-chat-handoff.md` | CLI through chat: what was built, the command list, advice changes, timings, departures, the trial of the skill |
@@ -36,11 +36,8 @@ Planning documents for the VGC Battle Helper, kept here for reference. Plans liv
 | `handoffs/test-drive-notes.md` | Replay test drive through chat: open and fixed problems |
 | `handoffs/device-probe-handoff.md` | Device probe: frame rate with a UI, stepped search times on SPECS, `observe` and preview units, what happens with the glasses off |
 | `handoffs/bughunt-report.md` | Automated bug hunt over 20 replays (`npm run bughunt`): bugs by cause |
-<<<<<<< HEAD
 | `handoffs/replay-fixes-handoff.md` | Fixes from the bug hunt: the opponent plays the search weighs, replay parsing, `what if`, wording; numbers before and after, departures, what is not verified |
-=======
 | `handoffs/bughunt-report-2.md` | Second round over 100 replays: new bugs and which known ones recur |
->>>>>>> bughunt-run2
 
 ## Handoffs
 
