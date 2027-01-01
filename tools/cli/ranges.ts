@@ -21,6 +21,12 @@ import {plain, sideName} from './names';
 
 const GUARDS = new Set(['Armor Tail', 'Queenly Majesty', 'Dazzling']);
 const PROTECTS = new Set(['protect', 'detect', 'spikyshield', 'kingsshield', 'banefulbunker', 'silktrap', 'burningbulwark']);
+/**
+ * A line that reads as a likely knockout is marked when the engine's chance is this much lower, once accuracy is counted. A
+ * smaller gap is the ordinary spread between a hit on its own and the whole turn.
+ */
+const LIKELY_KO = 0.5;
+const KO_GAP = 0.25;
 type Side = 'me' | 'opp';
 type Act = Action | OppAction;
 const other = (s: Side): Side => (s === 'me' ? 'opp' : 'me');
@@ -103,7 +109,7 @@ export function rangeLines(s: BattleState, mine: JointAction, theirs: readonly O
       if (idx === undefined) continue;
       const mon = s.sides[side].team[idx];
       const hp = mon.hpPct;
-      const hits: {who: string; lo: number; hi: number; acc: number}[] = [];
+      const hits: {who: string; lo: number; hi: number; acc: number; ko: number}[] = [];
       /** What in this turn can keep the engine's figures from the ranges, for the attacks on this target. */
       const causes: string[] = [];
       /** This target's lines, by position in `out`: the engine's figures go on all of them once the hits are summed. */
@@ -151,15 +157,17 @@ export function rangeLines(s: BattleState, mine: JointAction, theirs: readonly O
         const sure = [noGuard(from, attacker), noGuard(side, idx)];
         if (acc < 1 && !sure.includes('is')) chances.push(`hits ${percent(acc)}${sure.includes('may') ? ' unless Mega Evolved' : ''}`);
         out.push(`${line}${chances.length ? ` (${chances.join(', ')})` : ''}`);
-        hits.push({who, lo: d.minPct, hi: d.maxPct, acc: sure.includes('is') ? 1 : acc});
+        hits.push({who, ko: d.koProb, lo: d.minPct, hi: d.maxPct, acc: sure.includes('is') ? 1 : acc});
       }
       if (engine && mineAt.length) {
         const avg = (side === 'opp' ? engine.dealt : engine.taken)[slot];
         const ko = (side === 'opp' ? engine.koOpp : engine.koMe)[slot];
-        // A miss lowers the average, and the line already says how often the move hits.
-        const lo = hits.reduce((t, h) => t + h.lo * h.acc, 0), hi = hits.reduce((t, h) => t + h.hi, 0);
+        // A miss lowers the average, and the line already says how often the move hits. Damage past the HP left is not dealt.
+        const lo = hits.reduce((t, h) => t + Math.min(h.lo, hp) * h.acc, 0), hi = hits.reduce((t, h) => t + h.hi, 0);
         // The engine's average can only sit outside the hits when something else in the turn changes them.
-        const differs = avg < Math.min(lo, hp) - 1 || avg > Math.min(hi, hp) + 1 || (ko > 0.005 && hi < hp - 1);
+        // The 1% that a Focus Sash leaves is inside that margin, so a knockout the engine does not believe is checked on its own.
+        const doubted = hits.some(h => h.ko >= LIKELY_KO && ko < h.ko * h.acc - KO_GAP);
+        const differs = doubted || avg < Math.min(lo, hp) - 1 || avg > Math.min(hi, hp) + 1 || (ko > 0.005 && hi < hp - 1);
         const held = mon.revealed.itemConsumed ? undefined : mon.set?.item ?? mon.sheet?.item ?? mon.revealed.item;
         // From full HP a Focus Sash or Sturdy leaves 1 HP after a hit that would knock out.
         const survives = held === 'Focus Sash' ? held : ability(side, idx) === 'Sturdy' ? 'Sturdy' : undefined;

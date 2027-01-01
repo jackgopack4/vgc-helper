@@ -146,7 +146,7 @@ export function rangeConflicts(lines: readonly string[], dealt: readonly {name: 
   const out: string[] = [];
   for (const l of lines) {
     // The CLI itself marks a range that the turn changes, so only an unmarked disagreement is news.
-    if (l.includes('(range is before other effects)')) continue;
+    if (l.includes('(range is before other effects')) continue;
     const m = /^(.+?) → (.+?) (\d+)-(\d+)%(?: \(([^)]*)\))?(?: \| engine: .*)?$/.exec(l);
     if (!m) continue;
     const [, who, target, lo, , notes = ''] = m;
