@@ -4,11 +4,18 @@ Plan: `plans/tasks/reading-test-lens.md`. Branch `reading-test-lens`.
 
 ## State
 
-Scripts written (`lens/Assets/Scripts/Test/`). **Not yet in the scene, not run in Lens Studio, not pushed.** No `.meta` files yet: Lens Studio makes them on import.
+Scripts in `lens/Assets/Scripts/Test/`, and one disabled scene object, `VgcReadingTest` (scene diff: 32 added lines). **Real speech not tried, not pushed.** Enable the object to run it.
 
-Checked: both scripts type-check against the Lens declarations (the same settings pass `VgcProbe.ts`), and a throwaway Node run with stand-in Lens objects passed for advance, redo, skip, retry after an error, resume with a `lost` record, all three blocks, and the log resend.
+Checked in Lens Studio 5.26 Preview with made-up results: prompts advance, log lines are complete, a restart logs the open prompt as `lost` and asks it again, "Send log" resends every line, `own-team.js` adds names when present, and every button in a block took a simulated pinch from either hand. One right-hand "Next" pinch left no record; two retries did.
 
-Not checked: anything Lens Studio or the glasses do. That includes UIKit layout, pinch, `AsrModule`, `textBefore`, `require('./own-team')` with and without the file, the persistent store, and how long a printed line may be (the longest in the Node run was 406 characters).
+Not checked: `AsrModule`, `textBefore`, real hands and pinch accuracy, the store on the glasses, and how long a printed line may be.
+
+Noticed in Preview:
+
+- Without `own-team.js`, Lens Studio logs `Failed to resolve dependency ./own-team` at each load. It is harmless. A path built at run time avoids it but then never loads the file.
+- The back plate's near-field zone reaches in front of the buttons: the preview pinch tool calls them obstructed by name, though pinches at their position work. Try a close-up pinch on the glasses.
+- `Text.worldSpaceRect` is reported deprecated.
+- Opening the project and using the preview tools added untracked `lens/Plugins/` (a Lens Studio plugin) and ignored packages. None of it is committed.
 
 `AsrModule` facts, checked in Lens Studio's documentation search: nothing contradicts the research. A new transcription starts in the same session after a final result, a second `startTranscribing` cancels the first, and `stopTranscribing` discards it. That search does not list `textBefore` or `language`; the installed 5.26 declarations have both. They say speech is transcribed as an edit of `textBefore`, so in `hint` the scorer should check whether results repeat the names. The API is marked wearable only, so expect no real speech in Preview.
 
