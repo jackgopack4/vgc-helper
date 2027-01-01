@@ -15,6 +15,8 @@ Replay: `fixtures/replays/gen9championsvgc2026regmdbo3-2736801094.log`, as `p1`,
 | 5 | 2 | The advice label says `(KO 0%)`. | `turn/job.ts` gives a KO range for every attack, zero included. | Leave it out when both ends are zero. |
 | 6 | 1 | Usage data is for another regulation. | `data/usage-regmc.json` is M-C; the replay is M-D. Not checked: how much this moves the opponent model. | Whether M-D usage is available. |
 | 7 | 3 | The board says `item used` without naming the item. | Seen on Incineroar after it switched in (White Herb). | `tools/cli/board.ts`. |
+| 8 | 3 | **Engine:** Armor Tail keeps blocking priority after Farigiraf switches out, and (from reading the code) would not block when it switches in. | `what if` Fake Out plus Farigiraf to Camerupt: their Fake Out on Incineroar does nothing. With the ability removed it does 13%, and that play reads -9.7 instead of +7.5. The whole choice moves from -18.9 to -17.9. | `turn/resolve.ts`, the blocker check takes the actor that started in the slot. |
+| 9 | 3 | Range lines ignore which of two Fake Outs moves first. | Only Fake Out against a non-Fake Out user is treated as flinching. | `tools/cli/ranges.ts`. |
 
 ## Fixed during the drive
 
