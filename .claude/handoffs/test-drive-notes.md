@@ -25,6 +25,7 @@ Replay: `fixtures/replays/gen9championsvgc2026regmdbo3-2736801094.log`, as `p1`,
 | 15 | 7 | **Engine:** their Raichu's Fake Out is given no chance at all, on its first turn out. | None of the 14 weighed plays has it. It is on the open sheet and `turnsActive` is 0. From reading `turn/opponent.ts`, it likely scores too low to reach the kept plays. | The opponent model's Fake Out score and `oppTopK`. A faster Fake Out also stops mine. |
 | 16 | 8 | `next` says only `you did: (nothing seen)` when an action was blocked. | Sylveon was fully paralyzed and Farigiraf fainted first; the log says so for Sylveon. | `tools/cli` replay output: say why each of my actions is missing. |
 | 17 | 10 | The top choice needs a 1%, paralyzed Sylveon to move after two faster opponents. The user rejected it outright. | The opponent model gives real weight to plays that ignore the 1% Sylveon (11% each for Focus Blast into a protecting Camerupt). No Guard (row 11) adds to it. | How the opponent model weighs a certain knockout on a nearly fainted target. |
+| 18 | end | After the last turn, `why` answers `nobody is on the field: "lead A, B"`. | It should say the replay is over. | `tools/cli/session.ts`. |
 
 ## Fixed during the drive
 
