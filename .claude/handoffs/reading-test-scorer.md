@@ -30,6 +30,6 @@ Add `--no-engine` to skip the turn comparison. A Lens Studio log file works as i
 - Delay is taken from partial results. A reading with none has no delay.
 - Each silent error is run alone. A wrong keyword or an added slot is not run.
 
-## Found in the reading list, not changed
+## Reading list, version 2
 
-Two phrases do not match their replay turn, because Ally Switch swapped positions: `ph-2736801094-t2-5` names Incineroar as the target (the replay hits Farigiraf), and `ph-2736801094-t2-8` gives Farigiraf the White Herb (it is Incineroar's). The reading itself is unaffected. The engine comparison has no event for some errors in these two and says so. A fix would need a new `LIST_VERSION`, best before the first real run.
+Two phrases did not match their replay turn, because Ally Switch swapped positions: `ph-2736801094-t2-5` now targets Farigiraf, and `ph-2736801094-t2-8` gives the White Herb to Incineroar. `tools/voice/test/reading-list.test.ts` checks all 30 phrases against their turns, and found no other fault. The scorer warns when a log used another list version.
