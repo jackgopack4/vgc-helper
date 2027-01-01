@@ -110,6 +110,11 @@ export function validateEvent(input: unknown): ValidationResult {
     case 'Fainted':
       side(); species();
       break;
+    case 'Revived':
+      side(); species();
+      if (!isNum(e.hpPct) || e.hpPct <= 0 || e.hpPct > 100) errors.push('hpPct must be above 0, at most 100');
+      if (e.hp !== undefined && (!isNum(e.hp) || e.hp <= 0)) errors.push('hp must be a number above 0');
+      break;
     case 'TurnEnded':
       break;
     default:

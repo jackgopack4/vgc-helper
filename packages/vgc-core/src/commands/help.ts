@@ -14,6 +14,7 @@ export const HELP_TOPICS: Readonly<Record<string, readonly string[]>> = {
     'A hp 45                        a percentage; "my A hp 80/135" for exact HP of yours',
     'A hp 45 crit                   also: "from sandstorm"',
     'A fainted                      switch B in for A                 A mega (x|y)',
+    'A revived 50                   a fainted one is back on the bench (Revival Blessing)',
     'end turn                       advise                            state',
     'Several events in one line: separate them with ";". "my" or "opp" before a name picks the side.',
   ],

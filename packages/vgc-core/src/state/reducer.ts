@@ -544,6 +544,23 @@ export function apply(state: BattleState, ev: BattleEvent): ApplyResult {
       return done(faint(r, ev.side, idx));
     }
 
+    case 'Revived': {
+      const idx = findMon(state, ev.side, ev.species);
+      if (idx < 0) return err('UnknownMon', `${ev.species} is not on ${ev.side}'s team`);
+      const mon = state.sides[ev.side].team[idx];
+      if (!mon.fainted) return err('NotFainted', `${mon.species} (${ev.side}) has not fainted`);
+      if (!(ev.hpPct > 0)) return err('BadHp', `${mon.species} (${ev.side}) cannot be revived with no HP`);
+      // It keeps its Mega or other permanent forme, its item state and its place among those brought. A forme that ends when it leaves
+      // the field ends; Zero to Hero needs a switch-out, which a faint is not.
+      const forme = mon.form ?? mon.species;
+      const left = toId(forme).startsWith('palafin') ? undefined : formeAfterSwitchOut(forme);
+      const next = patchMon(state, ev.side, idx, {
+        fainted: false, hpPct: ev.hpPct, turnsActive: 0, enteredMidTurn: undefined, movedThisTurn: undefined, lastMove: undefined, lastTarget: undefined, allySwitchStreak: 0,
+        ...(left ? {form: toId(left) === toId(mon.species) ? undefined : left} : {}),
+      });
+      return done(patchSide(next, ev.side, {revived: (next.sides[ev.side].revived ?? 0) + 1}));
+    }
+
     case 'TurnEnded': {
       const f = state.field;
       const sideTick = (s: SideFieldState): SideFieldState => ({

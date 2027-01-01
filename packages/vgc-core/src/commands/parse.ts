@@ -154,6 +154,7 @@ function describe(e: BattleEvent, state?: BattleState): string {
     case 'FormeChanged': return `${label(e.side, e.species)} became ${e.forme}`;
     case 'Fainted': return `${label(e.side, e.species)} fainted`;
     case 'FieldChanged': return describeField(e, state);
+    case 'Revived': return `${label(e.side, e.species)} revived ${e.hp === undefined ? '' : `${e.hp} = `}${Math.round(e.hpPct * 10) / 10}%`;
     case 'TurnEnded': return 'end of turn';
     default: return (e as BattleEvent).type;
   }
@@ -362,6 +363,21 @@ function parseInner(text: string, state: BattleState | undefined, res: ParseResu
     return undefined;
   };
 
+  /** An HP figure: a percentage, or for my side `points/max`. Warns and gives nothing when it cannot be one. */
+  const readHp = (m: MonRef, value: string, maxText: string | undefined): {n: number; points?: number} | undefined => {
+    let n = Number(value);
+    let points: number | undefined;
+    if (maxText !== undefined) {
+      const max = Number(maxText);
+      if (m.side !== 'me') { warn('BadNumber', 'exact HP is for my side only: give a percentage for the opponent'); return undefined; }
+      if (!(max > 0) || n > max) { warn('BadNumber', `HP ${value}/${maxText} is not a possible value`); return undefined; }
+      points = n;
+      n = n / max * 100;
+    }
+    if (!(n >= 0 && n <= 100)) { warn('BadNumber', 'HP is a percentage from 0 to 100'); return undefined; }
+    return {n, ...(points === undefined ? {} : {points})};
+  };
+
   /** `set ...`: the words after `set`. Returns the edit, or warns. */
   const parseSet = (words: string): Edit | undefined => {
     const bad = (): undefined => { warn('BadSyntax', 'see "help set"'); return undefined; };
@@ -516,6 +532,7 @@ function parseInner(text: string, state: BattleState | undefined, res: ParseResu
   const used = item || ability ? null : /^(.+?)\s+(?:used|uses)\s+(.+)$/.exec(norm);
   const hp = /^(.+?)\s+hp\s+(\d+(?:\.\d+)?)(?:\s*\/\s*(\d+))?\s*%?((?:\s+(?:crit(?:ical(?: hit)?)?|from\s+(?:(?!crit)\S)+(?:\s+(?!crit)\S+)*))*)$/.exec(norm);
   const fainted = /^(.+?)\s+(?:fainted|faints|faint)$/.exec(norm);
+  const revived = /^(.+?)\s+(?:was\s+|is\s+)?(?:revived|revives)(?:\s+(?:with\s+|to\s+)?(?:hp\s+)?(\d+(?:\.\d+)?)(?:\s*\/\s*(\d+))?\s*%?)?$/.exec(norm);
   const mega = /^(.+?)\s+mega(?:\s+evolves?|\s+evolved)?(?:\s+([xyz]))?$/.exec(norm);
   const status = used ? null : /^(.+?)\s+(?:(?:is|was|got|gets|has been|fell)\s+)?(burned|burnt|paralyzed|paralysed|badly poisoned|poisoned|asleep|frozen|cured)$/.exec(norm);
   const statA = used ? null : new RegExp(`^(.+?)\\s+${STAT_NAME}\\s+([+-]\\d)$`).exec(norm);
@@ -524,7 +541,7 @@ function parseInner(text: string, state: BattleState | undefined, res: ParseResu
   const fieldCmd = used ? undefined : sidedField(norm);
   const room = /^(gravity|magic ?room|wonder ?room)(?:\s+(on|off))?$/.exec(norm);
   const oppLead = /^(my|me|mine|opp|opponent|their|foe|enemy)?\s*lead(?:\s+(my|me|mine|opp|opponent|their|foe|enemy)\b)?\s+(.+)$/.exec(norm);
-  const isEvent = !!(used || hp || fainted || mega || status || statA || statB || vol || item || ability || fieldCmd || room || oppLead);
+  const isEvent = !!(used || hp || fainted || revived || mega || status || statA || statB || vol || item || ability || fieldCmd || room || oppLead);
 
   if (head === 'opp' && !isEvent) {
     const parts = rest.split(/\s*(?:,|&|\band\b)\s*/).map(s => s.trim()).filter(Boolean);
@@ -722,16 +739,9 @@ function parseInner(text: string, state: BattleState | undefined, res: ParseResu
   if (hp) {
     const m = monRef(hp[1]);
     if (!m) return;
-    let n = Number(hp[2]);
-    let points: number | undefined;
-    if (hp[3] !== undefined) {
-      const max = Number(hp[3]);
-      if (m.side !== 'me') { warn('BadNumber', 'exact HP is for my side only: give a percentage for the opponent'); return; }
-      if (!(max > 0) || n > max) { warn('BadNumber', `HP ${hp[2]}/${hp[3]} is not a possible value`); return; }
-      points = n;
-      n = n / max * 100;
-    }
-    if (!(n >= 0 && n <= 100)) { warn('BadNumber', 'HP is a percentage from 0 to 100'); return; }
+    const read = readHp(m, hp[2], hp[3]);
+    if (!read) return;
+    const {n, points} = read;
     const tail = hp[4] ?? '';
     const crit = /\bcrit/.test(tail);
     const from = /\bfrom\s+(.+?)(?:\s+crit(?:ical(?: hit)?)?)?$/.exec(tail)?.[1];
@@ -792,6 +802,17 @@ function parseInner(text: string, state: BattleState | undefined, res: ParseResu
   if (fainted) {
     const m = monRef(fainted[1]);
     if (m) res.events.push({...base, type: 'Fainted', side: m.side, species: m.mon.species});
+    return;
+  }
+  if (revived) {
+    const m = monRef(revived[1]);
+    if (!m) return;
+    if (revived[2] === undefined) { warn('MissingArg', `say its HP: "${m.mon.species} revived 50"`); return; }
+    const read = readHp(m, revived[2], revived[3]);
+    if (!read) return;
+    const {n, points} = read;
+    if (n <= 0) { warn('BadNumber', 'a revived Pokémon has HP above 0'); return; }
+    res.events.push({...base, type: 'Revived', side: m.side, species: m.mon.species, hpPct: n, ...(points === undefined ? {} : {hp: points})});
     return;
   }
   if (mega) {

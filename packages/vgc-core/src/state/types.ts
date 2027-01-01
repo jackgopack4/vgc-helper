@@ -91,6 +91,8 @@ export interface MonState {
 export interface SideState {
   team: MonState[];
   actives: [number | null, number | null];
+  /** Faints that a revival undid. The game's count of fainted allies does not go down when one is revived. */
+  revived?: number;
 }
 
 export interface Timer {

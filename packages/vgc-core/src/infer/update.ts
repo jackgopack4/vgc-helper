@@ -147,6 +147,15 @@ export function updateInference(before: BattleState, after: BattleState, ev: Bat
       }
       break;
     }
+    case 'Revived': {
+      // The exact HP recorded before the faint is stale.
+      const i = ev.side === 'me' ? findMon(after, 'me', ev.species) : -1;
+      if (i < 0) break;
+      const myHp = {...c.inf.myHp};
+      if (ev.hp === undefined) delete myHp[i]; else myHp[i] = ev.hp;
+      c.inf = {...c.inf, myHp};
+      break;
+    }
     case 'VolatileChanged': {
       // Champions Encore queues the new move again, so earlier moves did not move ahead of it.
       const idx = findMon(after, ev.side, ev.species);
