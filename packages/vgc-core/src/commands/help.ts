@@ -30,6 +30,12 @@ export const HELP_TOPICS: Readonly<Record<string, readonly string[]>> = {
     'team <name>    team save <name>   load or save your team',
     'Start the CLI with --battle <name> to keep the battle. --from <name> copies one, --list shows them.',
   ],
+  advice: [
+    'advise                         the top three, and what the opponent is most likely to do',
+    'why     why 2                  what that choice does against their plays',
+    'what if A Move Target, B Move  your own play: its value, rank and difference from the best',
+    '        also: "B switch to C", "mega"',
+  ],
   set: [
     'set turn 4                     set tailwind opp 2              set trick room 3      (turns left; off ends it)',
     'set weather sun 4              set terrain electric 3          set reflect me 2',
@@ -47,7 +53,7 @@ export const HELP_TOPICS: Readonly<Record<string, readonly string[]>> = {
   ],
 };
 
-const OVERVIEW: readonly string[] = ['Topics: help setup, help turn, help status, help field, help set, help battle', ...HELP_TOPICS.turn];
+const OVERVIEW: readonly string[] = ['Topics: help setup, help turn, help status, help field, help advice, help set, help battle', ...HELP_TOPICS.turn];
 
 export function helpText(topic?: string): string[] {
   if (!topic) return [...OVERVIEW];

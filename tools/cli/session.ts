@@ -10,6 +10,7 @@ import {
 import {resolveTurnConfig} from '../../packages/vgc-core/src/turn/config';
 import {board, describeState} from './board';
 import {applyEdit} from './position';
+import {detail, detailLines, likelyPlays, myText, whatIf} from './reasons';
 import {
   FILE_VERSION, NAME_HELP, loadBattle, readTeam, saveBattle, validName, writeTeam, type Entry, type Op, type SavedOptions,
 } from './store';
@@ -32,6 +33,7 @@ export function turnOptions(o: CliOptions): TurnOptions {
   return {profile: o.profile, ...(Object.keys(config).length ? {config} : {}), ...(o.hpRounding ? {infer: {hpRounding: o.hpRounding}} : {})};
 }
 
+const signed = (x: number): string => `${x >= 0 ? '+' : ''}${x.toFixed(1)}`;
 const pct = (r?: [number, number]): string => (r ? ` (KO ${r[0]}-${r[1]}%)` : '');
 function recLine(r: Recommendation): string {
   const parts = r.parts.map(p => `${p.species}: ${p.label}${p.target ? ` → ${p.target}` : ''}${pct(p.koPct)}`).join(' | ');
@@ -273,7 +275,39 @@ export function createSession(flags: CliOptions, config: SessionConfig = {}): Se
         const a = advise(state, tOpts);
         const ms = clock() - t0;
         out.push(...adviceLines(state, a, ms, opts));
-        json.advise = {ms, stats: a.stats, posterior: a.opponent.posterior, top: a.top.map(x => ({ev: x.ev, key: x.key, risk: x.risk ?? null, parts: x.parts.map(p => ({slot: p.slot, species: p.species, label: p.label, target: p.target ?? null, dmgPct: p.dmgPct ?? null, koPct: p.koPct ?? null}))})), warnings: a.warnings};
+        const likely = likelyPlays(state, a);
+        if (likely.length) out.push('  likely from the opponent:', ...likely.map(x => `  ${String(Math.round(100 * x.p)).padStart(5)}%  ${x.text}`));
+        json.advise = {ms, stats: a.stats, posterior: a.opponent.posterior, top: a.top.map(x => ({ev: x.ev, key: x.key, risk: x.risk ?? null, parts: x.parts.map(p => ({slot: p.slot, species: p.species, label: p.label, target: p.target ?? null, dmgPct: p.dmgPct ?? null, koPct: p.koPct ?? null}))})), oppPlays: likely, warnings: a.warnings};
+        return true;
+      }
+      case 'why': case 'whatIf': {
+        if (!state) return no('! no battle yet: paste "team ..." first');
+        if (!state.sides.me.actives.some(a => a !== null) || !state.sides.opp.actives.some(a => a !== null)) return no('! nobody is on the field: "lead A, B" and "opp lead C, D"');
+        if (opts.cold) clearCalcCache();
+        const result = advise(state, {...tOpts, keepOutcomes: true});
+        if (!result.ranked.length) return no('! there is no choice to explain');
+        if (c.kind === 'why') {
+          if (c.n > result.ranked.length) return no(`! there are ${result.ranked.length} choices`);
+          const r = result.ranked[c.n - 1];
+          const i = result.outcomes!.joints.findIndex(j => j.key === r.key);
+          const a = detail(state, result, i);
+          const text = myText(state, result.outcomes!.joints[i]);
+          out.push(`why ${c.n}: ${text}   EV ${signed(r.ev)}`, ...detailLines(a));
+          json.why = {rank: c.n, of: result.ranked.length, text, ev: r.ev, evFromPlays: a.ev, total: a.total, plays: a.plays};
+          return true;
+        }
+        const w = whatIf(state, c.play, result, tOpts);
+        if (!w.ok) return no(`! ${w.message}`);
+        const a = w.answer;
+        const gap = a.best.ev - a.ev;
+        out.push(
+          `what if: ${a.text}`,
+          `  rank ${a.rank} of ${a.of}, EV ${signed(a.ev)}: ${a.rank === 1 ? 'this is the best' : `${gap.toFixed(1)} below the best (${a.best.text}, ${signed(a.best.ev)})`}`,
+          ...(a.matches > 1 ? [`  (the best of ${a.matches} ways to do it: name the targets to pick one)`] : []),
+          ...(a.widened ? ['  (the usual search left this play out: searched again with higher limits)'] : []),
+          ...detailLines(a.analysis),
+        );
+        json.whatIf = a;
         return true;
       }
       default: return false;

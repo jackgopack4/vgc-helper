@@ -4,6 +4,7 @@ import {validateEvent} from '../events';
 import {apply} from '../state/reducer';
 import {impliedEvents, STATUS_WORDS} from './effects';
 import type {Edit, Room, SideCondition} from './edit';
+import {parsePlay, type Play} from './play';
 import {toId} from '../format';
 import {canonicalName} from '../dex';
 import {parsePaste} from '../parse';
@@ -24,7 +25,10 @@ export type Command =
   | {kind: 'log'} | {kind: 'fix'; n: number; text: string} | {kind: 'drop'; n: number}
   | {kind: 'teamLoad'; name: string} | {kind: 'teamSave'; name: string}
   | {kind: 'help'; topic?: string}
-  | {kind: 'set'; edit: Edit};
+  | {kind: 'set'; edit: Edit}
+  /** Why option `n` of the advice ranks where it does. */
+  | {kind: 'why'; n: number}
+  | {kind: 'whatIf'; play: Play; text: string};
 
 export interface ParseResult {
   events: BattleEvent[];
@@ -236,6 +240,22 @@ function parseInner(text: string, state: BattleState | undefined, res: ParseResu
   if (head === 'undo' && /^\d+$/.test(rest)) {
     if (Number(rest) < 1) { warn('BadNumber', 'say "undo" or "undo 2"'); return; }
     res.command = {kind: 'undo', count: Number(rest)};
+    res.echo = norm;
+    return;
+  }
+  if (head === 'why') {
+    if (rest !== '' && !/^\d+$/.test(rest)) { warn('BadSyntax', 'say "why" or "why 2"'); return; }
+    if (rest !== '' && Number(rest) < 1) { warn('BadNumber', 'the first choice is "why 1"'); return; }
+    res.command = {kind: 'why', n: rest === '' ? 1 : Number(rest)};
+    res.echo = norm;
+    return;
+  }
+  if (/^what ?if\b/.test(norm)) {
+    const text = norm.replace(/^what ?if\b[\s:,]*/, '').replace(/\?+$/, '').trim();
+    if (!state) { warn('NoState', 'set up the teams first: "team <paste>", then "opp A, B, C, D, E, F"'); return; }
+    const r = parsePlay(state, text);
+    if (!r.ok) { warn(r.code, r.message); return; }
+    res.command = {kind: 'whatIf', play: r.play, text};
     res.echo = norm;
     return;
   }

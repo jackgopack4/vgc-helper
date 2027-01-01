@@ -3,7 +3,7 @@
  * their text (`fix`, `note`, `flag`).
  */
 export function splitLine(text: string): string[] {
-  if (/^\s*(team|oppsheet|fix|note|flag)\b/i.test(text)) return [text];
+  if (/^\s*(team|oppsheet|fix|note|flag|what)\b/i.test(text)) return [text];
   const parts = text.split(';').map(p => p.trim()).filter(Boolean);
   return parts.length ? parts : [text];
 }
