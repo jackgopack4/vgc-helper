@@ -9,3 +9,9 @@ The scripts are in `Assets/Scripts/Core/`. The `*.bundle.js` files are generated
 `VgcDiag` is the phase 0 diagnostic script. `VgcCoreSmoke` is the smoke test. `VgcProbe` measures frame time, the stepped search and what happens when the glasses come off. All three scene objects are disabled. Enable one at a time.
 
 `VgcProbe` has one constant, `MODE`: `'timing'` or `'glassesOff'`. It logs `[PROBE]` lines. See `.claude/handoffs/device-probe-handoff.md`.
+
+`Assets/Scripts/Test/VgcReadingTest.ts` is the voice reading test: prompts on a panel, ASR results in `[VRT]` log lines, no audio. See `.claude/handoffs/reading-test-lens.md`. To add your own team to the list, create `Assets/Scripts/Test/own-team.js` (git ignores it):
+
+```js
+module.exports = {species: ['Name', 'Name'], moves: ['Move', 'Move']}
+```
