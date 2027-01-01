@@ -1,5 +1,8 @@
+import {mkdirSync, mkdtempSync, rmSync, writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
 import {describe, expect, it} from 'vitest';
-import {attackFaints, checkableHits, rangeConflicts, summary, turnLines, unclear} from '../bughunt';
+import {attackFaints, checkableHits, knownIds, rangeConflicts, summary, turnLines, unclear} from '../bughunt';
 
 const lines = (text: string) => text.trim().split('\n').map(l => l.split('|'));
 
@@ -43,6 +46,20 @@ describe('bughunt range conflicts', () => {
     expect(rangeConflicts([sure], [{name: 'B', pct: 60, ko: 0}], [{name: 'A', pct: 100, ko: 100}])).toEqual([]);
     expect(rangeConflicts([sure], [{name: 'B', pct: 100, ko: 100}], [])).toEqual([]);
   });
+  it('is quiet about a range that the CLI marks, and reads one with the engine figures beside it', () => {
+    const figures = `${sure} | engine: 60% avg, KO 0%`;
+    expect(rangeConflicts([figures], [{name: 'B', pct: 60, ko: 0}], [])).toHaveLength(1);
+    expect(rangeConflicts([`${figures} (range is before other effects)`], [{name: 'B', pct: 60, ko: 0}], [])).toEqual([]);
+  });
+});
+
+it('knows the logs of earlier batches, so they are not fetched again', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'bughunt-test-'));
+  try {
+    mkdirSync(join(dir, 'batch-1'));
+    writeFileSync(join(dir, 'batch-1', 'x-1.log'), '');
+    expect([...knownIds([dir, join(dir, 'missing')])]).toEqual(['x-1']);
+  } finally { rmSync(dir, {recursive: true, force: true}); }
 });
 
 it('summarizes by check', () => {
