@@ -5,10 +5,11 @@ import {isChoiceItem, moveCategory, typeEffectiveness} from '../infer/rules';
 import {movePriority} from '../calc/speed';
 import {currentForme, heldItem, isMegaForme, toMyCalcMon} from '../state/select';
 import type {BattleState, Slot} from '../state/types';
+import {needsCharge} from '../state/reducer';
 import type {SideId} from '../types';
 import {isCommanding, megaFormeOf, trappedByShadowTag} from './actions';
 import {
-  BYPASS_PROTECT, CHARGE_MOVES, SEMI_INVULNERABLE, DRAW_ABILITY, GOOD_AS_GOLD, NO_GUARD, PRANKSTER, FIELD_SETTERS, HOSPITALITY, HOSPITALITY_HEAL, INTIMIDATE, INTIMIDATE_RESPONSE, MEGA_SOL, POWDER_IMMUNE, POWDER_MOVES, PIERCE_DAMAGE, PRIORITY_BLOCKERS, REDIRECT, REDIRECT_IMMUNE, SPEED_CONTROL,
+  BYPASS_PROTECT, SEMI_INVULNERABLE, DRAW_ABILITY, GOOD_AS_GOLD, NO_GUARD, PRANKSTER, FIELD_SETTERS, HOSPITALITY, HOSPITALITY_HEAL, INTIMIDATE, INTIMIDATE_RESPONSE, MEGA_SOL, POWDER_IMMUNE, POWDER_MOVES, PIERCE_DAMAGE, PRIORITY_BLOCKERS, REDIRECT, REDIRECT_IMMUNE, SPEED_CONTROL,
   STALL_MOVES, STATUS_VALUE, TARGET_DROP, FLINCH_IMMUNE, FIELD_MOVE_EFFECT, WEATHER_ACCURACY, accuracyOf, moveId, targetClass, type SpeedKind,
 } from './movedata';
 import type {OppActionInfo} from './opponent';
@@ -537,10 +538,9 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
   };
   /** The actor's move is the first turn of a two-turn move: it charges and deals nothing yet (Solar Beam in sun and Electro Shot in rain skip it). */
   const chargesNow = (A: Actor): boolean => {
-    const ch = A.id ? CHARGE_MOVES[A.id] : undefined;
-    if (!ch || striking(A)) return false;
-    const wx = (fieldFor(A) ?? fieldNow).weather ?? '';
-    return !(ch === 'unlessSun' && /sun/i.test(wx)) && !(ch === 'unlessRain' && /rain/i.test(wx));
+    if (!A.id || striking(A)) return false;
+    // `fieldFor` already gives a Mega Sol attacker its sun, by the chance that it has the ability.
+    return needsCharge(A.id, (fieldFor(A) ?? fieldNow).weather ?? '', false);
   };
   /**
    * P(X's move finds the target of the slot out of reach): the target is in the air, underground, underwater or in the shadows. On the charge
