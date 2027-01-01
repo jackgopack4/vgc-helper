@@ -32,6 +32,21 @@ const percent = (p: number): string => (p > 0.995 ? '100%' : p < 0.01 ? 'under 1
 export function rangeLines(s: BattleState, mine: JointAction, theirs: readonly OppAction[]): string[] {
   const acts: Record<Side, readonly Act[]> = {me: mine.actions, opp: theirs};
   const name = (side: Side, i: number): string => plain(currentForme(s.sides[side].team[i]));
+  const priorityOf = (move: string): number => gen.moves.get(moveId(move) as never)?.priority ?? 0;
+  /** The slot a single-target move lands on: Ally Switch swaps the two first, and Follow Me or Rage Powder draws it. */
+  const landsOn = (side: Side, slot: 0 | 1, attacker: number, move: string): 0 | 1 => {
+    const used = (id: string): 0 | 1 | undefined => ([0, 1] as const).find(x => { const a = acts[side][x]; return a.kind === 'move' && moveId(a.move) === id; });
+    // Ally Switch has priority 2, and needs a partner.
+    const both = ([0, 1] as const).every(x => { const i = indexAt(s, side, x, acts[side]); return i !== undefined && !s.sides[side].team[i].fainted; });
+    if (used('allyswitch') !== undefined && both && priorityOf(move) <= 2) return slot === 0 ? 1 : 0;
+    const follow = used('followme');
+    if (follow !== undefined) return follow;
+    const powder = used('ragepowder');
+    const m = s.sides[other(side)].team[attacker];
+    if (powder !== undefined && !(gen.species.get(moveId(currentForme(m)) as never)?.types as readonly string[] | undefined)?.includes('Grass')
+      && ability(other(side), attacker) !== 'Overcoat' && (m.set?.item ?? m.sheet?.item ?? m.revealed.item) !== 'Safety Goggles') return powder;
+    return slot;
+  };
   const out: string[] = [];
   const ability = (side: Side, i: number): string => { const m = s.sides[side].team[i]; return (m.set?.ability ?? m.sheet?.ability ?? m.revealed.ability ?? '') as string; };
   const guarded = (side: Side): boolean => ([0, 1] as const).some(x => {
@@ -69,14 +84,16 @@ export function rangeLines(s: BattleState, mine: JointAction, theirs: readonly O
         const a = acts[from][s2];
         if (a.kind !== 'move') continue;
         const t = a.target;
-        if (!((t.kind === 'foe' && t.slot === slot) || t.kind === 'spreadFoes' || t.kind === 'spreadAll')) continue;
+        const user = indexAt(s, from, s2, acts[from]);
+        if (user === undefined) continue;
+        if (!((t.kind === 'foe' && landsOn(side, t.slot, user, a.move) === slot) || t.kind === 'spreadFoes' || t.kind === 'spreadAll')) continue;
         // A Protect stops the hit, and Wide Guard on either Pokémon stops a spread move.
         const guard = acts[side][slot];
         if (guard.kind === 'move' && PROTECTS.has(moveId(guard.move))) continue;
         if ((t.kind === 'spreadFoes' || t.kind === 'spreadAll') && acts[side].some(x => x.kind === 'move' && moveId(x.move) === 'wideguard')) continue;
         // Armor Tail and the abilities like it stop priority moves aimed at either Pokémon on their side.
-        if ((gen.moves.get(moveId(a.move) as never)?.priority ?? 0) > 0 && guarded(side)) continue;
-        const attacker = indexAt(s, from, s2, acts[from])!;
+        if (priorityOf(a.move) > 0 && guarded(side)) continue;
+        const attacker = user;
         const field = toFieldState(s);
         const partner = acts[from][s2 === 0 ? 1 : 0];
         if (partner.kind === 'move' && partner.move === 'Helping Hand') field.sides = {...field.sides, [from]: {...field.sides?.[from], helpingHand: true}};

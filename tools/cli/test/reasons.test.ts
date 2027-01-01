@@ -129,6 +129,20 @@ describe('advise, why and what if', () => {
     expect(line()).not.toMatch(/hits/);
   });
 
+  it('why lands a single-target hit where Ally Switch or Follow Me puts it', () => {
+    const state = session().state!;
+    const line = (move?: string) => rangeLines(state, {key: '', actions: [
+      {kind: 'pass', slot: 0}, move ? {kind: 'move', slot: 1, move, target: {kind: 'self'}} : {kind: 'pass', slot: 1},
+    ]} as never, [{kind: 'move', slot: 0, idx: 0, move: 'Dragon Claw', target: {kind: 'foe', slot: 1}}, {kind: 'pass', slot: 1}] as never)[0] ?? '';
+    const other = (move: string) => rangeLines(state, {key: '', actions: [
+      {kind: 'pass', slot: 0}, {kind: 'move', slot: 1, move, target: {kind: 'self'}},
+    ]} as never, [{kind: 'move', slot: 0, idx: 0, move: 'Rock Slide', target: {kind: 'foe', slot: 0}}, {kind: 'pass', slot: 1}] as never)[0];
+    expect(line()).toMatch(/→ Kingambit/);
+    expect(line('Ally Switch')).not.toMatch(/→ Kingambit/);
+    expect(other('Ally Switch')).toMatch(/→ Kingambit/);
+    expect(other('Follow Me')).toMatch(/→ Kingambit/);
+  });
+
   it('what if on the top choice gives rank 1 and the same value', () => {
     const s = session();
     const top = JSON.parse(session({...OPTS, json: true}).handle('advise')[0]).advise.top[0];
