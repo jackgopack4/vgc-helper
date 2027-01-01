@@ -17,7 +17,11 @@ import {legalSpeciesNames, resolveName, type NameResult} from './names';
 /** A command that is not a battle event. */
 export type Command =
   | {kind: 'team'; sets: PokemonSet[]}
-  | {kind: 'preview'} | {kind: 'advise'} | {kind: 'undo'} | {kind: 'state'}
+  | {kind: 'preview'} | {kind: 'advise'} | {kind: 'state'}
+  /** Take back the last entry, or the last `count`. */
+  | {kind: 'undo'; count?: number}
+  | {kind: 'log'} | {kind: 'fix'; n: number; text: string} | {kind: 'drop'; n: number}
+  | {kind: 'teamLoad'; name: string} | {kind: 'teamSave'; name: string}
   | {kind: 'help'; topic?: string};
 
 export interface ParseResult {
@@ -209,6 +213,34 @@ function parseInner(text: string, state: BattleState | undefined, res: ParseResu
     res.command = {kind: 'help', ...(rest ? {topic: rest.toLowerCase()} : {})};
     res.echo = norm;
     return;
+  }
+  if (head === 'undo' && /^\d+$/.test(rest)) {
+    if (Number(rest) < 1) { warn('BadNumber', 'say "undo" or "undo 2"'); return; }
+    res.command = {kind: 'undo', count: Number(rest)};
+    res.echo = norm;
+    return;
+  }
+  if (norm === 'log') { res.command = {kind: 'log'}; res.echo = norm; return; }
+  if (head === 'fix') {
+    const m = /^(\d+)\s+([\s\S]+)$/.exec(rest);
+    if (!m) { warn('BadSyntax', 'say "fix <entry number> <new line>" (see "log")'); return; }
+    res.command = {kind: 'fix', n: Number(m[1]), text: m[2].trim()};
+    res.echo = norm;
+    return;
+  }
+  if (head === 'drop') {
+    if (!/^\d+$/.test(rest)) { warn('BadSyntax', 'say "drop <entry number>" (see "log")'); return; }
+    res.command = {kind: 'drop', n: Number(rest)};
+    res.echo = norm;
+    return;
+  }
+  if (head === 'team') {
+    const named = /^(?:(save)\s+)?([A-Za-z0-9-]+)$/i.exec(rest);
+    if (named) {
+      res.command = {kind: named[1] ? 'teamSave' : 'teamLoad', name: named[2]};
+      res.echo = norm;
+      return;
+    }
   }
   if (norm === 'preview' || norm === 'advise' || norm === 'undo' || norm === 'state') {
     res.command = {kind: norm};

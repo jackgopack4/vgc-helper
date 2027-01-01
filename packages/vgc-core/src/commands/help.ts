@@ -23,6 +23,13 @@ export const HELP_TOPICS: Readonly<Record<string, readonly string[]>> = {
     'A item Sitrus Berry [used]      A ability Rough Skin',
     'A taunted | encored Move | disabled Move | confused | seeded | yawned | substitute | perish 3   (add "off" to end one)',
   ],
+  battle: [
+    'undo    undo 3                 take back the last entry or entries (one line is one entry)',
+    'log                            the entries with their numbers and turns',
+    'fix 4 <new line>    drop 4     change or remove an entry; the later ones are read again',
+    'team <name>    team save <name>   load or save your team',
+    'Start the CLI with --battle <name> to keep the battle. --from <name> copies one, --list shows them.',
+  ],
   field: [
     'weather sun|rain|sand|snow|none          terrain electric|grassy|misty|psychic|none',
     'trickroom on|off    gravity on|off    magic room on|off    wonder room on|off',
@@ -32,7 +39,7 @@ export const HELP_TOPICS: Readonly<Record<string, readonly string[]>> = {
   ],
 };
 
-const OVERVIEW: readonly string[] = ['Topics: help setup, help turn, help status, help field', ...HELP_TOPICS.turn, 'undo                           step back'];
+const OVERVIEW: readonly string[] = ['Topics: help setup, help turn, help status, help field, help battle', ...HELP_TOPICS.turn];
 
 export function helpText(topic?: string): string[] {
   if (!topic) return [...OVERVIEW];
