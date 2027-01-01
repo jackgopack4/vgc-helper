@@ -211,6 +211,17 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     const m = state.sides[side].team[a.idx];
     return m.fainted ? undefined : {idx: a.idx, hp: m.hpPct};
   };
+  /**
+   * The mon whose ability is in the slot when moves go off: the one that switches in, not the one that leaves (switches come
+   * before every move). Undefined for an empty slot and for a replacement that is not known.
+   */
+  const here = (side: SideId, slot: Slot): {idx: number; mega: boolean} | undefined => {
+    const o = occ(side, slot);
+    return !o || o.idx === 'unknown' ? undefined : {idx: o.idx, mega: actors[side][slot].kind !== 'switch' && !!actors[side][slot].mega};
+  };
+  /** The highest P(one of the abilities) among the mons in the side's slots, as `read` gives it for one. */
+  const anyHere = (side: SideId, read: (m: {idx: number; mega: boolean}) => number): number =>
+    Math.max(0, ...SLOTS.map(s => { const m = here(side, s); return m ? read(m) : 0; }));
   const live = (side: SideId): Slot[] => SLOTS.filter(s => actors[side][s].idx >= 0 && !state.sides[side].team[actors[side][s].idx].fainted);
   /** Team indices that are not on the field and not fainted. */
   const benchOf = (side: SideId): number[] =>
@@ -578,7 +589,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     if (POWDER_MOVES.has(id) && !ally && o.idx !== 'unknown') l *= 1 - Math.max(typesOf(tSide, o.idx).includes('Grass') ? 1 : 0, abilityVs(X, tSide, o.idx, POWDER_IMMUNE));
     // Armor Tail and Queenly Majesty stop a priority move aimed at either mon of their side.
     if (!ally && X.pPos > 0) {
-      const blk = Math.max(0, ...actors[tSide].filter(a => a.idx >= 0).map(a => abilityVs(X, tSide, a.idx, PRIORITY_BLOCKERS, a.mega)));
+      const blk = anyHere(tSide, m => abilityVs(X, tSide, m.idx, PRIORITY_BLOCKERS, m.mega));
       l *= 1 - X.pPos * blk;
     }
     // A two-turn move deals nothing on its charge turn; the strike turn lands as usual (M7c C10). Champions has no Power Herb (`lookupItem` finds none).
@@ -848,8 +859,8 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
   };
   /** Friend Guard on the target's partner cuts the damage to 0.75x; for an unknown partner the two results are mixed by P(Friend Guard). A screen set earlier this turn is mixed the same way. */
   const dmg = (h: Hit, boost?: Boost, alt?: Alt): DamageSummary => {
-    const P = actors[h.tSide][partner(h.tSlot)];
-    const pf = h.ally || P.idx < 0 || state.sides[h.tSide].team[P.idx].fainted || P.kind === 'switch' ? 0 : abilityVs(h.X, h.tSide, P.idx, FRIEND_GUARD, P.mega);
+    const P = here(h.tSide, partner(h.tSlot));
+    const pf = h.ally || !P ? 0 : abilityVs(h.X, h.tSide, P.idx, FRIEND_GUARD, P.mega);
     const ps = screenP(h);
     const sk = moveCategory(h.X.move!) === 'Physical' ? 'reflect' : 'lightScreen';
     const fc = h.ally ? undefined : fieldChangeBefore(h.X);
@@ -1149,8 +1160,8 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     if (primary && X.id === 'thunderwave' && types.includes('Ground')) return 0;
     let keep = 1 - abilityIs(tSide, idx, STATUS_BLOCKERS[st]);
     if (st === 'slp') {
-      const P = actors[tSide][partner(tSlot)];
-      if (P.idx >= 0 && !state.sides[tSide].team[P.idx].fainted) keep *= 1 - abilityIs(tSide, P.idx, SWEET_VEIL);
+      const P = here(tSide, partner(tSlot));
+      if (P) keep *= 1 - abilityIs(tSide, P.idx, SWEET_VEIL, P.mega);
     }
     const terrain = fieldNow.terrain ?? '';
     if (/misty/i.test(terrain) || (st === 'slp' && /electric/i.test(terrain))) keep *= 1 - isGrounded(state, {side: tSide, idx});
@@ -1932,7 +1943,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
     if (setter) {
       const onHit = HAZARD_ON_HIT.has(id);
       // A status setter is never missed (it targets a side) but Magic Bounce on either foe sends it back; an attack sets it on a hit.
-      const mb = onHit ? 0 : 1 - live(foe).reduce<number>((t, s) => t * (1 - abilityVs(A, foe, actors[foe][s].idx, MAGIC_BOUNCE, actors[foe][s].mega)), 1);
+      const mb = onHit ? 0 : 1 - SLOTS.reduce<number>((t, s) => { const m = here(foe, s); return m ? t * (1 - abilityVs(A, foe, m.idx, MAGIC_BOUNCE, m.mega)) : t; }, 1);
       const p = onHit ? clamp01(a * hitLands(A)) * (1 - abilityIs(A.side, A.idx, SHEER_FORCE, A.mega)) : a;
       const to = (side: SideId, w: number): void => {
         if (w > 0) addCost(side, w * (hzCost(side, withHazard(sideHz(side), setter)) - hzCost(side, sideHz(side))));
@@ -2111,7 +2122,7 @@ export function resolvePair(ctx: ResolveCtx, my: JointAction, opp: readonly [Opp
   }
 
   // ---- sacrifice and counter moves (M7c C7) ----
-  const damp = Math.max(0, ...(['me', 'opp'] as SideId[]).flatMap(sd => actors[sd].filter(g => g.idx >= 0).map(g => abilityIs(sd, g.idx, DAMP, g.mega))));
+  const damp = Math.max(...(['me', 'opp'] as SideId[]).map(sd => anyHere(sd, m => abilityIs(sd, m.idx, DAMP, m.mega))));
   for (const A of actors4) {
     if (A.idx < 0 || !A.id || A.kind === 'switch' || A.kind === 'pass') continue;
     const mon = state.sides[A.side].team[A.idx];
