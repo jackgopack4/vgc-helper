@@ -117,6 +117,18 @@ describe('advise, why and what if', () => {
     expect(lines[0]).toMatch(/\(.*hits 95%\)$/);
   });
 
+  it('why drops the miss chance once the attacker has No Guard, and says so while it may still get it', () => {
+    const s = createSession(OPTS);
+    for (const l of [`team ${paste}`, 'opp Raichu, Incineroar, Dragonite, Charizard, Staraptor, Kingambit', 'brought Whimsicott, Kingambit, Sneasler, Basculegion',
+      'lead Whimsicott, Kingambit', 'opp lead Raichu, Incineroar']) { s.handle(l); expect(s.failed, l).toBe(false); }
+    const line = () => rangeLines(s.state!, {key: '', actions: [{kind: 'pass', slot: 0}, {kind: 'pass', slot: 1}]} as never,
+      [{kind: 'move', slot: 0, idx: 0, move: 'Focus Blast', target: {kind: 'foe', slot: 1}}, {kind: 'pass', slot: 1}] as never)[0];
+    expect(line()).toMatch(/hits 70% unless Mega Evolved/);
+    s.handle('opp Raichu mega y');
+    expect(s.failed).toBe(false);
+    expect(line()).not.toMatch(/hits/);
+  });
+
   it('what if on the top choice gives rank 1 and the same value', () => {
     const s = session();
     const top = JSON.parse(session({...OPTS, json: true}).handle('advise')[0]).advise.top[0];

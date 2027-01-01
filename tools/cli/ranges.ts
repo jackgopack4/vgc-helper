@@ -3,7 +3,8 @@
  * alone or on a second use. The figures are for the board as it stands: nothing that happens earlier in the turn changes them.
  */
 import type {BattleState, JointAction} from '../../packages/vgc-core/src';
-import {expectedDamage} from '../../packages/vgc-core/src/infer/query';
+import {formChoices} from '../../packages/vgc-core/src/infer/calcmon';
+import {candidatesOf, expectedDamage} from '../../packages/vgc-core/src/infer/query';
 import {currentForme, toFieldState} from '../../packages/vgc-core/src/state/select';
 import {gen} from '../../packages/vgc-core/src/dex';
 import {accuracyOf, moveId} from '../../packages/vgc-core/src/turn/movedata';
@@ -37,6 +38,15 @@ export function rangeLines(s: BattleState, mine: JointAction, theirs: readonly O
     const i = indexAt(s, side, x, acts[side]);
     return i !== undefined && !s.sides[side].team[i].fainted && GUARDS.has(ability(side, i));
   });
+  const abilityOfForme = (f: string): string => (gen.species.get(moveId(f) as never)?.abilities as Record<string, string> | undefined)?.['0'] ?? '';
+  /** No Guard now (`is`), or after a Mega Evolution the opponent has not made yet (`may`). */
+  const noGuard = (side: Side, i: number): 'is' | 'may' | undefined => {
+    const m = s.sides[side].team[i];
+    const now = currentForme(m);
+    if ((now === plain(now) ? ability(side, i) : abilityOfForme(now)) === 'No Guard') return 'is';
+    if (side === 'me') return undefined;
+    return candidatesOf(s, i).some(c => formChoices(s, i, c, 'attack').some(f => abilityOfForme(f) === 'No Guard')) ? 'may' : undefined;
+  };
   /** A Fake Out that gets through: it moves first, so its target does not attack. */
   const flinched = (side: Side, slot: 0 | 1): boolean => {
     const i = indexAt(s, side, slot, acts[side]);
@@ -89,7 +99,8 @@ export function rangeLines(s: BattleState, mine: JointAction, theirs: readonly O
         if (flinched(from, s2)) { out.push(`${line}, but Fake Out flinches ${name(from, attacker)}`); continue; }
         // The chances are for a hit that connects.
         const acc = accuracyOf(a.move, {weather: field.weather ?? undefined});
-        if (acc < 1) chances.push(`hits ${percent(acc)}`);
+        const sure = [noGuard(from, attacker), noGuard(side, idx)];
+        if (acc < 1 && !sure.includes('is')) chances.push(`hits ${percent(acc)}${sure.includes('may') ? ' unless Mega Evolved' : ''}`);
         out.push(`${line}${chances.length ? ` (${chances.join(', ')})` : ''}`);
         hits.push({who, lo: d.minPct, hi: d.maxPct});
       }
