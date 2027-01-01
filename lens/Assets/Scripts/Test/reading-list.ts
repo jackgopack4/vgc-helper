@@ -5,7 +5,7 @@
 // Phrases: turn 2 of the logs in fixtures/replays, taken in file name order until there are 30, in the design's grammar
 // (p1 is "me"; "their" only when both teams have the species; the number is the HP left, in percent).
 
-export const LIST_VERSION = 1
+export const LIST_VERSION = 2
 
 export type PromptKind = 'species' | 'move' | 'item' | 'ability' | 'phrase'
 export type SlotKind = 'actor' | 'move' | 'target' | 'number' | 'result' | 'word' | 'species' | 'item' | 'ability'
@@ -67,8 +67,8 @@ export const PHRASE_PROMPTS: Prompt[] = [
     moves: ['Trick Room', 'Helping Hand', 'Psychic', 'Protect', 'Thunderbolt', 'Hyper Voice', 'Expanding Force', 'Imprison', 'Earth Power', 'Heat Wave', 'Ancient Power', 'Eruption', 'Flamethrower', 'Fire Blast', 'Flash Cannon', 'Last Respects', 'Aqua Jet', 'Wave Crash', 'Flip Turn', 'Liquidation', 'Soak', 'Psychic Fangs', 'Struggle Bug', 'Rage Powder', 'Quiver Dance', 'Overheat', 'Tailwind', 'Giga Drain'],
   },
   {
-    id: 'ph-2736801094-t2-5', kind: 'phrase', text: 'Basculegion Flip Turn Incineroar 81',
-    slots: [{kind: 'actor', value: 'Basculegion'}, {kind: 'move', value: 'Flip Turn'}, {kind: 'target', value: 'Incineroar'}, {kind: 'number', value: '81'}],
+    id: 'ph-2736801094-t2-5', kind: 'phrase', text: 'Basculegion Flip Turn Farigiraf 81',
+    slots: [{kind: 'actor', value: 'Basculegion'}, {kind: 'move', value: 'Flip Turn'}, {kind: 'target', value: 'Farigiraf'}, {kind: 'number', value: '81'}],
     species: ['Farigiraf', 'Camerupt', 'Basculegion', 'Volcarona', 'Incineroar'],
     moves: ['Trick Room', 'Helping Hand', 'Psychic', 'Protect', 'Thunderbolt', 'Hyper Voice', 'Expanding Force', 'Imprison', 'Earth Power', 'Heat Wave', 'Ancient Power', 'Eruption', 'Flamethrower', 'Fire Blast', 'Flash Cannon', 'Last Respects', 'Aqua Jet', 'Wave Crash', 'Flip Turn', 'Liquidation', 'Soak', 'Psychic Fangs', 'Struggle Bug', 'Rage Powder', 'Quiver Dance', 'Overheat', 'Tailwind', 'Giga Drain'],
   },
@@ -85,8 +85,8 @@ export const PHRASE_PROMPTS: Prompt[] = [
     moves: ['Trick Room', 'Helping Hand', 'Psychic', 'Protect', 'Thunderbolt', 'Hyper Voice', 'Expanding Force', 'Imprison', 'Earth Power', 'Heat Wave', 'Ancient Power', 'Eruption', 'Flamethrower', 'Fire Blast', 'Flash Cannon', 'Last Respects', 'Aqua Jet', 'Wave Crash', 'Flip Turn', 'Liquidation', 'Soak', 'Psychic Fangs', 'Struggle Bug', 'Rage Powder', 'Quiver Dance', 'Overheat', 'Tailwind', 'Giga Drain'],
   },
   {
-    id: 'ph-2736801094-t2-8', kind: 'phrase', text: 'Farigiraf item White Herb',
-    slots: [{kind: 'actor', value: 'Farigiraf'}, {kind: 'word', value: 'item'}, {kind: 'item', value: 'White Herb'}],
+    id: 'ph-2736801094-t2-8', kind: 'phrase', text: 'Incineroar item White Herb',
+    slots: [{kind: 'actor', value: 'Incineroar'}, {kind: 'word', value: 'item'}, {kind: 'item', value: 'White Herb'}],
     species: ['Farigiraf', 'Camerupt', 'Basculegion', 'Volcarona', 'Incineroar'],
     moves: ['Trick Room', 'Helping Hand', 'Psychic', 'Protect', 'Thunderbolt', 'Hyper Voice', 'Expanding Force', 'Imprison', 'Earth Power', 'Heat Wave', 'Ancient Power', 'Eruption', 'Flamethrower', 'Fire Blast', 'Flash Cannon', 'Last Respects', 'Aqua Jet', 'Wave Crash', 'Flip Turn', 'Liquidation', 'Soak', 'Psychic Fangs', 'Struggle Bug', 'Rage Powder', 'Quiver Dance', 'Overheat', 'Tailwind', 'Giga Drain'],
   },
