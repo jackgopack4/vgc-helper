@@ -22,6 +22,7 @@ Replay: `fixtures/replays/gen9championsvgc2026regmdbo3-2736801094.log`, as `p1`,
 | 12 | 4 | A target whose name is on both teams reads the same either way: `Throat Chop → Incineroar`. | The player hit the opponent's Incineroar; the line could be read as their own. | Target labels in `tools/cli`: say `opp` when both teams have the name. |
 | 13 | 6 | The top two choices are the same play: Moonblast with Ally Switch, listed once for each target. | `Ally Switch → Incineroar` and `→ Basculegion`, both EV -2.2. | `turn` legal actions, or merge them in the list. |
 | 14 | 6 | Refusing Hyper Voice after Throat Chop says only `the engine does not allow it here`. | It is a sound move, so Throat Chop blocks it. | `whyNot` in `tools/cli/reasons.ts`: give the Throat Chop reason. |
+| 15 | 7 | **Engine:** their Raichu's Fake Out is given no chance at all, on its first turn out. | None of the 14 weighed plays has it. It is on the open sheet and `turnsActive` is 0. From reading `turn/opponent.ts`, it likely scores too low to reach the kept plays. | The opponent model's Fake Out score and `oppTopK`. A faster Fake Out also stops mine. |
 
 ## Fixed during the drive
 
