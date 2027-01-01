@@ -119,7 +119,7 @@ function setField(state: BattleState, edit: Extract<Edit, {what: 'field'}>, done
     const ability = knownAbility(side, m);
     const setter = ability ? FIELD_SETTERS[ability] : undefined;
     if (setter) notes.push(`reminder: ${m.species} has ${ability}: if it is up, say "set ${setter.weather ? `weather ${setter.weather.toLowerCase()}` : `terrain ${setter.terrain!.toLowerCase()}`} <turns>"`);
-    if (ability === 'Intimidate') notes.push(`reminder: ${m.species} has Intimidate: if it worked, set the foes' attack, "set <mon> atk -1"`);
+    if (ability === 'Intimidate') notes.push(`reminder: ${m.species} has Intimidate: if it worked, set the foes' attack, "set <mon> atk -1" (Defiant: +1; Competitive: -1 and spa +2)`);
   }
   if (placed.length) notes.push('newly placed Pokémon count as just in: say "set <mon> settled" for one that has been out');
   return done(next, notes);

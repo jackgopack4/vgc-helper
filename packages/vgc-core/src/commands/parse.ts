@@ -28,6 +28,8 @@ export type Command =
   | {kind: 'set'; edit: Edit}
   /** Replay battles: fold the next real turn, or move forward to a turn. */
   | {kind: 'next'} | {kind: 'goto'; turn: number}
+  /** Review: a comment with the board and top choices, a comment alone, and the report of the battle. */
+  | {kind: 'flag'; text: string; turn?: number} | {kind: 'note'; text: string; turn?: number} | {kind: 'report'}
   /** Why option `n` of the advice ranks where it does. */
   | {kind: 'why'; n: number}
   | {kind: 'whatIf'; play: Play; text: string};
@@ -261,6 +263,14 @@ function parseInner(text: string, state: BattleState | undefined, res: ParseResu
     res.echo = norm;
     return;
   }
+  if (head === 'flag' || head === 'note') {
+    if (!rest) { warn('BadSyntax', `say "${head} <comment>"`); return; }
+    const past = /^turn (\d+)\s+([\s\S]+)$/i.exec(rest);
+    res.command = {kind: head, text: (past ? past[2] : rest).replace(/\s+/g, ' '), ...(past ? {turn: Number(past[1])} : {})};
+    res.echo = norm;
+    return;
+  }
+  if (norm === 'report') { res.command = {kind: 'report'}; res.echo = norm; return; }
   if (norm === 'next') { res.command = {kind: 'next'}; res.echo = norm; return; }
   if (head === 'goto') {
     const m = /^(?:turn )?(\d+)$/.exec(rest.toLowerCase());

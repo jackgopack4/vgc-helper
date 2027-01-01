@@ -34,7 +34,13 @@ export const HELP_TOPICS: Readonly<Record<string, readonly string[]>> = {
     'advise                         the top three, and what the opponent is most likely to do',
     'why     why 2                  what that choice does against their plays',
     'what if A Move Target, B Move  your own play: its value, rank and difference from the best',
-    '        also: "B switch to C", "mega"',
+    '        also: "B switch to C", and "mega" after the move',
+  ],
+  review: [
+    'flag <comment>                 keep a comment with the turn, the board and the top three',
+    'note <comment>                 keep a comment alone',
+    'flag turn 2 <comment>          about a turn already played (also "note turn 2 ...")',
+    'report                         Markdown: each turn, what was played and its rank, then flags and notes',
   ],
   replay: [
     'Start with --battle <name> --replay <id or file> --side p1|p2.',
@@ -60,7 +66,7 @@ export const HELP_TOPICS: Readonly<Record<string, readonly string[]>> = {
   ],
 };
 
-const OVERVIEW: readonly string[] = ['Topics: help setup, help turn, help status, help field, help advice, help replay, help set, help battle', ...HELP_TOPICS.turn];
+const OVERVIEW: readonly string[] = ['Topics: help setup, help turn, help status, help field, help advice, help replay, help review, help set, help battle', ...HELP_TOPICS.turn];
 
 export function helpText(topic?: string): string[] {
   if (!topic) return [...OVERVIEW];

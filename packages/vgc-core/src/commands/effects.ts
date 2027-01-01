@@ -66,6 +66,34 @@ const dropLine = (side: SideId, mon: MonState, boosts: Readonly<Partial<Record<s
 
 const say = (lines: string[]): string => `"${lines.join('; ')}"`;
 
+type Boosts = Readonly<Partial<Record<string, number>>>;
+const BLOCKS_ALL_DROPS = new Set(['Clear Body', 'White Smoke', 'Full Metal Body']);
+const BLOCKS_ONE_DROP: Readonly<Record<string, string>> = {'Hyper Cutter': 'atk', 'Big Pecks': 'def'};
+const BLOCKS_INTIMIDATE = new Set(['Inner Focus', 'Own Tempo', 'Oblivious', 'Scrappy']);
+const RAISES_ON_DROP: Readonly<Record<string, string>> = {Defiant: 'atk', Competitive: 'spa'};
+
+/** What a foe's stat drop really does to `mon`, given its known ability. `intimidate`: the drop is Intimidate's. */
+function foeDrop(side: SideId, mon: MonState, boosts: Boosts, intimidate = false): Boosts {
+  // A stand-in for a target that is not named has no more than a species.
+  const a = mon.revealed ? knownAbility(side, mon) : undefined;
+  if (!a) return boosts;
+  if (BLOCKS_ALL_DROPS.has(a) || (intimidate && BLOCKS_INTIMIDATE.has(a))) return {};
+  // Guard Dog turns Intimidate into a raise.
+  if (a === 'Contrary' || (intimidate && a === 'Guard Dog')) return Object.fromEntries(Object.entries(boosts).map(([k, v]) => [k, -v!]));
+  if (a === 'Simple') return Object.fromEntries(Object.entries(boosts).map(([k, v]) => [k, 2 * v!]));
+  const out: Record<string, number> = {};
+  for (const [k, v] of Object.entries(boosts)) if (v && !(v < 0 && BLOCKS_ONE_DROP[a] === k)) out[k] = v;
+  const up = RAISES_ON_DROP[a];
+  const lowered = Object.values(out).filter(v => v < 0).length;
+  if (up && lowered) out[up] = (out[up] ?? 0) + 2 * lowered;
+  return out;
+}
+
+/** An opponent whose ability is not known may answer a drop with a raise. */
+function mayRaise(side: SideId, mon: MonState): string[] {
+  return Object.keys(RAISES_ON_DROP).filter(a => mayHave(side, mon, a)).map(a => `${cmd(side, mon.species)} may have ${a}: then its ${RAISES_ON_DROP[a]} goes up instead`);
+}
+
 /** Is the side condition up? */
 const sideUp = (s: BattleState, side: SideId, key: 'tailwind' | 'reflect' | 'lightScreen' | 'auroraVeil'): boolean => !!s.field.sides[side][key];
 
@@ -78,8 +106,18 @@ function entryReminders(state: BattleState, ev: SwitchedIn): Implied {
   const sure = known === 'Intimidate';
   if (!sure && !mayHave(ev.side, mon, 'Intimidate')) return out;
   const foes = activeMons(state, other(ev.side));
-  const lines = foes.length ? foes.map(f => `${cmd(other(ev.side), f.species)} atk -1`) : [`${sideWord(other(ev.side)) === 'me' ? 'my' : 'opp'} <mon> atk -1`];
-  out.reminders.push(`${mon.species} ${sure ? 'has' : 'may have'} Intimidate: if it worked, say ${say(lines)}`);
+  const foeSide = other(ev.side);
+  const lines = foes.length
+    ? foes.flatMap(f => dropLine(foeSide, f, foeDrop(foeSide, f, {atk: -1}, true)))
+    : [`${sideWord(foeSide) === 'me' ? 'my' : 'opp'} <mon> atk -1`];
+  const notes = foes.flatMap(f => {
+    const a = knownAbility(foeSide, f);
+    if (a === 'Mirror Armor') return [`${f.species} has Mirror Armor: the drop goes back to ${cmd(ev.side, mon.species)}`];
+    const changed = a && (RAISES_ON_DROP[a] || BLOCKS_ALL_DROPS.has(a) || BLOCKS_INTIMIDATE.has(a) || BLOCKS_ONE_DROP[a] === 'atk' || a === 'Guard Dog' || a === 'Contrary');
+    return changed ? [`${f.species} has ${a}`] : mayRaise(foeSide, f);
+  });
+  const tail = notes.length ? ` (${notes.join('; ')})` : '';
+  out.reminders.push(`${mon.species} ${sure ? 'has' : 'may have'} Intimidate: ${lines.length ? `if it worked, say ${say(lines)}` : 'no stat of the other side changes'}${tail}`);
   return out;
 }
 
@@ -107,7 +145,7 @@ function moveReminder(state: BattleState, ev: MoveUsed, id: string, user: MonSta
   const word = OTHER_STATUS[id] ?? (id === 'toxic' ? 'badly poisoned' : status);
   if (word && !SECONDARY[id]) return `${move}: if it hit, say "${who()} ${word}"`;
   const drops = TARGET_DROP[id] ?? STATUS_DROPS[id];
-  if (drops) return `${move}: if it worked, say ${say(each((s, m) => dropLine(s, m, drops)))}`;
+  if (drops) return `${move}: if it worked, say ${say(each((s, m) => dropLine(s, m, s === ev.side ? drops : foeDrop(s, m, drops))))}`;
 
   if (id === 'substitute') return `${move}: if it worked, say "${cmd(ev.side, user.species)} substitute" and its new HP`;
   if (id === 'perishsong') return `${move}: say "<mon> perish 3" for each Pokémon it reached`;
@@ -162,7 +200,7 @@ function moveReminder(state: BattleState, ev: MoveUsed, id: string, user: MonSta
     const lines = each((s, m) => [
       ...(x.status ? [`${cmd(s, m.species)} ${STATUS_WORDS[x.status] ?? x.status}`] : []),
       ...(x.confusion ? [`${cmd(s, m.species)} confused`] : []),
-      ...(x.boosts ? dropLine(s, m, x.boosts) : []),
+      ...(x.boosts ? dropLine(s, m, s === ev.side ? x.boosts : foeDrop(s, m, x.boosts)) : []),
     ]);
     return lines.length ? [{c: x.c, lines}] : [];
   });

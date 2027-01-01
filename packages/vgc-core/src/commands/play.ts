@@ -85,9 +85,12 @@ function oneAction(st: BattleState, text: string): One | string {
     const slot = activeSlot(st, out);
     return slot === undefined ? `"${out}" is not your Pokémon on the field` : {slot, obs: {kind: 'switch', to}};
   }
-  let words = text.split(/\s+/);
-  let mega = false;
-  if (words[words.length - 1] === 'mega') { mega = true; words = words.slice(0, -1); }
+  // Also the printed form, "Gengar: Sludge Bomb (Mega) → Pelipper".
+  let words = text.replace(/:/g, ' ').split(/\s+/).filter(Boolean);
+  // "mega" may stand anywhere, except as the first word of a move such as Mega Kick.
+  const isMega = (w: string, i: number): boolean => (w === 'mega' || w === '(mega)') && !/^(?:kick|punch|drain|horn)$/.test(words[i + 1] ?? '');
+  const mega = words.some(isMega);
+  words = words.filter((w, i) => !isMega(w, i));
   words = words.filter((w, i) => !(i > 0 && (w === 'used' || w === 'uses')));
   let unknown: string | undefined;
   for (let i = 1; i < words.length; i++) {
@@ -98,8 +101,7 @@ function oneAction(st: BattleState, text: string): One | string {
     for (let j = rest.length; j > 0; j--) {
       const move = setMove(mon.set?.moves ?? [], rest.slice(0, j).join(' '));
       if (!move) continue;
-      let targetText = rest.slice(j).join(' ').replace(/^(?:on|at|->|→)\s+/, '');
-      if (targetText.endsWith(' mega')) { mega = true; targetText = targetText.slice(0, -5); }
+      const targetText = rest.slice(j).join(' ').replace(/^(?:on|at|->|→)\s+/, '');
       let target: TargetRef | undefined;
       if (targetText) {
         const t = targetOf(st, slot, targetText);

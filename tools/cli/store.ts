@@ -3,6 +3,7 @@ import {existsSync, mkdirSync, readFileSync, readdirSync, renameSync, statSync, 
 import {join} from 'node:path';
 import {validateEvent, type BattleEvent, type Edit, type Level, type PokemonSet, type TurnProfile} from '../../packages/vgc-core/src';
 import type {ReplayRef} from './replay';
+import type {Comment} from './report';
 
 export const FILE_VERSION = 1;
 /** The options that change results. */
@@ -20,6 +21,8 @@ export interface BattleFile {
   version: number; options: SavedOptions; team: PokemonSet[] | null; entries: Entry[];
   /** A replay battle: the team is the replay's, and is not saved. */
   replay?: ReplayRef;
+  /** Flags and notes. They are not entries, so "undo" keeps them. */
+  comments?: Comment[];
 }
 
 export const validName = (name: string): boolean => /^[A-Za-z0-9-]{1,64}$/.test(name);
@@ -66,6 +69,10 @@ export function loadBattle(dir: string, name: string): {file?: BattleFile; error
   if (!entries.every(good)) return bad('an entry is damaged');
   const replay = (data as Record<string, unknown>).replay;
   if (replay !== undefined && !(isObject(replay) && typeof replay.ref === 'string' && (replay.side === 'p1' || replay.side === 'p2'))) return bad('the file is damaged');
+  const comments = (data as Record<string, unknown>).comments;
+  const goodComment = (c: unknown): boolean => isObject(c) && (c.kind === 'flag' || c.kind === 'note') && typeof c.text === 'string' && typeof c.turn === 'number'
+    && [c.board, c.top].every(l => l === undefined || (Array.isArray(l) && l.every(x => typeof x === 'string')));
+  if (comments !== undefined && !(Array.isArray(comments) && comments.every(goodComment))) return bad('a flag or note is damaged');
   return {file: data as unknown as BattleFile};
 }
 

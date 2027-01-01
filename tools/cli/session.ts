@@ -4,15 +4,15 @@
  */
 import {
   advise, clearCalcCache, describeLevels, helpText, initBattle, observe, parseCommand, parsePaste, selectPreview, splitLine,
-  type BattleState, type Command, type PokemonSet, type PreviewResult, type Recommendation, type SearchResult, type TurnConfigOverride,
+  type BattleEvent, type BattleState, type Command, type PokemonSet, type PreviewResult, type Recommendation, type SearchResult, type TurnConfigOverride,
   type TurnOptions,
 } from '../../packages/vgc-core/src';
 import {resolveTurnConfig} from '../../packages/vgc-core/src/turn/config';
 import {board, describeState} from './board';
 import {applyEdit} from './position';
 import {detail, detailLines, likelyPlays, myText, whatIf} from './reasons';
-import {findLog, openReplay, opponentText, realText, type OpenReplay, type ReplayRef} from './replay';
-import {rankOf} from './replay-common';
+import {findLog, openReplay, opponentText, type OpenReplay, type ReplayRef} from './replay';
+import {observedMine, reportLines, review, type Comment, type ReportTurn} from './report';
 import {
   FILE_VERSION, NAME_HELP, loadBattle, readTeam, saveBattle, validName, writeTeam, type Entry, type Op, type SavedOptions,
 } from './store';
@@ -36,7 +36,7 @@ export function turnOptions(o: CliOptions): TurnOptions {
 }
 
 const signed = (x: number): string => `${x >= 0 ? '+' : ''}${x.toFixed(1)}`;
-const pct = (r?: [number, number]): string => (r ? ` (KO ${r[0]}-${r[1]}%)` : '');
+const pct = (r?: [number, number]): string => (r ? ` (KO ${r[0] === r[1] ? r[0] : `${r[0]}-${r[1]}`}%)` : '');
 function recLine(r: Recommendation): string {
   const parts = r.parts.map(p => `${p.species}: ${p.label}${p.target ? ` → ${p.target}` : ''}${pct(p.koPct)}`).join(' | ');
   return `${parts}   EV ${r.ev >= 0 ? '+' : ''}${r.ev.toFixed(1)}`;
@@ -95,6 +95,7 @@ export function createSession(flags: CliOptions, config: SessionConfig = {}): Se
   let changed = false;
   let boardShown = false;
   let replay: OpenReplay | undefined;
+  let comments: Comment[] = [];
 
   if (battle !== undefined && !validName(battle)) throw new Error(`"${battle}": ${NAME_HELP}`);
   const loaded = battle === undefined ? {} : loadBattle(dataDir, battle);
@@ -155,6 +156,7 @@ export function createSession(flags: CliOptions, config: SessionConfig = {}): Se
   if (loaded.file || replay) {
     team = replay ? replay.sets : loaded.file!.team ?? undefined;
     entries = loaded.file?.entries ?? [];
+    comments = loaded.file?.comments ?? [];
     if (team) states = [startState(team)];
     for (const [i, e] of entries.entries()) {
       const quiet: string[] = [];
@@ -166,14 +168,15 @@ export function createSession(flags: CliOptions, config: SessionConfig = {}): Se
   }
 
   const current = (): BattleState | undefined => states[states.length - 1];
-  const save = (): void => {
-    changed = true;
+  const write = (): void => {
     if (battle !== undefined) {
-      saveBattle(dataDir, battle, {version: FILE_VERSION, options: saved, team: replayRef ? null : team ?? null, entries, ...(replayRef ? {replay: replayRef} : {})});
+      saveBattle(dataDir, battle, {version: FILE_VERSION, options: saved, team: replayRef ? null : team ?? null, entries, ...(replayRef ? {replay: replayRef} : {}), ...(comments.length ? {comments} : {})});
     }
   };
+  /** Write after a change of the battle itself, which also shows the board at the end of the run. */
+  const save = (): void => { changed = true; write(); };
   // A new replay battle is on disk from the start, so that the next run finds it.
-  if (config.replay) { save(); changed = false; }
+  if (config.replay) write();
 
   /** Apply one line that gives events (not a command) to `state`. */
   function step(state: BattleState | undefined, part: string, parsed = parseCommand(part, state)): Step {
@@ -285,28 +288,14 @@ export function createSession(flags: CliOptions, config: SessionConfig = {}): Se
     out.push(`turn ${n}, what happened:`);
     if (t.unreliable) out.push('  ! this turn is marked unreliable (a replaced or transformed Pokémon): it is not ranked, and the advice may be wrong');
     const info: Record<string, unknown> = {turn: n, unreliable: t.unreliable, complete: t.complete, opponent: opponentText(t.events)};
-    if (opts.cold) clearCalcCache();
-    const found = advise(state, {...tOpts, keepOutcomes: true});
-    const key = found.ranked[0]?.key;
-    const top = found.outcomes?.joints.find(j => j.key === key);
-    if (top) out.push(`  engine's first choice: ${myText(state, top)}   EV ${signed(found.ranked[0].ev)}`);
-    const real = realText(state, t.real);
-    info.real = real;
-    out.push(`  you did: ${real}`);
+    const r = review(state, t.real, t, tOpts, opts.cold);
+    if (r.top) out.push(`  engine's first choice: ${r.top}`);
+    info.real = r.real;
+    out.push(`  you did: ${r.real}`);
     if (t.complete === 'partial') out.push('  (only part of your action was seen)');
-    if (t.unreliable || !found.ranked.length) out.push('  not ranked');
-    else if (t.complete === 'none') out.push('  not ranked: none of your actions was seen');
-    else {
-      const k = rankOf(state, found, t.real);
-      if ('rank' in k) {
-        info.rank = k.rank;
-        info.of = found.ranked.length;
-        out.push(`  rank ${k.rank} of ${found.ranked.length} in the engine's list, EV ${signed(found.ranked[k.rank - 1].ev)}`);
-      } else {
-        info.unmatched = k.unmatched;
-        out.push(`  not in the engine's list: ${k.unmatched === 'pruned' ? 'the search limits left it out' : k.unmatched === 'unknown-move' ? 'a move that is not on the sheet' : 'the engine does not allow it here'}`);
-      }
-    }
+    out.push(`  ${r.verdict}`);
+    if (r.rank !== undefined) { info.rank = r.rank; info.of = r.of; }
+    if (r.unmatched) info.unmatched = r.unmatched;
     out.push(`  they did: ${info.opponent as string}`);
     json.next = info;
     if (!foldTurn(n, out)) return false;
@@ -336,6 +325,62 @@ export function createSession(flags: CliOptions, config: SessionConfig = {}): Se
     if (replay.isLast(reached)) out.push(result());
     else if (replay.turn(reached + 1)?.unreliable) out.push('! this turn is marked unreliable: its advice may be wrong');
     boardShown = true;
+    return true;
+  }
+
+  interface Decision {turn: number; before: BattleState; real: ReturnType<typeof observedMine>; complete: 'full' | 'partial' | 'none'; unreliable: boolean; they: string}
+
+  /** Each turn with actions: the state at its start, and what both sides did in it. */
+  function decisions(): Decision[] {
+    const turns: Decision[] = [];
+    let open: {before: BattleState; events: BattleEvent[]} | undefined;
+    const close = (): void => {
+      if (!open) return;
+      const real = observedMine(open.before, open.events);
+      const seen = real.filter(Boolean).length;
+      const want = open.before.sides.me.actives.filter(a => a !== null).length;
+      turns.push({turn: open.before.turn, before: open.before, real, complete: !seen ? 'none' : seen >= want ? 'full' : 'partial', unreliable: false, they: opponentText(open.events)});
+      open = undefined;
+    };
+    for (const [i, e] of entries.entries()) {
+      if (e.replayTurn !== undefined) {
+        const t = replay!.turn(e.replayTurn)!;
+        turns.push({turn: e.replayTurn, before: states[i], real: t.real, complete: t.complete, unreliable: t.unreliable, they: opponentText(t.events)});
+        continue;
+      }
+      let cur = states[i];
+      for (const op of e.events) {
+        if (op.type === 'MoveUsed' || (op.type === 'SwitchedIn' && op.replaces)) open ??= {before: cur, events: []};
+        if (op.type !== 'Edit') open?.events.push(op);
+        cur = fold(cur, [op], []) ?? cur;
+        if (op.type === 'TurnEnded') close();
+      }
+    }
+    close();
+    return turns;
+  }
+
+  const reportTurns = (): ReportTurn[] => decisions().map(d => ({turn: d.turn, they: d.they, review: review(d.before, d.real, d, tOpts, opts.cold)}));
+
+  /** `past`: about a turn already played, with the board as it was at its start. */
+  function addComment(kind: Comment['kind'], text: string, past: number | undefined, present: BattleState | undefined, out: string[]): boolean {
+    let state = present;
+    if (past !== undefined && past !== present?.turn) {
+      state = decisions().find(d => d.turn === past)?.before;
+      if (!state) { out.push(`! no actions of turn ${past} are in this battle`); return false; }
+    }
+    const comment: Comment = {kind, text, turn: state?.turn ?? 0};
+    if (kind === 'flag') {
+      if (!state) { out.push('! no battle yet: use "note" for a comment without a board'); return false; }
+      comment.board = board(state);
+      if (state.sides.me.actives.some(a => a !== null) && state.sides.opp.actives.some(a => a !== null)) {
+        if (opts.cold) clearCalcCache();
+        comment.top = advise(state, tOpts).top.map(recLine);
+      }
+    }
+    comments = [...comments, comment];
+    write();
+    out.push(`${kind === 'flag' ? 'flagged' : 'noted'} (turn ${comment.turn})`);
     return true;
   }
 
@@ -381,6 +426,15 @@ export function createSession(flags: CliOptions, config: SessionConfig = {}): Se
     const no = (why: string): boolean => { out.push(why); return false; };
     switch (c.kind) {
       case 'help': out.push(...helpText(c.topic)); return true;
+      case 'flag': case 'note': return addComment(c.kind, c.text, c.turn, state, out);
+      case 'report': {
+        const turns = reportTurns();
+        const over = replay && entries.length && entries.every(e => e.replayTurn !== undefined) && replay.isLast(entries.length);
+        const title = `Battle ${battle ?? '(not saved)'}${replayRef ? `: replay ${replayRef.ref.replace(/^.*\//, '')}, as ${replayRef.side}` : ''}`;
+        out.push(...reportLines(title, turns, comments, over ? result() : undefined));
+        json.report = {turns, comments};
+        return true;
+      }
       case 'log':
         if (!entries.length) out.push('(no entries yet)');
         entries.forEach((e, i) => out.push(`${String(i + 1).padStart(3)}  turn ${states[i].turn}  ${e.text}`));
@@ -510,7 +564,7 @@ function previewLines(p: PreviewResult, ms: number): string[] {
   if (!p.options.length) return ['! no bring-4 options (see warnings)', ...p.warnings.map(w => `! ${w.message}`)];
   const n = p.names.me;
   return [`bring-4 (top ${p.options.length}, ${ms.toFixed(0)} ms, ${p.calcs.computed} calcs):`,
-    ...p.options.map((o, i) => `  ${i + 1}. bring ${o.bring4.map(j => n[j]).join(', ')} | lead ${n[o.lead2[0]]} + ${n[o.lead2[1]]} | back ${n[o.back2[0]]} + ${n[o.back2[1]]}${o.mega === undefined ? '' : ` | Mega ${n[o.mega]}`} | score ${o.score.toFixed(2)}\n     ${o.reason}`),
+    ...p.options.map((o, i) => `  ${i + 1}. bring ${o.bring4.map(j => n[j]).join(', ')} | lead ${n[o.lead2[0]]} + ${n[o.lead2[1]]} | back ${n[o.back2[0]]} + ${n[o.back2[1]]}${o.mega === undefined ? '' : ` | Mega Evolve ${n[o.mega].replace(/-Mega(-[XYZ])?$/, '')}`} | score ${o.score.toFixed(2)}\n     ${o.reason}`),
     ...p.warnings.map(w => `! ${w.message}`)];
 }
 
@@ -520,7 +574,7 @@ function adviceLines(s: BattleState, a: SearchResult, ms: number, o: CliOptions)
   if (!a.top.length) lines.push('  (no legal action found)');
   a.top.forEach((r, i) => {
     lines.push(`  ${i + 1}. ${recLine(r)}`);
-    if (r.risk) lines.push(`     risk: ${r.risk.text} (${r.risk.evLoss.toFixed(1)})`);
+    if (r.risk) lines.push(`     risk: ${r.risk.text} (costs ${r.risk.evLoss.toFixed(1)} EV)`);
   });
   for (const w of a.warnings) lines.push(`! ${w.message}`);
   return lines;

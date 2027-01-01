@@ -267,7 +267,22 @@ describe('implied effects', () => {
   it('Intimidate on entry is a reminder', () => {
     const r = parseCommand('opp lead Garchomp, Incineroar', run(empty, 'lead Whimsicott, Kingambit'));
     expect(r.events).toHaveLength(2);
-    expect(r.reminders).toEqual([expect.stringContaining('"my Whimsicott atk -1; my Kingambit atk -1"')]);
+    // Kingambit has Defiant: one down and two up.
+    expect(r.reminders).toEqual([expect.stringContaining('"my Whimsicott atk -1; my Kingambit atk +1" (Kingambit has Defiant)')]);
+  });
+
+  it('a stat drop reminder knows the ability of the target', () => {
+    const drop = (ability: string) => parseCommand('opp Garchomp used Icy Wind', run(S, `my Whimsicott ability ${ability}`)).reminders[0];
+    expect(drop('Clear Body')).not.toContain('my Whimsicott');
+    expect(drop('Competitive')).toContain('my Whimsicott spa +2; my Whimsicott spe -1');
+    expect(drop('Contrary')).toContain('my Whimsicott spe +1');
+  });
+
+  it('"mega" may stand after the move, before the target, or in the printed form', () => {
+    for (const text of ['what if Whimsicott Moonblast mega Garchomp', 'what if Whimsicott: Moonblast (Mega) → Garchomp', 'what if Whimsicott mega Moonblast Garchomp']) {
+      const c = parseCommand(text, S).command;
+      expect(c?.kind === 'whatIf' && c.play.real.find(Boolean), text).toMatchObject({move: 'Moonblast', mega: true, target: {kind: 'foe', slot: 0}});
+    }
   });
 
   it('Magic Bounce turns a hazard into a reminder', () => {
