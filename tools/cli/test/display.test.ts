@@ -55,3 +55,17 @@ describe('ranges', () => {
     expect(replay().handle('why').join('\n')).toMatch(/→ \S+ \d+-\d+%.*\| engine: \d+% avg, KO/);
   });
 });
+
+describe('a KO range of zero', () => {
+  it('is not printed, and stays in the JSON', () => {
+    const s = createSession({profile: 'cli', json: true, cold: false}, {dataDir: dir, battle: 'j', replay: REPLAY});
+    s.handle('goto 2');
+    const j = JSON.parse(s.handle('advise')[0]);
+    const zero = (j.advise.top as {parts: {koPct: [number, number] | null}[]}[]).flatMap(r => r.parts).filter(p => p.koPct?.[1] === 0);
+    expect(zero.length).toBeGreaterThan(0);
+    expect((j.output as string[]).join('\n')).not.toMatch(/\(KO 0%\)/);
+    // A range that says something is still printed.
+    s.handle('goto 4');
+    expect((JSON.parse(s.handle('advise')[0]).output as string[]).join('\n')).toMatch(/\(KO ([1-9]|0-[1-9])/);
+  });
+});

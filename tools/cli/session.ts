@@ -36,7 +36,8 @@ export function turnOptions(o: CliOptions): TurnOptions {
 }
 
 const signed = (x: number): string => `${x >= 0 ? '+' : ''}${x.toFixed(1)}`;
-const pct = (r?: [number, number]): string => (r ? ` (KO ${r[0] === r[1] ? r[0] : `${r[0]}-${r[1]}`}%)` : '');
+/** No range, or one of zero alone, is not printed. The JSON keeps it. */
+const pct = (r?: [number, number]): string => (r && r[1] > 0 ? ` (KO ${r[0] === r[1] ? r[0] : `${r[0]}-${r[1]}`}%)` : '');
 function recLine(r: Recommendation): string {
   const parts = r.parts.map(p => `${p.species}: ${p.label}${p.target ? ` → ${p.target}` : ''}${pct(p.koPct)}`).join(' | ');
   return `${parts}   EV ${r.ev >= 0 ? '+' : ''}${r.ev.toFixed(1)}`;
