@@ -17,6 +17,7 @@ Replay: `fixtures/replays/gen9championsvgc2026regmdbo3-2736801094.log`, as `p1`,
 | 7 | 3 | The board says `item used` without naming the item. | Seen on Incineroar after it switched in (White Herb). | `tools/cli/board.ts`. |
 | 8 | 3 | **Engine:** Armor Tail keeps blocking priority after Farigiraf switches out, and (from reading the code) would not block when it switches in. | `what if` Fake Out plus Farigiraf to Camerupt: their Fake Out on Incineroar does nothing. With the ability removed it does 13%, and that play reads -9.7 instead of +7.5. The whole choice moves from -18.9 to -17.9. | `turn/resolve.ts`, the blocker check takes the actor that started in the slot. |
 | 9 | 3 | Range lines ignore which of two Fake Outs moves first. | Only Fake Out against a non-Fake Out user is treated as flinching. | `tools/cli/ranges.ts`. |
+| 10 | 4 | Ally Switch reads `Ally Switch → Incineroar (KO 0%)`, as if it were an attack on the partner. | Same family as row 5. | Labels in `turn/job.ts` and `tools/cli`. |
 
 ## Fixed during the drive
 
@@ -27,6 +28,7 @@ Replay: `fixtures/replays/gen9championsvgc2026regmdbo3-2736801094.log`, as `p1`,
 | 1 | The new ranges showed damage from a priority move that Armor Tail blocks. | `2db44f0` |
 | 2 | The new ranges showed damage through Protect and Wide Guard. | `41b8ba5` |
 | 3 | Range lines added the damage of a Pokémon that a Fake Out flinches, and warned of a knockout that could not happen. | `87a726f` |
+| 4 | Range lines gave a knockout chance without the move's accuracy (Zap Cannon read as 95%, and hits half the time). | ACC |
 
 ## Not verified after the Sitrus fix
 

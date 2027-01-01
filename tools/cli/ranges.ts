@@ -6,7 +6,7 @@ import type {BattleState, JointAction} from '../../packages/vgc-core/src';
 import {expectedDamage} from '../../packages/vgc-core/src/infer/query';
 import {currentForme, toFieldState} from '../../packages/vgc-core/src/state/select';
 import {gen} from '../../packages/vgc-core/src/dex';
-import {moveId} from '../../packages/vgc-core/src/turn/movedata';
+import {accuracyOf, moveId} from '../../packages/vgc-core/src/turn/movedata';
 import {megaFormeOf} from '../../packages/vgc-core/src/turn';
 import {sumUniformTail} from '../../packages/vgc-core/src/turn/order';
 import {ITEM_FX} from '../../packages/vgc-core/src/turn/itemfx';
@@ -87,6 +87,9 @@ export function rangeLines(s: BattleState, mine: JointAction, theirs: readonly O
         ];
         const line = `${who} → ${name(side, idx)} ${Math.round(d.minPct)}-${Math.round(d.maxPct)}%`;
         if (flinched(from, s2)) { out.push(`${line}, but Fake Out flinches ${name(from, attacker)}`); continue; }
+        // The chances are for a hit that connects.
+        const acc = accuracyOf(a.move, {weather: field.weather ?? undefined});
+        if (acc < 1) chances.push(`hits ${percent(acc)}`);
         out.push(`${line}${chances.length ? ` (${chances.join(', ')})` : ''}`);
         hits.push({who, lo: d.minPct, hi: d.maxPct});
       }

@@ -111,6 +111,12 @@ describe('advise, why and what if', () => {
     expect(lines('Fake Out')).not.toMatch(/both hits/);
   });
 
+  it('why says how often an inaccurate move hits', () => {
+    const lines = rangeLines(session().state!, {key: '', actions: [{kind: 'pass', slot: 0}, {kind: 'pass', slot: 1}]} as never,
+      [{kind: 'move', slot: 0, idx: 0, move: 'Rock Slide', target: {kind: 'spreadFoes'}}, {kind: 'pass', slot: 1}] as never);
+    expect(lines[0]).toMatch(/\(.*hits 95%\)$/);
+  });
+
   it('what if on the top choice gives rank 1 and the same value', () => {
     const s = session();
     const top = JSON.parse(session({...OPTS, json: true}).handle('advise')[0]).advise.top[0];
