@@ -4,6 +4,7 @@ import {resolve} from 'node:path';
 import {advise, initBattle, observe, parseCommand, parsePlay, type BattleState} from '../../../packages/vgc-core/src';
 import {revealedBring, OPTS as EVAL} from '../eval-replays';
 import {createSession, type CliOptions, type Session} from '../index';
+import {rangeLines} from '../ranges';
 import {analyze, whatIf} from '../reasons';
 import {parseReplay} from '../../replay/parse';
 
@@ -65,6 +66,23 @@ describe('advise, why and what if', () => {
     expect(session().handle('why 9999')[0]).toMatch(/^! there are \d+ choices/);
     const worst = json('why', 'Whimsicott used Protect');
     expect(worst.why.plays.length).toBeLessThanOrEqual(5);
+  });
+
+  it('why gives each hit its damage range and knockout chance', () => {
+    const out = session().handle('why').join('\n');
+    expect(out).toMatch(/^ {12}\S.* → \S+ \d+-\d+%/m);
+    expect(out).toMatch(/(OHKO|2HKO) (under )?\d+%/);
+    const plays = json('why').why.plays as {ranges: string[]}[];
+    expect(plays.some(p => p.ranges.length > 0)).toBe(true);
+  });
+
+  it('why shows no damage for a priority move that Armor Tail blocks', () => {
+    const theirs = [{kind: 'move' as const, slot: 0 as const, idx: 1, move: 'Fake Out', target: {kind: 'foe' as const, slot: 1 as const}}, {kind: 'pass' as const, slot: 1 as const}] as const;
+    const mine = {key: '', actions: [{kind: 'pass' as const, slot: 0 as const}, {kind: 'pass' as const, slot: 1 as const}] as const};
+    const state = structuredClone(session().state!);
+    expect(rangeLines(state, mine as never, theirs)).toHaveLength(1);
+    state.sides.me.team[state.sides.me.actives[0]!].set!.ability = 'Armor Tail';
+    expect(rangeLines(state, mine as never, theirs)).toHaveLength(0);
   });
 
   it('what if on the top choice gives rank 1 and the same value', () => {

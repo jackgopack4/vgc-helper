@@ -1,0 +1,84 @@
+/**
+ * The damage ranges of one pair of plays: each attack from its lowest to its highest roll, with the chance that it knocks out
+ * alone or on a second use. The figures are for the board as it stands: nothing that happens earlier in the turn changes them.
+ */
+import type {BattleState, JointAction} from '../../packages/vgc-core/src';
+import {expectedDamage} from '../../packages/vgc-core/src/infer/query';
+import {currentForme, toFieldState} from '../../packages/vgc-core/src/state/select';
+import {gen} from '../../packages/vgc-core/src/dex';
+import {moveId} from '../../packages/vgc-core/src/turn/movedata';
+import {megaFormeOf} from '../../packages/vgc-core/src/turn';
+import {sumUniformTail} from '../../packages/vgc-core/src/turn/order';
+import {ITEM_FX} from '../../packages/vgc-core/src/turn/itemfx';
+import type {Action, OppAction} from '../../packages/vgc-core/src/turn/types';
+
+const GUARDS = new Set(['Armor Tail', 'Queenly Majesty', 'Dazzling']);
+type Side = 'me' | 'opp';
+type Act = Action | OppAction;
+const other = (s: Side): Side => (s === 'me' ? 'opp' : 'me');
+const plain = (n: string): string => n.replace(/-Mega(-[XYZ])?$/, '');
+
+/** The team index in `slot` once the switches are done; undefined when it is empty or not seen yet. */
+function indexAt(s: BattleState, side: Side, slot: 0 | 1, acts: readonly Act[]): number | undefined {
+  const a = acts[slot];
+  if (a.kind === 'switch') return a.to === 'unknown' ? undefined : a.to;
+  return s.sides[side].actives[slot] ?? undefined;
+}
+
+const percent = (p: number): string => (p > 0.995 ? '100%' : p < 0.01 ? 'under 1%' : `${Math.round(100 * p)}%`);
+
+export function rangeLines(s: BattleState, mine: JointAction, theirs: readonly OppAction[]): string[] {
+  const acts: Record<Side, readonly Act[]> = {me: mine.actions, opp: theirs};
+  const name = (side: Side, i: number): string => plain(currentForme(s.sides[side].team[i]));
+  const out: string[] = [];
+  for (const side of ['me', 'opp'] as const) {
+    // `side` is hit; `from` attacks.
+    const from = other(side);
+    for (const slot of [0, 1] as const) {
+      const idx = indexAt(s, side, slot, acts[side]);
+      if (idx === undefined) continue;
+      const mon = s.sides[side].team[idx];
+      const hp = mon.hpPct;
+      const hits: {who: string; lo: number; hi: number}[] = [];
+      for (const s2 of [0, 1] as const) {
+        const a = acts[from][s2];
+        if (a.kind !== 'move') continue;
+        const t = a.target;
+        if (!((t.kind === 'foe' && t.slot === slot) || t.kind === 'spreadFoes' || t.kind === 'spreadAll')) continue;
+        // Armor Tail and the abilities like it stop priority moves aimed at either Pokémon on their side.
+        if ((gen.moves.get(moveId(a.move) as never)?.priority ?? 0) > 0 && ([0, 1] as const).some(x => {
+          const i = indexAt(s, side, x, acts[side]);
+          const m = i === undefined ? undefined : s.sides[side].team[i];
+          return !!m && !m.fainted && GUARDS.has((m.set?.ability ?? m.sheet?.ability ?? m.revealed.ability) as string);
+        })) continue;
+        const attacker = indexAt(s, from, s2, acts[from])!;
+        const field = toFieldState(s);
+        const partner = acts[from][s2 === 0 ? 1 : 0];
+        if (partner.kind === 'move' && partner.move === 'Helping Hand') field.sides = {...field.sides, [from]: {...field.sides?.[from], helpingHand: true}};
+        const alive = ([0, 1] as const).filter(x => { const i = indexAt(s, side, x, acts[side]); return i === undefined || !s.sides[side].team[i].fainted; }).length;
+        const d = expectedDamage(s, {side: from, idx: attacker}, a.move, {side, idx}, {
+          field, targets: t.kind === 'foe' ? 1 : alive > 1 ? 2 : 1,
+          ...(from === 'me' && 'mega' in a && a.mega ? {myForm: megaFormeOf(s.sides.me.team[attacker])} : {}),
+        });
+        if (d.maxPct <= 0) continue;
+        const item = mon.set?.item ?? mon.sheet?.item ?? mon.revealed.item;
+        // A second use: Sitrus Berry heals after a first hit that takes the holder to its threshold.
+        const heal = item === 'Sitrus Berry' && !mon.revealed.itemConsumed && hp > ITEM_FX.sitrus.at && hp - d.meanPct <= ITEM_FX.sitrus.at ? ITEM_FX.sitrus.heal * 100 : 0;
+        const twice = d.koProb >= 0.995 ? 0 : sumUniformTail(hp + heal, [d.minPct, d.maxPct], [d.minPct, d.maxPct]);
+        const who = `${name(from, attacker)} ${a.move}`;
+        const chances = [
+          ...(d.koProb > 0 ? [`OHKO ${percent(d.koProb)}`] : []),
+          ...(twice > 0 && d.koProb <= 0 ? [`2HKO ${percent(twice)}`] : []),
+        ];
+        out.push(`${who} → ${name(side, idx)} ${Math.round(d.minPct)}-${Math.round(d.maxPct)}%${chances.length ? ` (${chances.join(', ')})` : ''}`);
+        hits.push({who, lo: d.minPct, hi: d.maxPct});
+      }
+      if (hits.length < 2) continue;
+      const lo = hits[0].lo + hits[1].lo, hi = hits[0].hi + hits[1].hi;
+      if (hi < hp) continue;
+      const berry = (mon.set?.item ?? mon.sheet?.item) === 'Sitrus Berry' && !mon.revealed.itemConsumed ? ', unless Sitrus Berry heals between them' : '';
+      out.push(`${name(side, idx)}: both hits ${Math.round(lo)}-${Math.round(hi)}% of the ${Math.round(hp)}% left, can be knocked out${berry}`);
+    }
+  }
+  return out;
+}

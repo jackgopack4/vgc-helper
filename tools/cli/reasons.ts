@@ -11,6 +11,7 @@ import {valueOf} from '../../packages/vgc-core/src/turn/value';
 import {currentForme} from '../../packages/vgc-core/src/state/select';
 import {moveId} from '../../packages/vgc-core/src/turn/movedata';
 import {moveCategory} from '../../packages/vgc-core/src/infer/rules';
+import {rangeLines} from './ranges';
 import type {Action, Level, OppAction, OppJointProb} from '../../packages/vgc-core/src/turn/types';
 
 /** As in `legalActions`. */
@@ -56,13 +57,15 @@ export function likelyPlays(s: BattleState, result: SearchResult, count = 3): Li
 }
 
 export interface Hit {name: string; pct: number; ko: number}
-export interface Exchange {p: number; value: number; text: string; dealt: Hit[]; taken: Hit[]; worst?: true}
+export interface Exchange {p: number; value: number; text: string; dealt: Hit[]; taken: Hit[]; ranges?: string[]; worst?: true}
+/** An exchange with the opponent actions behind it, kept until the shown plays are chosen. */
+type Pair = Exchange & {theirs: readonly OppAction[]};
 export interface Analysis {ev: number; plays: Exchange[]; total: number}
 
 const round = (x: number): number => Math.round(x * 10) / 10;
 
 /** The plays against joint `i` of the kept outcomes. `ev` is the sum of chance times value over all of them. */
-export function analyze(s: BattleState, result: SearchResult, i: number): {ev: number; all: Exchange[]} {
+export function analyze(s: BattleState, result: SearchResult, i: number): {ev: number; all: Pair[]} {
   const o = result.outcomes!;
   const values = o.oppKeys.map((_, k) => valueOf(o.pairs[i][k], o.value));
   const byKey = new Map(o.oppKeys.map((key, k) => [key, values[k]]));
@@ -79,7 +82,7 @@ export function analyze(s: BattleState, result: SearchResult, i: number): {ev: n
     }
   }
   const mine = o.joints[i].actions;
-  const all = o.oppKeys.map((key, k): Exchange => {
+  const all = o.oppKeys.map((key, k): Pair => {
     const pair = o.pairs[i][k];
     const theirs = joints.get(key)!;
     const hits = (side: Side, pct: readonly number[], ko: readonly number[]): Hit[] => [0, 1].flatMap(slot => {
@@ -88,7 +91,7 @@ export function analyze(s: BattleState, result: SearchResult, i: number): {ev: n
       const name = a.kind === 'switch' ? (a.to === 'unknown' ? 'the one not seen yet' : nameAt(s, side, a.to)) : activeName(s, side, slot);
       return pct[slot] > 0.5 || ko[slot] > 0.005 ? [{name, pct: Math.round(pct[slot]), ko: Math.round(100 * ko[slot])}] : [];
     });
-    return {p: chance.get(key) ?? 0, value: values[k], text: oppText(s, theirs), dealt: hits('opp', pair.dealt, pair.koOpp), taken: hits('me', pair.taken, pair.koMe)};
+    return {theirs, p: chance.get(key) ?? 0, value: values[k], text: oppText(s, theirs), dealt: hits('opp', pair.dealt, pair.koOpp), taken: hits('me', pair.taken, pair.koMe)};
   });
   return {ev: all.reduce((t, x) => t + x.p * x.value, 0), all: all.filter(x => x.p > 0)};
 }
@@ -101,7 +104,12 @@ export function detail(s: BattleState, result: SearchResult, i: number): Analysi
   const worst = (likely.length ? likely : all).reduce((a, b) => (b.value < a.value ? b : a));
   const shown = [...all].sort((a, b) => b.p * Math.abs(b.value - ev) - a.p * Math.abs(a.value - ev)).slice(0, SHOWN);
   if (!shown.includes(worst)) shown.push(worst);
-  return {ev, total: all.length, plays: shown.sort((a, b) => b.p - a.p).map(x => (x === worst ? {...x, worst: true as const} : x))};
+  const mine = result.outcomes!.joints[i];
+  const plays = shown.sort((a, b) => b.p - a.p).map(x => {
+    const {theirs, ...rest} = x;
+    return {...rest, ranges: rangeLines(s, mine, theirs), ...(x === worst ? {worst: true as const} : {})};
+  });
+  return {ev, total: all.length, plays};
 }
 
 const signed = (x: number): string => `${x >= 0 ? '+' : ''}${x.toFixed(1)}`;
@@ -109,9 +117,11 @@ const hitText = (hits: readonly Hit[]): string => hits.map(h => `${h.name} ${h.p
 export function detailLines(a: Analysis): string[] {
   return [
     `  against their plays (${a.plays.length} of ${a.total}; chance, value to you):`,
+    '  (each hit range is before anything else this turn, such as a stat drop, changes it)',
     ...a.plays.flatMap(x => [
       `  ${String(Math.round(100 * x.p)).padStart(3)}%  ${signed(x.value)}  ${x.text}${x.worst ? '   <- worst' : ''}`,
       `          you deal: ${hitText(x.dealt)}  |  you take: ${hitText(x.taken)}`,
+      ...(x.ranges ?? []).map(l => `            ${l}`),
     ]),
   ];
 }
