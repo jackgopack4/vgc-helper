@@ -145,7 +145,9 @@ export function playText(s: BattleState, j: JointAction): string {
 export function rangeConflicts(lines: readonly string[], dealt: readonly {name: string; pct: number; ko: number}[], taken: typeof dealt): string[] {
   const out: string[] = [];
   for (const l of lines) {
-    const m = /^(.+?) → (.+?) (\d+)-(\d+)%(?: \((.*)\))?$/.exec(l);
+    // The CLI itself marks a range that the turn changes, so only an unmarked disagreement is news.
+    if (l.includes('(range is before other effects)')) continue;
+    const m = /^(.+?) → (.+?) (\d+)-(\d+)%(?: \(([^)]*)\))?(?: \| engine: .*)?$/.exec(l);
     if (!m) continue;
     const [, who, target, lo, , notes = ''] = m;
     const known = [...dealt, ...taken].filter(h => h.name === target);
@@ -330,11 +332,13 @@ export function summary(findings: readonly Finding[], logs: number, turns: numbe
   ];
 }
 
+/** The ids of the logs in the folders and in everything under them. */
+export const knownIds = (dirs: readonly string[]): Set<string> => new Set(dirs.filter(d => existsSync(d)).flatMap(logsIn).map(f => basename(f, '.log')));
+
 /** Fetch `count` replays that the fixtures and `dir` do not have yet. */
 async function fetchNew(count: number, dir: string, print: (l: string) => void): Promise<void> {
   const root = resolve(__dirname, '../..');
-  const have = new Set([join(root, 'fixtures/replays'), join(root, 'fixtures/replays-fresh'), dir]
-    .flatMap(d => (existsSync(d) ? readdirSync(d) : [])).filter(f => f.endsWith('.log')).map(f => f.slice(0, -4)));
+  const have = knownIds([join(root, 'fixtures/replays'), join(root, 'fixtures/replays-fresh'), dir]);
   const http = throttle(url => fetch(url, {signal: AbortSignal.timeout(30_000)}), 500, ms => new Promise(done => setTimeout(done, ms)));
   const found = await searchReplays(FORMAT, http);
   if (found.error) print(`search stopped early: ${found.error}`);
